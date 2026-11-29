@@ -1,4 +1,4 @@
-import React, {type ReactElement} from 'react';
+import React, {useState, type ReactElement} from 'react';
 import type {Meta, StoryObj} from '@storybook/react';
 import {useCPK} from '../../../providers';
 import {Button} from '../../uis/Button/Button';
@@ -10,6 +10,8 @@ import {
   StorySection,
 } from '../../../../.storybook/story-ui';
 import type {SnackbarSizeType} from './Snackbar';
+import {SnackbarTimer} from './const';
+import {Typography} from '../../uis/Typography/Typography';
 
 type SnackbarBasicStoryProps = {
   pattern: 'status' | 'undo';
@@ -73,6 +75,43 @@ function SnackbarBasicStory({
   );
 }
 
+function ScreenBehindStory(): ReactElement {
+  const {snackbar} = useCPK();
+  const [count, setCount] = useState(0);
+
+  return (
+    <StoryCanvas>
+      <StoryHeader
+        description="Show a notice, then keep pressing the counter. The screen behind must stay interactive while the snackbar remains visible above it."
+        title="Screen behind stays interactive"
+      />
+      <StorySection label="Scenario">
+        <StoryRow>
+          <Button
+            onPress={() =>
+              snackbar.open({
+                text: 'Release settings saved',
+                timer: SnackbarTimer.LONG,
+              })
+            }
+            testID="snackbar-open-button"
+            text="Show snackbar"
+          />
+          <Button
+            onPress={() => setCount((value) => value + 1)}
+            testID="snackbar-behind-button"
+            text="Press behind"
+            type="outlined"
+          />
+        </StoryRow>
+        <Typography.Body2 testID="snackbar-behind-count">
+          {`Pressed ${count} times`}
+        </Typography.Body2>
+      </StorySection>
+    </StoryCanvas>
+  );
+}
+
 const meta = {
   title: 'Feedback/Snackbar',
   component: SnackbarBasicStory,
@@ -115,4 +154,20 @@ export const UndoAction: Story = {
     pattern: 'undo',
     size: 'medium',
   },
+};
+
+export const ScreenBehindStaysInteractive: Story = {
+  args: {
+    pattern: 'status',
+    size: 'medium',
+  },
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The snackbar is a touch-transparent overlay rather than a Modal window: only its own surface takes touches, so the counter keeps counting while the notice is shown.',
+      },
+    },
+  },
+  render: () => <ScreenBehindStory />,
 };

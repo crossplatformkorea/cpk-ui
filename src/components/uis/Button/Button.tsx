@@ -40,6 +40,8 @@ export type Props = {
   loadingColor?: string;
   loadingElement?: ReactElement;
   text?: string | ReactElement;
+  /** Maximum lines for a string label. Defaults to 1; `0` lets a long label wrap without a limit. */
+  numberOfLines?: number;
   borderRadius?: number;
   startElement?: ReactElement;
   endElement?: ReactElement;
@@ -91,6 +93,7 @@ const calculateStyles = ({
   disabled,
   borderRadius,
   hovered,
+  wraps,
   styles,
 }: {
   theme: CpkTheme;
@@ -101,6 +104,7 @@ const calculateStyles = ({
   disabled: boolean;
   borderRadius: number;
   hovered: boolean;
+  wraps: boolean;
   styles?: Styles;
 }): Styles => {
   const isDisabled = disabled || loading;
@@ -160,6 +164,7 @@ const calculateStyles = ({
         opacity: ${loading ? '0' : '1'};
         gap: 8px;
       `,
+      wraps && wrapStyles.content,
       styles?.content,
     ],
     loading: [
@@ -173,6 +178,7 @@ const calculateStyles = ({
       css`
         color: ${textColor};
       `,
+      wraps && wrapStyles.text,
       styles?.text,
     ],
     hovered: hovered
@@ -203,6 +209,12 @@ const calculateStyles = ({
       : undefined,
   };
 };
+
+// A wrapping label must shrink inside the button row instead of overflowing it.
+const wrapStyles = StyleSheet.create({
+  content: {flexShrink: 1},
+  text: {flexShrink: 1, textAlign: 'center'},
+});
 
 // Memoize button state hook
 const useButtonState = ({
@@ -235,6 +247,7 @@ export function Button({
   loading = false,
   loadingElement,
   text,
+  numberOfLines = 1,
   startElement,
   endElement,
   style,
@@ -265,9 +278,11 @@ export function Button({
         disabled: innerDisabled,
         borderRadius,
         hovered,
+        wraps: numberOfLines !== 1,
         styles,
       }),
     [
+      numberOfLines,
       theme,
       type,
       color,
@@ -317,8 +332,11 @@ export function Button({
           color: textStyle?.color,
         })}
         {!text || typeof text === 'string' ? (
-          // Keep command labels on one line during Android intrinsic remeasurement.
-          <Typography.Body2 numberOfLines={1} style={compositeStyles.text}>
+          // One line by default keeps command labels stable during Android intrinsic remeasurement.
+          <Typography.Body2
+            numberOfLines={numberOfLines}
+            style={compositeStyles.text}
+          >
             {text}
           </Typography.Body2>
         ) : (
@@ -335,6 +353,7 @@ export function Button({
       startElement,
       endElement,
       text,
+      numberOfLines,
       compositeStyles.text,
       viewStyle?.backgroundColor,
       textStyle?.color,

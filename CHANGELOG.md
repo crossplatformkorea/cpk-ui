@@ -2,7 +2,32 @@
 
 All notable changes to cpk-ui are documented here.
 
-## 0.8.1 - 2026-11-02
+## Unreleased
+
+### Fixed
+
+- `EditText` draws its caret and selection handles in the focused text colour
+  (`colors.focused`, else `text.basic`) instead of the 10–16% alpha
+  `role.underlay` tint, which left them nearly invisible. Android keeps the
+  separately drawn selection highlight translucent (`role.underlay`); iOS
+  derives its highlight from the tint. `textInputProps` still override
+  `selectionColor`, `cursorColor` and `selectionHandleColor`; a caller
+  `selectionColor` alone keeps React Native's own caret and handle fallback.
+  The helper `editTextSelectionColors` is exported.
+- `Snackbar` no longer blocks the screen behind it. It rendered inside a
+  full-screen transparent `Modal`, whose native window captures every touch
+  on iOS and Android. It is now a touch-transparent overlay
+  (`pointerEvents: 'box-none'`) at the end of `CpkProvider`'s root view: only
+  the snackbar surface takes touches. It keeps the 200 ms fade (skipped under
+  reduced motion) and unmounts once hidden. Because it is no longer a native
+  window, it is drawn under natively presented screens (iOS modal stack
+  screens, React Native `Modal`) rather than above them.
+
+### Added
+
+- `Button` takes `numberOfLines` for string labels. The default stays `1`;
+  `0` (no limit) or a larger number lets a long label wrap, shrinking and
+  centring it inside the button.
 
 ### Fixed
 

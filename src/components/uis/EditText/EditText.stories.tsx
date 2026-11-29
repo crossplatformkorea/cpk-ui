@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from 'react';
+import {Platform} from 'react-native';
 import type {Meta, StoryObj} from '@storybook/react';
 import {withThemeProvider} from '../../../../.storybook/decorators';
 import {
@@ -195,4 +196,49 @@ export const AccessibleEmail: Story = {
     placeholder: 'you@example.com',
     textInputProps: {keyboardType: 'email-address', autoCorrect: false},
   },
+};
+
+export const CaretAndSelection: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'Focus each field in light and dark mode, then long-press to select a word. The caret and selection handles must be clearly visible; on Android the selection highlight stays translucent so the selected text remains readable. The last field overrides every colour through textInputProps.',
+      },
+    },
+  },
+  render: () => (
+    <StoryCanvas>
+      <StorySection label="Default, focused colour, and caller override">
+        <StoryStack>
+          <InteractiveEditText
+            label="Default caret"
+            testID="caret-default-input"
+            value="Select a word in this sentence"
+          />
+          <InteractiveEditText
+            colors={{focused: '#307EF1'}}
+            decoration="boxed"
+            label="Focused colour"
+            testID="caret-focused-input"
+            value="The caret follows colors.focused"
+          />
+          <InteractiveEditText
+            decoration="boxed"
+            label="textInputProps override"
+            testID="caret-override-input"
+            textInputProps={{
+              cursorColor: '#F84444',
+              // iOS draws the caret in this colour, so it stays opaque there;
+              // Android draws the highlight with it.
+              selectionColor:
+                Platform.OS === 'ios' ? '#F84444' : 'rgba(248, 68, 68, 0.3)',
+              selectionHandleColor: '#F84444',
+            }}
+            value="Caller colours win"
+          />
+        </StoryStack>
+      </StorySection>
+    </StoryCanvas>
+  ),
 };

@@ -1,8 +1,10 @@
 import '@testing-library/jest-native/extend-expect';
 
 import React, {type ReactElement, useRef} from 'react';
+import {Modal, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
-import {render, waitFor} from '@testing-library/react-native';
+import {act, fireEvent, render, waitFor} from '@testing-library/react-native';
+import {useReducedMotion} from 'react-native-reanimated';
 
 import {createComponent} from '../../../../test/testUtils';
 import Snackbar, {type SnackbarContext} from './Snackbar';
@@ -17,11 +19,10 @@ const TestComponent = ({themeType}: {themeType?: ThemeType}): ReactElement => {
 };
 
 describe('[Snackbar]', () => {
-  it('should render without crashing', () => {
+  it('should render without crashing and mount nothing while hidden', () => {
     testingLib = render(<TestComponent />);
 
-    const json = testingLib.toJSON();
-    expect(json).toBeTruthy();
+    expect(testingLib.toJSON()).toBeNull();
   });
 
   describe('Size prop', () => {
@@ -319,6 +320,145 @@ describe('[Snackbar]', () => {
       await waitFor(() => {
         expect(testingLib.getByText('Dark mode message')).toBeTruthy();
       });
+    });
+  });
+
+  describe('Screen behind', () => {
+    const ScreenWithSnackbar = ({
+      onPressBehind,
+      snackbarRef,
+    }: {
+      onPressBehind: () => void;
+      snackbarRef: React.RefObject<SnackbarContext | null>;
+    }): ReactElement =>
+      createComponent(
+        <View style={{flex: 1}}>
+          <TouchableOpacity onPress={onPressBehind} testID="behind-button">
+            <Text>Behind</Text>
+          </TouchableOpacity>
+          <Snackbar ref={snackbarRef} />
+        </View>,
+      );
+
+    it('mounts nothing over the screen while hidden', () => {
+      const snackbarRef = React.createRef<SnackbarContext>();
+      testingLib = render(
+        <ScreenWithSnackbar
+          onPressBehind={jest.fn()}
+          snackbarRef={snackbarRef}
+        />,
+      );
+
+      expect(testingLib.queryByTestId('snackbar-overlay')).toBeNull();
+      expect(testingLib.UNSAFE_queryByType(Modal)).toBeNull();
+    });
+
+    it('renders as a touch-transparent overlay instead of a Modal window', () => {
+      const snackbarRef = React.createRef<SnackbarContext>();
+      testingLib = render(
+        <ScreenWithSnackbar
+          onPressBehind={jest.fn()}
+          snackbarRef={snackbarRef}
+        />,
+      );
+
+      act(() => snackbarRef.current?.open({text: 'Saved', timer: 10000}));
+
+      expect(testingLib.UNSAFE_queryByType(Modal)).toBeNull();
+      const overlay = StyleSheet.flatten(
+        testingLib.getByTestId('snackbar-overlay').props.style,
+      );
+      expect(overlay).toMatchObject({
+        position: 'absolute',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        left: 0,
+        pointerEvents: 'box-none',
+      });
+      const row = testingLib.getByTestId('snackbar-row');
+      expect(StyleSheet.flatten(row.props.style)).toMatchObject({
+        pointerEvents: 'box-none',
+      });
+      expect(
+        StyleSheet.flatten(
+          testingLib.getByTestId('snackbar-container').props.style,
+        )?.pointerEvents,
+      ).toBeUndefined();
+    });
+
+    it('keeps the screen behind and the snackbar action pressable together', () => {
+      const snackbarRef = React.createRef<SnackbarContext>();
+      const onPressBehind = jest.fn();
+      testingLib = render(
+        <ScreenWithSnackbar
+          onPressBehind={onPressBehind}
+          snackbarRef={snackbarRef}
+        />,
+      );
+
+      act(() => snackbarRef.current?.open({text: 'Saved', timer: 10000}));
+      fireEvent.press(testingLib.getByTestId('behind-button'));
+      expect(onPressBehind).toHaveBeenCalledTimes(1);
+      expect(testingLib.getByText('Saved')).toBeTruthy();
+
+      fireEvent.press(
+        testingLib.getByRole('button', {name: 'Dismiss notification'}),
+      );
+      // The overlay fades out before it unmounts.
+      expect(testingLib.getByTestId('snackbar-overlay')).toBeTruthy();
+      act(() => jest.advanceTimersByTime(500));
+      expect(testingLib.queryByText('Saved')).toBeNull();
+      expect(testingLib.queryByTestId('snackbar-overlay')).toBeNull();
+    });
+
+    it('applies the caller style to the overlay', () => {
+      const snackbarRef = React.createRef<SnackbarContext>();
+      testingLib = render(
+        createComponent(
+          <Snackbar ref={snackbarRef} style={{paddingBottom: 24}} />,
+        ),
+      );
+
+      act(() => snackbarRef.current?.open({text: 'Saved', timer: 10000}));
+      expect(
+        StyleSheet.flatten(
+          testingLib.getByTestId('snackbar-overlay').props.style,
+        ),
+      ).toMatchObject({paddingBottom: 24, pointerEvents: 'box-none'});
+    });
+
+    it('hides itself when its timer elapses', () => {
+      const snackbarRef = React.createRef<SnackbarContext>();
+      testingLib = render(
+        <ScreenWithSnackbar
+          onPressBehind={jest.fn()}
+          snackbarRef={snackbarRef}
+        />,
+      );
+
+      act(() => snackbarRef.current?.open({text: 'Saved', timer: 1000}));
+      expect(testingLib.getByTestId('snackbar-overlay')).toBeTruthy();
+      act(() => jest.advanceTimersByTime(1000));
+      act(() => jest.advanceTimersByTime(500));
+      expect(testingLib.queryByTestId('snackbar-overlay')).toBeNull();
+    });
+
+    it('skips the fade when the system asks for reduced motion', () => {
+      jest.mocked(useReducedMotion).mockReturnValue(true);
+      const snackbarRef = React.createRef<SnackbarContext>();
+      testingLib = render(
+        <ScreenWithSnackbar
+          onPressBehind={jest.fn()}
+          snackbarRef={snackbarRef}
+        />,
+      );
+
+      act(() => snackbarRef.current?.open({text: 'Saved', timer: 10000}));
+      act(() => snackbarRef.current?.close());
+      act(() => jest.advanceTimersByTime(50));
+      expect(testingLib.queryByTestId('snackbar-overlay')).toBeNull();
+      jest.mocked(useReducedMotion).mockReturnValue(false);
     });
   });
 });

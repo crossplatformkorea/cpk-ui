@@ -1,13 +1,16 @@
 import React, {
   forwardRef,
+  useEffect,
   useImperativeHandle,
+  useRef,
   useState,
   useCallback,
   useMemo,
   type ReactElement,
 } from 'react';
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
-import {Modal, Platform, StyleSheet, View} from 'react-native';
+import {Animated, Platform, StyleSheet, View} from 'react-native';
+import {useReducedMotion} from 'react-native-reanimated';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {styled, css} from 'kstyled';
 
@@ -31,6 +34,8 @@ const Container = styled(View)`
   flex-direction: row;
   justify-content: center;
 `;
+
+const SNACKBAR_FADE_MS = 200;
 
 const SnackbarContainer = styled(SafeAreaView)<{
   $color: ButtonColorType;
@@ -97,10 +102,32 @@ function clearTimer(): void {
 function Snackbar(
   {style}: SnackbarProps,
   ref: React.Ref<SnackbarContext>,
-): ReactElement {
+): ReactElement | null {
   const [options, setOptions] = useState<SnackbarOptions | null>(null);
   const [visible, setVisible] = useState(false);
+  // Stays true through the fade-out so the overlay unmounts only once it is transparent.
+  const [rendered, setRendered] = useState(false);
+  const opacity = useRef(new Animated.Value(0)).current;
+  const reducedMotion = useReducedMotion();
   const {theme} = useTheme();
+
+  if (visible && !rendered) setRendered(true);
+
+  useEffect(() => {
+    if (!rendered) return;
+
+    const animation = Animated.timing(opacity, {
+      toValue: visible ? 1 : 0,
+      duration: reducedMotion ? 0 : SNACKBAR_FADE_MS,
+      useNativeDriver: Platform.OS !== 'web',
+    });
+
+    animation.start(({finished}) => {
+      if (finished && !visible) setRendered(false);
+    });
+
+    return () => animation.stop();
+  }, [opacity, reducedMotion, rendered, visible]);
 
   // Memoize the close handler
   const handleClose = useCallback(() => {
@@ -213,21 +240,15 @@ function Snackbar(
   // Memoize action button handler
   const handleActionPress = useCallback(() => setVisible(false), []);
 
-  // Memoize modal styles
-  const modalStyles = useMemo(
-    () => [
-      css`
-        flex: 1;
-        align-self: stretch;
-      `,
-      style,
-    ],
-    [style],
+  // Only the snackbar surface takes touches; the screen behind stays interactive.
+  const overlayStyles = useMemo(
+    () => [layout.overlay, {opacity}, style],
+    [opacity, style],
   );
 
   const SnackbarContent = useMemo(
     () => (
-      <Container>
+      <Container style={layout.passThrough} testID="snackbar-row">
         <SnackbarContainer
           $color={color}
           $size={size}
@@ -284,20 +305,22 @@ function Snackbar(
     ],
   );
 
-  return (
-    // https://github.com/facebook/react-native/issues/48526#issuecomment-2579478884
-    <View>
-      <Modal
-        animationType="fade"
-        style={modalStyles}
-        transparent={true}
-        visible={visible}
-      >
-        {SnackbarContent}
-      </Modal>
-    </View>
-  );
+  // Not a Modal: a native modal window captures every touch on iOS and Android, blocking the screen behind.
+  return rendered ? (
+    <Animated.View style={overlayStyles} testID="snackbar-overlay">
+      {SnackbarContent}
+    </Animated.View>
+  ) : null;
 }
+
+const layout = StyleSheet.create({
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    pointerEvents: 'box-none',
+    zIndex: 1000,
+  },
+  passThrough: {pointerEvents: 'box-none'},
+});
 
 // Export memoized component for better performance
 export default React.memo(forwardRef<SnackbarContext, SnackbarProps>(Snackbar));
