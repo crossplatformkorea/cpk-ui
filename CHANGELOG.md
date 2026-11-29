@@ -2,7 +2,7 @@
 
 All notable changes to cpk-ui are documented here.
 
-## Unreleased
+## 0.9.0 - 2026-11-30
 
 ### Fixed
 
@@ -28,6 +28,8 @@ All notable changes to cpk-ui are documented here.
 - `Button` takes `numberOfLines` for string labels. The default stays `1`;
   `0` (no limit) or a larger number lets a long label wrap, shrinking and
   centring it inside the button.
+
+## 0.8.1 - 2026-11-02
 
 ### Fixed
 
