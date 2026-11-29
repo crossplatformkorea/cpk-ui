@@ -14,6 +14,14 @@ All notable changes to cpk-ui are documented here.
   `selectionColor`, `cursorColor` and `selectionHandleColor`; a caller
   `selectionColor` alone keeps React Native's own caret and handle fallback.
   The helper `editTextSelectionColors` is exported.
+- `Snackbar` no longer blocks the screen behind it. It rendered inside a
+  full-screen transparent `Modal`, whose native window captures every touch
+  on iOS and Android. It is now a touch-transparent overlay
+  (`pointerEvents: 'box-none'`) at the end of `CpkProvider`'s root view: only
+  the snackbar surface takes touches. It keeps the 200 ms fade (skipped under
+  reduced motion) and unmounts once hidden. Because it is no longer a native
+  window, it is drawn under natively presented screens (iOS modal stack
+  screens, React Native `Modal`) rather than above them.
 
 ### Fixed
 
