@@ -23,6 +23,12 @@ All notable changes to cpk-ui are documented here.
   window, it is drawn under natively presented screens (iOS modal stack
   screens, React Native `Modal`) rather than above them.
 
+### Added
+
+- `Button` takes `numberOfLines` for string labels. The default stays `1`;
+  `0` (no limit) or a larger number lets a long label wrap, shrinking and
+  centring it inside the button.
+
 ### Fixed
 
 - `Calendar` day cells show only the day number in Korean, Japanese and

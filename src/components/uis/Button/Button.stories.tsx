@@ -141,6 +141,43 @@ export const IntrinsicSolidLabel: Story = {
   },
 };
 
+export const WrappingLabel: Story = {
+  render: () => (
+    <StoryCanvas>
+      <StorySection label="Default one line and wrapping long labels">
+        <StoryStack style={{maxWidth: 220}}>
+          <Button
+            onPress={action('single-line')}
+            testID="single-line-label-button"
+            text="Request to join the shared household ledger"
+          />
+          <Button
+            numberOfLines={0}
+            onPress={action('wrapping')}
+            testID="wrapping-label-button"
+            text="Request to join the shared household ledger"
+          />
+          <Button
+            numberOfLines={2}
+            onPress={action('two-lines')}
+            testID="two-line-label-button"
+            text="Send a request to every member of the shared household ledger at once"
+            type="outlined"
+          />
+        </StoryStack>
+      </StorySection>
+    </StoryCanvas>
+  ),
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'String labels stay on one line by default. Long translated labels can opt into wrapping with numberOfLines={0} (no limit) or a fixed maximum; the label shrinks inside the button and stays centred.',
+      },
+    },
+  },
+};
+
 export const Danger: Story = {
   args: {
     text: 'Delete release',

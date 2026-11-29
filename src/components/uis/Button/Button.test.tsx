@@ -11,7 +11,7 @@ jest.mock('react-native/Libraries/Utilities/Platform', () => {
 import '@testing-library/jest-native/extend-expect';
 
 import React, {type ReactElement} from 'react';
-import {Text, TouchableHighlight, View} from 'react-native';
+import {StyleSheet, Text, TouchableHighlight, View} from 'react-native';
 import {css} from 'kstyled';
 import type {RenderAPI} from '@testing-library/react-native';
 import {fireEvent, render} from '@testing-library/react-native';
@@ -113,6 +113,67 @@ describe('[Button]', () => {
         }
       },
     );
+
+    describe('label wrapping', () => {
+      const longLabel = 'Request to join the shared household ledger';
+      const contentStyle = (): ReturnType<typeof StyleSheet.flatten> =>
+        StyleSheet.flatten(
+          testingLib.getByTestId('button-container').findAllByType(View)[0]
+            ?.props.style,
+        );
+
+      it('keeps string labels on one line without shrink styles by default', () => {
+        testingLib = render(Component({props: {text: longLabel}}));
+
+        const label = testingLib.getByText(longLabel);
+        expect(label.props.numberOfLines).toBe(1);
+        expect(label).not.toHaveStyle({flexShrink: 1});
+        expect(contentStyle()?.flexShrink).toBeUndefined();
+      });
+
+      it.each([0, 2])(
+        'lets a long label wrap with numberOfLines=%s inside the button',
+        (numberOfLines) => {
+          testingLib = render(
+            Component({props: {text: longLabel, numberOfLines}}),
+          );
+
+          const label = testingLib.getByText(longLabel);
+          expect(label.props.numberOfLines).toBe(numberOfLines);
+          expect(label).toHaveStyle({flexShrink: 1, textAlign: 'center'});
+          expect(contentStyle()?.flexShrink).toBe(1);
+        },
+      );
+
+      it('keeps the wrapping label through loading and lets styles override alignment', () => {
+        const props: ButtonProps = {
+          text: longLabel,
+          numberOfLines: 0,
+          styles: {text: {textAlign: 'left'}},
+        };
+        testingLib = render(Component({props}));
+        testingLib.rerender(Component({props: {...props, loading: true}}));
+
+        const label = testingLib.getByText(longLabel);
+        expect(label.props.numberOfLines).toBe(0);
+        expect(label).toHaveStyle({flexShrink: 1, textAlign: 'left'});
+      });
+
+      it('leaves element labels untouched', () => {
+        testingLib = render(
+          Component({
+            props: {
+              text: <Text testID="custom-label">{longLabel}</Text>,
+              numberOfLines: 0,
+            },
+          }),
+        );
+
+        expect(
+          testingLib.getByTestId('custom-label').props.numberOfLines,
+        ).toBeUndefined();
+      });
+    });
 
     it('does not mount a spinner while idle', () => {
       testingLib = render(Component({}));
