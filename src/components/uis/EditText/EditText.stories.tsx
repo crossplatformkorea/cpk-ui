@@ -1,4 +1,5 @@
 import React, {useEffect, useState} from 'react';
+import {Platform} from 'react-native';
 import type {Meta, StoryObj} from '@storybook/react';
 import {withThemeProvider} from '../../../../.storybook/decorators';
 import {
@@ -228,7 +229,10 @@ export const CaretAndSelection: Story = {
             testID="caret-override-input"
             textInputProps={{
               cursorColor: '#F84444',
-              selectionColor: 'rgba(248, 68, 68, 0.3)',
+              // iOS draws the caret in this colour, so it stays opaque there;
+              // Android draws the highlight with it.
+              selectionColor:
+                Platform.OS === 'ios' ? '#F84444' : 'rgba(248, 68, 68, 0.3)',
               selectionHandleColor: '#F84444',
             }}
             value="Caller colours win"
