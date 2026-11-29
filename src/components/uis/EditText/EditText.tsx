@@ -9,12 +9,19 @@ import React, {
   type ReactElement,
 } from 'react';
 import type {
+  ColorValue,
   StyleProp,
   TextInputProps,
   TextStyle,
   ViewStyle,
 } from 'react-native';
-import {Text, TextInput, TouchableWithoutFeedback, View} from 'react-native';
+import {
+  Platform,
+  Text,
+  TextInput,
+  TouchableWithoutFeedback,
+  View,
+} from 'react-native';
 import {css} from 'kstyled';
 
 import {Icon} from '../Icon/Icon';
@@ -65,6 +72,37 @@ export function editTextInputMetrics(sizeConfig: {
     paddingTop: sizeConfig.padding,
     paddingBottom: Math.round(sizeConfig.padding * 1.2),
   };
+}
+
+export type EditTextSelectionColors = Pick<
+  TextInputProps,
+  'selectionColor' | 'cursorColor' | 'selectionHandleColor'
+>;
+
+/**
+ * Caret, handles and selection highlight for an EditText.
+ * iOS draws all three from `selectionColor` (its tint), so it gets the opaque caret colour and derives a
+ * translucent highlight itself. Android draws the highlight from `selectionColor` and the caret and handles
+ * from `cursorColor` / `selectionHandleColor`, so the highlight stays translucent there.
+ */
+export function editTextSelectionColors({
+  os,
+  caretColor,
+  highlightColor,
+}: {
+  os: typeof Platform.OS;
+  caretColor: ColorValue;
+  highlightColor: ColorValue;
+}): EditTextSelectionColors {
+  if (os === 'android') {
+    return {
+      selectionColor: highlightColor,
+      cursorColor: caretColor,
+      selectionHandleColor: caretColor,
+    };
+  }
+
+  return {selectionColor: caretColor};
 }
 
 export type EditTextProps = {
@@ -400,6 +438,25 @@ export const EditText = forwardRef<TextInput, EditTextProps>(
       [sizeConfig],
     );
 
+    const callerSelectionColor = textInputProps?.selectionColor;
+    // A caller's `selectionColor` keeps React Native's own caret/handle fallback to it.
+    const selectionColors = useMemo(
+      () =>
+        callerSelectionColor === undefined
+          ? editTextSelectionColors({
+              os: Platform.OS,
+              caretColor: colors.focused || theme.text.basic,
+              highlightColor: theme.role.underlay,
+            })
+          : undefined,
+      [
+        callerSelectionColor,
+        colors.focused,
+        theme.text.basic,
+        theme.role.underlay,
+      ],
+    );
+
     // Memoize render input function
     const renderInput = useCallback((): ReactElement | null => {
       return (
@@ -462,7 +519,7 @@ export const EditText = forwardRef<TextInput, EditTextProps>(
               placeholderTextColor={placeholderColor || theme.text.placeholder}
               ref={inputRef}
               secureTextEntry={secureTextEntry}
-              selectionColor={theme.role.underlay}
+              {...selectionColors}
               style={[
                 {
                   color: defaultColor,
@@ -524,13 +581,13 @@ export const EditText = forwardRef<TextInput, EditTextProps>(
       placeholder,
       placeholderColor,
       secureTextEntry,
+      selectionColors,
       sizeConfig,
       startElement,
       styles?.input,
       styles?.inputContainer,
       testID,
       textInputProps,
-      theme.role.underlay,
       theme.text.placeholder,
       value,
     ]);
