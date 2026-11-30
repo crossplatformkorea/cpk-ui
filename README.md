@@ -59,22 +59,26 @@ import {CpkProvider, useCPK} from 'cpk-ui';
 
 export function Root() {
   return (
-    <CpkProvider>
+    <CpkProvider onFontError={(error) => reportError(error)}>
       <App />
     </CpkProvider>
   );
 }
 
 function App() {
-  const {assetLoaded} = useCPK();
+  const {snackbar} = useCPK();
 
-  if (!assetLoaded) return null;
-  return <Main />;
+  return <Main onSaved={() => snackbar.open({text: 'Saved'})} />;
 }
 ```
 
 `CpkProvider` loads the bundled Pretendard font families and supplies light or
-dark theme tokens. Applications that provide product-specific tokens can pass
+dark theme tokens. It mounts its children once the fonts load, so text never
+flashes in the fallback font. If the fonts fail, or have not loaded within
+`fontLoadTimeout` (default `10000` ms; `Infinity` waits for the load to
+settle), it mounts the children with the platform font and passes the error
+(a `FontLoadTimeoutError` for the timeout) to `onFontError`. `assetLoaded`
+from `useCPK()` stays `false` in that case, so do not gate rendering on it. Applications that provide product-specific tokens can pass
 `customTheme={{light, dark}}`.
 
 ## Component Surface

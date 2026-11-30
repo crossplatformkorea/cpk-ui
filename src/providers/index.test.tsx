@@ -1,0 +1,184 @@
+import React, {type ReactElement} from 'react';
+import {Text} from 'react-native';
+import {act, render, screen} from '@testing-library/react-native';
+import {useFonts} from 'expo-font';
+import {useSafeAreaInsets} from 'react-native-safe-area-context';
+
+import {
+  CpkProvider,
+  DEFAULT_FONT_LOAD_TIMEOUT,
+  FontLoadTimeoutError,
+  useCPK,
+} from '.';
+
+jest.mock('expo-font', () => ({
+  loadAsync: jest.fn().mockResolvedValue(true),
+  isLoaded: jest.fn().mockReturnValue(true),
+  useFonts: jest.fn(),
+}));
+
+// The real SafeAreaProvider, with the window metrics native code would expose.
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context'),
+  initialWindowMetrics: {
+    frame: {x: 0, y: 0, width: 390, height: 844},
+    insets: {top: 47, right: 0, bottom: 34, left: 0},
+  },
+}));
+
+type FontsResult = ReturnType<typeof useFonts>;
+
+const mockedUseFonts = jest.mocked(useFonts);
+
+function setFonts(result: FontsResult): void {
+  mockedUseFonts.mockReturnValue(result);
+}
+
+function Child(): ReactElement {
+  const {assetLoaded} = useCPK();
+
+  return (
+    <Text testID="child">{assetLoaded ? 'fonts loaded' : 'fallback font'}</Text>
+  );
+}
+
+function renderProvider(
+  props: Omit<React.ComponentProps<typeof CpkProvider>, 'children'> = {},
+): ReturnType<typeof render> {
+  return render(
+    <CpkProvider {...props}>
+      <Child />
+    </CpkProvider>,
+  );
+}
+
+describe('CpkProvider font loading', () => {
+  let warn: jest.SpyInstance;
+
+  beforeEach(() => {
+    mockedUseFonts.mockReset();
+    warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    warn.mockRestore();
+  });
+
+  it('waits for the bundled fonts before mounting children', () => {
+    setFonts([false, null]);
+    const onFontError = jest.fn();
+
+    const {rerender} = renderProvider({onFontError});
+
+    expect(screen.queryByTestId('child')).toBeNull();
+    expect(screen.getByLabelText('Loading')).toBeTruthy();
+
+    setFonts([true, null]);
+    rerender(
+      <CpkProvider onFontError={onFontError}>
+        <Child />
+      </CpkProvider>,
+    );
+
+    expect(screen.getByTestId('child')).toHaveTextContent('fonts loaded');
+
+    act(() => {
+      jest.advanceTimersByTime(DEFAULT_FONT_LOAD_TIMEOUT * 2);
+    });
+
+    expect(onFontError).not.toHaveBeenCalled();
+  });
+
+  it('mounts children with the fallback font when the fonts fail', () => {
+    const error = new Error('font file missing');
+    setFonts([false, error]);
+    const onFontError = jest.fn();
+
+    renderProvider({onFontError});
+
+    expect(screen.getByTestId('child')).toHaveTextContent('fallback font');
+    expect(onFontError).toHaveBeenCalledTimes(1);
+    expect(onFontError).toHaveBeenCalledWith(error);
+  });
+
+  it('warns in development when no onFontError is given', () => {
+    const error = new Error('font file missing');
+    setFonts([false, error]);
+
+    renderProvider();
+
+    expect(screen.getByTestId('child')).toBeTruthy();
+    expect(warn).toHaveBeenCalledWith(
+      'cpk-ui: rendering with the platform fallback font.',
+      error,
+    );
+  });
+
+  it('falls back once a load that never settles passes the timeout', () => {
+    setFonts([false, null]);
+    const onFontError = jest.fn();
+
+    renderProvider({onFontError, fontLoadTimeout: 3000});
+
+    act(() => {
+      jest.advanceTimersByTime(2999);
+    });
+
+    expect(screen.queryByTestId('child')).toBeNull();
+    expect(onFontError).not.toHaveBeenCalled();
+
+    act(() => {
+      jest.advanceTimersByTime(1);
+    });
+
+    expect(screen.getByTestId('child')).toHaveTextContent('fallback font');
+    expect(onFontError).toHaveBeenCalledTimes(1);
+    expect(onFontError.mock.calls[0][0]).toBeInstanceOf(FontLoadTimeoutError);
+  });
+
+  it('uses a default timeout so a stalled load cannot hang the app', () => {
+    setFonts([false, null]);
+
+    renderProvider({onFontError: jest.fn()});
+
+    act(() => {
+      jest.advanceTimersByTime(DEFAULT_FONT_LOAD_TIMEOUT);
+    });
+
+    expect(screen.getByTestId('child')).toBeTruthy();
+  });
+
+  it('keeps waiting when fontLoadTimeout is Infinity', () => {
+    setFonts([false, null]);
+    const onFontError = jest.fn();
+
+    renderProvider({onFontError, fontLoadTimeout: Infinity});
+
+    act(() => {
+      jest.advanceTimersByTime(DEFAULT_FONT_LOAD_TIMEOUT * 10);
+    });
+
+    expect(screen.queryByTestId('child')).toBeNull();
+    expect(onFontError).not.toHaveBeenCalled();
+  });
+});
+
+describe('CpkProvider safe area', () => {
+  function Insets(): ReactElement {
+    const {top, bottom} = useSafeAreaInsets();
+
+    return <Text testID="insets">{`${top}/${bottom}`}</Text>;
+  }
+
+  it('mounts children before the native view reports insets', () => {
+    mockedUseFonts.mockReturnValue([true, null]);
+
+    render(
+      <CpkProvider>
+        <Insets />
+      </CpkProvider>,
+    );
+
+    expect(screen.getByTestId('insets')).toHaveTextContent('47/34');
+  });
+});
