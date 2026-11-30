@@ -2,7 +2,7 @@
 
 All notable changes to cpk-ui are documented here.
 
-## Unreleased
+## 0.9.2 - 2026-11-30
 
 ### Fixed
 
