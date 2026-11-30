@@ -90,7 +90,11 @@ function useBundledFonts({
   const [timedOut, setTimedOut] = useState(false);
 
   const onFontErrorRef = useRef(onFontError);
-  onFontErrorRef.current = onFontError;
+  // Updated after commit, and before the effects below in the same commit, so
+  // a render React discards can never swap the callback that gets the error.
+  useEffect(() => {
+    onFontErrorRef.current = onFontError;
+  }, [onFontError]);
 
   useEffect(() => {
     if (fontError) {
