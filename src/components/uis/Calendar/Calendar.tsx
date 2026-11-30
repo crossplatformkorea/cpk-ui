@@ -14,6 +14,7 @@ import type {ViewProps, ViewStyle} from 'react-native';
 import {
   AccessibilityInfo,
   I18nManager,
+  Platform,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -69,6 +70,8 @@ import {
   toDateKeyInput,
   toDayKey,
 } from './utils';
+
+const REACTION_USES_DEPENDENCIES = Platform.OS === 'web';
 
 const CONTAINER = css`
   align-self: center;
@@ -648,7 +651,9 @@ function CalendarContainer(
         runOnJS(commitMode)('month');
       }
     },
-    [collapse, commitMode],
+    // Reanimated reads dependencies only on the web; on native it ignores
+    // them and warns on every render that passes them.
+    REACTION_USES_DEPENDENCIES ? [collapse, commitMode] : undefined,
   );
 
   // ── derived chrome values ───────────────────────────────────────────────────

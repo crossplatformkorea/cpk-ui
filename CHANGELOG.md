@@ -2,6 +2,14 @@
 
 All notable changes to cpk-ui are documented here.
 
+## Unreleased
+
+### Fixed
+
+- `Calendar` passes its collapse reaction's dependencies to Reanimated only on
+  the web. Native ignores them and logged a development warning on every
+  render that passed them.
+
 ## 0.9.1 - 2026-11-30
 
 ### Fixed
