@@ -2,6 +2,29 @@
 
 All notable changes to cpk-ui are documented here.
 
+## Unreleased
+
+### Fixed
+
+- `CpkProvider` no longer stays on its loading indicator forever when the
+  bundled fonts fail to load. It ignored the `useFonts` error and mounted its
+  children only after a successful load, so a failed or stalled font load kept
+  the app, and anything inside it that hides a native splash screen, from
+  ever appearing. It now mounts the children with the platform fallback font
+  when the load fails or has not finished within `fontLoadTimeout` (default
+  `10000` ms; `Infinity` waits for the load to settle). A successful load
+  still holds the children until the fonts are ready.
+- `CpkProvider` seeds its `SafeAreaProvider` with `initialWindowMetrics`
+  (unless a parent safe-area provider already supplies insets), so its
+  children mount on the first render instead of waiting for the native view
+  to report insets.
+
+### Added
+
+- `CpkProvider` takes `onFontError(error)`, called with the load error or a
+  `FontLoadTimeoutError`; without it, development builds log a warning.
+  `DEFAULT_FONT_LOAD_TIMEOUT` and `FontLoadTimeoutError` are exported.
+
 ## 0.9.0 - 2026-11-30
 
 ### Fixed

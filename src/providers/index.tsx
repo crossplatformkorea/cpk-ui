@@ -1,6 +1,17 @@
-import React, {type MutableRefObject, useRef, type ReactElement} from 'react';
+import React, {
+  type MutableRefObject,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactElement,
+} from 'react';
 import {View} from 'react-native';
-import {SafeAreaProvider} from 'react-native-safe-area-context';
+import {
+  initialWindowMetrics,
+  SafeAreaInsetsContext,
+  SafeAreaProvider,
+} from 'react-native-safe-area-context';
 import {css} from 'kstyled';
 import {useFonts} from 'expo-font';
 
@@ -31,12 +42,97 @@ export type CpkContext = {
 
 const [useCtx, Provider] = createCtx<CpkContext>();
 
-function AppProvider({children}: {children: ReactElement}): ReactElement {
-  const [assetLoaded] = useFonts({
+export const DEFAULT_FONT_LOAD_TIMEOUT = 10000;
+
+export class FontLoadTimeoutError extends Error {
+  constructor(timeout: number) {
+    super(`cpk-ui: bundled fonts did not load within ${timeout} ms`);
+    this.name = 'FontLoadTimeoutError';
+  }
+}
+
+type FontProps = Pick<CpkProviderProps, 'onFontError' | 'fontLoadTimeout'>;
+
+function reportFontError(
+  error: Error,
+  onFontError: CpkProviderProps['onFontError'],
+): void {
+  if (onFontError) {
+    onFontError(error);
+
+    return;
+  }
+
+  if (__DEV__) {
+    console.warn(
+      'cpk-ui: rendering with the platform fallback font.',
+      error,
+    );
+  }
+}
+
+/**
+ * Loads the bundled fonts and decides when children may mount: once the
+ * fonts load, or, falling back to the platform font, once they fail or the
+ * wait passes `fontLoadTimeout`.
+ */
+function useBundledFonts({
+  onFontError,
+  fontLoadTimeout = DEFAULT_FONT_LOAD_TIMEOUT,
+}: FontProps): {assetLoaded: boolean; fontSettled: boolean} {
+  const [loaded, fontError] = useFonts({
     cpk: require('../components/uis/Icon/cpk.ttf'),
     'Pretendard-Bold': require('../components/uis/Icon/Pretendard-Bold.otf'),
     Pretendard: require('../components/uis/Icon/Pretendard-Regular.otf'),
     'Pretendard-Thin': require('../components/uis/Icon/Pretendard-Thin.otf'),
+  });
+  const assetLoaded = !!loaded;
+  const [timedOut, setTimedOut] = useState(false);
+
+  const onFontErrorRef = useRef(onFontError);
+  onFontErrorRef.current = onFontError;
+
+  useEffect(() => {
+    if (fontError) {
+      reportFontError(fontError, onFontErrorRef.current);
+    }
+  }, [fontError]);
+
+  useEffect(() => {
+    if (
+      assetLoaded ||
+      fontError ||
+      timedOut ||
+      !Number.isFinite(fontLoadTimeout)
+    ) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setTimedOut(true);
+      reportFontError(
+        new FontLoadTimeoutError(fontLoadTimeout),
+        onFontErrorRef.current,
+      );
+    }, Math.max(0, fontLoadTimeout));
+
+    return () => clearTimeout(timer);
+  }, [assetLoaded, fontError, timedOut, fontLoadTimeout]);
+
+  return {
+    assetLoaded,
+    fontSettled: assetLoaded || !!fontError || timedOut,
+  };
+}
+
+function AppProvider({
+  children,
+  onFontError,
+  fontLoadTimeout,
+}: CpkProviderProps): ReactElement {
+  const {assetLoaded, fontSettled} = useBundledFonts({
+    onFontError,
+    fontLoadTimeout,
   });
 
   const themeContext = useTheme();
@@ -87,7 +183,7 @@ function AppProvider({children}: {children: ReactElement}): ReactElement {
           alertDialog: alertDialogContext,
         }}
       >
-        {!assetLoaded ? (
+        {!fontSettled ? (
           <LoadingIndicator
             style={css`
               align-self: stretch;
@@ -112,14 +208,33 @@ export type CpkProviderProps = {
   themeConfig?: Omit<ThemeProps, 'children'>;
   snackbarConfig?: SnackbarOptions;
   children: ReactElement;
+  /**
+   * Called when the bundled fonts fail to load, or with a
+   * `FontLoadTimeoutError` when they have not loaded within
+   * `fontLoadTimeout`. Children then render with the platform fallback font.
+   * Without it, development builds log a warning.
+   */
+  onFontError?: (error: Error) => void;
+  /**
+   * Milliseconds to wait for the bundled fonts before rendering children with
+   * the platform fallback font. Default `10000`; `Infinity` waits for the load
+   * to settle.
+   */
+  fontLoadTimeout?: number;
 };
 
 function CpkWithThemeProvider(props: CpkProviderProps): ReactElement {
   const {themeConfig} = props;
+  // Without initial metrics SafeAreaProvider renders nothing until the native
+  // view reports insets. Seed it with the window metrics at the root; a parent
+  // provider already supplies its own insets.
+  const parentInsets = useContext(SafeAreaInsetsContext);
 
   return (
     <ThemeProvider {...themeConfig}>
-      <SafeAreaProvider>
+      <SafeAreaProvider
+        initialMetrics={parentInsets ? undefined : initialWindowMetrics}
+      >
         <AppProvider {...props} />
       </SafeAreaProvider>
     </ThemeProvider>
