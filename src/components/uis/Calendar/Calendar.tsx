@@ -651,8 +651,9 @@ function CalendarContainer(
         runOnJS(commitMode)('month');
       }
     },
-    // Reanimated reads dependencies only on the web; on native it ignores
-    // them and warns on every render that passes them.
+    // Only the web needs the array. On native, Reanimated 4.8+ ignores it and
+    // warns on every render; earlier versions derive the same dependencies
+    // from the worklet's closure when it is omitted.
     REACTION_USES_DEPENDENCIES ? [collapse, commitMode] : undefined,
   );
 
