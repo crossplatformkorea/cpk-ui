@@ -1102,3 +1102,20 @@ describe('[Calendar] package surface', () => {
     expect(packageRoot.Calendar).toBe(Calendar);
   });
 });
+
+describe('Calendar collapse reaction', () => {
+  // Reanimated ignores hook dependencies on native and warns on every render
+  // that passes them; only the web build reads them.
+  it('passes reaction dependencies only on the web', () => {
+    const source = require('fs').readFileSync(
+      require('path').join(__dirname, 'Calendar.tsx'),
+      'utf8',
+    ) as string;
+    expect(source).toContain(
+      "const REACTION_USES_DEPENDENCIES = Platform.OS === 'web';",
+    );
+    expect(source).toContain(
+      'REACTION_USES_DEPENDENCIES ? [collapse, commitMode] : undefined',
+    );
+  });
+});

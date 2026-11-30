@@ -14,6 +14,7 @@ import type {ViewProps, ViewStyle} from 'react-native';
 import {
   AccessibilityInfo,
   I18nManager,
+  Platform,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -69,6 +70,8 @@ import {
   toDateKeyInput,
   toDayKey,
 } from './utils';
+
+const REACTION_USES_DEPENDENCIES = Platform.OS === 'web';
 
 const CONTAINER = css`
   align-self: center;
@@ -648,7 +651,10 @@ function CalendarContainer(
         runOnJS(commitMode)('month');
       }
     },
-    [collapse, commitMode],
+    // Only the web needs the array. On native, Reanimated 4.8+ ignores it and
+    // warns on every render; earlier versions derive the same dependencies
+    // from the worklet's closure when it is omitted.
+    REACTION_USES_DEPENDENCIES ? [collapse, commitMode] : undefined,
   );
 
   // ── derived chrome values ───────────────────────────────────────────────────
