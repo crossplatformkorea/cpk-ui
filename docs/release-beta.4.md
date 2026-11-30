@@ -25,10 +25,10 @@ ReorderableList with accessible handles and controlled persistence callbacks.
 - Library build, eight package/Metro smoke gates and Storybook build PASS.
 - Physical Pixel10: reorder/reverse, edit after drop, save/reopen, scrolled
   range, long names, Dark/font1.5 and canceled confirmation PASS on the
-  specifically recorded BooKoo development QA artifact. Its full provenance is
+  specifically recorded development QA artifact of a consuming app. Its full provenance is
   maintained by the consumer; no private fixture data is copied here.
 - Physical iPad automation preflight timed out before any test executed. The
-  existing iOS26.5 BooKoo simulator was rebuilt with signing and app data intact;
+  existing iOS26.5 consuming-app simulator was rebuilt with signing and app data intact;
   category drag, expanded editor, archive-dialog rendering and Cancel passed.
   Physical-iPad/full-app acceptance is not inferred from that focused replay.
 - Live web CI preview at719e2db: mouse drag/reorder, keyboard reverse, Dark
