@@ -1,5 +1,6 @@
 import React, {
   forwardRef,
+  useContext,
   useEffect,
   useImperativeHandle,
   useRef,
@@ -11,7 +12,7 @@ import React, {
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
 import {Animated, Platform, StyleSheet, View} from 'react-native';
 import {useReducedMotion} from 'react-native-reanimated';
-import {SafeAreaView} from 'react-native-safe-area-context';
+import {SafeAreaInsetsContext} from 'react-native-safe-area-context';
 import {styled, css} from 'kstyled';
 
 import {SnackbarTimer} from './const';
@@ -37,7 +38,7 @@ const Container = styled(View)`
 
 const SNACKBAR_FADE_MS = 200;
 
-const SnackbarContainer = styled(SafeAreaView)<{
+const SnackbarContainer = styled(View)<{
   $color: ButtonColorType;
   $size?: SnackbarSizeType;
 }>`
@@ -110,6 +111,12 @@ function Snackbar(
   const opacity = useRef(new Animated.Value(0)).current;
   const reducedMotion = useReducedMotion();
   const {theme} = useTheme();
+  // The overlay spans the whole window, so the surface keeps clear of the
+  // bottom and side insets here; without a provider there are none.
+  const insets = useContext(SafeAreaInsetsContext);
+  const insetBottom = insets?.bottom ?? 0;
+  const insetLeft = insets?.left ?? 0;
+  const insetRight = insets?.right ?? 0;
 
   if (visible && !rendered) setRendered(true);
 
@@ -242,8 +249,17 @@ function Snackbar(
 
   // Only the snackbar surface takes touches; the screen behind stays interactive.
   const overlayStyles = useMemo(
-    () => [layout.overlay, {opacity}, style],
-    [opacity, style],
+    () => [
+      layout.overlay,
+      {
+        opacity,
+        paddingBottom: insetBottom,
+        paddingLeft: insetLeft,
+        paddingRight: insetRight,
+      },
+      style,
+    ],
+    [opacity, insetBottom, insetLeft, insetRight, style],
   );
 
   const SnackbarContent = useMemo(
@@ -314,8 +330,15 @@ function Snackbar(
 }
 
 const layout = StyleSheet.create({
+  // Spelled out: React Native 0.88 removed StyleSheet's absoluteFillObject, and
+  // spreading the missing object left the overlay in the root view's flow,
+  // zero pixels tall at the bottom, where Android draws none of its content.
   overlay: {
-    ...StyleSheet.absoluteFillObject,
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     pointerEvents: 'box-none',
     zIndex: 1000,
   },

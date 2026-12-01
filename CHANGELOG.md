@@ -2,6 +2,19 @@
 
 All notable changes to cpk-ui are documented here.
 
+## Unreleased
+
+### Fixed
+
+- `Snackbar` shows its message again on React Native 0.88. Its overlay spread
+  `StyleSheet.absoluteFillObject`, which React Native 0.88 removed, so the
+  overlay fell into the root view's flow with zero height at the bottom of the
+  window. Android then drew an empty coloured box and none of its text or
+  dismiss button. The overlay now sets its absolute position itself.
+- `Snackbar`'s surface is a plain view. As a `SafeAreaView` inside a
+  full-window overlay it added the top and bottom insets to its own height;
+  the overlay now keeps the surface clear of the bottom and side insets.
+
 ## 0.9.2 - 2026-11-30
 
 ### Fixed
