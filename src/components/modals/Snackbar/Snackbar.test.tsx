@@ -1,10 +1,13 @@
 import '@testing-library/jest-native/extend-expect';
 
+import {readdirSync, readFileSync} from 'node:fs';
+import {join} from 'node:path';
 import React, {type ReactElement, useRef} from 'react';
 import {Modal, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
 import {act, fireEvent, render, waitFor} from '@testing-library/react-native';
 import {useReducedMotion} from 'react-native-reanimated';
+import {SafeAreaInsetsContext} from 'react-native-safe-area-context';
 
 import {createComponent} from '../../../../test/testUtils';
 import Snackbar, {type SnackbarContext} from './Snackbar';
@@ -385,6 +388,44 @@ describe('[Snackbar]', () => {
           testingLib.getByTestId('snackbar-container').props.style,
         )?.pointerEvents,
       ).toBeUndefined();
+    });
+
+    it('keeps the surface clear of the safe-area insets', () => {
+      const snackbarRef = React.createRef<SnackbarContext>();
+      testingLib = render(
+        <SafeAreaInsetsContext.Provider
+          value={{top: 40, right: 8, bottom: 48, left: 12}}
+        >
+          <ScreenWithSnackbar
+            onPressBehind={jest.fn()}
+            snackbarRef={snackbarRef}
+          />
+        </SafeAreaInsetsContext.Provider>,
+      );
+
+      act(() => snackbarRef.current?.open({text: 'Saved', timer: 10000}));
+
+      expect(
+        StyleSheet.flatten(
+          testingLib.getByTestId('snackbar-overlay').props.style,
+        ),
+      ).toMatchObject({paddingBottom: 48, paddingLeft: 12, paddingRight: 8});
+      // A SafeAreaView surface would add the top inset to a surface at the
+      // bottom of the window.
+      expect(testingLib.getByTestId('snackbar-container').type).toBe('View');
+    });
+
+    it('never relies on StyleSheet.absoluteFillObject, which React Native 0.88 removed', () => {
+      const src = join(__dirname, '../../..');
+      const users = readdirSync(src, {recursive: true, encoding: 'utf8'})
+        .filter((file) => /\.tsx?$/.test(file) && !file.includes('.test.'))
+        .filter((file) =>
+          readFileSync(join(src, file), 'utf8').includes(
+            'StyleSheet.absoluteFillObject',
+          ),
+        );
+
+      expect(users).toEqual([]);
     });
 
     it('keeps the screen behind and the snackbar action pressable together', () => {
