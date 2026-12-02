@@ -350,6 +350,11 @@ export const setFontFamily = (fontFamilies: FontFamilyConfig): void => {
     Component.render = function (...args: any) {
       const origin = oldRender.call(this, ...args);
 
+      // Nested web Text is a bare DOM element whose style is already resolved; an array would crash react-dom.
+      if (Platform.OS === 'web' && typeof origin?.type === 'string') {
+        return origin;
+      }
+
       // Flatten styles using React Native's StyleSheet.flatten
       const flatStyle = StyleSheet.flatten(origin.props.style) ?? {};
 
