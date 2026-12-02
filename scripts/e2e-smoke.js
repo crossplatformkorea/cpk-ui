@@ -18,6 +18,7 @@
 const {execSync} = require('child_process');
 const fs = require('fs');
 const path = require('path');
+const {satisfies} = require('./check-peer-deps');
 
 const ROOT = path.resolve(__dirname, '..');
 const RESULTS = [];
@@ -265,16 +266,7 @@ async function testNativeModuleCompat() {
       );
       if (fs.existsSync(workletsPkg)) {
         const wPkg = JSON.parse(fs.readFileSync(workletsPkg, 'utf8'));
-        // Simple major version check
-        const requiredMajor = requiredWorklets
-          .replace(/[~^>=]/g, '')
-          .split('.')[1];
-        const installedMajor = wPkg.version.split('.')[1];
-        if (
-          requiredMajor &&
-          installedMajor &&
-          requiredMajor !== installedMajor
-        ) {
+        if (!satisfies(wPkg.version, requiredWorklets)) {
           errors.push(
             `react-native-reanimated requires react-native-worklets@${requiredWorklets} but ${wPkg.version} is installed`,
           );
