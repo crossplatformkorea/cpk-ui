@@ -2,6 +2,18 @@
 
 All notable changes to cpk-ui are documented here.
 
+## Unreleased
+
+### Fixed
+
+- `setFontFamily` no longer crashes web apps that nest `Text`. On the web a
+  nested `Text` renders a bare `<span>` whose style react-native-web has
+  already resolved; the font patch replaced that style with an array, which
+  react-dom cannot assign (`Failed to set an indexed property [0] on
+  'CSSStyleDeclaration'`), so the screen fell into its error boundary. Nested
+  web text is now left as react-native-web rendered it and inherits the font
+  of its parent. Native text is unchanged.
+
 ## 0.9.3 - 2026-12-02
 
 ### Fixed
