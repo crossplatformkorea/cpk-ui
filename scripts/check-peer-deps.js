@@ -39,7 +39,8 @@ function getInstalledVersion(packageName) {
 }
 
 /**
- * Simple semver range check supporting ^, ~, >=, >, <=, <, *, x, and || ranges.
+ * Simple semver range check supporting ^, ~, >=, >, <=, <, *, x, hyphen
+ * (e.g. "0.5 - 0.8") and || ranges.
  */
 function satisfies(version, range) {
   if (!version || !range) return false;
@@ -70,6 +71,25 @@ function satisfies(version, range) {
   // Handle || (union ranges)
   if (range.includes('||')) {
     return range.split('||').some((r) => satisfies(version, r.trim()));
+  }
+
+  // Handle hyphen ranges (e.g. "0.5 - 0.8"). A partial upper bound includes
+  // its whole line, so "0.8" accepts every 0.8.x.
+  const hyphen = range.match(/^(\S+)\s+-\s+(\S+)$/);
+  if (hyphen) {
+    const installed = parseVersion(version);
+    const lower = parseVersion(hyphen[1]);
+    const upper = parseVersion(hyphen[2]);
+    const upperParts = hyphen[2].split('.').length;
+    if (compare(installed, lower) < 0) return false;
+    if (upperParts >= 3) return compare(installed, upper) <= 0;
+    if (upperParts === 2) {
+      return (
+        installed.major < upper.major ||
+        (installed.major === upper.major && installed.minor <= upper.minor)
+      );
+    }
+    return installed.major <= upper.major;
   }
 
   // Handle space-separated intersection (e.g. ">=16.0.0 <19.0.0")
@@ -200,48 +220,56 @@ function scanPeerDeps() {
 }
 
 // --- Main ---
-console.log('Checking peer dependencies...\n');
+function main() {
+  console.log('Checking peer dependencies...\n');
 
-const {errors, warnings} = scanPeerDeps();
+  const {errors, warnings} = scanPeerDeps();
 
-if (warnings.length > 0) {
-  console.log(
-    `\x1b[33m⚠  ${warnings.length} missing peer dependencies:\x1b[0m\n`,
-  );
-  for (const w of warnings) {
+  if (warnings.length > 0) {
     console.log(
-      `  \x1b[33m${w.package}\x1b[0m requires \x1b[36m${w.peer}@${w.required}\x1b[0m → not installed`,
+      `\x1b[33m⚠  ${warnings.length} missing peer dependencies:\x1b[0m\n`,
     );
+    for (const w of warnings) {
+      console.log(
+        `  \x1b[33m${w.package}\x1b[0m requires \x1b[36m${w.peer}@${w.required}\x1b[0m → not installed`,
+      );
+    }
+    console.log();
   }
-  console.log();
-}
 
-if (errors.length > 0) {
-  console.log(
-    `\x1b[31m✗  ${errors.length} incompatible peer dependencies:\x1b[0m\n`,
-  );
-  for (const e of errors) {
-    const label = e.optional ? ' (optional)' : '';
+  if (errors.length > 0) {
     console.log(
-      `  \x1b[31m${e.package}\x1b[0m requires \x1b[36m${e.peer}@${e.required}\x1b[0m → installed \x1b[31m${e.installed}\x1b[0m${label}`,
+      `\x1b[31m✗  ${errors.length} incompatible peer dependencies:\x1b[0m\n`,
     );
+    for (const e of errors) {
+      const label = e.optional ? ' (optional)' : '';
+      console.log(
+        `  \x1b[31m${e.package}\x1b[0m requires \x1b[36m${e.peer}@${e.required}\x1b[0m → installed \x1b[31m${e.installed}\x1b[0m${label}`,
+      );
+    }
+    console.log();
   }
-  console.log();
+
+  const criticalErrors = errors.filter((e) => !e.optional);
+
+  if (criticalErrors.length > 0) {
+    console.log(
+      `\x1b[31m✗ ${criticalErrors.length} critical peer dependency error(s) found. Fix before deploying.\x1b[0m`,
+    );
+    process.exit(1);
+  } else if (errors.length > 0 || warnings.length > 0) {
+    console.log(
+      `\x1b[33m⚠ No critical errors, but ${errors.length + warnings.length} issue(s) found.\x1b[0m`,
+    );
+    process.exit(0);
+  } else {
+    console.log('\x1b[32m✓ All peer dependencies are satisfied.\x1b[0m');
+    process.exit(0);
+  }
 }
 
-const criticalErrors = errors.filter((e) => !e.optional);
-
-if (criticalErrors.length > 0) {
-  console.log(
-    `\x1b[31m✗ ${criticalErrors.length} critical peer dependency error(s) found. Fix before deploying.\x1b[0m`,
-  );
-  process.exit(1);
-} else if (errors.length > 0 || warnings.length > 0) {
-  console.log(
-    `\x1b[33m⚠ No critical errors, but ${errors.length + warnings.length} issue(s) found.\x1b[0m`,
-  );
-  process.exit(0);
-} else {
-  console.log('\x1b[32m✓ All peer dependencies are satisfied.\x1b[0m');
-  process.exit(0);
+if (require.main === module) {
+  main();
 }
+
+module.exports = {satisfies};
