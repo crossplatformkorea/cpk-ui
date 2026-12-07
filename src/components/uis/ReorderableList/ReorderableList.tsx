@@ -137,6 +137,9 @@ function ReorderableContent<T>({
         onEndReached={onEndReached}
         ListEmptyComponent={ListEmptyComponent}
         scrollEventThrottle={16}
+        // Without handles to focus, the list itself has to take the keyboard
+        // on the web, or it cannot be scrolled without a pointer.
+        {...(Platform.OS === 'web' && disabled ? {tabIndex: 0 as const} : null)}
         testID={testID}
         renderItem={({item, index}) => (
           <SortableItem
