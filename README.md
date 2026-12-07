@@ -111,7 +111,8 @@ const {theme, themeType, changeThemeType, media} = useCPK();
 ```
 
 `media` reports `isPortrait`, `isMobile`, `isTablet` and `isDesktop` for the
-current window.
+current window. Every token and its default is in the
+[theming guide](./docs/guides/theming.md).
 
 ## Components
 
@@ -146,6 +147,7 @@ and driven in a browser. See [supported versions](./docs/SUPPORT.md).
 
 ## Guides
 
+- [Theming](./docs/guides/theming.md)
 - [ReorderableList](./docs/guides/reorderable-list.md)
 - [AlertDialog: custom slots](./docs/guides/alert-dialog.md)
 - [Supported versions](./docs/SUPPORT.md)
