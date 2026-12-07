@@ -11,9 +11,9 @@
  * node_modules.
  *
  * It also measures what cpk-ui adds to the app's web bundle, against the same
- * app without it: once importing everything from the package root, and once
- * importing a provider and a button from their subpaths. Either number over
- * scripts/bundle-budget.json fails the run.
+ * app without it: one screen (a provider, a heading and a button), exported
+ * once with subpath imports and once with the same names imported from the
+ * package root. Either number over scripts/bundle-budget.json fails the run.
  *
  * Usage: node scripts/consumer-smoke.js [--expo <sdk>] [--keep]
  *   --expo <sdk>  Move the app to that Expo SDK (for example 58) before the
@@ -95,6 +95,30 @@ function exportWeb(app, outputDirectory) {
     ],
     app,
   );
+}
+
+/**
+ * Rewrites every `cpk-ui/<subpath>` import of a source file into one import
+ * from the package root, so both bundle measurements are of the same screen.
+ */
+function withRootImports(source) {
+  const subpathImport = /^import \{([^}]+)\} from 'cpk-ui\/[^']+';\n/gm;
+  const names = [...source.matchAll(subpathImport)].flatMap((match) =>
+    match[1].split(',').map((name) => name.trim()),
+  );
+
+  if (names.length === 0) {
+    throw new Error('App.minimal.tsx has no cpk-ui subpath imports to rewrite');
+  }
+
+  let placed = false;
+
+  return source.replace(subpathImport, () => {
+    if (placed) return '';
+    placed = true;
+
+    return `import {${names.sort().join(', ')}} from 'cpk-ui';\n`;
+  });
 }
 
 function listFiles(directory) {
@@ -266,15 +290,19 @@ async function main() {
     exportWeb(app, 'dist-runtime');
     await renderInBrowser(path.join(app, 'dist-runtime'), 'Runtime styles');
 
-    // The same screen from subpath imports, then the same app without cpk-ui.
-    // The differences are what the library, and the peers only it pulls in,
-    // add to a bundle that does not tree-shake.
-    fs.copyFileSync(
-      path.join(app, 'App.minimal.tsx'),
-      path.join(app, 'App.tsx'),
-    );
+    // One smaller screen from subpath imports, the same screen from the
+    // package root, then the same app without cpk-ui. The differences are what
+    // the library, and the peers only it pulls in, add to a bundle that does
+    // not tree-shake.
+    const minimal = fs.readFileSync(path.join(app, 'App.minimal.tsx'), 'utf8');
+
+    fs.writeFileSync(path.join(app, 'App.tsx'), minimal);
     exportWeb(app, 'dist-minimal');
     await renderInBrowser(path.join(app, 'dist-minimal'), 'Subpath imports');
+
+    fs.writeFileSync(path.join(app, 'App.tsx'), withRootImports(minimal));
+    exportWeb(app, 'dist-root');
+    await renderInBrowser(path.join(app, 'dist-root'), 'Root imports');
 
     fs.writeFileSync(
       path.join(app, 'App.tsx'),
@@ -296,11 +324,11 @@ async function main() {
 
     const baseline = bundleSize(path.join(app, 'dist-baseline'));
     const added = {
-      'everything from the package root': [
-        (size - baseline) / 1024,
+      'a provider, a heading and a button from the package root': [
+        (bundleSize(path.join(app, 'dist-root')) - baseline) / 1024,
         BUDGET.addedWebKb,
       ],
-      'a provider and a button from subpaths': [
+      'the same screen from subpaths': [
         (bundleSize(path.join(app, 'dist-minimal')) - baseline) / 1024,
         BUDGET.minimalWebKb,
       ],
