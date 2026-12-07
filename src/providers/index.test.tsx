@@ -300,4 +300,34 @@ describe('CpkProvider render stability', () => {
     expect(latest.snackbar).toBe(snackbar);
     expect(latest.alertDialog).toBe(alertDialog);
   });
+
+  it('opens and closes the snackbar and the alert dialog through the context', () => {
+    jest.useFakeTimers();
+    render(<CpkProvider>{reader}</CpkProvider>);
+
+    const {snackbar, alertDialog} = readings[0];
+
+    act(() => snackbar.open({text: 'Saved'}));
+    expect(screen.getByText('Saved')).toBeTruthy();
+
+    act(() => {
+      snackbar.close();
+      jest.runAllTimers();
+    });
+
+    act(() => alertDialog.open({title: 'Delete the project?'}));
+    expect(
+      screen.getByText('Delete the project?', {includeHiddenElements: true}),
+    ).toBeTruthy();
+
+    act(() => {
+      alertDialog.close();
+      jest.runAllTimers();
+    });
+    expect(
+      screen.queryByText('Delete the project?', {includeHiddenElements: true}),
+    ).toBeNull();
+
+    jest.useRealTimers();
+  });
 });

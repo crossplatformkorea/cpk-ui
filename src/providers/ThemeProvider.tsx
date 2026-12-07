@@ -181,7 +181,7 @@ export function ThemeProvider({
   const theme = useMemo(
     () =>
       ({
-        ...genTheme(themeType || 'light', customTheme),
+        ...genTheme(themeType === 'dark' ? 'dark' : 'light', customTheme),
         ...media,
       }) as DefaultTheme & CpkTheme,
     [customTheme, media, themeType],

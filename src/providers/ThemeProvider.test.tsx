@@ -210,5 +210,14 @@ describe('ThemeProvider render stability', () => {
 
     expect(last().themeType).toBe('light');
     expect(readings).toHaveLength(3);
+
+    act(() => changeThemeType());
+    act(() => changeThemeType());
+
+    // Dark and back: two more renders, each with the matching colors.
+    expect(last().themeType).toBe('light');
+    expect(last().theme.bg.basic).toBe(readings[0].theme.bg.basic);
+    expect(readings[3].theme.bg.basic).not.toBe(readings[0].theme.bg.basic);
+    expect(readings).toHaveLength(5);
   });
 });
