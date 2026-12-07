@@ -117,6 +117,24 @@ describe('[Select]', () => {
       ).toBeNull();
     });
 
+    it('closes without a change when the list is dismissed', async () => {
+      const onValueChange = jest.fn();
+
+      await renderSelect({onValueChange});
+      open();
+      fireEvent.press(
+        screen.getByTestId('select-sheet-backdrop', {
+          includeHiddenElements: true,
+        }),
+      );
+
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(
+        screen.queryByTestId('select-option-kr', {includeHiddenElements: true}),
+      ).toBeNull();
+      expect(field().props.accessibilityState.expanded).toBe(false);
+    });
+
     it('ignores a disabled option', async () => {
       const onValueChange = jest.fn();
 
@@ -163,6 +181,25 @@ describe('[Select]', () => {
       expect(field().props.accessibilityValue).toEqual({
         text: 'Choose a country',
       });
+    });
+
+    it('works without a visible label', async () => {
+      await renderSelect({
+        label: undefined,
+        accessibilityLabel: 'Country',
+        selectedValue: 'kr',
+      });
+      open();
+
+      // Only the field and the option say "South Korea": there is no title.
+      expect(
+        screen.queryByText('Country', {includeHiddenElements: true}),
+      ).toBeNull();
+      expect(field().props.accessibilityLabel).toBe('Country');
+      expect(
+        screen.getByTestId('select-sheet-sheet', {includeHiddenElements: true})
+          .props.accessibilityLabel,
+      ).toBe('Country');
     });
 
     it('prefers an explicit accessibility label', async () => {
