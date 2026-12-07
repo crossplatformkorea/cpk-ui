@@ -55,7 +55,12 @@ export function getRadioAccessibilityProps(
 }
 
 /**
- * Generate accessibility props for text input components
+ * Generate accessibility props for text input components.
+ *
+ * No role is set: a `TextInput` already exposes the native editable role, and
+ * `accessibilityRole: 'text'` would make screen readers announce it as static
+ * text. React Native's `accessibilityState` has no required or invalid state,
+ * so both are announced through the hint after the placeholder.
  */
 export function getTextInputAccessibilityProps(
   label: string,
@@ -63,14 +68,13 @@ export function getTextInputAccessibilityProps(
   required?: boolean,
   invalid?: boolean,
 ): AccessibilityProps {
+  const hint = [placeholder, required && 'Required', invalid && 'Invalid']
+    .filter((part): part is string => Boolean(part))
+    .join('. ');
+
   return {
-    accessibilityRole: 'text',
     accessibilityLabel: label,
-    accessibilityHint: placeholder,
-    accessibilityState: {
-      ...(required && {busy: true}),
-      ...(invalid && {selected: false}),
-    },
+    ...(hint && {accessibilityHint: hint}),
   };
 }
 
@@ -105,6 +109,8 @@ export function getExpandableAccessibilityProps(
     accessibilityState: {
       expanded,
     },
-    accessibilityHint: expanded ? 'Double tap to collapse' : 'Double tap to expand',
+    accessibilityHint: expanded
+      ? 'Double tap to collapse'
+      : 'Double tap to expand',
   };
 }

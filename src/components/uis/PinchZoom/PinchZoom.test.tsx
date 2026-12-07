@@ -7,7 +7,10 @@ import {
   State,
   type GestureTouchEvent,
 } from 'react-native-gesture-handler';
-import {getByGestureTestId} from 'react-native-gesture-handler/jest-utils';
+import {
+  fireGestureHandler,
+  getByGestureTestId,
+} from 'react-native-gesture-handler/jest-utils';
 import type {RenderAPI} from '@testing-library/react-native';
 import {fireEvent, render} from '@testing-library/react-native';
 
@@ -45,31 +48,6 @@ describe('[PinchZoom]', () => {
     testingLib = render(Component({props: {testID: 'custom-pinch-zoom'}}));
 
     expect(testingLib.getByTestId('custom-pinch-zoom')).toBeTruthy();
-  });
-
-  it('should call onScaleChanged callback', () => {
-    const onScaleChanged = jest.fn();
-    testingLib = render(Component({props: {onScaleChanged}}));
-
-    // Note: Actual scale changes would require gesture simulation
-    // which is complex in unit tests. This test verifies the prop is passed.
-    expect(onScaleChanged).toBeDefined();
-  });
-
-  it('should call onTranslateChanged callback', () => {
-    const onTranslateChanged = jest.fn();
-    testingLib = render(Component({props: {onTranslateChanged}}));
-
-    // Note: Actual translation changes would require gesture simulation
-    // which is complex in unit tests. This test verifies the prop is passed.
-    expect(onTranslateChanged).toBeDefined();
-  });
-
-  it('should call onRelease callback', () => {
-    const onRelease = jest.fn();
-    testingLib = render(Component({props: {onRelease}}));
-
-    expect(onRelease).toBeDefined();
   });
 
   it('should render with custom style', () => {
@@ -203,5 +181,221 @@ describe('[PinchZoom]', () => {
     );
     expect(manager.fail).toHaveBeenCalledTimes(1);
     expect(manager.activate).not.toHaveBeenCalled();
+  });
+
+  describe('gestures', () => {
+    const SIZE = 200;
+
+    const renderZoom = (
+      props: PinchZoomProps = {},
+    ): {ref: React.RefObject<PinchZoomRef | null>; lib: RenderAPI} => {
+      const ref = createRef<PinchZoomRef>();
+      const lib = render(
+        createComponent(
+          <PinchZoom ref={ref} {...props}>
+            <View />
+          </PinchZoom>,
+        ),
+      );
+
+      fireEvent(
+        lib.getByTestId(props.testID ?? 'pinch-zoom-container'),
+        'layout',
+        {
+          nativeEvent: {layout: {x: 0, y: 0, width: SIZE, height: SIZE}},
+        },
+      );
+
+      return {ref, lib};
+    };
+
+    const pinchTo = (
+      scale: number,
+      focalX = SIZE / 2,
+      focalY = SIZE / 2,
+      testID = 'pinch-zoom-container',
+    ): void => {
+      fireGestureHandler(getByGestureTestId(`${testID}-pinch`), [
+        {state: State.BEGAN, scale: 1, focalX, focalY},
+        {state: State.ACTIVE, scale: 1, focalX, focalY},
+        {state: State.ACTIVE, scale, focalX, focalY},
+        {state: State.END, scale, focalX, focalY},
+      ]);
+    };
+
+    const panBy = (translationX: number, translationY = 0): void => {
+      fireGestureHandler(getByGestureTestId('pinch-zoom-container-pan'), [
+        {state: State.BEGAN, translationX: 0, translationY: 0},
+        {state: State.ACTIVE, translationX: 0, translationY: 0},
+        {state: State.ACTIVE, translationX, translationY},
+        {state: State.END, translationX, translationY},
+      ]);
+    };
+
+    const valuesOf = (
+      ref: React.RefObject<PinchZoomRef | null>,
+    ): {scale: number; x: number; y: number} => {
+      const animated = ref.current!.animatedValue;
+
+      return {
+        scale: animated.scale.get(),
+        x: animated.translate.x.get(),
+        y: animated.translate.y.get(),
+      };
+    };
+
+    it('reports every lifecycle callback once a centered pinch settles', () => {
+      const onInteractionStart = jest.fn();
+      const onScaleChanged = jest.fn();
+      const onTranslateChanged = jest.fn();
+      const onInteractionEnd = jest.fn();
+      const onRelease = jest.fn();
+      const {ref} = renderZoom({
+        onInteractionStart,
+        onScaleChanged,
+        onTranslateChanged,
+        onInteractionEnd,
+        onRelease,
+      });
+
+      pinchTo(2);
+
+      expect(onInteractionStart).toHaveBeenCalledTimes(1);
+      expect(onScaleChanged).toHaveBeenLastCalledWith(2);
+      expect(onTranslateChanged).toHaveBeenLastCalledWith({x: 0, y: 0});
+      expect(onInteractionEnd).toHaveBeenCalledTimes(1);
+      expect(onRelease).toHaveBeenCalledTimes(1);
+      expect(valuesOf(ref)).toEqual({scale: 2, x: 0, y: 0});
+    });
+
+    it('clamps a pinch to maxScale', () => {
+      const onScaleChanged = jest.fn();
+      const {ref} = renderZoom({maxScale: 3, onScaleChanged});
+
+      pinchTo(10);
+
+      expect(onScaleChanged).toHaveBeenLastCalledWith(3);
+      expect(valuesOf(ref).scale).toBe(3);
+    });
+
+    it('resets scale and position when pinched below minScale', () => {
+      const onScaleChanged = jest.fn();
+      const onTranslateChanged = jest.fn();
+      const {ref} = renderZoom({onScaleChanged, onTranslateChanged});
+
+      act(() => ref.current?.setValues({scale: 2, translate: {x: 40, y: -40}}));
+      pinchTo(0.2);
+
+      expect(onScaleChanged).toHaveBeenLastCalledWith(1);
+      expect(onTranslateChanged).toHaveBeenLastCalledWith({x: 0, y: 0});
+      expect(valuesOf(ref)).toEqual({scale: 1, x: 0, y: 0});
+    });
+
+    it('keeps the focal point under the fingers while zooming', () => {
+      const {ref} = renderZoom();
+
+      // Zooming 2x at the top-left corner pins that corner: the content shifts
+      // by exactly the 100pt a 200pt view may travel at 2x.
+      pinchTo(2, 0, 0);
+
+      expect(valuesOf(ref)).toEqual({scale: 2, x: 100, y: 100});
+    });
+
+    it('pulls content back inside the viewport when zooming out', () => {
+      const onTranslateChanged = jest.fn();
+      const {ref} = renderZoom({onTranslateChanged});
+
+      act(() =>
+        ref.current?.setValues({scale: 2, translate: {x: 100, y: 100}}),
+      );
+      // 2x -> 1.5x scales the offset to 75pt, past the 50pt allowed at 1.5x.
+      pinchTo(0.75);
+
+      expect(valuesOf(ref)).toEqual({scale: 1.5, x: 50, y: 50});
+      expect(onTranslateChanged).toHaveBeenLastCalledWith({x: 50, y: 50});
+    });
+
+    it('lets allowEmpty axes leave the viewport bounds', () => {
+      const onTranslateChanged = jest.fn();
+      const {ref} = renderZoom({allowEmpty: {x: true}, onTranslateChanged});
+
+      act(() =>
+        ref.current?.setValues({scale: 2, translate: {x: 100, y: 100}}),
+      );
+      pinchTo(0.75);
+
+      expect(valuesOf(ref)).toEqual({scale: 1.5, x: 75, y: 50});
+      expect(onTranslateChanged).toHaveBeenLastCalledWith({x: 75, y: 50});
+    });
+
+    it('pans zoomed content and clamps it to the viewport bounds', () => {
+      const onTranslateChanged = jest.fn();
+      const onInteractionStart = jest.fn();
+      const {ref} = renderZoom({onInteractionStart, onTranslateChanged});
+
+      act(() => ref.current?.setValues({scale: 2}));
+
+      panBy(30, -20);
+      expect(valuesOf(ref)).toEqual({scale: 2, x: 30, y: -20});
+      expect(onTranslateChanged).toHaveBeenLastCalledWith({x: 30, y: -20});
+      expect(onInteractionStart).toHaveBeenCalledTimes(1);
+
+      // A 200pt view at 2x may travel at most 100pt each way.
+      panBy(500, -500);
+      expect(valuesOf(ref)).toEqual({scale: 2, x: 100, y: -100});
+      expect(onTranslateChanged).toHaveBeenLastCalledWith({x: 100, y: -100});
+    });
+
+    it('ignores pan movement at rest scale', () => {
+      const onInteractionStart = jest.fn();
+      const {ref} = renderZoom({onInteractionStart});
+
+      panBy(80, 80);
+
+      expect(valuesOf(ref)).toEqual({scale: 1, x: 0, y: 0});
+      expect(onInteractionStart).not.toHaveBeenCalled();
+    });
+
+    it('leaves the reset position alone when fixOverflowAfterRelease is off', () => {
+      const onTranslateChanged = jest.fn();
+      const {ref} = renderZoom({
+        allowEmpty: {x: true},
+        fixOverflowAfterRelease: false,
+        onTranslateChanged,
+      });
+
+      act(() => ref.current?.setValues({scale: 2, translate: {x: 40, y: 0}}));
+      pinchTo(0.5);
+
+      // The settled value is still reported, but the view is not snapped back.
+      expect(onTranslateChanged).toHaveBeenLastCalledWith({x: 0, y: 0});
+      expect(valuesOf(ref)).toEqual({scale: 1, x: 20, y: 0});
+    });
+
+    it('raises minScale above zero and maxScale to at least minScale', () => {
+      const onScaleChanged = jest.fn();
+      const {ref} = renderZoom({minScale: 2, maxScale: 1, onScaleChanged});
+
+      expect(valuesOf(ref).scale).toBe(2);
+      act(() => ref.current?.setValues({scale: 5}));
+      expect(onScaleChanged).toHaveBeenLastCalledWith(2);
+    });
+  });
+
+  it('warns and skips the zoom transform when style already has a transform', () => {
+    const warn = jest
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
+    const lib = render(
+      Component({props: {style: {transform: [{rotate: '10deg'}]}}}),
+    );
+
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('passing transform in style prop'),
+    );
+    expect(lib.getByTestId('pinch-zoom-container')).toHaveStyle({
+      transform: [{rotate: '10deg'}],
+    });
+    warn.mockRestore();
   });
 });

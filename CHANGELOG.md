@@ -52,6 +52,10 @@ All notable changes to cpk-ui are documented here.
 
 ### Fixed
 
+- `getTextInputAccessibilityProps` no longer sets `accessibilityRole: 'text'`,
+  which made screen readers announce a text input as static text, and no
+  longer maps `required` and `invalid` to the unrelated `busy` and `selected`
+  states. Both are announced through the hint instead.
 - A checked `Checkbox` is visible again. Since the move to kstyled the box
   behind the check mark had no fill, and the mark is drawn in the page
   background color, so a checked box looked the same as an unchecked one.
