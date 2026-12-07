@@ -11,7 +11,7 @@ import React, {type ReactElement} from 'react';
 import type {RenderAPI} from '@testing-library/react-native';
 import {fireEvent, render} from '@testing-library/react-native';
 
-import {createComponent} from '../../../../test/testUtils';
+import {createComponent, renderedContent} from '../../../../test/testUtils';
 import type {IconButtonProps} from './IconButton';
 import {IconButton} from './IconButton';
 
@@ -26,7 +26,7 @@ describe('[IconButton]', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('should render `outlined` button', () => {
@@ -38,7 +38,7 @@ describe('[IconButton]', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('applies and removes hover styles from pointer events', () => {
@@ -69,7 +69,7 @@ describe('[IconButton]', () => {
 
       const json = testingLib.toJSON();
 
-      expect(json).toBeTruthy();
+      expect(renderedContent(json)).toBeTruthy();
     });
 
     it('should render `disabled` button', () => {
@@ -82,7 +82,7 @@ describe('[IconButton]', () => {
 
       const json = testingLib.toJSON();
 
-      expect(json).toBeTruthy();
+      expect(renderedContent(json)).toBeTruthy();
     });
   });
 
@@ -96,7 +96,7 @@ describe('[IconButton]', () => {
 
       const json = testingLib.toJSON();
 
-      expect(json).toBeTruthy();
+      expect(renderedContent(json)).toBeTruthy();
     });
 
     it('should renders small size', () => {
@@ -108,7 +108,7 @@ describe('[IconButton]', () => {
 
       const json = testingLib.toJSON();
 
-      expect(json).toBeTruthy();
+      expect(renderedContent(json)).toBeTruthy();
     });
   });
 
@@ -122,7 +122,7 @@ describe('[IconButton]', () => {
 
       const json = testingLib.toJSON();
 
-      expect(json).toBeTruthy();
+      expect(renderedContent(json)).toBeTruthy();
     });
 
     it('should renders primary color', () => {
@@ -134,7 +134,7 @@ describe('[IconButton]', () => {
 
       const json = testingLib.toJSON();
 
-      expect(json).toBeTruthy();
+      expect(renderedContent(json)).toBeTruthy();
     });
 
     it('should renders secondary color', () => {
@@ -146,7 +146,7 @@ describe('[IconButton]', () => {
 
       const json = testingLib.toJSON();
 
-      expect(json).toBeTruthy();
+      expect(renderedContent(json)).toBeTruthy();
     });
 
     it('should renders danger color', () => {
@@ -158,7 +158,7 @@ describe('[IconButton]', () => {
 
       const json = testingLib.toJSON();
 
-      expect(json).toBeTruthy();
+      expect(renderedContent(json)).toBeTruthy();
     });
 
     it('should renders warning color', () => {
@@ -170,7 +170,7 @@ describe('[IconButton]', () => {
 
       const json = testingLib.toJSON();
 
-      expect(json).toBeTruthy();
+      expect(renderedContent(json)).toBeTruthy();
     });
   });
 
@@ -183,7 +183,7 @@ describe('[IconButton]', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   describe('accessibility', () => {

@@ -4,7 +4,7 @@ import type {RenderAPI} from '@testing-library/react-native';
 import {render} from '@testing-library/react-native';
 import type {ReactTestInstance} from 'react-test-renderer';
 
-import {createComponent} from '../../../../test/testUtils';
+import {createComponent, renderedContent} from '../../../../test/testUtils';
 import {
   Checkbox,
   type CheckboxColor,
@@ -23,7 +23,7 @@ describe('[Checkbox]', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('should render `disabled` button', () => {
@@ -35,7 +35,7 @@ describe('[Checkbox]', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('should render `startElement`', () => {
@@ -47,7 +47,7 @@ describe('[Checkbox]', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('should render `endElement`', () => {
@@ -59,7 +59,7 @@ describe('[Checkbox]', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   describe('colors', () => {
@@ -91,7 +91,7 @@ describe('[Checkbox]', () => {
       // $type is a transient prop used for styling only,
       // so it's not accessible via props in tests
       // Just verify the component renders correctly with all colors
-      expect(json).toBeTruthy();
+      expect(renderedContent(json)).toBeTruthy();
     });
 
     it('should render with specific color type and verify checked state', () => {

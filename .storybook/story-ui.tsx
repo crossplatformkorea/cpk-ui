@@ -132,11 +132,20 @@ export function StorySurface({children, style}: StoryChildrenProps) {
   );
 }
 
-export function StoryText({children}: {children: ReactNode}) {
+export function StoryText({
+  children,
+  color,
+}: {
+  children: ReactNode;
+  /** For text on a colored surface; the page text color otherwise. */
+  color?: string;
+}) {
   const {theme} = useTheme();
 
   return (
-    <Text style={[styles.text, {color: theme.text.basic}]}>{children}</Text>
+    <Text style={[styles.text, {color: color ?? theme.text.basic}]}>
+      {children}
+    </Text>
   );
 }
 
