@@ -6,7 +6,7 @@
  */
 import React, {type ReactElement} from 'react';
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
-import {Pressable, StyleSheet, View} from 'react-native';
+import {Platform, Pressable, StyleSheet, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {Icon} from '../Icon/Icon';
@@ -124,6 +124,11 @@ export function Chip({
           disabled={disabled}
           hitSlop={{top: verticalSlop, bottom: verticalSlop}}
           onPress={onPress}
+          // react-native-web does not map accessibilityState. A toggle
+          // button states whether it is on through aria-pressed.
+          {...(Platform.OS === 'web' && selected !== undefined
+            ? {'aria-pressed': selected}
+            : null)}
           style={({pressed}) => [
             baseStyles.label,
             {
