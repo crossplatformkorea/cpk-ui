@@ -8,7 +8,7 @@ import {
   useWindowDimensions,
   type ImageSourcePropType,
 } from 'react-native';
-import {action} from '@storybook/addon-actions';
+import {action} from 'storybook/actions';
 import type {Meta, StoryObj} from '@storybook/react';
 
 import {withThemeProvider} from '../../../../.storybook/decorators';
@@ -35,8 +35,10 @@ const meta = {
       control: 'boolean',
       description:
         'Automatically snap content back to bounds after gesture release',
-      defaultValue: true,
     },
+  },
+  args: {
+    fixOverflowAfterRelease: true,
   },
   decorators: [withThemeProvider],
 } satisfies Meta<typeof PinchZoom>;

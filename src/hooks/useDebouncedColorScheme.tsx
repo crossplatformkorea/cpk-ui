@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import type { ColorSchemeName } from "react-native";
 import { useColorScheme } from "react-native";
 
 function useDebounce<T>(value: T, delay?: number): T {
@@ -26,5 +25,5 @@ export function useDebouncedColorScheme(
 ): "light" | "dark" | null | undefined {
   const colorScheme = useColorScheme();
 
-  return useDebounce<ColorSchemeName>(colorScheme, delay);
+  return useDebounce<"light" | "dark" | null | undefined>(colorScheme, delay);
 }

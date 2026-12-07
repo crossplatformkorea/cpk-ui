@@ -7,15 +7,11 @@ import React, {
   useEffect,
   useRef,
   useState,
+  type ComponentRef,
   type ReactElement,
   type ReactNode,
 } from 'react';
-import type {
-  StyleProp,
-  TextStyle,
-  View as ViewType,
-  ViewStyle,
-} from 'react-native';
+import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
 import {
   Animated,
   Modal,
@@ -29,6 +25,7 @@ import {
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {isRTLAt, physicalLeft} from '../../../utils/direction';
+import {keyOf, type KeyEventLike} from '../../../utils/keyboard';
 import {useReduceMotion} from '../../uis/Calendar/useCalendarState';
 import {Typography} from '../../uis/Typography/Typography';
 import {MARGIN, placeMenu, type Rect, type Size} from './utils';
@@ -99,8 +96,8 @@ export function Menu({
   const {theme} = useTheme();
   const reduceMotion = useReduceMotion();
   const windowSize = useWindowDimensions();
-  const anchorRef = useRef<ViewType>(null);
-  const itemRefs = useRef<(ViewType | null)[]>([]);
+  const anchorRef = useRef<ComponentRef<typeof View>>(null);
+  const itemRefs = useRef<(ComponentRef<typeof View> | null)[]>([]);
   const [anchor, setAnchor] = useState<Rect>();
   const [menuSize, setMenuSize] = useState<Size>();
   const opacity = useRef(new Animated.Value(0)).current;
@@ -177,10 +174,7 @@ export function Menu({
     (itemRefs.current[index] as {focus?: () => void} | null)?.focus?.();
   };
 
-  const onKeyDown = (
-    index: number,
-    event: {key: string; preventDefault: () => void},
-  ): void => {
+  const onKeyDown = (index: number, event: KeyEventLike): void => {
     const enabled = items
       .map((item, itemIndex) => (item.disabled ? -1 : itemIndex))
       .filter((itemIndex) => itemIndex !== -1);
@@ -191,10 +185,11 @@ export function Menu({
       Home: enabled[0],
       End: enabled[enabled.length - 1],
     };
-    const target = targets[event.key];
+    const key = keyOf(event);
+    const target = key === undefined ? undefined : targets[key];
 
     if (target !== undefined) {
-      event.preventDefault();
+      event.preventDefault?.();
       focusItem(target);
     }
   };
@@ -287,10 +282,8 @@ export function Menu({
                 testID={item.testID ?? `${testID}-item-${index}`}
                 {...(Platform.OS === 'web'
                   ? {
-                      onKeyDown: (event: {
-                        key: string;
-                        preventDefault: () => void;
-                      }) => onKeyDown(index, event),
+                      onKeyDown: (event: KeyEventLike) =>
+                        onKeyDown(index, event),
                     }
                   : null)}
               >

@@ -41,12 +41,11 @@ const preview: Preview = {
     },
 
     backgrounds: {
-      default: 'light',
-      values: [
-        {name: 'light', value: '#ffffff'},
-        {name: 'paper', value: '#EDEDED'},
-        {name: 'dark', value: '#1B1B1B'},
-      ],
+      options: {
+        light: {name: 'Light', value: '#ffffff'},
+        paper: {name: 'Paper', value: '#EDEDED'},
+        dark: {name: 'Dark', value: '#1B1B1B'},
+      },
     },
 
     docs: {
@@ -59,29 +58,11 @@ const preview: Preview = {
 
     layout: 'fullscreen',
 
-    options: {
-      panelPosition: 'right',
-      storySort: {
-        order: [
-          'Overview',
-          ['Introduction', 'Release 0.8.0', 'Release 0.7.0', 'Engineering Notes'],
-          'Foundations',
-          ['Colors', 'Typography'],
-          'Actions',
-          'Inputs',
-          'Charts',
-          'Feedback',
-          'Display',
-          'Media',
-          'System',
-        ],
-      },
-    },
-
-    viewport: {viewports},
+    viewport: {options: viewports},
   },
 
   initialGlobals: {
+    backgrounds: {value: 'light'},
     theme: 'light',
   },
 
@@ -89,7 +70,6 @@ const preview: Preview = {
     theme: {
       name: 'Theme',
       description: 'Global theme for components',
-      defaultValue: 'light',
       toolbar: {
         icon: 'paintbrush',
         items: [

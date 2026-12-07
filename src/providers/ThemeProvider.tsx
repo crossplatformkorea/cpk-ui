@@ -1,5 +1,5 @@
 import React, {useEffect, useState, type ReactElement} from 'react';
-import {useWindowDimensions, type ColorSchemeName} from 'react-native';
+import {useWindowDimensions} from 'react-native';
 import {ThemeProvider as KStyledThemeProvider} from 'kstyled';
 import type {DefaultTheme} from 'kstyled';
 
@@ -11,8 +11,16 @@ import createCtx from '../utils/createCtx';
 type ResponsiveDesignMode = 'mobile-first' | 'desktop-first';
 export type ThemeType = 'light' | 'dark';
 
+/**
+ * The resolved scheme, or `null`/`undefined` before the system reports one.
+ * Declared here because React Native 0.88 narrowed its own `ColorSchemeName` to
+ * `'light' | 'dark'`, which would make this public type depend on the
+ * consumer's React Native version.
+ */
+export type ThemeTypeState = ThemeType | null | undefined;
+
 export type ThemeContext = {
-  themeType: ColorSchemeName;
+  themeType: ThemeTypeState;
   media: {
     isPortrait: boolean;
     isMobile: boolean;
@@ -20,7 +28,7 @@ export type ThemeContext = {
     isDesktop: boolean;
   };
   theme: DefaultTheme & CpkTheme;
-  changeThemeType: (themeType?: ColorSchemeName) => void;
+  changeThemeType: (themeType?: ThemeTypeState) => void;
 };
 
 const [useCtx, CpkProvider] = createCtx<ThemeContext>();
@@ -113,7 +121,9 @@ export function ThemeProvider({
   const isDesktop = !mobileFirst || width >= TABLET_MAX_WIDTH;
 
   const colorScheme = useDebouncedColorScheme();
-  const [themeType, setThemeType] = useState(initialThemeType ?? colorScheme);
+  const [themeType, setThemeType] = useState<ThemeTypeState>(
+    initialThemeType ?? colorScheme,
+  );
 
   useEffect(() => {
     if (initialThemeType) {
@@ -123,7 +133,7 @@ export function ThemeProvider({
     }
   }, [colorScheme, initialThemeType]);
 
-  const changeThemeType = (themeTypeProp?: ColorSchemeName): void => {
+  const changeThemeType = (themeTypeProp?: ThemeTypeState): void => {
     if (!themeTypeProp) {
       setThemeType(themeType === 'light' ? 'dark' : 'light');
 

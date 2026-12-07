@@ -41,7 +41,19 @@ function App() {
 }
 ```
 
-That is all a first screen needs.
+That is all a first screen needs. `Calendar`, `PinchZoom` and
+`ReorderableList` also handle gestures: Gesture Handler 3 needs a
+`GestureHandlerRootView` above them, and throws in development without one.
+
+```tsx
+import {GestureHandlerRootView} from 'react-native-gesture-handler';
+
+<GestureHandlerRootView style={{flex: 1}}>
+  <CpkProvider>
+    <App />
+  </CpkProvider>
+</GestureHandlerRootView>
+```
 
 ## Compile styles at build time (recommended)
 
@@ -167,6 +179,9 @@ cpk-ui needs React 19, React Native on the New Architecture, and Reanimated 4.
 Every pull request is tested against Expo SDK 54 to 58 (React Native 0.81 to
 0.88): the packed package is installed into a fresh app on each SDK, bundled
 and driven in a browser. See [supported versions](./docs/SUPPORT.md).
+
+Expo SDK 58 no longer installs `@expo/vector-icons` for you, so keep it in the
+install command.
 
 ## Guides
 

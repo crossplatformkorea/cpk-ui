@@ -9,13 +9,13 @@ import React, {
   useEffect,
   useRef,
   useState,
+  type ComponentRef,
   type ReactElement,
 } from 'react';
 import type {
   LayoutChangeEvent,
   StyleProp,
   TextStyle,
-  View as ViewType,
   ViewStyle,
 } from 'react-native';
 import {
@@ -30,6 +30,7 @@ import {
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {isRTLAt, physicalLeft} from '../../../utils/direction';
+import {keyOf, type KeyEventLike} from '../../../utils/keyboard';
 import {useReduceMotion} from '../Calendar/useCalendarState';
 import {Typography} from '../Typography/Typography';
 import {nextEnabledIndex} from './utils';
@@ -91,8 +92,8 @@ export function Tabs<T extends string | number = string | number>({
   const reduceMotion = useReduceMotion();
   const [layouts, setLayouts] = useState<Record<string, TabLayout>>({});
   const [viewportWidth, setViewportWidth] = useState(0);
-  const tabRefs = useRef<Record<string, ViewType | null>>({});
-  const scrollRef = useRef<ScrollView>(null);
+  const tabRefs = useRef<Record<string, ComponentRef<typeof View> | null>>({});
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const position = useRef(new Animated.Value(0)).current;
   const scale = useRef(new Animated.Value(0)).current;
   const placed = useRef(false);
@@ -176,21 +177,19 @@ export function Tabs<T extends string | number = string | number>({
     )?.focus?.();
   };
 
-  const onKeyDown = (
-    index: number,
-    event: {key: string; preventDefault: () => void; currentTarget?: unknown},
-  ): void => {
+  const onKeyDown = (index: number, event: KeyEventLike): void => {
+    const key = keyOf(event);
     const rtl = isRTLAt(event.currentTarget);
     const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
     const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
     const target =
-      event.key === forward
+      key === forward
         ? nextEnabledIndex(values, index, 1)
-        : event.key === backward
+        : key === backward
           ? nextEnabledIndex(values, index, -1)
-          : event.key === 'Home'
+          : key === 'Home'
             ? nextEnabledIndex(values, -1, 1)
-            : event.key === 'End'
+            : key === 'End'
               ? nextEnabledIndex(values, values.length, -1)
               : undefined;
 
@@ -198,7 +197,7 @@ export function Tabs<T extends string | number = string | number>({
       return;
     }
 
-    event.preventDefault();
+    event.preventDefault?.();
     select(target);
   };
 
@@ -235,11 +234,7 @@ export function Tabs<T extends string | number = string | number>({
         testID={`${testID}-tab-${item.value}`}
         {...(Platform.OS === 'web'
           ? {
-              onKeyDown: (event: {
-                key: string;
-                preventDefault: () => void;
-                currentTarget?: unknown;
-              }) => onKeyDown(index, event),
+              onKeyDown: (event: KeyEventLike) => onKeyDown(index, event),
             }
           : null)}
       >

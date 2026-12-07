@@ -2,7 +2,7 @@ import React, {type ReactElement, useState} from 'react';
 import {View, Text} from 'react-native';
 import {styled, css} from 'kstyled';
 import type {Meta, StoryObj} from '@storybook/react';
-import {action} from '@storybook/addon-actions';
+import {action} from 'storybook/actions';
 import {withThemeProvider} from '../../../../.storybook/decorators';
 import {Fab} from './Fab';
 import type {IconName} from '../Icon/Icon';

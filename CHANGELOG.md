@@ -38,6 +38,14 @@ All notable changes to cpk-ui are documented here.
   every platform, so it is also correct in split-screen windows. In
   `desktop-first` mode, widths between 767 and 768 count as tablet instead of
   matching no size.
+- The development app, tests and Storybook now run on Expo SDK 58
+  (React Native 0.88, React 19.3, Reanimated 4.7, Worklets 0.13, Gesture
+  Handler 3) and Storybook 11. Building Storybook needs Node 22.12 or later.
+- `ThemeContext` types `themeType` and `changeThemeType` with the new public
+  `ThemeTypeState` (`ThemeType | null | undefined`) instead of React Native's
+  `ColorSchemeName`, which React Native 0.88 narrowed to `'light' | 'dark'`.
+- `EditText` refs are typed `ComponentRef<typeof TextInput>`, since
+  `TextInput` is a function component in React Native 0.88.
 
 ### Added
 
@@ -136,6 +144,19 @@ All notable changes to cpk-ui are documented here.
 - `hyochan-welcome` and `react-native-web-hooks` are no longer dependencies.
   Nothing imported them, and the first ran a `postinstall` script in every
   consumer project.
+- `Calendar` keyboard navigation also reads the key from React Native 0.88's
+  native `onKeyDown` event shape (`nativeEvent.key`), not only the DOM
+  `KeyboardEvent` that the web passes.
+- `Calendar` no longer selects a disabled day from the keyboard. Enter and
+  Space on a day outside `minDate`/`maxDate`, in `disabledDates`, rejected by
+  `isDateDisabled` or marked `disabled` now leave the selection and `onChange`
+  alone, as a press already did.
+
+### Documentation
+
+- README shows the `GestureHandlerRootView` that Gesture Handler 3 requires
+  above `Calendar`, `PinchZoom` and `ReorderableList`, and notes that Expo
+  SDK 58 apps install `@expo/vector-icons` themselves.
 
 ## 0.9.4 - 2026-12-03
 

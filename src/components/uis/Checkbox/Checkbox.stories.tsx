@@ -55,7 +55,6 @@ const meta = {
         'Checkbox size: "small" (16px), "medium" (20px), "large" (24px), or custom number in pixels',
     },
     checked: {
-      defaultValue: false,
       type: 'boolean',
       description: 'Whether the checkbox is checked',
     },
@@ -70,6 +69,9 @@ const meta = {
     text: {
       description: 'Text or custom element to display next to the checkbox',
     },
+  },
+  args: {
+    checked: false,
   },
   decorators: [withThemeProvider],
 } satisfies Meta<typeof Checkbox>;

@@ -13,6 +13,7 @@ import {PanResponder, Platform, StyleSheet, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {inlineStart, isRTL, isRTLAt} from '../../../utils/direction';
+import {keyOf, type KeyEventLike} from '../../../utils/keyboard';
 import {sliderValueAt, snapSliderValue, THUMB_SIZE} from './utils';
 
 export type SliderColor =
@@ -166,10 +167,7 @@ export function Slider({
     }
   };
 
-  const onKeyDown = (event: {
-    key: string;
-    preventDefault: () => void;
-  }): void => {
+  const onKeyDown = (event: KeyEventLike): void => {
     const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
     const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
     const targets: Record<string, number> = {
@@ -183,9 +181,11 @@ export function Slider({
       End: maximumValue,
     };
 
-    if (event.key in targets) {
-      event.preventDefault();
-      change(targets[event.key]);
+    const key = keyOf(event);
+
+    if (key !== undefined && key in targets) {
+      event.preventDefault?.();
+      change(targets[key]);
     }
   };
 
