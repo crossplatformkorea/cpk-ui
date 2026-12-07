@@ -9,15 +9,10 @@ import type {
   StyleProp,
   ViewStyle,
 } from 'react-native';
-import {
-  I18nManager,
-  PanResponder,
-  Platform,
-  StyleSheet,
-  View,
-} from 'react-native';
+import {PanResponder, Platform, StyleSheet, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
+import {isRTL} from '../../../utils/direction';
 
 export type SliderColor =
   'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info';
@@ -168,7 +163,7 @@ export function Slider({
         state.minimumValue,
         state.maximumValue,
         state.step,
-        I18nManager.isRTL,
+        isRTL(),
       );
 
       if (next !== drag.current.value) {
@@ -223,8 +218,8 @@ export function Slider({
     key: string;
     preventDefault: () => void;
   }): void => {
-    const forward = I18nManager.isRTL ? 'ArrowLeft' : 'ArrowRight';
-    const backward = I18nManager.isRTL ? 'ArrowRight' : 'ArrowLeft';
+    const forward = isRTL() ? 'ArrowLeft' : 'ArrowRight';
+    const backward = isRTL() ? 'ArrowRight' : 'ArrowLeft';
     const targets: Record<string, number> = {
       [forward]: current + keyStep,
       ArrowUp: current + keyStep,

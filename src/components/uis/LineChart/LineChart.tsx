@@ -1,5 +1,6 @@
 import React, {useMemo, useState, type ReactElement} from 'react';
 import {
+  Platform,
   Pressable,
   StyleSheet,
   View,
@@ -296,6 +297,10 @@ export function LineChart({
           }
           accessibilityRole="button"
           accessibilityState={{selected: point.key === selectedKey}}
+          // react-native-web does not map accessibilityState.
+          {...(Platform.OS === 'web'
+            ? {'aria-pressed': point.key === selectedKey}
+            : null)}
           key={`target-${point.key}`}
           onPress={() => {
             const datum = data[point.index];

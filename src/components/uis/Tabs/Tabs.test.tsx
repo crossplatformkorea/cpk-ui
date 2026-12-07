@@ -119,6 +119,22 @@ describe('[Tabs]', () => {
       expect(timing).not.toHaveBeenCalled();
     });
 
+    it('keeps its measured position in right-to-left layouts', () => {
+      // React Native swaps left and right there; the tab positions it
+      // slides to are measured from the left.
+      jest.replaceProperty(I18nManager, 'isRTL', true);
+
+      render(Component());
+      layoutTab('overview', 0, 100);
+
+      const style = StyleSheet.flatten(
+        screen.getByTestId('tabs-indicator').props.style,
+      );
+
+      expect(style.end).toBe(-0.5);
+      expect(style.left).toBeUndefined();
+    });
+
     it('slides to a newly selected tab', () => {
       render(Component());
       layoutTab('overview', 0, 100);
@@ -216,13 +232,18 @@ describe('[Tabs]', () => {
     });
 
     it('swaps the arrow keys in right-to-left layouts', () => {
-      jest.replaceProperty(I18nManager, 'isRTL', true);
+      // On the web the direction comes from the document.
+      (globalThis as {document?: unknown}).document = {
+        documentElement: {dir: 'rtl'},
+      };
       const onValueChange = jest.fn();
 
       render(Component({onValueChange, selectedValue: 'activity'}));
       press('activity', 'ArrowLeft');
 
       expect(onValueChange).toHaveBeenLastCalledWith('settings');
+
+      delete (globalThis as {document?: unknown}).document;
     });
 
     it('leaves other keys alone', () => {

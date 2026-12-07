@@ -17,7 +17,7 @@ function InteractionPreview() {
   return (
     <StorySurface>
       <CustomPressable
-        accessibilityLabel="Increment press count"
+        accessibilityLabel="Press feedback: count this press"
         onPress={() => setPresses((count) => count + 1)}
         style={{padding: 14}}
       >

@@ -97,6 +97,7 @@ export const Pressable: Story = {
         accessibilityLabel="Open your profile"
         name="Ada Lovelace"
         onPress={() => {}}
+        source={photo}
       />
       <StoryText>Pressable avatars are announced as buttons.</StoryText>
     </StoryRow>

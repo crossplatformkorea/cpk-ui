@@ -1,0 +1,39 @@
+{
+  "color-contrast": {
+    "reason": "The color tokens predate this audit: white text on the success, warning, info, secondary and danger fills, those colors as text on the page, and the placeholder gray are below 4.5:1. Tracked in the design token task of #45.",
+    "components": [
+      "actions-button",
+      "display-accordion",
+      "display-badge",
+      "display-parallaxheader",
+      "display-tabs",
+      "feedback-alertdialog",
+      "feedback-errorboundary",
+      "feedback-snackbar",
+      "inputs-calendar",
+      "inputs-chip",
+      "inputs-edittext",
+      "inputs-segmentedcontrol",
+      "inputs-select",
+      "inputs-timepicker",
+      "overview-specimen"
+    ]
+  },
+  "label-content-name-mismatch": {
+    "reason": "Calendar days with a marker show badge text that their date label does not repeat, and the interactive Card story labels its action differently from its text. Both wait for #53, which changes those files.",
+    "components": ["display-card", "inputs-calendar", "overview-specimen"]
+  },
+  "aria-required-attr": {
+    "reason": "The TimePicker AM/PM radios and the ReorderableList handles set accessibilityState without the aria attribute the web needs. Both files are being changed in #53.",
+    "components": ["display-reorderablelist", "inputs-timepicker"]
+  },
+  "scrollable-region-focusable": {
+    "reason": "Scroll views in these stories and in ReorderableList cannot be scrolled from the keyboard on the web.",
+    "components": [
+      "display-parallaxheader",
+      "display-reorderablelist",
+      "feedback-pageindicator",
+      "media-pinchzoom"
+    ]
+  }
+}

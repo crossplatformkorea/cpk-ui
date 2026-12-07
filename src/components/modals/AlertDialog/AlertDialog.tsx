@@ -398,6 +398,11 @@ function AlertDialogImpl(
           accessibilityLabel={
             typeof title === 'string' ? title : 'Alert dialog'
           }
+          accessibilityViewIsModal
+          aria-modal
+          // VoiceOver's escape gesture closes the dialog, as the Android back
+          // button does.
+          onAccessibilityEscape={handleClose}
           style={containerStyles}
         >
           <TitleRow style={styles?.titleContainer}>
@@ -418,6 +423,7 @@ function AlertDialogImpl(
     [
       backdropColor,
       handleBackdropPress,
+      handleClose,
       title,
       size,
       containerStyles,

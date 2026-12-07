@@ -1,5 +1,5 @@
 import React, {type ReactElement, type ReactNode} from 'react';
-import {Platform, Text, View} from 'react-native';
+import {Text, View} from 'react-native';
 import {css} from 'kstyled';
 
 import type {
@@ -60,13 +60,14 @@ function CalendarWeekdayRowContainer({
   showWeekNumbers,
   renderWeekdayLabel,
 }: CalendarWeekdayRowProps): ReactElement {
-  const isWeb = Platform.OS === 'web';
-
   return (
     <View
-      accessibilityElementsHidden={!isWeb}
-      importantForAccessibility={isWeb ? 'auto' : 'no-hide-descendants'}
-      role={isWeb ? 'row' : undefined}
+      // Every day button names its weekday in full, so these short labels
+      // are decoration. Row and column header roles would also be invalid
+      // here, outside a grid.
+      accessibilityElementsHidden
+      aria-hidden
+      importantForAccessibility="no-hide-descendants"
       style={[ROW, {height: metrics.weekdayRowHeight}, styles.weekdayRow]}
       testID="calendar-weekday-row"
     >
@@ -80,7 +81,6 @@ function CalendarWeekdayRowContainer({
         return (
           <View
             key={`calendar-weekday-${index}`}
-            role={isWeb ? 'columnheader' : undefined}
             style={LABEL_CELL}
             testID={`calendar-weekday-${index}`}
           >

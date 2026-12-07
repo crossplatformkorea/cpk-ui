@@ -5,9 +5,10 @@
  */
 import React, {useEffect, useRef, useState, type ReactElement} from 'react';
 import type {StyleProp, ViewStyle} from 'react-native';
-import {Animated, Easing, I18nManager, Platform, View} from 'react-native';
+import {Animated, Easing, Platform, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
+import {isRTL} from '../../../utils/direction';
 import {useReduceMotion} from '../Calendar/useCalendarState';
 
 export type ProgressBarColor =
@@ -110,7 +111,7 @@ export function ProgressBar({
 
   // The segment starts at the leading edge, so it travels the other way in
   // right-to-left layouts.
-  const direction = I18nManager.isRTL ? -1 : 1;
+  const direction = isRTL() ? -1 : 1;
   const fillStyle = indeterminate
     ? sweeping
       ? {

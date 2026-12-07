@@ -44,6 +44,7 @@ function Choices({
             accessibilityRole="radio"
             accessibilityLabel={`Option ${value + 1}`}
             accessibilityState={{checked: selected === value}}
+            aria-checked={selected === value}
             key={value}
             onPress={() => setSelected(value)}
             style={{padding: 8}}

@@ -350,7 +350,11 @@ describe('[AlertDialog]', () => {
       fireEvent.press(screen.getByText('Decision'));
       fireEvent.press(screen.getByText('Read this first'));
       expect(onClose).not.toHaveBeenCalled();
-      fireEvent.press(screen.getByTestId('alert-dialog-backdrop'));
+      fireEvent.press(
+        screen.getByTestId('alert-dialog-backdrop', {
+          includeHiddenElements: true,
+        }),
+      );
       expect(onClose).toHaveBeenCalledTimes(1);
     });
     it('renders while visible and does not dismiss on outside press', async () => {
@@ -374,7 +378,11 @@ describe('[AlertDialog]', () => {
         expect(testingLib.getByText('Nickname field')).toBeTruthy();
       });
 
-      fireEvent.press(testingLib.getByTestId('alert-dialog-backdrop'));
+      fireEvent.press(
+        testingLib.getByTestId('alert-dialog-backdrop', {
+          includeHiddenElements: true,
+        }),
+      );
       expect(onClose).not.toHaveBeenCalled();
       expect(testingLib.getByText('Set nickname')).toBeTruthy();
     });
@@ -392,7 +400,31 @@ describe('[AlertDialog]', () => {
         expect(testingLib.getByText('Title')).toBeTruthy();
       });
 
-      fireEvent.press(testingLib.getByTestId('alert-dialog-backdrop'));
+      fireEvent.press(
+        testingLib.getByTestId('alert-dialog-backdrop', {
+          includeHiddenElements: true,
+        }),
+      );
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('is a modal view that the VoiceOver escape gesture closes', () => {
+      const onClose = jest.fn();
+
+      const view = render(
+        createComponent(
+          <AlertDialog body="Body" onClose={onClose} title="Title" visible />,
+        ),
+      );
+
+      const dialog = view.getByLabelText('Title');
+
+      expect(dialog.props.accessibilityViewIsModal).toBe(true);
+      // The area outside is not offered to assistive technology.
+      expect(view.queryByTestId('alert-dialog-backdrop')).toBeNull();
+
+      fireEvent(dialog, 'accessibilityEscape');
+
       expect(onClose).toHaveBeenCalledTimes(1);
     });
 

@@ -143,9 +143,17 @@ export function Chip({
         </Pressable>
       ) : (
         <View
-          accessibilityLabel={accessibilityLabel ?? text}
-          accessibilityRole="text"
-          accessible
+          // On the web the visible text already is the name, and a label
+          // without a role is invalid there.
+          {...(Platform.OS === 'web'
+            ? accessibilityLabel
+              ? {accessibilityLabel, role: 'group' as const}
+              : null
+            : {
+                accessibilityLabel: accessibilityLabel ?? text,
+                accessibilityRole: 'text' as const,
+                accessible: true,
+              })}
           style={[
             baseStyles.label,
             {

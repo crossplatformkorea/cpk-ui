@@ -147,7 +147,9 @@ function CalendarDayContainer(props: CalendarDayProps): ReactElement {
     const width = event.nativeEvent.layout.width;
     if (Number.isFinite(width) && width > 0)
       setCellWidth((previous) =>
-        previous !== null && Math.abs(previous - width) < 0.5 ? previous : width,
+        previous !== null && Math.abs(previous - width) < 0.5
+          ? previous
+          : width,
       );
   }, []);
   // Font scale grows row height, while seven columns still share one viewport.
@@ -274,7 +276,9 @@ function CalendarDayContainer(props: CalendarDayProps): ReactElement {
       accessibilityRole="button"
       accessibilityState={{disabled: isDisabled, selected: isSelected}}
       aria-disabled={isDisabled}
-      aria-selected={isSelected}
+      // A day is a toggle button. aria-selected is not valid on a button, and
+      // react-native-web does not map accessibilityState.
+      {...(Platform.OS === 'web' ? {'aria-pressed': isSelected} : null)}
       onLayout={chrome.selectionAnimation ? onLayout : undefined}
       onLongPress={chrome.onLongPress ? handleLongPress : undefined}
       onPress={handlePress}

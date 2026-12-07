@@ -1,5 +1,5 @@
 import React, {type ReactElement} from 'react';
-import {I18nManager, Platform, StyleSheet} from 'react-native';
+import {Platform, StyleSheet} from 'react-native';
 import {fireEvent, render, screen} from '@testing-library/react-native';
 
 import {createComponent} from '../../../../test/testUtils';
@@ -277,13 +277,18 @@ describe('[Slider]', () => {
     });
 
     it('swaps the arrows in right-to-left layouts', () => {
-      jest.replaceProperty(I18nManager, 'isRTL', true);
+      // On the web the direction comes from the document.
+      (globalThis as {document?: unknown}).document = {
+        documentElement: {dir: 'rtl'},
+      };
       const onValueChange = jest.fn();
 
       render(Component({onValueChange, maximumValue: 100, step: 1, value: 50}));
       press('ArrowLeft');
 
       expect(onValueChange).toHaveBeenLastCalledWith(51);
+
+      delete (globalThis as {document?: unknown}).document;
     });
 
     it('leaves other keys alone', () => {
