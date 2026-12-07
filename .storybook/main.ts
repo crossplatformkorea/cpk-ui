@@ -20,6 +20,16 @@ const config: StorybookConfig = {
       order: [
         'Overview',
         ['Introduction', 'Release 0.8.0', 'Release 0.7.0', 'Engineering Notes'],
+        'Guides',
+        [
+          'Theming',
+          'Migrating from 0.9 to 1.0',
+          'Supported versions',
+          'Versioning',
+          'Performance',
+          'ReorderableList',
+          'AlertDialog custom slots',
+        ],
         'Foundations',
         ['Colors', 'Typography'],
         'Actions',
