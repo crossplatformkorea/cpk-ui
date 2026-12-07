@@ -313,7 +313,8 @@ export const EditText: ForwardRefExoticComponent<
       theme.text.placeholder,
     ]);
 
-    // Memoize label placeholder color
+    // The resting border is lighter than the resting label: the label is text
+    // and keeps a readable contrast, the border only outlines the field.
     const labelPlaceholderColor = useMemo(
       () =>
         defaultColor === (colors.placeholder || theme.text.placeholder) && {
@@ -378,7 +379,6 @@ export const EditText: ForwardRefExoticComponent<
                 margin-right: 4px;
                 font-size: ${sizeConfig.labelFontSize}px;
               `,
-              labelPlaceholderColor,
               styles?.label,
             ]}
           >
@@ -393,7 +393,6 @@ export const EditText: ForwardRefExoticComponent<
       defaultColor,
       focused,
       label,
-      labelPlaceholderColor,
       required,
       sizeConfig,
       status,

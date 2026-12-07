@@ -275,7 +275,8 @@ function CalendarDayContainer(props: CalendarDayProps): ReactElement {
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       accessibilityState={{disabled: isDisabled, selected: isSelected}}
-      aria-disabled={isDisabled}
+      // react-native-web takes aria-disabled from this prop alone.
+      disabled={isDisabled}
       // A day is a toggle button. aria-selected is not valid on a button, and
       // react-native-web does not map accessibilityState.
       {...(Platform.OS === 'web' ? {'aria-pressed': isSelected} : null)}

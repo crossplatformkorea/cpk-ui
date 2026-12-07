@@ -328,6 +328,9 @@ function TimePickerContainer({
       <TextInput
         accessibilityLabel={labels[field]}
         accessibilityState={{disabled}}
+        // react-native-web renders `editable={false}` as read-only, which
+        // still counts as an active field.
+        {...(isWeb() && disabled ? {'aria-disabled': true} : null)}
         editable={!disabled}
         keyboardType="number-pad"
         maxFontSizeMultiplier={maxFontSizeMultiplier}

@@ -5,7 +5,7 @@
  */
 import React, {useState, type ReactElement} from 'react';
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
-import {FlatList, Pressable, StyleSheet, View} from 'react-native';
+import {FlatList, Platform, Pressable, StyleSheet, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {BottomSheet} from '../../modals/BottomSheet/BottomSheet';
@@ -77,6 +77,11 @@ export function Select<T extends string | number = string | number>({
     <View style={[style, styles?.container]} testID={testID}>
       {label ? (
         <Typography.Body3
+          // The label of a disabled field is inactive with it. On the web
+          // nothing else ties the dimmed text to the field's state.
+          {...(Platform.OS === 'web' && disabled
+            ? {'aria-disabled': true}
+            : null)}
           style={[
             {color: disabled ? theme.text.disabled : theme.text.label},
             baseStyles.label,
