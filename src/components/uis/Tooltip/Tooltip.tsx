@@ -66,6 +66,9 @@ export function Tooltip({
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [visible, setVisible] = useState(false);
   const [anchor, setAnchor] = useState({x: 0, width: 0});
+  // A measured height, not `100%`: React Native 0.88 resolves a percentage
+  // offset of an absolute child against the wrapping row, not this view.
+  const [anchorHeight, setAnchorHeight] = useState(0);
   const [bubbleWidth, setBubbleWidth] = useState(MAX_WIDTH);
 
   const cancel = (): void => {
@@ -120,6 +123,7 @@ export function Tooltip({
     <View
       aria-describedby={visible ? id : undefined}
       collapsable={false}
+      onLayout={(event) => setAnchorHeight(event.nativeEvent.layout.height)}
       ref={anchorRef}
       style={[
         baseStyles.container,
@@ -138,8 +142,8 @@ export function Tooltip({
           style={[
             baseStyles.box,
             placement === 'top'
-              ? {bottom: '100%', paddingBottom: GAP}
-              : {top: '100%', paddingTop: GAP},
+              ? {bottom: anchorHeight, paddingBottom: GAP}
+              : {top: anchorHeight, paddingTop: GAP},
             // A measured offset from the left edge, kept in RTL layouts.
             physicalLeft(
               tooltipOffset(anchor.x, anchor.width, windowWidth, bubbleWidth),
