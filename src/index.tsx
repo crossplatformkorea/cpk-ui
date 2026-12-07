@@ -44,6 +44,7 @@ export * from './components/uis/StatusbarBrightness/StatusBarBrightness';
 export * from './components/uis/SwitchToggle/SwitchToggle';
 export * from './components/uis/Tabs/Tabs';
 export * from './components/uis/TimePicker/TimePicker';
+export * from './components/uis/Tooltip/Tooltip';
 export * from './components/uis/Typography/Typography';
 
 // Hooks
