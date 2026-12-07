@@ -146,9 +146,13 @@ export function Chip({
           // On the web the visible text already is the name, and a label
           // without a role is invalid there.
           {...(Platform.OS === 'web'
-            ? accessibilityLabel
-              ? {accessibilityLabel, role: 'group' as const}
-              : null
+            ? {
+                ...(accessibilityLabel
+                  ? {accessibilityLabel, role: 'group' as const}
+                  : null),
+                // Marks the dimmed text as inactive, which it is.
+                ...(disabled ? {'aria-disabled': true} : null),
+              }
             : {
                 accessibilityLabel: accessibilityLabel ?? text,
                 accessibilityRole: 'text' as const,

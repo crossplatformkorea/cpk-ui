@@ -1,20 +1,23 @@
+// Every default text and fill pair meets WCAG AA (4.5:1) on the page
+// background of its theme; `bun run a11y-audit` checks the stories. `accent`
+// is a decorative fill, not a text color.
 const baseColors = {
-  success: '#1CD66C',
-  warning: '#E2B101',
-  danger: '#F84444',
-  info: '#307EF1',
+  success: '#128845',
+  warning: '#927201',
+  danger: '#D93B3B',
+  info: '#2C73DD',
   accent: '#6BF3C5',
-  link: '#A351F4',
+  link: '#9B4DE8',
 };
 
 const buttonColors = {
   light: {
     primary: {bg: '#1B1B1B', text: '#FFFFFF'},
-    secondary: {bg: '#3D8BFF', text: '#FFFFFF'},
-    success: {bg: '#1CD66C', text: '#FFFFFF'},
-    danger: {bg: '#F84444', text: '#FFFFFF'},
-    warning: {bg: '#E2B101', text: '#FFFFFF'},
-    info: {bg: '#307EF1', text: '#FFFFFF'},
+    secondary: {bg: '#3374D6', text: '#FFFFFF'},
+    success: {bg: baseColors.success, text: '#FFFFFF'},
+    danger: {bg: baseColors.danger, text: '#FFFFFF'},
+    warning: {bg: baseColors.warning, text: '#FFFFFF'},
+    info: {bg: baseColors.info, text: '#FFFFFF'},
     light: {bg: '#E8E8E8', text: '#232323'},
     disabled: {bg: '#EDEDED', text: '#BEBEBE'},
   },
@@ -22,7 +25,7 @@ const buttonColors = {
     primary: {bg: '#FFFFFF', text: '#000000'},
     secondary: {bg: '#3D8BFF', text: '#000000'},
     success: {bg: '#2FFA86', text: '#000000'},
-    danger: {bg: '#FF3C3C', text: '#000000'},
+    danger: {bg: '#FF4343', text: '#000000'},
     warning: {bg: '#F4CC3E', text: '#000000'},
     info: {bg: '#2998FF', text: '#000000'},
     light: {bg: '#313131', text: '#FFFFFF'},
@@ -42,7 +45,7 @@ const colors: {
     },
     role: {
       primary: '#1B1B1B',
-      secondary: '#3D8BFF',
+      secondary: '#3374D6',
       success: baseColors.success,
       warning: baseColors.warning,
       danger: baseColors.danger,
@@ -56,7 +59,7 @@ const colors: {
     text: {
       basic: '#000000',
       label: '#4D4D4D',
-      placeholder: '#787878',
+      placeholder: '#767676',
       disabled: '#BEBEBE',
       validation: '#DA0000',
       contrast: '#FFFFFF',
@@ -75,10 +78,10 @@ const colors: {
       secondary: '#3D8BFF',
       success: '#2FFA86',
       warning: '#F4CC3E',
-      danger: '#FF3C3C',
+      danger: '#FF4343',
       info: '#2998FF',
       accent: '#4AE3AD',
-      link: baseColors.link,
+      link: '#AF68F5',
       border: '#363636',
       underlay: 'rgba(255, 255, 255, 0.16)',
       underlayContrast: 'rgba(255, 255, 255, 0.8)',
@@ -88,7 +91,7 @@ const colors: {
       label: '#BEBEBE',
       placeholder: '#909090',
       disabled: '#6D6D6D',
-      validation: '#FF2C2C',
+      validation: '#FF4343',
       contrast: '#000000',
     },
     button: buttonColors.dark,
