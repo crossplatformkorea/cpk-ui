@@ -21,7 +21,7 @@ the same kstyled version.
 npx expo install cpk-ui@0.9.4 kstyled@0.4.1 @expo/vector-icons \
   react-native-gesture-handler react-native-svg expo-screen-orientation \
   react-native-reanimated react-native-worklets @shopify/flash-list \
-  @expo/match-media expo-haptics
+  @expo/match-media expo-haptics expo-font react-native-safe-area-context
 bun add --dev babel-plugin-kstyled@0.4.1
 ```
 
@@ -34,7 +34,7 @@ npx install-expo-modules@latest
 bun add cpk-ui@0.9.4 kstyled@0.4.1 @expo/vector-icons \
   react-native-gesture-handler react-native-svg expo-screen-orientation \
   react-native-reanimated react-native-worklets @shopify/flash-list \
-  @expo/match-media expo-haptics
+  @expo/match-media expo-haptics expo-font react-native-safe-area-context
 bun add --dev babel-plugin-kstyled@0.4.1
 ```
 

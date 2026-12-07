@@ -35,6 +35,9 @@ jobs:
       - name: Check peer dependencies
         run: bun run check-peer-deps
 
+      - name: Check declared dependencies
+        run: bun run deps:check
+
       - name: Check component regression coverage
         run: bun run components:check
 
