@@ -7,6 +7,9 @@ import {createComponent} from '../../../../test/testUtils';
 import {Typography} from '../Typography/Typography';
 import {ReorderableList} from './ReorderableList';
 
+// Rows the drag engine still shows after the caller's data dropped them.
+const mockStaleRows: unknown[] = [];
+
 jest.mock('react-native-drax', () => {
   const {View: MockView} =
     jest.requireActual<typeof import('react-native')>('react-native');
@@ -15,7 +18,9 @@ jest.mock('react-native-drax', () => {
     DraxHandle: MockView,
     SortableContainer: MockView,
     SortableItem: (props: ViewProps) => <MockView {...props} />,
-    useSortableList: ({data}: {data: unknown[]}) => ({data}),
+    useSortableList: ({data}: {data: unknown[]}) => ({
+      data: [...data, ...mockStaleRows],
+    }),
   };
 });
 jest.mock('@shopify/flash-list', () => {
@@ -91,6 +96,20 @@ describe('ReorderableList contract (gesture engine covered separately)', () => {
     expect(handle).toHaveProp('aria-valuemin', 1);
     expect(handle).toHaveProp('aria-valuemax', 3);
     expect(handle).toHaveProp('aria-valuenow', 2);
+  });
+  it('gives a row the accepted data no longer has its visible position', () => {
+    mockStaleRows.push({id: 'd', name: 'Delta'});
+
+    try {
+      const screen = render(createComponent(example()));
+
+      expect(screen.getByTestId('reorderable-list-handle-d')).toHaveProp(
+        'aria-valuenow',
+        4,
+      );
+    } finally {
+      mockStaleRows.length = 0;
+    }
   });
   it('reorders through assistive actions without mutating caller data', () => {
     const onReorder = jest.fn();
