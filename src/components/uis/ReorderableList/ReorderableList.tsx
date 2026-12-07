@@ -184,13 +184,14 @@ function ReorderableContent<T>({
                     accessibilityRole="adjustable"
                     accessibilityLabel={getItemLabel(item)}
                     accessibilityHint={accessibilityHint}
-                    accessibilityValue={{
-                      min: 1,
-                      max: data.length,
-                      now:
-                        acceptedPositions.get(keyExtractor(item, index)) ??
-                        index + 1,
-                    }}
+                    // The aria props, unlike accessibilityValue, also reach the
+                    // web, where a slider needs aria-valuenow.
+                    aria-valuemax={data.length}
+                    aria-valuemin={1}
+                    aria-valuenow={
+                      acceptedPositions.get(keyExtractor(item, index)) ??
+                      index + 1
+                    }
                     accessibilityActions={[
                       {name: 'increment'},
                       {name: 'decrement'},

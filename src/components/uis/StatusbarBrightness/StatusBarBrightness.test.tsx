@@ -3,7 +3,7 @@ import {View} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
 import {render} from '@testing-library/react-native';
 
-import {createComponent} from '../../../../test/testUtils';
+import {createComponent, renderedContent} from '../../../../test/testUtils';
 import StatusBarBrightness from './StatusBarBrightness';
 import {ThemeProvider} from '../../../providers/ThemeProvider';
 
@@ -22,7 +22,7 @@ describe('[StatusBarBrightness]', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('should render [dark] mode', () => {
@@ -36,6 +36,6 @@ describe('[StatusBarBrightness]', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 });

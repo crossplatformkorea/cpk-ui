@@ -408,7 +408,10 @@ function TimePickerContainer({
             <Pressable
               accessibilityLabel={word}
               accessibilityRole="radio"
-              accessibilityState={{checked: selected, disabled}}
+              // The aria props, unlike accessibilityState, also reach the web,
+              // where a radio without aria-checked is invalid.
+              aria-checked={selected}
+              aria-disabled={disabled}
               disabled={disabled}
               key={word}
               onPress={() => chooseDayPeriod(afternoon)}

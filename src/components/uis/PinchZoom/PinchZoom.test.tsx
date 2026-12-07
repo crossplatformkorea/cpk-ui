@@ -14,7 +14,7 @@ import {
 import type {RenderAPI} from '@testing-library/react-native';
 import {fireEvent, render} from '@testing-library/react-native';
 
-import {createComponent} from '../../../../test/testUtils';
+import {createComponent, renderedContent} from '../../../../test/testUtils';
 import {PinchZoom} from './PinchZoom';
 import type {PinchZoomProps, PinchZoomRef} from './PinchZoom';
 
@@ -34,7 +34,7 @@ describe('[PinchZoom]', () => {
     testingLib = render(Component({}));
 
     const json = testingLib.toJSON();
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('should render children correctly', () => {

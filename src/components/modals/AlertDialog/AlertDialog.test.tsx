@@ -5,7 +5,7 @@ import type {RenderAPI} from '@testing-library/react-native';
 import {fireEvent, render, waitFor} from '@testing-library/react-native';
 import {KeyboardAvoidingView, Platform, StyleSheet, View} from 'react-native';
 
-import {createComponent} from '../../../../test/testUtils';
+import {createComponent, renderedContent} from '../../../../test/testUtils';
 import AlertDialog, {type AlertDialogContext} from './AlertDialog';
 import {ThemeType} from '../../../providers/ThemeProvider';
 import {Button} from '../../uis/Button/Button';
@@ -24,7 +24,7 @@ describe('[AlertDialog]', () => {
     testingLib = render(<TestComponent />);
 
     const json = testingLib.toJSON();
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   describe('Size prop', () => {

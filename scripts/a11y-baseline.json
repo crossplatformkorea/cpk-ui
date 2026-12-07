@@ -5,7 +5,6 @@
       "actions-button",
       "display-accordion",
       "display-badge",
-      "display-parallaxheader",
       "display-tabs",
       "feedback-alertdialog",
       "feedback-errorboundary",
@@ -20,12 +19,8 @@
     ]
   },
   "label-content-name-mismatch": {
-    "reason": "Calendar days with a marker show badge text that their date label does not repeat, and the interactive Card story labels its action differently from its text. Both wait for #53, which changes those files.",
-    "components": ["display-card", "inputs-calendar", "overview-specimen"]
-  },
-  "aria-required-attr": {
-    "reason": "The TimePicker AM/PM radios and the ReorderableList handles set accessibilityState without the aria attribute the web needs. Both files are being changed in #53.",
-    "components": ["display-reorderablelist", "inputs-timepicker"]
+    "reason": "Calendar days name the full date, which does not contain the visible day number and badge as one run of text (and in Korean the number is part of \"26일\"). Changing that wording is a design decision of its own.",
+    "components": ["inputs-calendar", "overview-specimen"]
   },
   "scrollable-region-focusable": {
     "reason": "Scroll views in these stories and in ReorderableList cannot be scrolled from the keyboard on the web.",

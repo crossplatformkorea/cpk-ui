@@ -3,7 +3,7 @@ import {View} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
 import {render} from '@testing-library/react-native';
 
-import {createComponent} from '../../../../test/testUtils';
+import {createComponent, renderedContent} from '../../../../test/testUtils';
 import {Typography, TypographyInverted} from './Typography';
 import {ThemeProvider} from '../../../providers/ThemeProvider';
 
@@ -33,7 +33,7 @@ describe('[Typography]', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('should render default theme', () => {
@@ -41,7 +41,7 @@ describe('[Typography]', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('should render [dark] mode', () => {
@@ -53,7 +53,7 @@ describe('[Typography]', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('keeps Korean words whole on iOS unless the caller overrides it', () => {
