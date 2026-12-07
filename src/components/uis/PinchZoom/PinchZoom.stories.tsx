@@ -203,6 +203,8 @@ function PagingPreview(): React.ReactElement {
   const [scrollEnabled, setScrollEnabled] = useState(true);
   return (
     <ScrollView
+      // Focusable, so the pages can be scrolled from the keyboard on the web.
+      tabIndex={0}
       horizontal
       pagingEnabled
       scrollEnabled={scrollEnabled}

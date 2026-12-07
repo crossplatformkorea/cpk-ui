@@ -34,6 +34,8 @@ function ParallaxExample({
   return (
     <View style={[styles.frame, {backgroundColor: theme.bg.paper}]}>
       <Animated.ScrollView
+        // Focusable, so the rows can be scrolled from the keyboard on the web.
+        tabIndex={0}
         contentContainerStyle={{paddingTop: expandedHeight, paddingBottom: 32}}
         onScroll={onScroll}
         scrollEventThrottle={16}

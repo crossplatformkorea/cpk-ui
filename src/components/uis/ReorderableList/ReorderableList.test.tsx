@@ -111,6 +111,18 @@ describe('ReorderableList contract (gesture engine covered separately)', () => {
       mockStaleRows.length = 0;
     }
   });
+  it('takes keyboard focus itself on the web when it has no handles to focus', () => {
+    const listProps = (): Record<string, unknown> =>
+      jest.mocked(FlashList).mock.calls.at(-1)?.[0] ?? {};
+
+    jest.replaceProperty(Platform, 'OS', 'web');
+
+    render(createComponent(example(jest.fn(), true)));
+    expect(listProps().tabIndex).toBe(0);
+
+    render(createComponent(example()));
+    expect(listProps().tabIndex).toBeUndefined();
+  });
   it('reorders through assistive actions without mutating caller data', () => {
     const onReorder = jest.fn();
     const screen = render(createComponent(example(onReorder)));
