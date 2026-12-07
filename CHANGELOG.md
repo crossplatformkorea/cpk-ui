@@ -26,6 +26,12 @@ All notable changes to cpk-ui are documented here.
 
 ### Changed
 
+- The providers no longer re-render every component that reads them when
+  they render themselves. The theme, `media`, `changeThemeType`, and
+  `useCPK().snackbar` and `.alertDialog` keep their identity until what they
+  are made of changes: a parent re-rendering, a window resized within the same
+  size class, or a `customTheme` written inline with the same content no
+  longer reach the components below.
 - An app that uses only the provider and simple components no longer loads
   Reanimated. `Snackbar`, which the provider always mounts, imported it for a
   single reduced-motion check and now reads React Native's own setting. That
@@ -57,7 +63,7 @@ All notable changes to cpk-ui are documented here.
   checked by `components:check`, so an export cannot be added, removed or
   renamed without it showing in a diff.
 - Every component module has its own entry: `import {Button} from
-  'cpk-ui/Button'` bundles that component alone (`RadioButton` comes with
+'cpk-ui/Button'` bundles that component alone (`RadioButton` comes with
   `cpk-ui/RadioGroup`). `cpk-ui/providers`, `cpk-ui/hooks`,
   `cpk-ui/utils` and `cpk-ui/types` resolve too. On a web export, a screen
   with a provider, a heading and a button adds 337 kB this way, against

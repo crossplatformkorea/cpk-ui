@@ -2,6 +2,7 @@ import React, {
   type MutableRefObject,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type ReactElement,
@@ -74,10 +75,7 @@ function reportFontError(
   }
 
   if (__DEV__) {
-    console.warn(
-      'cpk-ui: rendering with the platform fallback font.',
-      error,
-    );
+    console.warn('cpk-ui: rendering with the platform fallback font.', error);
   }
 }
 
@@ -125,13 +123,16 @@ function useBundledFonts({
       return;
     }
 
-    const timer = setTimeout(() => {
-      setTimedOut(true);
-      reportFontError(
-        new FontLoadTimeoutError(fontLoadTimeout),
-        onFontErrorRef.current,
-      );
-    }, Math.max(0, fontLoadTimeout));
+    const timer = setTimeout(
+      () => {
+        setTimedOut(true);
+        reportFontError(
+          new FontLoadTimeoutError(fontLoadTimeout),
+          onFontErrorRef.current,
+        );
+      },
+      Math.max(0, fontLoadTimeout),
+    );
 
     return () => clearTimeout(timer);
   }, [assetLoaded, fontError, timedOut, fontLoadTimeout]);
@@ -164,29 +165,42 @@ function AppProvider({
     undefined,
   ) as MutableRefObject<AlertDialogContext>;
 
-  /**
-   ** Snackbar
-   */
-  const snackbarContext: SnackbarContext = {
-    open: (snackbarOption): void => {
-      snackbar.current && snackbar.current.open(snackbarOption);
-    },
-    close: (): void => {
-      snackbar.current && snackbar.current.close();
-    },
-  };
+  // Stable for the life of the provider: `useCPK().snackbar` and
+  // `.alertDialog` can go in dependency arrays, and the context value below
+  // changes only with the theme or the font state.
+  const snackbarContext = useMemo<SnackbarContext>(
+    () => ({
+      open: (snackbarOption): void => {
+        snackbar.current?.open(snackbarOption);
+      },
+      close: (): void => {
+        snackbar.current?.close();
+      },
+    }),
+    [],
+  );
 
-  /**
-   ** AlertDialog
-   */
-  const alertDialogContext: AlertDialogContext = {
-    open: (alertDialogOptions): void => {
-      alertDialog.current && alertDialog.current.open(alertDialogOptions);
-    },
-    close: (): void => {
-      alertDialog.current && alertDialog.current.close();
-    },
-  };
+  const alertDialogContext = useMemo<AlertDialogContext>(
+    () => ({
+      open: (alertDialogOptions): void => {
+        alertDialog.current?.open(alertDialogOptions);
+      },
+      close: (): void => {
+        alertDialog.current?.close();
+      },
+    }),
+    [],
+  );
+
+  const context = useMemo(
+    () => ({
+      ...themeContext,
+      assetLoaded,
+      snackbar: snackbarContext,
+      alertDialog: alertDialogContext,
+    }),
+    [alertDialogContext, assetLoaded, snackbarContext, themeContext],
+  );
 
   return (
     <View
@@ -194,14 +208,7 @@ function AppProvider({
         flex: 1;
       `}
     >
-      <Provider
-        value={{
-          ...themeContext,
-          assetLoaded,
-          snackbar: snackbarContext,
-          alertDialog: alertDialogContext,
-        }}
-      >
+      <Provider value={context}>
         {!fontSettled ? (
           <LoadingIndicator
             style={css`

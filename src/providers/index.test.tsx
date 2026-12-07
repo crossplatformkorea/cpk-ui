@@ -1,4 +1,4 @@
-import React, {type ReactElement} from 'react';
+import React, {memo, type ReactElement} from 'react';
 import {StyleSheet, Text} from 'react-native';
 import {act, render, screen} from '@testing-library/react-native';
 import {useFonts} from 'expo-font';
@@ -256,5 +256,48 @@ describe('CpkProvider safe area', () => {
     );
 
     expect(screen.getByTestId('insets')).toHaveTextContent('47/34');
+  });
+});
+
+describe('CpkProvider render stability', () => {
+  type Reading = ReturnType<typeof useCPK>;
+
+  const readings: Reading[] = [];
+
+  // Renders only when its own inputs change: each reading is a render the
+  // context caused.
+  const Reader = memo(function Reader(): ReactElement {
+    readings.push(useCPK());
+
+    return <Text>reader</Text>;
+  });
+
+  const reader = <Reader />;
+
+  beforeEach(() => {
+    readings.length = 0;
+    mockedUseFonts.mockReturnValue([true, null]);
+  });
+
+  it('does not re-render readers when the provider renders again', () => {
+    render(<CpkProvider>{reader}</CpkProvider>);
+    screen.rerender(<CpkProvider>{reader}</CpkProvider>);
+    screen.rerender(<CpkProvider>{reader}</CpkProvider>);
+
+    expect(readings).toHaveLength(1);
+  });
+
+  it('keeps snackbar and alertDialog stable across a theme change', () => {
+    render(<CpkProvider>{reader}</CpkProvider>);
+
+    const {snackbar, alertDialog, changeThemeType} = readings[0];
+
+    act(() => changeThemeType('dark'));
+
+    const latest = readings[readings.length - 1];
+
+    expect(latest.themeType).toBe('dark');
+    expect(latest.snackbar).toBe(snackbar);
+    expect(latest.alertDialog).toBe(alertDialog);
   });
 });
