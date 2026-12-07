@@ -1,5 +1,5 @@
 import type {Config} from '@jest/types';
-import expoPreset from 'jest-expo/jest-preset';
+import expoPreset from 'jest-expo/jest-preset.js';
 
 process.env.TZ = 'Asia/Seoul';
 process.env.EXPO_OS = 'ios';
