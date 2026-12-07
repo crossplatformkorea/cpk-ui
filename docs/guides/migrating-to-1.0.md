@@ -66,6 +66,7 @@ screen.getByTestId('alert-dialog-backdrop', {includeHiddenElements: true});
 ## 5. Deprecated
 
 - `DoobooTheme` is deprecated. Use `CpkTheme`, which is now exported.
+- The `Props` type of `Button` is deprecated. Use `ButtonProps`.
 
 ## Worth doing while you are here
 

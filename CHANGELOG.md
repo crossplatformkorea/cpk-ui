@@ -50,6 +50,8 @@ All notable changes to cpk-ui are documented here.
 
 ### Added
 
+- `ButtonProps`: the props of `Button`, which were exported under the bare
+  name `Props`. That name still works and is deprecated.
 - `CpkTheme` and `ThemeParam` are exported: the type of the theme object and
   of `customTheme`. `DoobooTheme`, the name of an earlier library, is
   deprecated in their favor and goes away in 2.0.
@@ -57,7 +59,7 @@ All notable changes to cpk-ui are documented here.
   checked by `components:check`, so an export cannot be added, removed or
   renamed without it showing in a diff.
 - Every component module has its own entry: `import {Button} from
-  'cpk-ui/Button'` bundles that component alone (`RadioButton` comes with
+'cpk-ui/Button'` bundles that component alone (`RadioButton` comes with
   `cpk-ui/RadioGroup`). `cpk-ui/providers`, `cpk-ui/hooks`,
   `cpk-ui/utils` and `cpk-ui/types` resolve too. On a web export, a screen
   with a provider, a heading and a button adds 337 kB this way, against

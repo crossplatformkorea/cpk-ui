@@ -30,7 +30,7 @@ export type ButtonColorType =
   | 'light';
 export type ButtonSizeType = 'small' | 'medium' | 'large' | number;
 
-export type Props = {
+export type ButtonProps = {
   testID?: string;
   type?: ButtonType;
   color?: ButtonColorType;
@@ -57,6 +57,12 @@ export type Props = {
   hapticFeedback?: Haptics.ImpactFeedbackStyle;
   accessibilityLabel?: string;
 };
+
+/**
+ * @deprecated Use `ButtonProps`. The bare name says nothing where it is
+ * imported; it goes away in 2.0.
+ */
+export type Props = ButtonProps;
 
 type Styles = {
   container?: StyleProp<ViewStyle>;
@@ -260,7 +266,7 @@ export function Button({
   hitSlop = {top: 8, bottom: 8, left: 8, right: 8},
   hapticFeedback,
   accessibilityLabel,
-}: Props): ReactElement {
+}: ButtonProps): ReactElement {
   const {hovered, hoverProps} = useHoverState();
   const {theme} = useTheme();
 
