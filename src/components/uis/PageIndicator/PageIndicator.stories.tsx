@@ -80,6 +80,8 @@ function Pager({reducedMotion = false}: {reducedMotion?: boolean}) {
     <View style={{gap: 24, padding: 24}}>
       <Animated.ScrollView
         ref={scrollRef}
+        // Focusable, so the pages can be scrolled from the keyboard on the web.
+        tabIndex={0}
         horizontal
         pagingEnabled
         onScroll={Platform.OS === 'web' ? onWebScroll : onScroll}

@@ -145,6 +145,8 @@ All notable changes to cpk-ui are documented here.
 
 - `getTheme()` without an argument threw instead of returning the light
   theme: it inspected the missing theme before checking for it.
+- A disabled `ReorderableList` can be scrolled from the keyboard on the web:
+  without handles to focus, the list itself takes focus.
 - Disabled elements say so on the web: disabled `Calendar` days, a disabled
   `Chip` without a press action, the label of a disabled `Select`, and
   disabled `EditText` and `TimePicker` fields, which react-native-web
