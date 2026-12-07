@@ -5,6 +5,7 @@ import {
   I18nManager,
   Modal,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
 } from 'react-native';
@@ -150,6 +151,51 @@ describe('[Menu]', () => {
         top: 144,
         backgroundColor: light.bg.basic,
       });
+    });
+
+    it('keeps its measured position in right-to-left layouts', () => {
+      // React Native swaps left and right there, so the offset from the left
+      // edge has to be given as `end`.
+      jest.replaceProperty(I18nManager, 'isRTL', true);
+      MockNativeMethods.measureInWindow.mockImplementation(
+        (callback: (...rect: number[]) => void) => callback(330, 100, 40, 40),
+      );
+
+      render(Component());
+      layoutMenu(180, 148);
+
+      const style = StyleSheet.flatten(menu().props.style);
+
+      // The menu spans 190 to 370, ending where the trigger ends.
+      expect(style.end).toBe(190);
+      expect(style.left).toBeUndefined();
+    });
+
+    it('wraps its trigger tightly, so a stretching parent does not widen it', () => {
+      render(Component());
+
+      expect(
+        StyleSheet.flatten(
+          screen.getByTestId('menu-anchor', {includeHiddenElements: true}).props
+            .style,
+        ).alignSelf,
+      ).toBe('flex-start');
+    });
+
+    it('scrolls its actions and never grows past the window', () => {
+      render(Component());
+
+      const style = StyleSheet.flatten(menu().props.style);
+
+      // The test window is 750 by 1334.
+      expect(style).toMatchObject({
+        maxHeight: 1318,
+        maxWidth: 280,
+        minWidth: 160,
+      });
+      expect(
+        screen.UNSAFE_getByType(ScrollView).props.keyboardShouldPersistTaps,
+      ).toBe('handled');
     });
 
     it('stays off screen until it has been measured', () => {

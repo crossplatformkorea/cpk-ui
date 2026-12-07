@@ -18,16 +18,17 @@ import type {
 } from 'react-native';
 import {
   Animated,
-  I18nManager,
   Modal,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   useWindowDimensions,
   View,
 } from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
+import {isRTL, physicalLeft} from '../../../utils/direction';
 import {useReduceMotion} from '../../uis/Calendar/useCalendarState';
 import {Typography} from '../../uis/Typography/Typography';
 
@@ -46,6 +47,8 @@ export type MenuItem = {
 };
 
 type Styles = {
+  /** The wrapper around `children`, which the menu is measured from. */
+  anchor?: StyleProp<ViewStyle>;
   menu?: StyleProp<ViewStyle>;
   item?: StyleProp<ViewStyle>;
   text?: StyleProp<TextStyle>;
@@ -61,7 +64,10 @@ export type MenuProps = {
    */
   onDismiss: () => void;
   items: MenuItem[];
-  /** The element the menu opens from, usually a button that shows it. */
+  /**
+   * The element the menu opens from, usually a button that shows it. Its
+   * wrapper is as wide as the element; `styles.anchor` changes that.
+   */
   children: ReactNode;
   /**
    * Which side of the element the menu opens on and which edge it lines up
@@ -80,6 +86,8 @@ const FADE_MS = 120;
 // Space kept between the menu and the window edges, and the anchor.
 const MARGIN = 8;
 const GAP = 4;
+const MIN_WIDTH = 160;
+const MAX_WIDTH = 280;
 
 /** Where the menu goes: next to the anchor, inside the window. */
 export function placeMenu(
@@ -154,9 +162,10 @@ export function Menu({
 
   const position =
     anchor && menuSize
-      ? // react-native-web has no I18nManager.isRTL, hence the coercion.
-        placeMenu(anchor, menuSize, windowSize, placement, !!I18nManager.isRTL)
+      ? placeMenu(anchor, menuSize, windowSize, placement, isRTL())
       : undefined;
+  // Never wider than the window, however narrow.
+  const maxWidth = Math.min(MAX_WIDTH, windowSize.width - MARGIN * 2);
   const positioned = !!position;
 
   // On the web, focus starts on the first action, as the ARIA menu pattern
@@ -226,7 +235,12 @@ export function Menu({
 
   return (
     <>
-      <View collapsable={false} ref={anchorRef} testID={`${testID}-anchor`}>
+      <View
+        collapsable={false}
+        ref={anchorRef}
+        style={[baseStyles.anchor, styles?.anchor]}
+        testID={`${testID}-anchor`}
+      >
         {children}
       </View>
       <Modal
@@ -270,59 +284,70 @@ export function Menu({
               borderColor: theme.role.border,
               shadowColor: theme.text.basic,
               maxHeight: windowSize.height - MARGIN * 2,
+              maxWidth,
+              minWidth: Math.min(MIN_WIDTH, maxWidth),
               opacity,
             },
             // Laid out off screen until both measurements are in.
-            position ?? baseStyles.unplaced,
+            position
+              ? {top: position.top, ...physicalLeft(position.left)}
+              : baseStyles.unplaced,
             styles?.menu,
           ]}
           testID={testID}
         >
-          {items.map((item, index) => (
-            <Pressable
-              accessibilityLabel={item.text}
-              accessibilityRole="menuitem"
-              accessibilityState={{disabled: !!item.disabled}}
-              disabled={item.disabled}
-              key={`${index}-${item.text}`}
-              onPress={() => choose(item)}
-              ref={(node) => {
-                itemRefs.current[index] = node;
-              }}
-              style={({pressed}) => [
-                baseStyles.item,
-                pressed && {backgroundColor: theme.role.underlay},
-                styles?.item,
-              ]}
-              testID={item.testID ?? `${testID}-item-${index}`}
-              {...(Platform.OS === 'web'
-                ? {
-                    onKeyDown: (event: {
-                      key: string;
-                      preventDefault: () => void;
-                    }) => onKeyDown(index, event),
-                  }
-                : null)}
-            >
-              {item.startElement}
-              <Typography.Body2
-                numberOfLines={1}
-                style={[
-                  {
-                    color: item.disabled
-                      ? theme.text.disabled
-                      : item.destructive
-                        ? theme.role.danger
-                        : theme.text.basic,
-                  },
-                  baseStyles.text,
-                  styles?.text,
+          {/* Scrolls only when the actions do not fit the window. */}
+          <ScrollView
+            bounces={false}
+            keyboardShouldPersistTaps="handled"
+            style={baseStyles.scroll}
+          >
+            {items.map((item, index) => (
+              <Pressable
+                accessibilityLabel={item.text}
+                accessibilityRole="menuitem"
+                accessibilityState={{disabled: !!item.disabled}}
+                disabled={item.disabled}
+                key={`${index}-${item.text}`}
+                onPress={() => choose(item)}
+                ref={(node) => {
+                  itemRefs.current[index] = node;
+                }}
+                style={({pressed}) => [
+                  baseStyles.item,
+                  pressed && {backgroundColor: theme.role.underlay},
+                  styles?.item,
                 ]}
+                testID={item.testID ?? `${testID}-item-${index}`}
+                {...(Platform.OS === 'web'
+                  ? {
+                      onKeyDown: (event: {
+                        key: string;
+                        preventDefault: () => void;
+                      }) => onKeyDown(index, event),
+                    }
+                  : null)}
               >
-                {item.text}
-              </Typography.Body2>
-            </Pressable>
-          ))}
+                {item.startElement}
+                <Typography.Body2
+                  numberOfLines={1}
+                  style={[
+                    {
+                      color: item.disabled
+                        ? theme.text.disabled
+                        : item.destructive
+                          ? theme.role.danger
+                          : theme.text.basic,
+                    },
+                    baseStyles.text,
+                    styles?.text,
+                  ]}
+                >
+                  {item.text}
+                </Typography.Body2>
+              </Pressable>
+            ))}
+          </ScrollView>
         </Animated.View>
       </Modal>
     </>
@@ -330,12 +355,18 @@ export function Menu({
 }
 
 const baseStyles = StyleSheet.create({
+  anchor: {
+    // As wide as the trigger, so the menu lines up with it even when the
+    // parent stretches its children.
+    alignSelf: 'flex-start',
+  },
+  scroll: {
+    flexGrow: 0,
+  },
   menu: {
     borderRadius: 8,
     borderWidth: StyleSheet.hairlineWidth,
     elevation: 6,
-    maxWidth: 280,
-    minWidth: 160,
     // Clear of the rounded corners, so a pressed row does not poke out.
     paddingVertical: 8,
     position: 'absolute',
