@@ -3,7 +3,7 @@
 [![npm version](https://img.shields.io/npm/v/cpk-ui.svg?style=flat-square)](https://www.npmjs.com/package/cpk-ui)
 [![CI](https://github.com/crossplatformkorea/cpk-ui/actions/workflows/ci.yml/badge.svg)](https://github.com/crossplatformkorea/cpk-ui/actions/workflows/ci.yml)
 [![Storybook](https://img.shields.io/badge/storybook-live-ff4785?style=flat-square)](https://ui.crossplatformkorea.com)
-[![license](https://img.shields.io/npm/l/cpk-ui.svg?style=flat-square)](./LICENSE)
+[![license](https://img.shields.io/npm/l/cpk-ui.svg?style=flat-square)](https://github.com/crossplatformkorea/cpk-ui/blob/main/LICENSE)
 
 React Native components with one API across iOS, Android and web: buttons,
 inputs and dialogs, and also the larger pieces apps usually build themselves,
@@ -96,7 +96,7 @@ button) with Expo SDK 54, against the app without cpk-ui:
 
 | Import                                       | Added to the bundle |
 | -------------------------------------------- | ------------------: |
-| everything `from 'cpk-ui'`                   |            1,773 kB |
+| everything `from 'cpk-ui'`                   |            1,769 kB |
 | `cpk-ui/Button`, `/Typography`, `/providers` |              337 kB |
 
 Both numbers are checked on every pull request against
@@ -147,7 +147,7 @@ const {theme, themeType, changeThemeType, media} = useCPK();
 
 `media` reports `isPortrait`, `isMobile`, `isTablet` and `isDesktop` for the
 current window. Every token and its default is in the
-[theming guide](./docs/guides/theming.md).
+[theming guide](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/theming.md).
 
 ## Components
 
@@ -178,27 +178,27 @@ bun add cpk-ui kstyled @expo/vector-icons react-native-gesture-handler react-nat
 cpk-ui needs React 19, React Native on the New Architecture, and Reanimated 4.
 Every pull request is tested against Expo SDK 54 to 58 (React Native 0.81 to
 0.88): the packed package is installed into a fresh app on each SDK, bundled
-and driven in a browser. See [supported versions](./docs/SUPPORT.md).
+and driven in a browser. See [supported versions](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/SUPPORT.md).
 
 Expo SDK 58 no longer installs `@expo/vector-icons` for you, so keep it in the
 install command.
 
 ## Guides
 
-- [Theming](./docs/guides/theming.md)
-- [ReorderableList](./docs/guides/reorderable-list.md)
-- [AlertDialog: custom slots](./docs/guides/alert-dialog.md)
-- [Migrating from 0.9 to 1.0](./docs/guides/migrating-to-1.0.md)
-- [Supported versions](./docs/SUPPORT.md)
-- [Versioning](./docs/VERSIONING.md)
-- [Performance](./docs/PERFORMANCE.md), with the bundle measurements
-- [Changelog](./CHANGELOG.md)
-- Release notes: [0.8.0](./docs/releases/0.8.0.md), [0.7 engineering notes](./docs/blog/2026-07-11-cpk-ui-0.7.0.md)
+- [Theming](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/theming.md)
+- [ReorderableList](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/reorderable-list.md)
+- [AlertDialog: custom slots](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/alert-dialog.md)
+- [Migrating from 0.9 to 1.0](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/migrating-to-1.0.md)
+- [Supported versions](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/SUPPORT.md)
+- [Versioning](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/VERSIONING.md)
+- [Performance](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/PERFORMANCE.md), with the bundle measurements
+- [Changelog](https://github.com/crossplatformkorea/cpk-ui/blob/main/CHANGELOG.md)
+- Release notes: [0.8.0](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/releases/0.8.0.md), [0.7 engineering notes](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/blog/2026-07-11-cpk-ui-0.7.0.md)
 - [Roadmap to 1.0.0](https://github.com/crossplatformkorea/cpk-ui/issues/47)
 
 ## Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md). Before opening a pull request, run:
+See [CONTRIBUTING.md](https://github.com/crossplatformkorea/cpk-ui/blob/main/CONTRIBUTING.md). Before opening a pull request, run:
 
 ```bash
 bun run test:all

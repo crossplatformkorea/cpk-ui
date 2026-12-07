@@ -22,7 +22,9 @@ Two things a minor release may do that are worth knowing:
   `scripts/public-api.json`, and a change to it fails CI until the record is
   updated in the same pull request.
 - The documented props of each component, and their defaults.
-- The import paths `cpk-ui/<Component>`, `cpk-ui/providers`, `cpk-ui/hooks`,
+- The import paths listed under `exports` in the package manifest: one per
+  component module, such as `cpk-ui/Button` (`RadioButton` comes from
+  `cpk-ui/RadioGroup`), plus `cpk-ui/providers`, `cpk-ui/hooks`,
   `cpk-ui/utils`, `cpk-ui/types` and `cpk-ui/fonts/pretendard`.
 - The names and meaning of the theme tokens in the
   [theming guide](./guides/theming.md). Their default values may be tuned in a

@@ -36,14 +36,17 @@ decides what is bundled.
 
 | Expo SDK | Everything `from 'cpk-ui'` | Subpath imports |
 | -------- | -------------------------: | --------------: |
-| 54       |                   1,773 kB |          337 kB |
-| 55       |                   1,746 kB |          338 kB |
-| 56       |                   1,748 kB |          336 kB |
-| 57       |                   1,810 kB |          338 kB |
-| 58       |                   1,740 kB |          342 kB |
+| 54       |                   1,769 kB |          337 kB |
+| 55       |                   1,744 kB |          336 kB |
+| 56       |                   1,742 kB |          338 kB |
+| 57       |                   1,806 kB |          338 kB |
+| 58       |                   1,736 kB |          342 kB |
 
-Where the 1,773 kB of the root import goes (Expo SDK 54, minified, from
-the bundle's source map):
+Both columns are the same screen; only the import lines differ.
+
+Where a root import goes (Expo SDK 54, minified, from the source map of a
+root-import bundle that also has a checkbox and the Pretendard font names,
+1,773 kB in all):
 
 | Package                                      |   Size |
 | -------------------------------------------- | -----: |
@@ -66,7 +69,8 @@ import {Button} from 'cpk-ui/Button';
 import {CpkProvider, useCPK} from 'cpk-ui/providers';
 ```
 
-Every public component has such an entry. With Expo's opt-in tree shaking
+Every component module has such an entry (`RadioButton` comes with
+`cpk-ui/RadioGroup`). With Expo's opt-in tree shaking
 (`EXPO_UNSTABLE_TREE_SHAKING=1`) the root import shrinks as well.
 
 `scripts/bundle-budget.json` holds a limit for both columns. The smoke test

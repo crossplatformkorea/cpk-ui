@@ -6,8 +6,8 @@ relied on a detail that changed.
 ## 1. Pass the font if you want Pretendard
 
 `CpkProvider` no longer loads Pretendard by default. Text uses the platform
-font, and an app that does not ask for Pretendard ships 4.9 MB less. To keep
-the 0.9 look:
+font unless you name families through `setFontFamily`, and an app that does
+not ask for Pretendard ships 4.9 MB less. To keep the 0.9 look:
 
 ```tsx
 import {CpkProvider} from 'cpk-ui';
@@ -20,7 +20,8 @@ If your `expo-font` config plugin or native asset linking names the font
 files, they moved from `cpk-ui/components/uis/Icon/` to
 `cpk-ui/fonts/pretendard/`.
 
-`getFontFamilies()` returns `undefined` when no font is configured.
+`getFontFamilies(isHeading)` returns `undefined` when there is neither a
+provider font nor a `setFontFamily` override for that kind of text.
 
 ## 2. Check your install
 
@@ -70,7 +71,7 @@ screen.getByTestId('alert-dialog-backdrop', {includeHiddenElements: true});
 
 - **Import from subpaths** where bundle size matters. A screen with a
   provider, a heading and a button adds 337 kB to a web bundle from
-  `cpk-ui/Button` and `cpk-ui/providers`, against 1,773 kB from the package
+  `cpk-ui/Button` and `cpk-ui/providers`, against 1,769 kB from the package
   root. See [Performance](../PERFORMANCE.md).
 - **New components**: Avatar, Badge, BottomSheet, Chip, Menu, ProgressBar,
   Select, Skeleton, Slider, Tabs and Tooltip.
