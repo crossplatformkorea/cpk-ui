@@ -37,6 +37,8 @@ All notable changes to cpk-ui are documented here.
 
 ### Added
 
+- `Avatar`: a person or entity as an image, falling back to the initials of
+  `name` and then to an icon when the image is missing or fails to load.
 - Every pull request is now tested against Expo SDK 54, 55, 56, 57 and 58
   (React Native 0.81 to 0.88). See `docs/SUPPORT.md` for the matrix and the
   support policy.

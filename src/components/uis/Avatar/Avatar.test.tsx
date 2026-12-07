@@ -1,0 +1,151 @@
+import React, {type ReactElement} from 'react';
+import {StyleSheet, Text} from 'react-native';
+import {fireEvent, render, screen} from '@testing-library/react-native';
+
+import {createComponent} from '../../../../test/testUtils';
+import {light} from '../../../utils/colors';
+import {Icon} from '../Icon/Icon';
+import {Avatar, getInitials, type AvatarProps} from './Avatar';
+
+const photo = {uri: 'https://example.com/ada.png'};
+const otherPhoto = {uri: 'https://example.com/grace.png'};
+
+const Component = (props?: AvatarProps): ReactElement =>
+  createComponent(<Avatar {...props} />);
+
+const containerStyle = (): Record<string, unknown> =>
+  StyleSheet.flatten(screen.getByTestId('avatar').props.style);
+
+describe('[Avatar]', () => {
+  describe('getInitials', () => {
+    it.each([
+      ['Ada Lovelace', 'AL'],
+      ['ada', 'A'],
+      ['  Grace   Brewster  Hopper ', 'GH'],
+      ['효찬', '효'],
+      ['김 효찬', '김효'],
+      ['😀 smile', '😀S'],
+      ['', ''],
+      ['   ', ''],
+      [undefined, ''],
+    ])('%p gives %p', (name, initials) => {
+      expect(getInitials(name)).toBe(initials);
+    });
+  });
+
+  describe('content', () => {
+    it('shows the image when a source is given', () => {
+      render(Component({source: photo, name: 'Ada Lovelace'}));
+
+      expect(screen.getByTestId('avatar-image').props.source).toBe(photo);
+      expect(screen.queryByTestId('avatar-initials')).toBeNull();
+    });
+
+    it('falls back to initials when the image fails to load', () => {
+      render(Component({source: photo, name: 'Ada Lovelace'}));
+
+      fireEvent(screen.getByTestId('avatar-image'), 'error');
+
+      expect(screen.queryByTestId('avatar-image')).toBeNull();
+      expect(screen.getByTestId('avatar-initials')).toHaveTextContent('AL');
+    });
+
+    it('tries again when the source changes after a failure', () => {
+      render(Component({source: photo, name: 'Ada Lovelace'}));
+      fireEvent(screen.getByTestId('avatar-image'), 'error');
+
+      screen.rerender(Component({source: otherPhoto, name: 'Ada Lovelace'}));
+
+      expect(screen.getByTestId('avatar-image').props.source).toBe(otherPhoto);
+    });
+
+    it('shows initials when there is no source', () => {
+      render(Component({name: 'Grace Hopper'}));
+
+      expect(screen.getByTestId('avatar-initials')).toHaveTextContent('GH');
+    });
+
+    it('prefers a custom fallback over the initials', () => {
+      render(Component({name: 'Grace Hopper', fallback: <Text>custom</Text>}));
+
+      expect(screen.getByText('custom')).toBeTruthy();
+      expect(screen.queryByTestId('avatar-initials')).toBeNull();
+    });
+
+    it('shows an icon when there is neither an image nor a name', () => {
+      render(Component());
+
+      expect(screen.UNSAFE_getByType(Icon).props.name).toBe('User');
+      expect(screen.queryByTestId('avatar-initials')).toBeNull();
+    });
+  });
+
+  describe('size and shape', () => {
+    it.each([
+      ['small', 32],
+      ['medium', 40],
+      ['large', 56],
+      [72, 72],
+    ] as const)('size %p is %i points', (size, points) => {
+      render(Component({size}));
+
+      expect(containerStyle()).toMatchObject({width: points, height: points});
+    });
+
+    it('is a circle by default and can be rounded', () => {
+      render(Component({size: 40}));
+      expect(containerStyle().borderRadius).toBe(20);
+
+      screen.rerender(Component({size: 40, shape: 'rounded'}));
+      expect(containerStyle().borderRadius).toBe(10);
+    });
+
+    it('uses the theme surface and lets styles override it', () => {
+      render(Component());
+      expect(containerStyle().backgroundColor).toBe(light.bg.paper);
+
+      screen.rerender(
+        Component({styles: {container: {backgroundColor: 'tomato'}}}),
+      );
+      expect(containerStyle().backgroundColor).toBe('tomato');
+    });
+  });
+
+  describe('accessibility', () => {
+    it('is an image named after the person', () => {
+      render(Component({name: 'Ada Lovelace'}));
+
+      const avatar = screen.getByTestId('avatar');
+
+      expect(avatar.props.accessible).toBe(true);
+      expect(avatar.props.accessibilityRole).toBe('image');
+      expect(avatar.props.accessibilityLabel).toBe('Ada Lovelace');
+    });
+
+    it('prefers an explicit accessibility label', () => {
+      render(Component({name: 'Ada', accessibilityLabel: 'Your profile'}));
+
+      expect(screen.getByTestId('avatar').props.accessibilityLabel).toBe(
+        'Your profile',
+      );
+    });
+
+    it('is hidden from assistive technology without a label', () => {
+      render(Component());
+
+      const avatar = screen.getByTestId('avatar');
+
+      expect(avatar.props.accessible).toBe(false);
+      expect(avatar.props.accessibilityRole).toBeUndefined();
+    });
+
+    it('is a button when it can be pressed', () => {
+      const onPress = jest.fn();
+
+      render(Component({name: 'Ada Lovelace', onPress}));
+      fireEvent.press(screen.getByRole('button', {name: 'Ada Lovelace'}));
+
+      expect(onPress).toHaveBeenCalledTimes(1);
+    });
+  });
+});
