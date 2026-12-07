@@ -21,6 +21,7 @@ All notable changes to cpk-ui are documented here.
   weight. The font files moved from `components/uis/Icon/` to
   `fonts/pretendard/`; update the path if your `expo-font` config plugin or
   native asset linking names them.
+
 - `getFontFamilies()` returns `undefined` when no font is configured.
 
 ### Changed
@@ -65,6 +66,12 @@ All notable changes to cpk-ui are documented here.
 - An accessibility audit, `node scripts/a11y-audit.js`: it runs axe-core on
   every story of the built Storybook in the light and the dark theme, and
   fails on any violation that `scripts/a11y-baseline.json` does not list.
+- A device flow, `bun run e2e:ios` and `bun run e2e:android`: Maestro opens
+  the menu, the bottom sheet, the select, the tooltip, the tabs and the
+  slider in Expo Go and uses them. It found, on a simulator and an emulator,
+  what the unit tests could not: a menu drawn a status bar too high on
+  Android, a sheet handle that never received its drag inside a native
+  modal, and a pinned badge whose "99+" was cut short. All three are fixed.
 - `Tooltip`: a short label that appears next to an element on hover and
   keyboard focus, and on a long press on touch screens.
 - `Select`: a field that opens a list in a bottom sheet to choose one value
@@ -166,7 +173,7 @@ All notable changes to cpk-ui are documented here.
   nested `Text` renders a bare `<span>` whose style react-native-web has
   already resolved; the font patch replaced that style with an array, which
   react-dom cannot assign (`Failed to set an indexed property [0] on
-  'CSSStyleDeclaration'`), so the screen fell into its error boundary. Nested
+'CSSStyleDeclaration'`), so the screen fell into its error boundary. Nested
   web text is now left as react-native-web rendered it and inherits the font
   of its parent. Native text is unchanged.
 

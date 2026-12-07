@@ -21,6 +21,8 @@
     "storybook-generate": "sb-rn-get-stories --config-path .ondevice",
     "storybook:audit:ios": "node scripts/audit-native-storybook.js --platform ios",
     "storybook:audit:android": "node scripts/audit-native-storybook.js --platform android",
+    "e2e:ios": "maestro test -e APP_ID=host.exp.Exponent -e BASE=exp://127.0.0.1:8081/--/ e2e/native/interactions.yaml",
+    "e2e:android": "maestro test -e APP_ID=host.exp.exponent -e BASE=exp://10.0.2.2:8081/--/ e2e/native/interactions.yaml",
     "storybook:check": "node scripts/check-story-coverage.js",
     "components:check": "node scripts/check-component-coverage.js",
     "storybook": "cross-env EXPO_PUBLIC_STORYBOOK_ENABLED='true' expo start",
