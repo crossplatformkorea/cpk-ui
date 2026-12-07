@@ -115,14 +115,14 @@ current window.
 
 ## Components
 
-| Area             | Components                                                                                   |
-| ---------------- | -------------------------------------------------------------------------------------------- |
-| Actions          | Button, CustomPressable, Fab, IconButton                                                     |
-| Inputs           | Calendar, Checkbox, EditText, RadioGroup, Rating, SegmentedControl, SwitchToggle, TimePicker |
-| Feedback         | AlertDialog, ErrorBoundary, LoadingIndicator, SelectionFeedback, Snackbar                    |
-| Display          | Accordion, Card, Hr, Icon, PageIndicator, ParallaxHeader, ReorderableList, Typography        |
-| Charts           | DonutChart, LineChart                                                                        |
-| Media and system | PinchZoom, StatusBarBrightness                                                               |
+| Area             | Components                                                                                    |
+| ---------------- | --------------------------------------------------------------------------------------------- |
+| Actions          | Button, CustomPressable, Fab, IconButton                                                      |
+| Inputs           | Calendar, Checkbox, EditText, RadioGroup, Rating, SegmentedControl, SwitchToggle, TimePicker  |
+| Feedback         | AlertDialog, ErrorBoundary, LoadingIndicator, SelectionFeedback, Snackbar                     |
+| Display          | Accordion, Avatar, Card, Hr, Icon, PageIndicator, ParallaxHeader, ReorderableList, Typography |
+| Charts           | DonutChart, LineChart                                                                         |
+| Media and system | PinchZoom, StatusBarBrightness                                                                |
 
 Each public component has automated tests and Storybook coverage for its main
 states. Use the [live Storybook](https://ui.crossplatformkorea.com) to inspect
