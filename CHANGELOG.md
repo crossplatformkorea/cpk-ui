@@ -37,6 +37,9 @@ All notable changes to cpk-ui are documented here.
 
 ### Added
 
+- `Badge`: a count or short status, on its own or pinned to the corner of
+  another element. Counts above `max` show as `99+`, a zero count hides the
+  badge, and without `text` it is a dot.
 - `Avatar`: a person or entity as an image, falling back to the initials of
   `name` and then to an icon when the image is missing or fails to load.
 - Every pull request is now tested against Expo SDK 54, 55, 56, 57 and 58
