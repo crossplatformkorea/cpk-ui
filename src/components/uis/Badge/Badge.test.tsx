@@ -4,7 +4,8 @@ import {render, screen} from '@testing-library/react-native';
 
 import {createComponent} from '../../../../test/testUtils';
 import {light} from '../../../utils/colors';
-import {Badge, formatBadgeText, type BadgeProps} from './Badge';
+import {Badge, type BadgeProps} from './Badge';
+import {formatBadgeText} from './utils';
 
 const Component = (props?: BadgeProps): ReactElement =>
   createComponent(<Badge {...props} />);

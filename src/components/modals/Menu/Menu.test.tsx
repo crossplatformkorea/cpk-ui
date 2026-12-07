@@ -13,7 +13,8 @@ import {act, fireEvent, render, screen} from '@testing-library/react-native';
 
 import {createComponent} from '../../../../test/testUtils';
 import {light} from '../../../utils/colors';
-import {Menu, placeMenu, type MenuProps} from './Menu';
+import {Menu, type MenuProps} from './Menu';
+import {placeMenu} from './utils';
 
 // The methods React Native's Jest setup puts on host components.
 // eslint-disable-next-line @typescript-eslint/no-require-imports

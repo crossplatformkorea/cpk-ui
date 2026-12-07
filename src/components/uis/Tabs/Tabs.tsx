@@ -32,6 +32,7 @@ import {useTheme} from '../../../providers/ThemeProvider';
 import {isRTLAt, physicalLeft} from '../../../utils/direction';
 import {useReduceMotion} from '../Calendar/useCalendarState';
 import {Typography} from '../Typography/Typography';
+import {nextEnabledIndex} from './utils';
 
 export type TabsColor =
   'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info';
@@ -74,26 +75,6 @@ type TabLayout = {x: number; width: number};
 
 const INDICATOR_HEIGHT = 2;
 const MOVE_MS = 200;
-
-/**
- * The next enabled tab from `from` in `step` direction, wrapping around.
- * Returns `from` when no other tab is enabled.
- */
-export function nextEnabledIndex(
-  items: readonly {disabled?: boolean}[],
-  from: number,
-  step: 1 | -1,
-): number {
-  for (let offset = 1; offset <= items.length; offset += 1) {
-    const index = (from + step * offset + items.length * offset) % items.length;
-
-    if (!items[index].disabled) {
-      return index;
-    }
-  }
-
-  return from;
-}
 
 export function Tabs<T extends string | number = string | number>({
   testID = 'tabs',

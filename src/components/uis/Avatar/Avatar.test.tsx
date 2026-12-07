@@ -5,7 +5,8 @@ import {fireEvent, render, screen} from '@testing-library/react-native';
 import {createComponent} from '../../../../test/testUtils';
 import {light} from '../../../utils/colors';
 import {Icon} from '../Icon/Icon';
-import {Avatar, getInitials, type AvatarProps} from './Avatar';
+import {Avatar, type AvatarProps} from './Avatar';
+import {getInitials} from './utils';
 
 const photo = {uri: 'https://example.com/ada.png'};
 const otherPhoto = {uri: 'https://example.com/grace.png'};

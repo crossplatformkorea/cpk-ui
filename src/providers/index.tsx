@@ -36,6 +36,9 @@ import {
 } from '../components/uis/Typography/fontFamilies';
 
 export type ThemeType = ThemeContext['themeType'];
+/** The theme object: every color token, plus the responsive flags. */
+export type {CpkTheme, ThemeParam} from '../utils/theme';
+/** @deprecated The name of an earlier library. Use `CpkTheme`. It goes away in 2.0. */
 export type DoobooTheme = ThemeContext['theme'];
 
 export type CpkContext = {
