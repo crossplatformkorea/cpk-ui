@@ -182,6 +182,19 @@ describe('[Menu]', () => {
       ).toBe('flex-start');
     });
 
+    it('takes its place in the layout from styles.anchor', () => {
+      render(
+        Component({styles: {anchor: {alignSelf: 'flex-end', marginTop: 8}}}),
+      );
+
+      expect(
+        StyleSheet.flatten(
+          screen.getByTestId('menu-anchor', {includeHiddenElements: true}).props
+            .style,
+        ),
+      ).toMatchObject({alignSelf: 'flex-end', marginTop: 8});
+    });
+
     it('scrolls its actions and never grows past the window', () => {
       render(Component());
 

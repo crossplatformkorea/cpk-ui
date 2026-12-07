@@ -65,8 +65,10 @@ export type MenuProps = {
   onDismiss: () => void;
   items: MenuItem[];
   /**
-   * The element the menu opens from, usually a button that shows it. Its
-   * wrapper is as wide as the element; `styles.anchor` changes that.
+   * The element the menu opens from, usually a button that shows it. The
+   * menu wraps it in a view of the same size, and that wrapper takes the
+   * element's place in the layout: put alignment, margins and `flex` on
+   * `styles.anchor`, not on the element.
    */
   children: ReactNode;
   /**

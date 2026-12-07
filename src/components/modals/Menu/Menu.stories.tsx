@@ -21,7 +21,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A short list of actions that opens next to the element that triggers it. Wrap the trigger, keep `visible` in state, and set it to `false` in `onDismiss`, which fires when an action is chosen and when the user leaves the menu. The menu stays inside the window and flips to the other side when there is no room. On the web the arrow keys, Home and End move between actions.',
+          'A short list of actions that opens next to the element that triggers it. Wrap the trigger (the wrapper takes its place in the layout, so alignment and margins go on `styles.anchor`), keep `visible` in state, and set it to `false` in `onDismiss`, which fires when an action is chosen and when the user leaves the menu. The menu stays inside the window and flips to the other side when there is no room. On the web the arrow keys, Home and End move between actions.',
       },
     },
   },
