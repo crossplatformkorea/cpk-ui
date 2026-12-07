@@ -37,6 +37,8 @@ All notable changes to cpk-ui are documented here.
 
 ### Added
 
+- `Tooltip`: a short label that appears next to an element on hover and
+  keyboard focus, and on a long press on touch screens.
 - `Select`: a field that opens a list in a bottom sheet to choose one value
   from, with a label, a placeholder and an error message.
 - `Menu`: a short list of actions that opens next to the element that
