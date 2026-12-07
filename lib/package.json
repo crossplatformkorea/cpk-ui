@@ -44,9 +44,7 @@
     "react-native-worklets": ">=0.5.1 <1",
     "@expo/vector-icons": "*",
     "expo-haptics": "*",
-    "@expo/match-media": ">=0.4.0",
     "expo-font": "*",
-    "expo-screen-orientation": "*",
     "react-native-safe-area-context": ">=4.0.0"
   },
   "peerDependenciesMeta": {
@@ -55,8 +53,7 @@
     }
   },
   "dependencies": {
-    "react-native-drax": "1.1.0",
-    "react-responsive": "^10.0.0"
+    "react-native-drax": "1.1.0"
   },
   "bundledDependencies": [
     "react-native-drax"

@@ -25,7 +25,6 @@ const manifest = JSON.parse(
 // one still has to be installed by the consumer.
 const REQUIRED_WITHOUT_IMPORT = {
   'babel-plugin-kstyled': 'compiles the kstyled templates at build time',
-  'expo-screen-orientation': 'peer dependency of @expo/match-media',
   'react-native-worklets': 'peer dependency of react-native-reanimated',
 };
 
