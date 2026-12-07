@@ -14,7 +14,7 @@ import React, {type ReactElement} from 'react';
 import {StyleSheet, Text, TouchableHighlight, View} from 'react-native';
 import {css} from 'kstyled';
 import type {RenderAPI} from '@testing-library/react-native';
-import {fireEvent, render} from '@testing-library/react-native';
+import {fireEvent, render, within} from '@testing-library/react-native';
 
 import {createComponent, renderedContent} from '../../../../test/testUtils';
 import {Button} from './Button';
@@ -43,30 +43,39 @@ describe('[Button]', () => {
   });
 
   describe('Index', () => {
-    it.each(['solid', 'outlined'] as const)('keeps an intrinsic %s label complete through press', (type) => {
-      const onPress = jest.fn();
-      testingLib = render(
-        Component({
-          props: {
-            text: 'Add entry',
-            type,
-            style: {alignSelf: 'center'},
-            onPress,
-          },
-        }),
-      );
-      const content = testingLib
-        .getByTestId('button-container')
-        .findAllByType(View)[0];
-      expect(content?.props.collapsable).toBe(false);
-      expect(content?.findByType(Text).props.children).toBe('Add entry');
-      expect(content?.findByType(Text).props.numberOfLines).toBe(1);
-      fireEvent.press(testingLib.getByText('Add entry'));
-      expect(onPress).toHaveBeenCalledTimes(1);
-      expect(
-        testingLib.getByTestId('button-container').findAllByType(View)[0],
-      ).toBe(content);
-    });
+    it.each(['solid', 'outlined'] as const)(
+      'keeps an intrinsic %s label complete through press',
+      (type) => {
+        const onPress = jest.fn();
+        testingLib = render(
+          Component({
+            props: {
+              text: 'Add entry',
+              type,
+              style: {alignSelf: 'center'},
+              onPress,
+            },
+          }),
+        );
+        const content = within(
+          testingLib.getByTestId('button-container'),
+        ).UNSAFE_getAllByType(View)[0];
+        expect(content.props.collapsable).toBe(false);
+        expect(within(content).UNSAFE_getByType(Text).props.children).toBe(
+          'Add entry',
+        );
+        expect(within(content).UNSAFE_getByType(Text).props.numberOfLines).toBe(
+          1,
+        );
+        fireEvent.press(testingLib.getByText('Add entry'));
+        expect(onPress).toHaveBeenCalledTimes(1);
+        expect(
+          within(
+            testingLib.getByTestId('button-container'),
+          ).UNSAFE_getAllByType(View)[0],
+        ).toBe(content);
+      },
+    );
 
     it.each(['solid', 'outlined', 'text'] as const)(
       'preserves %s native parents through press, loading and retry',
@@ -81,7 +90,7 @@ describe('[Button]', () => {
         };
         testingLib = render(Component({props}));
         const container = testingLib.getByTestId('button-container');
-        const parents = container.findAllByType(View);
+        const parents = within(container).UNSAFE_getAllByType(View);
         expect(container.props.collapsable).toBe(false);
         expect(parents).toHaveLength(2);
         for (const parent of parents)
@@ -92,8 +101,8 @@ describe('[Button]', () => {
             Component({props: {...props, disabled: true, loading: true}}),
           );
           expect(testingLib.getByTestId('loading-view')).toBe(container);
-          const busyParents = container
-            .findAllByType(View)
+          const busyParents = within(container)
+            .UNSAFE_getAllByType(View)
             .filter((node) => parents.includes(node));
           expect(busyParents).toEqual(parents);
           for (const parent of busyParents)
@@ -106,7 +115,7 @@ describe('[Button]', () => {
           expect(onPress).toHaveBeenCalledTimes(round + 1);
           testingLib.rerender(Component({props}));
           expect(testingLib.getByTestId('button-container')).toBe(container);
-          expect(container.findAllByType(View)).toEqual(parents);
+          expect(within(container).UNSAFE_getAllByType(View)).toEqual(parents);
           expect(
             testingLib.queryByTestId('undefined-activity-indicator'),
           ).toBeNull();
@@ -118,8 +127,9 @@ describe('[Button]', () => {
       const longLabel = 'Request to join the shared household ledger';
       const contentStyle = (): ReturnType<typeof StyleSheet.flatten> =>
         StyleSheet.flatten(
-          testingLib.getByTestId('button-container').findAllByType(View)[0]
-            ?.props.style,
+          within(
+            testingLib.getByTestId('button-container'),
+          ).UNSAFE_getAllByType(View)[0].props.style,
         );
 
       it('keeps string labels on one line without shrink styles by default', () => {
@@ -366,8 +376,7 @@ describe('[Button]', () => {
 
     const button = testingLib.getByTestId('button-container');
 
-    // @ts-ignore
-    expect(button.findAllByType(Text)).toHaveLength(3);
+    expect(within(button).UNSAFE_getAllByType(Text)).toHaveLength(3);
   });
 
   it('gives icons the final custom foreground from nested style arrays', () => {

@@ -30,9 +30,11 @@ export interface ThemeParam {
   dark?: Partial<ThemeObjParams & any>;
 }
 
-export const isEmptyObject = (param: any): boolean =>
+export const isEmptyObject = (param: object): boolean =>
   Object.keys(param).length === 0 && param.constructor === Object;
 
 export const getTheme = (theme?: CpkTheme): CpkThemeBase => {
-  return (isEmptyObject(theme) || theme === undefined ? light : theme) as CpkThemeBase;
+  return (
+    theme === undefined || isEmptyObject(theme) ? light : theme
+  ) as CpkThemeBase;
 };

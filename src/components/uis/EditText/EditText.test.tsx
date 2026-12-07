@@ -15,7 +15,7 @@ jest.mock('@expo/vector-icons/createIconSetFromIcoMoon', () => ({
 
 import '@testing-library/jest-native/extend-expect';
 
-import React, {createRef, type ReactElement} from 'react';
+import React, {createRef, type ComponentRef, type ReactElement} from 'react';
 import {Text, type TextInput} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
 import {act, fireEvent, render} from '@testing-library/react-native';
@@ -224,7 +224,7 @@ describe('[EditText]', () => {
 
   describe('input', () => {
     it('exposes the input instead of grouping it into its touch wrapper', () => {
-      const inputRef = createRef<TextInput>();
+      const inputRef = createRef<ComponentRef<typeof TextInput>>();
       const view = render(
         createComponent(
           <EditText
@@ -389,7 +389,7 @@ describe('[EditText]', () => {
     });
 
     it('focuses the input when touching its container', () => {
-      const inputRef = createRef<TextInput>();
+      const inputRef = createRef<ComponentRef<typeof TextInput>>();
       testingLib = render(
         createComponent(<EditText ref={inputRef} />),
       );

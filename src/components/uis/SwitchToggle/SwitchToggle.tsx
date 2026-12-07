@@ -1,4 +1,11 @@
-import React, {useCallback, useEffect, useMemo, useState, type ReactElement} from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import type {StyleProp, ViewStyle} from 'react-native';
 import {Animated, TouchableOpacity, View} from 'react-native';
 import {styled} from 'kstyled';
@@ -28,8 +35,8 @@ type Props = {
   style?: StyleProp<ViewStyle>;
   styles?: Styles;
   duration?: number;
-  onElement?: any;
-  offElement?: any;
+  onElement?: ReactNode;
+  offElement?: ReactNode;
   onPress?: () => void;
   accessibilityLabel?: string;
 };

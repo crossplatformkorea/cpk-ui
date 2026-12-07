@@ -169,10 +169,10 @@ function AppProvider({
    */
   const snackbarContext: SnackbarContext = {
     open: (snackbarOption): void => {
-      snackbar.current && snackbar.current.open(snackbarOption);
+      snackbar.current?.open(snackbarOption);
     },
     close: (): void => {
-      snackbar.current && snackbar.current.close();
+      snackbar.current?.close();
     },
   };
 
@@ -181,10 +181,10 @@ function AppProvider({
    */
   const alertDialogContext: AlertDialogContext = {
     open: (alertDialogOptions): void => {
-      alertDialog.current && alertDialog.current.open(alertDialogOptions);
+      alertDialog.current?.open(alertDialogOptions);
     },
     close: (): void => {
-      alertDialog.current && alertDialog.current.close();
+      alertDialog.current?.close();
     },
   };
 

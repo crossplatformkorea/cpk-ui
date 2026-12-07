@@ -61,10 +61,10 @@ export function usePerformanceMonitor(
  */
 export function useRenderTracker(
   componentName: string,
-  props: Record<string, any>,
+  props: Record<string, unknown>,
   enabled: boolean = __DEV__,
 ): void {
-  const prevPropsRef = useRef<Record<string, any> | undefined>(undefined);
+  const prevPropsRef = useRef<Record<string, unknown> | undefined>(undefined);
   const renderCountRef = useRef(0);
 
   useEffect(() => {

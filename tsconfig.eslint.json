@@ -1,0 +1,20 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx",
+    "test/**/*.ts",
+    "test/**/*.tsx",
+    ".storybook/**/*.ts",
+    ".storybook/**/*.tsx",
+    ".ondevice/**/*.ts",
+    ".ondevice/**/*.tsx",
+    "__mocks__/**/*.ts",
+    "__mocks__/**/*.tsx",
+    "setupTest.ts",
+    "jest.config.ts",
+    "app.config.ts",
+    "App.tsx"
+  ],
+  "exclude": ["node_modules", "lib", "examples"]
+}

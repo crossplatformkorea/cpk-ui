@@ -29,6 +29,21 @@ const Component = ({props}: {props?: PinchZoomProps}): ReactElement =>
     </PinchZoom>,
   );
 
+/**
+ * The pan gesture PinchZoom registers. It is built with the `Gesture.Pan()`
+ * builder, whose gestures keep their callbacks in `handlers`; gestures from
+ * the hook API, which the lookup can also return, do not.
+ */
+const getPanGesture = () => {
+  const pan = getByGestureTestId('pinch-zoom-container-pan');
+
+  if (!('handlers' in pan)) {
+    throw new Error('Expected a gesture built with the Gesture builder API');
+  }
+
+  return pan;
+};
+
 describe('[PinchZoom]', () => {
   it('should render without crashing', () => {
     testingLib = render(Component({}));
@@ -117,12 +132,13 @@ describe('[PinchZoom]', () => {
         </PinchZoom>,
       ),
     );
-    const pan = getByGestureTestId('pinch-zoom-container-pan');
+    const pan = getPanGesture();
     const manager = {
       begin: jest.fn(),
       activate: jest.fn(),
       fail: jest.fn(),
       end: jest.fn(),
+      handlerTag: pan.handlerTag,
     };
     const event: GestureTouchEvent = {
       handlerTag: pan.handlerTag,
@@ -156,12 +172,13 @@ describe('[PinchZoom]', () => {
       ),
     );
     act(() => ref.current?.setValues({scale: 2}));
-    const pan = getByGestureTestId('pinch-zoom-container-pan');
+    const pan = getPanGesture();
     const manager = {
       begin: jest.fn(),
       activate: jest.fn(),
       fail: jest.fn(),
       end: jest.fn(),
+      handlerTag: pan.handlerTag,
     };
     const touches = [
       {id: 1, x: 90, y: 100, absoluteX: 90, absoluteY: 100},

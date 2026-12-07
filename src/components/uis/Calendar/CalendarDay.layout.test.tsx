@@ -1,5 +1,5 @@
 import React from 'react';
-import {fireEvent, render} from '@testing-library/react-native';
+import {fireEvent, render, within} from '@testing-library/react-native';
 import {StyleSheet, View} from 'react-native';
 import {createComponent} from '../../../../test/testUtils';
 import {SelectionFeedback} from '../SelectionFeedback/SelectionFeedback';
@@ -25,7 +25,7 @@ describe('Calendar measured columns', () => {
     const day = screen.getByTestId('calendar-day-2026-08-24');
     const rowBefore = StyleSheet.flatten(day.props.style).height;
     fireEvent(day, 'layout', {nativeEvent: {layout: {width: 40, height: 106}}});
-    const mark = day.findByType(SelectionFeedback).props.children;
+    const mark = within(day).UNSAFE_getByType(SelectionFeedback).props.children;
     const style = StyleSheet.flatten(mark.props.style);
     expect(style.width).toBe(style.height);
     expect(style.width * 1.12).toBeLessThanOrEqual(40);

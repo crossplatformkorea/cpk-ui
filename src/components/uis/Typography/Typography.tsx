@@ -1,4 +1,4 @@
-import React, {ReactNode, useMemo} from 'react';
+import React, {ReactElement, ReactNode, useMemo} from 'react';
 import {StyleProp, Text, TextInput, Platform, StyleSheet} from 'react-native';
 import {CpkTheme, isEmptyObject} from '../../../utils/theme';
 import {light} from '../../../utils/colors';
@@ -297,11 +297,19 @@ export const TypographyInverted = {
   Body4: InvertedBody4,
 };
 
+/** A component whose `render` function, the one React calls, can be replaced. */
+type PatchableComponent = {
+  render: (
+    this: unknown,
+    ...args: unknown[]
+  ) => ReactElement<{style?: StyleProp<TextStyle>}>;
+};
+
 export const setFontFamily = (fontFamilies: FontFamilyConfig): void => {
   configureFontFamilies(fontFamilies);
 
   // Memoize font family getter function
-  const getFontFamily = (fontWeight: string | undefined, userFontFamily: string | undefined, isHeading: boolean): string | undefined => {
+  const getFontFamily = (fontWeight: TextStyle['fontWeight'], userFontFamily: string | undefined, isHeading: boolean): string | undefined => {
     // If user explicitly set fontFamily, use it (override)
     if (userFontFamily) {
       return userFontFamily;
@@ -329,11 +337,11 @@ export const setFontFamily = (fontFamilies: FontFamilyConfig): void => {
   };
 
   const applyFontFamily = (Component: typeof Text | typeof TextInput) => {
-    // @ts-ignore
-    const oldRender = Component.render;
+    // The public types of Text and TextInput do not declare `render`.
+    const patchable = Component as typeof Component & PatchableComponent;
+    const oldRender = patchable.render;
 
-    // @ts-ignore
-    Component.render = function (...args: any) {
+    patchable.render = function (this: unknown, ...args: unknown[]) {
       const origin = oldRender.call(this, ...args);
 
       // Nested web Text is a bare DOM element whose style is already resolved; an array would crash react-dom.

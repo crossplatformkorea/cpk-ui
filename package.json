@@ -29,7 +29,7 @@
     "storybook": "cross-env EXPO_PUBLIC_STORYBOOK_ENABLED='true' expo start",
     "storybook:ios": "cross-env EXPO_PUBLIC_STORYBOOK_ENABLED='true' expo start --ios",
     "storybook:android": "cross-env EXPO_PUBLIC_STORYBOOK_ENABLED='true' expo start --android",
-    "tsc": "tsc",
+    "tsc": "tsc && tsc -p tsconfig.eslint.json",
     "start:reset": "watchman watch-del-all && lsof -t -i :8081 | xargs kill && expo start -c",
     "jest": "jest --runInBand",
     "check-peer-deps": "node scripts/check-peer-deps.js",

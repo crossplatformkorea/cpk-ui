@@ -78,6 +78,11 @@ All notable changes to cpk-ui are documented here.
 - An accessibility audit, `node scripts/a11y-audit.js`: it runs axe-core on
   every story of the built Storybook in the light and the dark theme, and
   fails on any violation that `scripts/a11y-baseline.json` does not list.
+- More of the repository is checked on every pull request: ESLint now lints
+  `src` (its patterns had matched only the files at the root), TypeScript
+  checks the test files too, `bun audit` fails on a high or critical
+  advisory, and Jest fails when total coverage drops below 92% of lines or
+  84% of branches.
 - A device flow, `bun run e2e:ios` and `bun run e2e:android`: Maestro opens
   the menu, the bottom sheet, the select, the tooltip, the tabs and the
   slider in Expo Go and uses them. It found, on a simulator and an emulator,
@@ -130,6 +135,8 @@ All notable changes to cpk-ui are documented here.
 
 ### Fixed
 
+- `getTheme()` without an argument threw instead of returning the light
+  theme: it inspected the missing theme before checking for it.
 - Disabled elements say so on the web: disabled `Calendar` days, a disabled
   `Chip` without a press action, the label of a disabled `Select`, and
   disabled `EditText` and `TimePicker` fields, which react-native-web

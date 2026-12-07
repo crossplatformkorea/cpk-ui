@@ -244,9 +244,11 @@ describe('[Tooltip]', () => {
       // Assuming the widest bubble, the box is pushed in from the edge.
       expect(boxStyle().left).toBe(-12);
 
-      fireEvent(bubble(), 'layout', {
-        nativeEvent: {layout: {width: 60, height: 28, x: 0, y: 0}},
-      });
+      fireEvent(
+        screen.getByTestId('tooltip', {includeHiddenElements: true}),
+        'layout',
+        {nativeEvent: {layout: {width: 60, height: 28, x: 0, y: 0}}},
+      );
 
       // A 60 wide bubble fits centered on the anchor.
       expect(boxStyle().left).toBe(-100);
