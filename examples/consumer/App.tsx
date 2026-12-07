@@ -3,6 +3,7 @@ import {View} from 'react-native';
 import {Button, CpkProvider, Typography, useCPK} from 'cpk-ui';
 // A deep import: the path existing apps may already use.
 import {Checkbox} from 'cpk-ui/components/uis/Checkbox/Checkbox';
+import {pretendard} from 'cpk-ui/fonts/pretendard';
 
 function Home(): ReactElement {
   const {snackbar, theme} = useCPK();
@@ -18,7 +19,7 @@ function Home(): ReactElement {
 
 export default function App(): ReactElement {
   return (
-    <CpkProvider>
+    <CpkProvider font={pretendard}>
       <Home />
     </CpkProvider>
   );

@@ -4,17 +4,14 @@ import {CpkTheme, isEmptyObject} from '../../../utils/theme';
 import {light} from '../../../utils/colors';
 import {type TextStyle} from 'react-native';
 import {styled, css} from 'kstyled';
+import {
+  configureFontFamilies,
+  getFontFamilies,
+  type FontFamilyConfig,
+} from './fontFamilies';
 
-type FontFamilyOptions = {
-  normal: string;
-  thin?: string;
-  bold?: string;
-};
-
-type FontFamilyConfig = {
-  heading?: FontFamilyOptions;
-  body?: FontFamilyOptions;
-};
+export {getFontFamilies};
+export type {CpkFont} from './fontFamilies';
 
 const createBaseText = (
   colorResolver: (theme: CpkTheme) => string,
@@ -22,8 +19,8 @@ const createBaseText = (
   isHeading: boolean,
 ) => styled(Text)<{theme?: CpkTheme; $fontWeight?: 'normal' | 'bold' | 'thin'}>`
   font-family: ${({$fontWeight}) => {
-    const fontFamilies = getFontFamilies(isHeading);
-    const {normal, thin = normal, bold = normal} = fontFamilies;
+    const {normal, thin = normal, bold = normal} =
+      getFontFamilies(isHeading) ?? {};
     switch ($fontWeight) {
       case 'bold':
         return bold;
@@ -42,6 +39,12 @@ const createBaseText = (
 `;
 
 type TextComponentType = ReturnType<typeof createBaseText>;
+
+const PLATFORM_FONT_WEIGHTS = {
+  normal: 'normal',
+  bold: 'bold',
+  thin: '100',
+} as const;
 
 const createTextComponent = ({
   BaseText,
@@ -65,21 +68,29 @@ const createTextComponent = ({
     children?: ReactNode;
   }) => {
     const fontFamilies = getFontFamilies(isHeading);
-    const isCustomFont = Platform?.OS === 'android' && fontFamilies.normal !== 'Pretendard';
+    const isCustomFont =
+      Platform?.OS === 'android' &&
+      !!fontFamilies &&
+      fontFamilies.normal !== 'Pretendard';
 
     // On Android, remove fontWeight when custom font is applied
     const effectiveFontWeight = isCustomFont ? undefined : fontWeight;
+    // A font file carries its weight in its family name. The platform font
+    // has no such name, so it needs the weight as a style.
+    const platformFontWeight =
+      fontFamilies || !fontWeight ? undefined : PLATFORM_FONT_WEIGHTS[fontWeight];
 
     // Memoize style calculation
     const textStyle = useMemo(() => [
       css`
         font-size: ${fontSize}px;
         line-height: ${lineHeight}px;
-        ${effectiveFontWeight ? `font-weight: ${effectiveFontWeight};` : ''}
       `,
-      {includeFontPadding: false},
+      platformFontWeight
+        ? {includeFontPadding: false, fontWeight: platformFontWeight}
+        : {includeFontPadding: false},
       style,
-    ], [style, effectiveFontWeight]);
+    ], [style, platformFontWeight]);
 
     return (
       <BaseText
@@ -286,45 +297,20 @@ export const TypographyInverted = {
   Body4: InvertedBody4,
 };
 
-let currentFontFamilies: FontFamilyConfig = {
-  heading: {
-    normal: 'Pretendard',
-    thin: 'Pretendard-Thin',
-    bold: 'Pretendard-Bold',
-  },
-  body: {
-    normal: 'Pretendard',
-    thin: 'Pretendard-Thin',
-    bold: 'Pretendard-Bold',
-  },
-};
-
 export const setFontFamily = (fontFamilies: FontFamilyConfig): void => {
-  if (fontFamilies.heading) {
-    currentFontFamilies.heading = {
-      ...currentFontFamilies.heading,
-      ...fontFamilies.heading,
-    };
-  }
-
-  if (fontFamilies.body) {
-    currentFontFamilies.body = {
-      ...currentFontFamilies.body,
-      ...fontFamilies.body,
-    };
-  }
+  configureFontFamilies(fontFamilies);
 
   // Memoize font family getter function
-  const getFontFamily = (fontWeight: string | undefined, userFontFamily: string | undefined, isHeading: boolean): string => {
+  const getFontFamily = (fontWeight: string | undefined, userFontFamily: string | undefined, isHeading: boolean): string | undefined => {
     // If user explicitly set fontFamily, use it (override)
     if (userFontFamily) {
       return userFontFamily;
     }
 
-    const fontFamilies = isHeading ? currentFontFamilies.heading : currentFontFamilies.body;
+    const fontFamilies = getFontFamilies(isHeading);
     if (!fontFamilies) {
-      // Fallback to default Pretendard if not configured
-      return 'Pretendard';
+      // No font configured: leave the platform font in place.
+      return undefined;
     }
 
     const {normal, thin = normal, bold = normal} = fontFamilies;
@@ -381,14 +367,4 @@ export const setFontFamily = (fontFamilies: FontFamilyConfig): void => {
 
   applyFontFamily(Text);
   applyFontFamily(TextInput);
-};
-
-// Memoize font families getter
-export const getFontFamilies = (isHeading: boolean): FontFamilyOptions => {
-  const fontFamilies = isHeading ? currentFontFamilies.heading : currentFontFamilies.body;
-  return fontFamilies || {
-    normal: 'Pretendard',
-    thin: 'Pretendard-Thin',
-    bold: 'Pretendard-Bold',
-  };
 };

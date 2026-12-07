@@ -35,7 +35,7 @@
     "test:all": "bun run lint && bun run deps:check && bun run components:check && bun run storybook:check && bun run tsc && bun run test",
     "prebuild": "find ./lib -mindepth 1 ! -name 'package.json' -exec rm -rf {} +",
     "build": "tsc --project tsconfigBuild.json && cpx './src/**/*.{ts,tsx}' ./lib/src/",
-    "postbuild": "cp ./src/react-native.config.cjs ./lib/react-native.config.cjs && rm -rf ./lib/tsconfig* && cp README.md ./lib/README.md && mkdir -p ./lib/components/uis/Icon && find ./src/components/uis/Icon/ -type f \\( -name '*.otf' -o -name '*.ttf' \\) -exec cp {} ./lib/components/uis/Icon/ \\; && node scripts/bundle-drax.js",
+    "postbuild": "cp ./src/react-native.config.cjs ./lib/react-native.config.cjs && rm -rf ./lib/tsconfig* && cp README.md ./lib/README.md && mkdir -p ./lib/components/uis/Icon && find ./src/components/uis/Icon/ -type f \\( -name '*.otf' -o -name '*.ttf' \\) -exec cp {} ./lib/components/uis/Icon/ \\; && mkdir -p ./lib/fonts/pretendard && cp ./src/fonts/pretendard/*.otf ./lib/fonts/pretendard/ && node scripts/bundle-drax.js",
     "storybook:build": "storybook build --docs -o ./doc-build -c ./.storybook",
     "storybook:serve": "npx http-server ./doc-build",
     "export": "expo export -p web",

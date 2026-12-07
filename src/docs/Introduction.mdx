@@ -108,15 +108,18 @@ module.exports = {
 };
 ```
 
-Wrap the app once. `CpkProvider` loads Pretendard and supplies the light and
-dark tokens. If the fonts fail or take longer than `fontLoadTimeout`, it
-renders the app in the platform font and reports the error to `onFontError`.
+Wrap the app once. `CpkProvider` loads the icon font and supplies the light
+and dark tokens. Text uses the platform font unless you pass a `font`;
+`pretendard` (Latin and Hangul) ships with the package and is only added to an
+app that imports it. If the fonts fail or take longer than `fontLoadTimeout`,
+the app renders in the platform font and the error goes to `onFontError`.
 
 ```tsx
 import {CpkProvider} from 'cpk-ui';
+import {pretendard} from 'cpk-ui/fonts/pretendard';
 
 export function App() {
-  return <CpkProvider>{/* your screens */}</CpkProvider>;
+  return <CpkProvider font={pretendard}>{/* your screens */}</CpkProvider>;
 }
 ```
 

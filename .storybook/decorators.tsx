@@ -2,6 +2,7 @@ import React from 'react';
 import {useWindowDimensions, View} from 'react-native';
 import {styled} from 'kstyled';
 import {CpkProvider} from '../src/providers';
+import {pretendard} from '../src/fonts/pretendard';
 import {ThemeParam} from '../src/utils/theme';
 
 const Container = styled(View)`
@@ -44,6 +45,7 @@ export const withThemeProvider = (
   return (
     <CpkProvider
       key={themeType}
+      font={pretendard}
       themeConfig={{
         initialThemeType: themeType,
         customTheme,

@@ -14,7 +14,11 @@
     "./package.json": "./package.json",
     "./react-native.config.cjs": "./react-native.config.cjs",
     "./components/uis/Icon/*.ttf": "./components/uis/Icon/*.ttf",
-    "./components/uis/Icon/*.otf": "./components/uis/Icon/*.otf",
+    "./fonts/pretendard": {
+      "types": "./fonts/pretendard.d.ts",
+      "default": "./fonts/pretendard.js"
+    },
+    "./fonts/pretendard/*.otf": "./fonts/pretendard/*.otf",
     "./*": {
       "types": "./*.d.ts",
       "default": "./*.js"
@@ -23,6 +27,7 @@
   "sideEffects": false,
   "files": [
     "components",
+    "fonts",
     "hooks",
     "providers",
     "types",
