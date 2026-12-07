@@ -16,6 +16,7 @@ export * from './components/uis/Button/Button';
 export * from './components/uis/Calendar/Calendar';
 export * from './components/uis/Card/Card';
 export * from './components/uis/Checkbox/Checkbox';
+export * from './components/uis/Chip/Chip';
 export * from './components/uis/CustomPressable/CustomPressable';
 export * from './components/uis/DonutChart/DonutChart';
 export * from './components/uis/EditText/EditText';
