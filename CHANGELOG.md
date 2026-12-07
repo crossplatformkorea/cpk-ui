@@ -37,6 +37,8 @@ All notable changes to cpk-ui are documented here.
 
 ### Added
 
+- `Select`: a field that opens a list in a bottom sheet to choose one value
+  from, with a label, a placeholder and an error message.
 - `Menu`: a short list of actions that opens next to the element that
   triggers it, stays inside the window and flips sides when there is no
   room. On the web the arrow keys, Home and End move between actions.
