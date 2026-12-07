@@ -37,6 +37,9 @@ All notable changes to cpk-ui are documented here.
 
 ### Added
 
+- `Tabs`: a tab bar that switches between views, with equal-width or
+  scrollable tabs and an indicator that slides to the selected tab. On the
+  web the arrow keys, Home and End move between tabs.
 - `ProgressBar`: how much of a task is done (`value` from 0 to 1), or a
   sweeping segment while the amount of work is unknown. It reports its
   percentage to assistive technology and stops moving when the system asks
