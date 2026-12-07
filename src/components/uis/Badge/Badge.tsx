@@ -100,7 +100,7 @@ export function Badge({
         outlined
           ? {borderWidth: 1, borderColor: bg, backgroundColor: theme.bg.basic}
           : {backgroundColor: bg},
-        children !== undefined && baseStyles.pinned,
+        children !== undefined && baseStyles.pinnedBadge,
         children === undefined && style,
         styles?.badge,
       ]}
@@ -131,7 +131,7 @@ export function Badge({
   return (
     <View style={[baseStyles.container, style, styles?.container]}>
       {children}
-      {badge}
+      {badge ? <View style={baseStyles.corner}>{badge}</View> : null}
     </View>
   );
 }
@@ -145,10 +145,21 @@ const baseStyles = StyleSheet.create({
     alignSelf: 'flex-start',
     justifyContent: 'center',
   },
-  pinned: {
+  // The top trailing corner, as a point. The badge hangs from it rather than
+  // from the container: Yoga limits an absolute child to the width of its
+  // parent, which cut "99+" short on an icon narrower than the badge. A parent
+  // without a width sets no such limit.
+  corner: {
+    position: 'absolute',
+    top: 0,
+    // `end` follows the reading direction, so the badge mirrors in RTL.
+    end: 0,
+    width: 0,
+    height: 0,
+  },
+  pinnedBadge: {
     position: 'absolute',
     top: -4,
-    // `end` follows the reading direction, so the badge mirrors in RTL.
     end: -4,
   },
 });

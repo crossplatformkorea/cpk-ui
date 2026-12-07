@@ -24,7 +24,10 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import {SafeAreaInsetsContext} from 'react-native-safe-area-context';
+import {
+  initialWindowMetrics,
+  SafeAreaInsetsContext,
+} from 'react-native-safe-area-context';
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {useReduceMotion} from '../../uis/Calendar/useCalendarState';
@@ -83,6 +86,13 @@ export function BottomSheet({
   const reduceMotion = useReduceMotion();
   const {height: windowHeight} = useWindowDimensions();
   const insets = useContext(SafeAreaInsetsContext);
+  // The modal covers the whole screen, whatever part of it the nearest
+  // provider covers. A provider that stops above the home indicator reports
+  // no inset there, so the screen's own inset is the floor.
+  const bottomInset = Math.max(
+    insets?.bottom ?? 0,
+    initialWindowMetrics?.insets.bottom ?? 0,
+  );
   // The modal stays mounted while the sheet slides out.
   const [mounted, setMounted] = useState(visible);
   // 0 is closed, 1 is open.
@@ -133,6 +143,11 @@ export function BottomSheet({
   const panResponder = useMemo(
     () =>
       PanResponder.create({
+        // The handle has to take the touch when it starts. React Native's
+        // Modal claims every touch nothing inside it claimed, and a view below
+        // the responder is never asked again once the finger moves, so waiting
+        // for the move left the handle without a drag on iOS and Android.
+        onStartShouldSetPanResponder: () => latest.current.dismissible,
         onMoveShouldSetPanResponder: (_event, gesture) =>
           latest.current.dismissible &&
           gesture.dy > 4 &&
@@ -218,7 +233,7 @@ export function BottomSheet({
             {
               backgroundColor: theme.bg.basic,
               maxHeight: windowHeight * MAX_HEIGHT,
-              paddingBottom: 16 + (insets?.bottom ?? 0),
+              paddingBottom: 16 + bottomInset,
               transform: [
                 {
                   translateY: Animated.add(

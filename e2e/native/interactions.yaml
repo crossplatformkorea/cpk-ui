@@ -1,0 +1,125 @@
+# Drives the components that only show their defects on a device: the ones
+# that open in a modal, follow a finger or measure the screen. The Storybook
+# audit (bun run storybook:audit:ios / :android) renders every story; this
+# uses them.
+#
+# Needs Maestro (https://maestro.mobile.dev), Expo Go on a simulator or an
+# emulator, and `bun run storybook` running. Then:
+#
+#   bun run e2e:ios
+#   bun run e2e:android
+#
+# The tooltip is hidden from assistive technology on native, so the flow can
+# only screenshot it; look at tooltip-top.png and tooltip-bottom.png.
+appId: ${APP_ID}
+---
+# Menu: opens next to its anchor, chooses an action, closes.
+- openLink: ${BASE}?STORYBOOK_STORY_ID=feedback-menu--playground
+# Closes a menu or a sheet an interrupted run left open.
+- tapOn:
+    text: "Rename"
+    optional: true
+- extendedWaitUntil:
+    visible: "Actions"
+    timeout: 60000
+- tapOn: "Actions"
+- assertVisible: "Rename"
+- assertVisible: "Delete"
+- takeScreenshot: menu-open
+- tapOn: "Share"
+- assertVisible: "Chose: Share"
+- assertNotVisible: "Rename"
+# Menu placements.
+- openLink: ${BASE}?STORYBOOK_STORY_ID=feedback-menu--placements
+- extendedWaitUntil:
+    visible: "bottom-end"
+    timeout: 30000
+- tapOn: "bottom-end"
+- assertVisible: "Rename"
+- takeScreenshot: menu-bottom-end
+- tapOn: "Rename"
+- tapOn: "top-start"
+- assertVisible: "Rename"
+- takeScreenshot: menu-top-start
+- tapOn: "Delete"
+- tapOn: "bottom-start"
+- assertVisible: "Rename"
+- takeScreenshot: menu-bottom-start
+- tapOn: "Rename"
+# BottomSheet.
+- openLink: ${BASE}?STORYBOOK_STORY_ID=feedback-bottomsheet--playground
+- tapOn:
+    text: "Send by email"
+    optional: true
+- extendedWaitUntil:
+    visible: "Open sheet"
+    timeout: 30000
+- tapOn: "Open sheet"
+- assertVisible: "Share this project"
+- takeScreenshot: sheet-open
+- tapOn: "Copy link"
+- assertVisible: "Chose: Copy link"
+- assertNotVisible: "Share this project"
+- tapOn: "Open sheet"
+- assertVisible: "Share this project"
+# Dragging the sheet down dismisses it.
+- waitForAnimationToEnd:
+    timeout: 3000
+- swipe:
+    from:
+      id: "bottom-sheet-handle"
+    direction: DOWN
+- assertNotVisible: "Share this project"
+- takeScreenshot: sheet-dismissed
+# Select.
+- openLink: ${BASE}?STORYBOOK_STORY_ID=inputs-select--playground
+- extendedWaitUntil:
+    visible: "Choose a country"
+    timeout: 30000
+- tapOn: "Choose a country"
+- assertVisible: "Japan"
+- takeScreenshot: select-open
+- tapOn: "Japan"
+- assertVisible: "Japan"
+- assertNotVisible: "Germany"
+- takeScreenshot: select-chosen
+# Tooltip.
+- openLink: ${BASE}?STORYBOOK_STORY_ID=feedback-tooltip--placements
+- extendedWaitUntil:
+    visible: "bottom"
+    timeout: 30000
+- longPressOn: "top"
+- takeScreenshot: tooltip-top
+- longPressOn: "bottom"
+- takeScreenshot: tooltip-bottom
+# Tabs.
+- openLink: ${BASE}?STORYBOOK_STORY_ID=display-tabs--layouts
+- extendedWaitUntil:
+    visible: "Overview view"
+    timeout: 30000
+- tapOn: "Activity"
+- assertVisible: "Activity view"
+- tapOn: "Research"
+- assertVisible: "Research view"
+- tapOn: "Sent"
+- assertVisible: "Sent view"
+- takeScreenshot: tabs
+# Chip.
+- openLink: ${BASE}?STORYBOOK_STORY_ID=inputs-chip--states
+- extendedWaitUntil:
+    visible: "Engineering"
+    timeout: 30000
+- tapOn: "Engineering"
+- takeScreenshot: chip
+# Slider.
+- openLink: ${BASE}?STORYBOOK_STORY_ID=inputs-slider--playground
+- extendedWaitUntil:
+    visible: "40 (released at 40)"
+    timeout: 30000
+- swipe:
+    from:
+      id: "slider-thumb"
+    direction: RIGHT
+    duration: 800
+- takeScreenshot: slider
+- assertNotVisible: "40 (released at 40)"
