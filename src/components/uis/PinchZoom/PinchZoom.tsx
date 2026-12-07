@@ -118,6 +118,7 @@ function PinchZoomContainer(
   const pinch = useMemo(
     () =>
       Gesture.Pinch()
+        .withTestId(`${testID}-pinch`)
         .onStart(() => {
           startScale.set(scale.get());
           startTranslateX.set(translateX.get());
@@ -187,6 +188,7 @@ function PinchZoomContainer(
       startScale,
       startTranslateX,
       startTranslateY,
+      testID,
       translateX,
       translateY,
       upperScale,

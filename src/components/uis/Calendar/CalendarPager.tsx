@@ -121,6 +121,7 @@ function CalendarPagerContainer({
   const panGesture = useMemo(
     () =>
       Gesture.Pan()
+        .withTestId(`${testID ?? 'calendar-pager'}-pan`)
         .enabled(swipeEnabled)
         .activeOffsetX([-12, 12])
         .failOffsetY([-8, 8])
@@ -183,6 +184,7 @@ function CalendarPagerContainer({
       pagerX,
       reduceMotion,
       swipeEnabled,
+      testID,
     ],
   );
 

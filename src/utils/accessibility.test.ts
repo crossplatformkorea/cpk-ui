@@ -1,0 +1,64 @@
+import {
+  getButtonAccessibilityProps,
+  getCheckboxAccessibilityProps,
+  getExpandableAccessibilityProps,
+  getRadioAccessibilityProps,
+  getSwitchAccessibilityProps,
+  getTextInputAccessibilityProps,
+} from './accessibility';
+
+describe('[utils] accessibility', () => {
+  it('describes buttons, and only reports selected when pressed is known', () => {
+    expect(getButtonAccessibilityProps('Save')).toEqual({
+      accessibilityRole: 'button',
+      accessibilityLabel: 'Save',
+      accessibilityState: {disabled: false},
+    });
+    expect(getButtonAccessibilityProps('Save', true, false)).toEqual({
+      accessibilityRole: 'button',
+      accessibilityLabel: 'Save',
+      accessibilityState: {disabled: true, selected: false},
+    });
+  });
+
+  it('describes checkboxes, radios and switches with their state', () => {
+    expect(getCheckboxAccessibilityProps('Agree', true)).toEqual({
+      accessibilityRole: 'checkbox',
+      accessibilityLabel: 'Agree',
+      accessibilityState: {checked: true, disabled: false},
+    });
+    expect(getRadioAccessibilityProps('Small', false, true)).toEqual({
+      accessibilityRole: 'radio',
+      accessibilityLabel: 'Small',
+      accessibilityState: {selected: false, disabled: true},
+    });
+    expect(getSwitchAccessibilityProps('Dark mode', true)).toEqual({
+      accessibilityRole: 'switch',
+      accessibilityLabel: 'Dark mode',
+      accessibilityState: {checked: true, disabled: false},
+    });
+  });
+
+  it('uses the placeholder as the text input hint', () => {
+    expect(getTextInputAccessibilityProps('Email', 'name@example.com')).toEqual(
+      {
+        accessibilityRole: 'text',
+        accessibilityLabel: 'Email',
+        accessibilityHint: 'name@example.com',
+        accessibilityState: {},
+      },
+    );
+  });
+
+  it('describes expandable sections with a matching hint', () => {
+    expect(getExpandableAccessibilityProps('Details', false)).toEqual({
+      accessibilityRole: 'button',
+      accessibilityLabel: 'Details',
+      accessibilityState: {expanded: false},
+      accessibilityHint: 'Double tap to expand',
+    });
+    expect(
+      getExpandableAccessibilityProps('Details', true).accessibilityHint,
+    ).toBe('Double tap to collapse');
+  });
+});
