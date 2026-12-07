@@ -69,6 +69,7 @@
    Expo Go on a simulator or an emulator:
 
    ```bash
+   bun run build-storybook          # the story index the audits read
    bun run storybook:audit:ios      # renders every story, fails on errors
    bun run storybook:audit:android
    bun run e2e:ios                  # uses the interactive ones, with Maestro
