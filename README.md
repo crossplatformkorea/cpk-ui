@@ -173,7 +173,9 @@ and driven in a browser. See [supported versions](./docs/SUPPORT.md).
 - [Theming](./docs/guides/theming.md)
 - [ReorderableList](./docs/guides/reorderable-list.md)
 - [AlertDialog: custom slots](./docs/guides/alert-dialog.md)
+- [Migrating from 0.9 to 1.0](./docs/guides/migrating-to-1.0.md)
 - [Supported versions](./docs/SUPPORT.md)
+- [Versioning](./docs/VERSIONING.md)
 - [Performance](./docs/PERFORMANCE.md), with the bundle measurements
 - [Changelog](./CHANGELOG.md)
 - Release notes: [0.8.0](./docs/releases/0.8.0.md), [0.7 engineering notes](./docs/blog/2026-07-11-cpk-ui-0.7.0.md)
