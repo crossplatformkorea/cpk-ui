@@ -64,10 +64,41 @@ jobs:
       - name: E2E smoke test
         run: bun run e2e-smoke
 
-      - name: Consumer smoke test
-        run: bun run consumer-smoke
-
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+
+  # Installs the packed tarball into a fresh app on each supported Expo SDK,
+  # then typechecks, bundles and drives that app in a browser.
+  compatibility:
+    name: expo-${{ matrix.expo }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        expo: [54, 55, 56, 57, 58]
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22.x
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install modules
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
+
+      - name: Install the test browser
+        run: bunx playwright install --with-deps chromium
+
+      - name: Consumer smoke test on Expo ${{ matrix.expo }}
+        run: bun run consumer-smoke -- --expo ${{ matrix.expo }}

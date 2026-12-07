@@ -37,6 +37,9 @@ All notable changes to cpk-ui are documented here.
 
 ### Added
 
+- Every pull request is now tested against Expo SDK 54, 55, 56, 57 and 58
+  (React Native 0.81 to 0.88). See `docs/SUPPORT.md` for the matrix and the
+  support policy.
 - `babel-plugin-kstyled` is an optional peer dependency. Without it the
   components render the same through kstyled's runtime parser; with it the
   styles are compiled at build time, which remains the recommended setup. The
