@@ -2,6 +2,19 @@
 
 All notable changes to cpk-ui are documented here.
 
+## Unreleased
+
+### Fixed
+
+- The published manifest now declares every package the source imports.
+  `expo-font`, `react-native-safe-area-context`, `@expo/match-media` and its
+  peer `expo-screen-orientation` are peer dependencies; they were already
+  required at runtime but were not listed, so a missing one failed in the
+  bundler instead of at install. The install commands in the README list them.
+- `hyochan-welcome` and `react-native-web-hooks` are no longer dependencies.
+  Nothing imported them, and the first ran a `postinstall` script in every
+  consumer project.
+
 ## 0.9.4 - 2026-12-03
 
 ### Fixed
