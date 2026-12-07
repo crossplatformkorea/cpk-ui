@@ -118,16 +118,20 @@ function AlertDialogBasicStory({
       body: 'This removes the project and its release history. This action cannot be undone.',
       showCloseButton: false,
       size,
+      // Two actions share a narrow phone's dialog, so their labels may take a
+      // second line instead of being cut off.
       actions: [
         <Button
           color="light"
           key="cancel"
+          numberOfLines={2}
           onPress={() => alertDialog.close()}
           text="Keep project"
         />,
         <Button
           color="danger"
           key="delete"
+          numberOfLines={2}
           onPress={() => alertDialog.close()}
           text="Delete project"
         />,
