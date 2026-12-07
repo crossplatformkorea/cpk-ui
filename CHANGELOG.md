@@ -55,11 +55,12 @@ All notable changes to cpk-ui are documented here.
 - The list of public exports is recorded in `scripts/public-api.json` and
   checked by `components:check`, so an export cannot be added, removed or
   renamed without it showing in a diff.
-- Every component has its own entry: `import {Button} from 'cpk-ui/Button'`
-  bundles that component alone. `cpk-ui/providers`, `cpk-ui/hooks`,
+- Every component module has its own entry: `import {Button} from
+  'cpk-ui/Button'` bundles that component alone (`RadioButton` comes with
+  `cpk-ui/RadioGroup`). `cpk-ui/providers`, `cpk-ui/hooks`,
   `cpk-ui/utils` and `cpk-ui/types` resolve too. On a web export, a screen
   with a provider, a heading and a button adds 337 kB this way, against
-  1,773 kB from the package root.
+  1,769 kB from the package root.
 - A bundle budget: the consumer smoke test measures both numbers on every
   supported Expo SDK and fails when one passes `scripts/bundle-budget.json`.
 - An accessibility audit, `node scripts/a11y-audit.js`: it runs axe-core on
