@@ -398,6 +398,14 @@ function AlertDialogImpl(
           accessibilityLabel={
             typeof title === 'string' ? title : 'Alert dialog'
           }
+          accessibilityViewIsModal
+          aria-modal
+          // aria-modal belongs to a dialog. Native has no such role and keeps
+          // "alert", which announces the dialog when it opens.
+          {...(Platform.OS === 'web' ? {role: 'alertdialog' as const} : null)}
+          // VoiceOver's escape gesture closes the dialog, as the Android back
+          // button does.
+          onAccessibilityEscape={handleClose}
           style={containerStyles}
         >
           <TitleRow style={styles?.titleContainer}>
@@ -418,6 +426,7 @@ function AlertDialogImpl(
     [
       backdropColor,
       handleBackdropPress,
+      handleClose,
       title,
       size,
       containerStyles,

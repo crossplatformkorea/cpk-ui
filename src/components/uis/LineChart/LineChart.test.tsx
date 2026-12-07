@@ -1,7 +1,7 @@
 import '@testing-library/jest-native/extend-expect';
 
 import React from 'react';
-import {StyleSheet} from 'react-native';
+import {Platform, StyleSheet} from 'react-native';
 import {Circle} from 'react-native-svg';
 import {fireEvent, render} from '@testing-library/react-native';
 
@@ -171,6 +171,25 @@ describe('[LineChart]', () => {
     expect(
       screen.getByTestId('line-chart-point-1').props.accessibilityState,
     ).toEqual({selected: true});
+  });
+
+  it('states the selected point through aria-pressed on the web', () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+
+    const screen = render(
+      createComponent(
+        <LineChart data={data} onSelect={jest.fn()} selectedKey="feb" />,
+      ),
+    );
+
+    expect(screen.getByTestId('line-chart-point-1').props['aria-pressed']).toBe(
+      true,
+    );
+    expect(screen.getByTestId('line-chart-point-0').props['aria-pressed']).toBe(
+      false,
+    );
+
+    jest.restoreAllMocks();
   });
 
   it('renders an empty state without point targets', () => {

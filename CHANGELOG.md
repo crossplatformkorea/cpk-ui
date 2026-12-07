@@ -37,6 +37,9 @@ All notable changes to cpk-ui are documented here.
 
 ### Added
 
+- An accessibility audit, `node scripts/a11y-audit.js`: it runs axe-core on
+  every story of the built Storybook in the light and the dark theme, and
+  fails on any violation that `scripts/a11y-baseline.json` does not list.
 - `Tooltip`: a short label that appears next to an element on hover and
   keyboard focus, and on a long press on touch screens.
 - `Select`: a field that opens a list in a bottom sheet to choose one value
@@ -83,6 +86,19 @@ All notable changes to cpk-ui are documented here.
 
 ### Fixed
 
+- `AlertDialog` is a modal view for VoiceOver and closes on its escape
+  gesture. The area outside the dialog is no longer offered to assistive
+  technology; a test that presses `alert-dialog-backdrop` now needs
+  `{includeHiddenElements: true}`.
+- `Calendar` on the web: a selected day is stated through `aria-pressed`
+  (`aria-selected` is not valid on a button), and the short weekday labels,
+  which carried row and column-header roles outside any grid, are hidden
+  from assistive technology, as they already were on native.
+- `LineChart` on the web states the selected point through `aria-pressed`.
+- `Tabs` keeps its indicator under the selected tab in right-to-left
+  layouts, where React Native swaps `left` and `right`.
+- `Slider`, `Tabs` and `ProgressBar` read the layout direction from the
+  document on the web, where `I18nManager.isRTL` does not exist.
 - `getTextInputAccessibilityProps` no longer sets `accessibilityRole: 'text'`,
   which made screen readers announce a text input as static text, and no
   longer maps `required` and `invalid` to the unrelated `busy` and `selected`

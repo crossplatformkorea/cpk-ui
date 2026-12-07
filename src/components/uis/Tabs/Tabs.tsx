@@ -21,7 +21,6 @@ import type {
 import {
   Animated,
   Easing,
-  I18nManager,
   Platform,
   Pressable,
   ScrollView,
@@ -30,6 +29,7 @@ import {
 } from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
+import {isRTLAt, physicalLeft} from '../../../utils/direction';
 import {useReduceMotion} from '../Calendar/useCalendarState';
 import {Typography} from '../Typography/Typography';
 
@@ -197,10 +197,11 @@ export function Tabs<T extends string | number = string | number>({
 
   const onKeyDown = (
     index: number,
-    event: {key: string; preventDefault: () => void},
+    event: {key: string; preventDefault: () => void; currentTarget?: unknown},
   ): void => {
-    const forward = I18nManager.isRTL ? 'ArrowLeft' : 'ArrowRight';
-    const backward = I18nManager.isRTL ? 'ArrowRight' : 'ArrowLeft';
+    const rtl = isRTLAt(event.currentTarget);
+    const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+    const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
     const target =
       event.key === forward
         ? nextEnabledIndex(values, index, 1)
@@ -253,8 +254,11 @@ export function Tabs<T extends string | number = string | number>({
         testID={`${testID}-tab-${item.value}`}
         {...(Platform.OS === 'web'
           ? {
-              onKeyDown: (event: {key: string; preventDefault: () => void}) =>
-                onKeyDown(index, event),
+              onKeyDown: (event: {
+                key: string;
+                preventDefault: () => void;
+                currentTarget?: unknown;
+              }) => onKeyDown(index, event),
             }
           : null)}
       >
@@ -283,6 +287,10 @@ export function Tabs<T extends string | number = string | number>({
       pointerEvents="none"
       style={[
         baseStyles.indicator,
+        // One point wide and centered on the left edge, so scaleX is the
+        // width and translateX the center of the selected tab. Tab positions
+        // are measured from the left in every layout direction.
+        physicalLeft(-0.5),
         {
           backgroundColor: activeColor,
           transform: [{translateX: position}, {scaleX: scale}],
@@ -359,9 +367,6 @@ const baseStyles = StyleSheet.create({
   indicator: {
     bottom: 0,
     height: INDICATOR_HEIGHT,
-    // One point wide and centered on the origin, so scaleX is the width and
-    // translateX the center of the selected tab.
-    left: -0.5,
     position: 'absolute',
     width: 1,
   },

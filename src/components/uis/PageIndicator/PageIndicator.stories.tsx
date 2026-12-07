@@ -100,6 +100,7 @@ function Pager({reducedMotion = false}: {reducedMotion?: boolean}) {
         ))}
       </Animated.ScrollView>
       <PageIndicator
+        accessibilityLabel="Onboarding page"
         count={3}
         currentIndex={currentIndex}
         progress={progress}

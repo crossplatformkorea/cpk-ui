@@ -144,7 +144,11 @@ export type CalendarFormatters = {
   weekdayLabel: (date: Date, locale: string) => string;
   /** Day number. Respects locale numbering systems. */
   dayNumber: (date: Date, locale: string) => string;
-  /** Full accessibility label, e.g. "Monday, August 24, 2026". */
+  /**
+   * Full accessibility label, e.g. "Monday, August 24, 2026". Include the
+   * weekday: the short weekday labels above the grid are hidden from
+   * assistive technology, so this label is where it is announced.
+   */
   dayAccessibilityLabel: (date: Date, locale: string) => string;
 };
 

@@ -16,6 +16,11 @@ const Component = (props?: AvatarProps): ReactElement =>
 const containerStyle = (): Record<string, unknown> =>
   StyleSheet.flatten(screen.getByTestId('avatar').props.style);
 
+// The initials are hidden from assistive technology when the avatar has a
+// label, which already names the person in full.
+const initials = (): ReturnType<typeof screen.queryByTestId> =>
+  screen.queryByTestId('avatar-initials', {includeHiddenElements: true});
+
 describe('[Avatar]', () => {
   describe('getInitials', () => {
     it.each([
@@ -38,7 +43,7 @@ describe('[Avatar]', () => {
       render(Component({source: photo, name: 'Ada Lovelace'}));
 
       expect(screen.getByTestId('avatar-image').props.source).toBe(photo);
-      expect(screen.queryByTestId('avatar-initials')).toBeNull();
+      expect(initials()).toBeNull();
     });
 
     it('falls back to initials when the image fails to load', () => {
@@ -47,7 +52,7 @@ describe('[Avatar]', () => {
       fireEvent(screen.getByTestId('avatar-image'), 'error');
 
       expect(screen.queryByTestId('avatar-image')).toBeNull();
-      expect(screen.getByTestId('avatar-initials')).toHaveTextContent('AL');
+      expect(initials()).toHaveTextContent('AL');
     });
 
     it('tries again when the source changes after a failure', () => {
@@ -62,21 +67,21 @@ describe('[Avatar]', () => {
     it('shows initials when there is no source', () => {
       render(Component({name: 'Grace Hopper'}));
 
-      expect(screen.getByTestId('avatar-initials')).toHaveTextContent('GH');
+      expect(initials()).toHaveTextContent('GH');
     });
 
     it('prefers a custom fallback over the initials', () => {
       render(Component({name: 'Grace Hopper', fallback: <Text>custom</Text>}));
 
       expect(screen.getByText('custom')).toBeTruthy();
-      expect(screen.queryByTestId('avatar-initials')).toBeNull();
+      expect(initials()).toBeNull();
     });
 
     it('shows an icon when there is neither an image nor a name', () => {
       render(Component());
 
       expect(screen.UNSAFE_getByType(Icon).props.name).toBe('User');
-      expect(screen.queryByTestId('avatar-initials')).toBeNull();
+      expect(initials()).toBeNull();
     });
   });
 
@@ -128,6 +133,13 @@ describe('[Avatar]', () => {
       expect(screen.getByTestId('avatar').props.accessibilityLabel).toBe(
         'Your profile',
       );
+    });
+
+    it('reads the label instead of the initials', () => {
+      render(Component({name: 'Ada Lovelace'}));
+
+      expect(initials()?.props['aria-hidden']).toBe(true);
+      expect(screen.queryByTestId('avatar-initials')).toBeNull();
     });
 
     it('is hidden from assistive technology without a label', () => {

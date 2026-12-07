@@ -80,11 +80,32 @@ export const States: Story = {
       </StorySection>
       <StorySection label="Colors and thickness">
         <StoryStack style={{gap: 12, maxWidth: 360}}>
-          <ProgressBar color="secondary" value={0.2} />
-          <ProgressBar color="success" value={0.4} />
-          <ProgressBar color="warning" value={0.6} />
-          <ProgressBar color="danger" value={0.8} />
-          <ProgressBar color="info" height={8} value={1} />
+          <ProgressBar
+            accessibilityLabel="Downloading"
+            color="secondary"
+            value={0.2}
+          />
+          <ProgressBar
+            accessibilityLabel="Profile completed"
+            color="success"
+            value={0.4}
+          />
+          <ProgressBar
+            accessibilityLabel="Storage used"
+            color="warning"
+            value={0.6}
+          />
+          <ProgressBar
+            accessibilityLabel="Quota used"
+            color="danger"
+            value={0.8}
+          />
+          <ProgressBar
+            accessibilityLabel="Upload finished"
+            color="info"
+            height={8}
+            value={1}
+          />
         </StoryStack>
       </StorySection>
     </StoryCanvas>

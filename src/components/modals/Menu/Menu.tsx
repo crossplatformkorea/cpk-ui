@@ -28,7 +28,7 @@ import {
 } from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
-import {isRTL, physicalLeft} from '../../../utils/direction';
+import {isRTLAt, physicalLeft} from '../../../utils/direction';
 import {useReduceMotion} from '../../uis/Calendar/useCalendarState';
 import {Typography} from '../../uis/Typography/Typography';
 
@@ -164,7 +164,13 @@ export function Menu({
 
   const position =
     anchor && menuSize
-      ? placeMenu(anchor, menuSize, windowSize, placement, isRTL())
+      ? placeMenu(
+          anchor,
+          menuSize,
+          windowSize,
+          placement,
+          isRTLAt(anchorRef.current),
+        )
       : undefined;
   // Never wider than the window, however narrow.
   const maxWidth = Math.min(MAX_WIDTH, windowSize.width - MARGIN * 2);

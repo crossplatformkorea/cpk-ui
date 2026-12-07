@@ -1,5 +1,5 @@
 import React, {type ReactElement} from 'react';
-import {StyleSheet, Text} from 'react-native';
+import {Platform, StyleSheet, Text} from 'react-native';
 import {render, screen} from '@testing-library/react-native';
 
 import {createComponent} from '../../../../test/testUtils';
@@ -129,6 +129,17 @@ describe('[Badge]', () => {
 
       expect(badge.props.accessible).toBe(true);
       expect(badge.props.accessibilityLabel).toBe('99+');
+    });
+
+    it('is an image of its meaning on the web, which has no text role', () => {
+      render(Component({text: 3}));
+      expect(screen.getByTestId('badge').props.accessibilityRole).toBe('text');
+
+      jest.replaceProperty(Platform, 'OS', 'web');
+      screen.rerender(Component({text: 3}));
+
+      expect(screen.getByTestId('badge').props.accessibilityRole).toBe('image');
+      jest.restoreAllMocks();
     });
 
     it('prefers an explicit label', () => {

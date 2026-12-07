@@ -1,6 +1,6 @@
 import * as React from 'react';
 import {type ReactElement} from 'react';
-import {StyleSheet, View} from 'react-native';
+import {Platform, StyleSheet, View} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
 import {
   fireEvent,
@@ -143,6 +143,49 @@ describe('[Calendar] render', () => {
       marginBottom: 12,
     });
   });
+  it('hides the short weekday labels from assistive technology', () => {
+    const screen = render(
+      createComponent(<Calendar today={TODAY} monthsToShow={1} />),
+    );
+
+    // Each day button names its weekday in full.
+    expect(screen.queryByTestId('calendar-weekday-row')).toBeNull();
+    expect(
+      screen.getByTestId('calendar-weekday-row', {includeHiddenElements: true})
+        .props,
+    ).toMatchObject({
+      'aria-hidden': true,
+      importantForAccessibility: 'no-hide-descendants',
+    });
+  });
+
+  it('states the selected day through aria-pressed on the web', () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+
+    const screen = render(
+      createComponent(
+        <Calendar
+          month="2026-08"
+          paging="none"
+          today={TODAY}
+          value="2026-08-23"
+        />,
+      ),
+    );
+
+    expect(
+      screen.getByTestId('calendar-day-2026-08-23').props['aria-pressed'],
+    ).toBe(true);
+    expect(
+      screen.getByTestId('calendar-day-2026-08-24').props['aria-pressed'],
+    ).toBe(false);
+    expect(
+      screen.getByTestId('calendar-day-2026-08-23').props['aria-selected'],
+    ).toBeUndefined();
+
+    jest.restoreAllMocks();
+  });
+
   it('should render without crashing in light and dark', async () => {
     const light = render(createComponent(<Calendar today={TODAY} />, 'light'));
 

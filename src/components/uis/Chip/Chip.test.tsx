@@ -137,6 +137,21 @@ describe('[Chip]', () => {
       expect(screen.queryByRole('button')).toBeNull();
     });
 
+    it('leaves a static chip to its visible text on the web', () => {
+      jest.replaceProperty(Platform, 'OS', 'web');
+
+      render(Component());
+      expect(screen.getByText('Design')).toBeTruthy();
+      expect(screen.queryByLabelText('Design')).toBeNull();
+
+      screen.rerender(Component({accessibilityLabel: 'Category: design'}));
+      expect(screen.getByLabelText('Category: design').props.role).toBe(
+        'group',
+      );
+
+      jest.restoreAllMocks();
+    });
+
     it('reports the selected state of a toggle', () => {
       render(Component({onPress: jest.fn(), selected: true}));
 

@@ -113,6 +113,8 @@ export function Avatar({
     (fallback ??
     (initials ? (
       <Typography.Body2
+        // The avatar's label already names the person in full.
+        aria-hidden={!!label}
         numberOfLines={1}
         style={[
           {

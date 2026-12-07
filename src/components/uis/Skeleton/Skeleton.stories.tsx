@@ -20,7 +20,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'A placeholder in the shape of content that is still loading. Compose several to mirror the layout that will appear. Skeletons are hidden from assistive technology: set `accessibilityState={{busy: true}}` and a label on the region that is loading instead. The pulse stops when the system asks to reduce motion.',
+          'A placeholder in the shape of content that is still loading. Compose several to mirror the layout that will appear. Skeletons are hidden from assistive technology: give the region that is loading `role="status"`, a label and a busy state instead. The pulse stops when the system asks to reduce motion.',
       },
     },
   },
@@ -69,6 +69,8 @@ export const ListItem: Story = {
           accessibilityLabel="Loading people"
           accessibilityState={{busy: true}}
           accessible
+          aria-busy
+          role="status"
           style={{gap: 16, maxWidth: 360}}
         >
           {[0, 1, 2].map((row) => (

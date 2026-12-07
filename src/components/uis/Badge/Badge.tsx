@@ -6,7 +6,7 @@
  */
 import React, {type ReactElement, type ReactNode} from 'react';
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
-import {StyleSheet, View} from 'react-native';
+import {Platform, StyleSheet, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {Typography} from '../Typography/Typography';
@@ -87,7 +87,11 @@ export function Badge({
   const badge = hidden ? null : (
     <View
       accessibilityLabel={announced}
-      accessibilityRole={announced ? 'text' : undefined}
+      // The web has no "text" role, and a label needs a role to be valid
+      // there: a labelled badge is an image of its meaning.
+      accessibilityRole={
+        announced ? (Platform.OS === 'web' ? 'image' : 'text') : undefined
+      }
       // A dot without a label carries no information to announce.
       accessible={!!announced}
       style={[
