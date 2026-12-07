@@ -11,6 +11,7 @@ export * from './providers';
 // UIs
 export * from './components/uis/Accordion/Accordion';
 export * from './components/uis/Avatar/Avatar';
+export * from './components/uis/Badge/Badge';
 export * from './components/uis/Button/Button';
 export * from './components/uis/Calendar/Calendar';
 export * from './components/uis/Card/Card';
