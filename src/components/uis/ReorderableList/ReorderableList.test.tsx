@@ -84,6 +84,14 @@ describe('ReorderableList contract (gesture engine covered separately)', () => {
       expect(handle).toHaveStyle({width: 48, minHeight: 48});
     },
   );
+  it('announces each handle position as aria values, which the web also reads', () => {
+    const screen = render(createComponent(example()));
+    const handle = screen.getByTestId('reorderable-list-handle-b');
+
+    expect(handle).toHaveProp('aria-valuemin', 1);
+    expect(handle).toHaveProp('aria-valuemax', 3);
+    expect(handle).toHaveProp('aria-valuenow', 2);
+  });
   it('reorders through assistive actions without mutating caller data', () => {
     const onReorder = jest.fn();
     const screen = render(createComponent(example(onReorder)));

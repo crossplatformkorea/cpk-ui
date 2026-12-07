@@ -27,6 +27,10 @@ function ParallaxExample({
 }): ReactElement {
   const {theme} = useTheme();
   const {onScroll, scrollOffset} = useParallaxHeader();
+  // The header sits on the primary color, so its text takes the matching
+  // foreground instead of the page text color.
+  const headerBg = theme.button.primary.bg;
+  const headerText = theme.button.primary.text;
   return (
     <View style={[styles.frame, {backgroundColor: theme.bg.paper}]}>
       <Animated.ScrollView
@@ -44,25 +48,25 @@ function ParallaxExample({
         ))}
       </Animated.ScrollView>
       <ParallaxHeader
-        backgroundColor={theme.button.primary.bg}
+        backgroundColor={headerBg}
         collapsedContent={
           <View style={styles.compactTitle}>
-            <StoryText>Shared ledger</StoryText>
+            <StoryText color={headerText}>Shared ledger</StoryText>
           </View>
         }
         collapsedHeight={collapsedHeight}
         expandedContent={
           <View style={styles.largeTitle}>
-            <StoryText>Shared ledger</StoryText>
-            <StoryText>August activity</StoryText>
+            <StoryText color={headerText}>Shared ledger</StoryText>
+            <StoryText color={headerText}>August activity</StoryText>
           </View>
         }
         expandedHeight={expandedHeight}
         scrollOffset={scrollOffset}
       >
         <View style={styles.navigation}>
-          <StoryText>Menu</StoryText>
-          <StoryText>Add</StoryText>
+          <StoryText color={headerText}>Menu</StoryText>
+          <StoryText color={headerText}>Add</StoryText>
         </View>
       </ParallaxHeader>
     </View>
