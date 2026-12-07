@@ -66,7 +66,7 @@ function listImportedSpecifiers(filePath) {
     fs.readFileSync(filePath, 'utf8'),
     ts.ScriptTarget.Latest,
     true,
-    ts.ScriptKind.TSX,
+    filePath.endsWith('.tsx') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   );
   const specifiers = [];
 
@@ -86,6 +86,13 @@ function listImportedSpecifiers(filePath) {
           node.expression.text === 'require'))
     ) {
       specifiers.push(node.arguments[0].text);
+    } else if (
+      ts.isImportTypeNode(node) &&
+      ts.isLiteralTypeNode(node.argument) &&
+      ts.isStringLiteral(node.argument.literal)
+    ) {
+      // `typeof import('pkg')` survives into the published declarations.
+      specifiers.push(node.argument.literal.text);
     }
 
     ts.forEachChild(node, visit);
