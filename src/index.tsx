@@ -1,6 +1,7 @@
 // Modals
 export * from './components/modals/AlertDialog/AlertDialog';
 export * from './components/modals/BottomSheet/BottomSheet';
+export * from './components/modals/Menu/Menu';
 export * from './components/modals/Snackbar/Snackbar';
 
 // Common Components
