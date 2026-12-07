@@ -1,4 +1,11 @@
-import React, {useEffect, useState, type ReactElement} from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+} from 'react';
 import {useWindowDimensions} from 'react-native';
 import {ThemeProvider as KStyledThemeProvider} from 'kstyled';
 import type {DefaultTheme} from 'kstyled';
@@ -104,12 +111,32 @@ const genTheme = (type: ThemeType, themeParam: ThemeParam): any => {
   };
 };
 
+const NO_CUSTOM_THEME: ThemeParam = {};
+
+/**
+ * The previous object while the new one has the same content. A custom theme
+ * is often written inline, which makes it a new object on every render; this
+ * keeps that from rebuilding the theme and re-rendering everything that reads
+ * it.
+ */
+function useSameContent<T>(value: T): T {
+  const previous = useRef({value, content: JSON.stringify(value)});
+  const content = JSON.stringify(value);
+
+  if (previous.current.content !== content) {
+    previous.current = {value, content};
+  }
+
+  return previous.current.value;
+}
+
 export function ThemeProvider({
   children,
   initialThemeType,
-  customTheme = {},
+  customTheme: customThemeProp = NO_CUSTOM_THEME,
   responsiveDesignMode = 'mobile-first',
 }: ThemeProps): ReactElement {
+  const customTheme = useSameContent(customThemeProp);
   const {width, height} = useWindowDimensions();
   const mobileFirst = responsiveDesignMode === 'mobile-first';
 
@@ -133,42 +160,40 @@ export function ThemeProvider({
     }
   }, [colorScheme, initialThemeType]);
 
-  const changeThemeType = (themeTypeProp?: ThemeTypeState): void => {
-    if (!themeTypeProp) {
-      setThemeType(themeType === 'light' ? 'dark' : 'light');
+  const changeThemeType = useCallback(
+    (themeTypeProp?: ThemeTypeState): void => {
+      setThemeType((current) =>
+        themeTypeProp ? themeTypeProp : current === 'light' ? 'dark' : 'light',
+      );
+    },
+    [],
+  );
 
-      return;
-    }
+  // Everything below keeps its identity until what it is made of changes, so
+  // a render of this provider (a parent re-rendering, a window resized within
+  // the same size class) does not re-render every component that reads the
+  // theme.
+  const media = useMemo(
+    () => ({isPortrait, isMobile, isTablet, isDesktop}),
+    [isPortrait, isMobile, isTablet, isDesktop],
+  );
 
-    setThemeType(themeTypeProp);
-  };
+  const theme = useMemo(
+    () =>
+      ({
+        ...genTheme(themeType === 'dark' ? 'dark' : 'light', customTheme),
+        ...media,
+      }) as DefaultTheme & CpkTheme,
+    [customTheme, media, themeType],
+  );
 
-  const baseTheme = {
-    light: genTheme('light', customTheme),
-    dark: genTheme('dark', customTheme),
-  }[themeType || 'light'];
-
-  const media = {
-    isPortrait,
-    isMobile,
-    isTablet,
-    isDesktop,
-  };
-
-  const theme = {
-    ...baseTheme,
-    ...media,
-  } as DefaultTheme & CpkTheme;
+  const context = useMemo(
+    () => ({media, themeType, changeThemeType, theme}),
+    [changeThemeType, media, theme, themeType],
+  );
 
   return (
-    <CpkProvider
-      value={{
-        media,
-        themeType,
-        changeThemeType,
-        theme,
-      }}
-    >
+    <CpkProvider value={context}>
       <KStyledThemeProvider theme={theme}>{children}</KStyledThemeProvider>
     </CpkProvider>
   );

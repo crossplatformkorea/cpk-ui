@@ -26,6 +26,12 @@ All notable changes to cpk-ui are documented here.
 
 ### Changed
 
+- The providers no longer re-render every component that reads them when
+  they render themselves. The theme, `media`, `changeThemeType`, and
+  `useCPK().snackbar` and `.alertDialog` keep their identity until what they
+  are made of changes: a parent re-rendering, a window resized within the same
+  size class, or a `customTheme` written inline with the same content no
+  longer reach the components below.
 - The default colors meet WCAG AA. In the light theme the role and button
   colors are darker, so that white text on them and they as text on the page
   reach 4.5:1: `secondary` `#3374D6`, `success` `#128845`, `danger` `#D93B3B`,
