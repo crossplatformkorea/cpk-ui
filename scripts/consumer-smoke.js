@@ -10,6 +10,11 @@
  * does: through the published manifest, with none of this repository's
  * node_modules.
  *
+ * It also measures what cpk-ui adds to the app's web bundle, against the same
+ * app without it: once importing everything from the package root, and once
+ * importing a provider and a button from their subpaths. Either number over
+ * scripts/bundle-budget.json fails the run.
+ *
  * Usage: node scripts/consumer-smoke.js [--expo <sdk>] [--keep]
  *   --expo <sdk>  Move the app to that Expo SDK (for example 58) before the
  *                 checks. Without it the app stays on the SDK in its manifest.
@@ -26,6 +31,9 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const LIB = path.join(ROOT, 'lib');
 const FIXTURE = path.join(ROOT, 'examples', 'consumer');
+const BUDGET = JSON.parse(
+  fs.readFileSync(path.join(__dirname, 'bundle-budget.json'), 'utf8'),
+);
 const KEEP = process.argv.includes('--keep');
 const EXPO_SDK = readOption('--expo');
 const TIMEOUT_MS = 600_000;
@@ -99,6 +107,12 @@ function listFiles(directory) {
     );
 }
 
+function bundleSize(directory) {
+  return listFiles(directory)
+    .filter((file) => file.endsWith('.js'))
+    .reduce((sum, file) => sum + fs.statSync(file).size, 0);
+}
+
 function serve(directory) {
   const server = http.createServer((request, response) => {
     const pathname = decodeURIComponent(request.url.split('?')[0]);
@@ -149,7 +163,11 @@ async function renderInBrowser(directory, label) {
 
     const checkbox = page.getByRole('checkbox');
 
-    if ((await checkbox.getAttribute('aria-checked')) !== 'true') {
+    // Only the full fixture screen has one.
+    if (
+      (await checkbox.count()) > 0 &&
+      (await checkbox.getAttribute('aria-checked')) !== 'true'
+    ) {
       throw new Error('The checkbox did not render as checked');
     }
 
@@ -234,11 +252,9 @@ async function main() {
     run('bun', ['run', 'typecheck'], app);
     exportWeb(app, 'dist');
 
-    const bundles = listFiles(path.join(app, 'dist')).filter((file) =>
-      file.endsWith('.js'),
-    );
+    const size = bundleSize(path.join(app, 'dist'));
 
-    if (bundles.length === 0) {
+    if (size === 0) {
       throw new Error('The web export produced no JavaScript bundle');
     }
 
@@ -250,11 +266,63 @@ async function main() {
     exportWeb(app, 'dist-runtime');
     await renderInBrowser(path.join(app, 'dist-runtime'), 'Runtime styles');
 
-    const size = bundles.reduce((sum, file) => sum + fs.statSync(file).size, 0);
+    // The same screen from subpath imports, then the same app without cpk-ui.
+    // The differences are what the library, and the peers only it pulls in,
+    // add to a bundle that does not tree-shake.
+    fs.copyFileSync(
+      path.join(app, 'App.minimal.tsx'),
+      path.join(app, 'App.tsx'),
+    );
+    exportWeb(app, 'dist-minimal');
+    await renderInBrowser(path.join(app, 'dist-minimal'), 'Subpath imports');
+
+    fs.writeFileSync(
+      path.join(app, 'App.tsx'),
+      [
+        "import React from 'react';",
+        "import {Text, View} from 'react-native';",
+        '',
+        'export default function App() {',
+        '  return (',
+        '    <View>',
+        '      <Text>baseline</Text>',
+        '    </View>',
+        '  );',
+        '}',
+        '',
+      ].join('\n'),
+    );
+    exportWeb(app, 'dist-baseline');
+
+    const baseline = bundleSize(path.join(app, 'dist-baseline'));
+    const added = {
+      'everything from the package root': [
+        (size - baseline) / 1024,
+        BUDGET.addedWebKb,
+      ],
+      'a provider and a button from subpaths': [
+        (bundleSize(path.join(app, 'dist-minimal')) - baseline) / 1024,
+        BUDGET.minimalWebKb,
+      ],
+    };
+
+    for (const [what, [cost, budget]] of Object.entries(added)) {
+      if (cost > budget) {
+        throw new Error(
+          `Importing ${what} adds ${cost.toFixed(0)} kB to the web bundle, over the budget of ${budget} kB in scripts/bundle-budget.json. Shrink it, or raise the budget in the same pull request and say why.`,
+        );
+      }
+    }
 
     console.log(
-      `\n\x1b[32m✓ Consumer app works from ${tarball}\x1b[0m \x1b[90m(${versions}; web bundle ${(size / 1024).toFixed(0)} kB)\x1b[0m\n`,
+      `\n\x1b[32m✓ Consumer app works from ${tarball}\x1b[0m \x1b[90m(${versions})\x1b[0m`,
     );
+    for (const [what, [cost, budget]] of Object.entries(added)) {
+      console.log(
+        `  \x1b[90m${what}: +${cost.toFixed(0)} kB of web bundle (budget ${budget} kB)\x1b[0m`,
+      );
+    }
+    console.log();
   } finally {
     if (KEEP) {
       console.log(`Kept ${workspace}`);

@@ -26,6 +26,55 @@ The icon component creates its glyph map from the typed icon name list. The
 IcoMoon `selection.json` file is no longer imported at runtime or copied into
 the npm package. The font remains the source of the glyph data.
 
+## Bundle cost
+
+Measured by `bun run consumer-smoke`: the packed package is installed into a
+fresh Expo app, the app is exported for the web, and the result is compared
+with the same app without cpk-ui. The screen is a provider, a heading and a
+button. Metro does not remove unused code by default, so the import style
+decides what is bundled.
+
+| Expo SDK | Everything `from 'cpk-ui'` | Subpath imports |
+| -------- | -------------------------: | --------------: |
+| 54       |                   1,773 kB |          337 kB |
+| 55       |                   1,746 kB |          338 kB |
+| 56       |                   1,748 kB |          336 kB |
+| 57       |                   1,810 kB |          338 kB |
+| 58       |                   1,740 kB |          342 kB |
+
+Where the 1,773 kB of the root import goes (Expo SDK 54, minified, from
+the bundle's source map):
+
+| Package                                      |   Size |
+| -------------------------------------------- | -----: |
+| react-native-reanimated                      | 633 kB |
+| cpk-ui's own code, all 40 components         | 238 kB |
+| react-native-web, the parts a bare app skips | 212 kB |
+| react-native-gesture-handler                 | 202 kB |
+| react-native-drax (bundled)                  | 103 kB |
+| @shopify/flash-list                          |  80 kB |
+| react-native-worklets                        |  58 kB |
+| react-native-svg                             |  45 kB |
+| smaller packages and module wrappers         | 202 kB |
+
+The library's own code is an eighth of that. Most of the cost is the animation
+and gesture libraries that `Calendar`, `PinchZoom`, `ReorderableList` and the
+charts need. A screen that does not use them should not pay for them:
+
+```tsx
+import {Button} from 'cpk-ui/Button';
+import {CpkProvider, useCPK} from 'cpk-ui/providers';
+```
+
+Every public component has such an entry. With Expo's opt-in tree shaking
+(`EXPO_UNSTABLE_TREE_SHAKING=1`) the root import shrinks as well.
+
+`scripts/bundle-budget.json` holds a limit for both columns. The smoke test
+fails on any supported SDK when a change passes one, so a new dependency in
+a commonly imported module cannot slip in unnoticed. That is how the
+provider's snackbar was found to load all of Reanimated for one
+reduced-motion check, which cost 750 kB in every app.
+
 ## Package Baseline
 
 The 0.7.0 release dry-run is approximately:

@@ -12,6 +12,166 @@
       "default": "./index.js"
     },
     "./package.json": "./package.json",
+    "./Accordion": {
+      "types": "./components/uis/Accordion/Accordion.d.ts",
+      "default": "./components/uis/Accordion/Accordion.js"
+    },
+    "./AlertDialog": {
+      "types": "./components/modals/AlertDialog/AlertDialog.d.ts",
+      "default": "./components/modals/AlertDialog/AlertDialog.js"
+    },
+    "./Avatar": {
+      "types": "./components/uis/Avatar/Avatar.d.ts",
+      "default": "./components/uis/Avatar/Avatar.js"
+    },
+    "./Badge": {
+      "types": "./components/uis/Badge/Badge.d.ts",
+      "default": "./components/uis/Badge/Badge.js"
+    },
+    "./BottomSheet": {
+      "types": "./components/modals/BottomSheet/BottomSheet.d.ts",
+      "default": "./components/modals/BottomSheet/BottomSheet.js"
+    },
+    "./Button": {
+      "types": "./components/uis/Button/Button.d.ts",
+      "default": "./components/uis/Button/Button.js"
+    },
+    "./Calendar": {
+      "types": "./components/uis/Calendar/Calendar.d.ts",
+      "default": "./components/uis/Calendar/Calendar.js"
+    },
+    "./Card": {
+      "types": "./components/uis/Card/Card.d.ts",
+      "default": "./components/uis/Card/Card.js"
+    },
+    "./Checkbox": {
+      "types": "./components/uis/Checkbox/Checkbox.d.ts",
+      "default": "./components/uis/Checkbox/Checkbox.js"
+    },
+    "./Chip": {
+      "types": "./components/uis/Chip/Chip.d.ts",
+      "default": "./components/uis/Chip/Chip.js"
+    },
+    "./CustomPressable": {
+      "types": "./components/uis/CustomPressable/CustomPressable.d.ts",
+      "default": "./components/uis/CustomPressable/CustomPressable.js"
+    },
+    "./DonutChart": {
+      "types": "./components/uis/DonutChart/DonutChart.d.ts",
+      "default": "./components/uis/DonutChart/DonutChart.js"
+    },
+    "./EditText": {
+      "types": "./components/uis/EditText/EditText.d.ts",
+      "default": "./components/uis/EditText/EditText.js"
+    },
+    "./ErrorBoundary": {
+      "types": "./components/common/ErrorBoundary/ErrorBoundary.d.ts",
+      "default": "./components/common/ErrorBoundary/ErrorBoundary.js"
+    },
+    "./Fab": {
+      "types": "./components/uis/Fab/Fab.d.ts",
+      "default": "./components/uis/Fab/Fab.js"
+    },
+    "./Hr": {
+      "types": "./components/uis/Hr/Hr.d.ts",
+      "default": "./components/uis/Hr/Hr.js"
+    },
+    "./Icon": {
+      "types": "./components/uis/Icon/Icon.d.ts",
+      "default": "./components/uis/Icon/Icon.js"
+    },
+    "./IconButton": {
+      "types": "./components/uis/IconButton/IconButton.d.ts",
+      "default": "./components/uis/IconButton/IconButton.js"
+    },
+    "./LineChart": {
+      "types": "./components/uis/LineChart/LineChart.d.ts",
+      "default": "./components/uis/LineChart/LineChart.js"
+    },
+    "./LoadingIndicator": {
+      "types": "./components/uis/LoadingIndicator/LoadingIndicator.d.ts",
+      "default": "./components/uis/LoadingIndicator/LoadingIndicator.js"
+    },
+    "./Menu": {
+      "types": "./components/modals/Menu/Menu.d.ts",
+      "default": "./components/modals/Menu/Menu.js"
+    },
+    "./PageIndicator": {
+      "types": "./components/uis/PageIndicator/PageIndicator.d.ts",
+      "default": "./components/uis/PageIndicator/PageIndicator.js"
+    },
+    "./ParallaxHeader": {
+      "types": "./components/uis/ParallaxHeader/ParallaxHeader.d.ts",
+      "default": "./components/uis/ParallaxHeader/ParallaxHeader.js"
+    },
+    "./PinchZoom": {
+      "types": "./components/uis/PinchZoom/PinchZoom.d.ts",
+      "default": "./components/uis/PinchZoom/PinchZoom.js"
+    },
+    "./ProgressBar": {
+      "types": "./components/uis/ProgressBar/ProgressBar.d.ts",
+      "default": "./components/uis/ProgressBar/ProgressBar.js"
+    },
+    "./RadioGroup": {
+      "types": "./components/uis/RadioGroup/RadioGroup.d.ts",
+      "default": "./components/uis/RadioGroup/RadioGroup.js"
+    },
+    "./Rating": {
+      "types": "./components/uis/Rating/Rating.d.ts",
+      "default": "./components/uis/Rating/Rating.js"
+    },
+    "./ReorderableList": {
+      "types": "./components/uis/ReorderableList/ReorderableList.d.ts",
+      "default": "./components/uis/ReorderableList/ReorderableList.js"
+    },
+    "./SegmentedControl": {
+      "types": "./components/uis/SegmentedControl/SegmentedControl.d.ts",
+      "default": "./components/uis/SegmentedControl/SegmentedControl.js"
+    },
+    "./Select": {
+      "types": "./components/uis/Select/Select.d.ts",
+      "default": "./components/uis/Select/Select.js"
+    },
+    "./SelectionFeedback": {
+      "types": "./components/uis/SelectionFeedback/SelectionFeedback.d.ts",
+      "default": "./components/uis/SelectionFeedback/SelectionFeedback.js"
+    },
+    "./Skeleton": {
+      "types": "./components/uis/Skeleton/Skeleton.d.ts",
+      "default": "./components/uis/Skeleton/Skeleton.js"
+    },
+    "./Slider": {
+      "types": "./components/uis/Slider/Slider.d.ts",
+      "default": "./components/uis/Slider/Slider.js"
+    },
+    "./Snackbar": {
+      "types": "./components/modals/Snackbar/Snackbar.d.ts",
+      "default": "./components/modals/Snackbar/Snackbar.js"
+    },
+    "./StatusBarBrightness": {
+      "types": "./components/uis/StatusbarBrightness/StatusBarBrightness.d.ts",
+      "default": "./components/uis/StatusbarBrightness/StatusBarBrightness.js"
+    },
+    "./SwitchToggle": {
+      "types": "./components/uis/SwitchToggle/SwitchToggle.d.ts",
+      "default": "./components/uis/SwitchToggle/SwitchToggle.js"
+    },
+    "./Tabs": {
+      "types": "./components/uis/Tabs/Tabs.d.ts",
+      "default": "./components/uis/Tabs/Tabs.js"
+    },
+    "./TimePicker": {
+      "types": "./components/uis/TimePicker/TimePicker.d.ts",
+      "default": "./components/uis/TimePicker/TimePicker.js"
+    },
+    "./Tooltip": {
+      "types": "./components/uis/Tooltip/Tooltip.d.ts",
+      "default": "./components/uis/Tooltip/Tooltip.js"
+    },
+    "./Typography": {
+      "types": "./components/uis/Typography/Typography.d.ts",
+      "default": "./components/uis/Typography/Typography.js"
+    },
     "./react-native.config.cjs": "./react-native.config.cjs",
     "./components/uis/Icon/*.ttf": "./components/uis/Icon/*.ttf",
     "./fonts/pretendard": {
@@ -19,6 +179,22 @@
       "default": "./fonts/pretendard.js"
     },
     "./fonts/pretendard/*.otf": "./fonts/pretendard/*.otf",
+    "./providers": {
+      "types": "./providers/index.d.ts",
+      "default": "./providers/index.js"
+    },
+    "./hooks": {
+      "types": "./hooks/index.d.ts",
+      "default": "./hooks/index.js"
+    },
+    "./utils": {
+      "types": "./utils/index.d.ts",
+      "default": "./utils/index.js"
+    },
+    "./types": {
+      "types": "./types/index.d.ts",
+      "default": "./types/index.js"
+    },
     "./*": {
       "types": "./*.d.ts",
       "default": "./*.js"

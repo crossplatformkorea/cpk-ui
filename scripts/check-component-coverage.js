@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+const {execFileSync} = require('child_process');
 const fs = require('fs');
 const path = require('path');
 const ts = require('typescript');
@@ -41,3 +42,17 @@ if (missingTests.length > 0) {
 console.log(
   `Component regression coverage: ${componentExports.length}/${componentExports.length} public components`,
 );
+
+// Every public component also has its own subpath export.
+try {
+  console.log(
+    execFileSync(
+      process.execPath,
+      [path.join(__dirname, 'sync-exports.js'), '--check'],
+      {encoding: 'utf8'},
+    ).trim(),
+  );
+} catch (error) {
+  console.error((error.stderr || error.message).trim());
+  process.exit(1);
+}
