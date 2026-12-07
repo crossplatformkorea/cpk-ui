@@ -18,16 +18,10 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StatusBar,
   StyleSheet,
   useWindowDimensions,
   View,
 } from 'react-native';
-
-import {
-  SafeAreaInsetsContext,
-  SafeAreaProvider,
-} from 'react-native-safe-area-context';
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {isRTLAt, physicalLeft} from '../../../utils/direction';
@@ -86,45 +80,8 @@ export type MenuProps = {
 };
 
 const FADE_MS = 120;
-
 const MIN_WIDTH = 160;
 const MAX_WIDTH = 280;
-
-/**
- * Tells `children` how far below the top of the screen measureInWindow starts
- * counting. On Android that is the top inset of the window: the anchor is
- * measured from under the status bar, while the modal is laid out from the top
- * of the screen, which put the menu a status bar too high. The inset is
- * measured inside the modal, so a hidden status bar counts as none; until that
- * answer arrives, the status bar's nominal height stands in.
- */
-function WindowTop({
-  children,
-}: {
-  children: (top: number) => ReactElement;
-}): ReactElement {
-  if (Platform.OS !== 'android') {
-    return children(0);
-  }
-
-  return (
-    <SafeAreaProvider
-      initialMetrics={{
-        frame: {x: 0, y: 0, width: 0, height: 0},
-        insets: {
-          top: StatusBar.currentHeight ?? 0,
-          right: 0,
-          bottom: 0,
-          left: 0,
-        },
-      }}
-    >
-      <SafeAreaInsetsContext.Consumer>
-        {(insets) => children(insets?.top ?? 0)}
-      </SafeAreaInsetsContext.Consumer>
-    </SafeAreaProvider>
-  );
-}
 
 export function Menu({
   testID = 'menu',
@@ -160,10 +117,10 @@ export function Menu({
     });
   }, [opacity, visible]);
 
-  const place = (windowTop: number): {left: number; top: number} | undefined =>
+  const position =
     anchor && menuSize
       ? placeMenu(
-          {...anchor, y: anchor.y + windowTop},
+          anchor,
           menuSize,
           windowSize,
           placement,
@@ -172,7 +129,7 @@ export function Menu({
       : undefined;
   // Never wider than the window, however narrow.
   const maxWidth = Math.min(MAX_WIDTH, windowSize.width - MARGIN * 2);
-  const positioned = !!(anchor && menuSize);
+  const positioned = !!position;
 
   // On the web, focus starts on the first action, as the ARIA menu pattern
   // expects; the arrow keys take it from there.
@@ -254,115 +211,103 @@ export function Menu({
         transparent
         visible={visible}
       >
-        <WindowTop>
-          {(windowTop) => {
-            const position = place(windowTop);
+        <Pressable
+          // The menu is left with Escape or the back button, not by tabbing
+          // to an invisible element.
+          accessible={false}
+          focusable={false}
+          onPress={onDismiss}
+          style={StyleSheet.absoluteFill}
+          tabIndex={-1}
+          testID={`${testID}-backdrop`}
+        />
+        <Animated.View
+          accessibilityLabel={accessibilityLabel}
+          accessibilityViewIsModal
+          aria-label={accessibilityLabel}
+          // VoiceOver ignores what is outside a modal view, so its escape
+          // gesture has to close the menu.
+          onAccessibilityEscape={onDismiss}
+          onLayout={(event) => {
+            const {width, height} = event.nativeEvent.layout;
 
-            return (
-              <>
-                <Pressable
-                  // The menu is left with Escape or the back button, not by tabbing
-                  // to an invisible element.
-                  accessible={false}
-                  focusable={false}
-                  onPress={onDismiss}
-                  style={StyleSheet.absoluteFill}
-                  tabIndex={-1}
-                  testID={`${testID}-backdrop`}
-                />
-                <Animated.View
-                  accessibilityLabel={accessibilityLabel}
-                  accessibilityViewIsModal
-                  aria-label={accessibilityLabel}
-                  // VoiceOver ignores what is outside a modal view, so its escape
-                  // gesture has to close the menu.
-                  onAccessibilityEscape={onDismiss}
-                  onLayout={(event) => {
-                    const {width, height} = event.nativeEvent.layout;
-
-                    setMenuSize((current) =>
-                      current &&
-                      current.width === width &&
-                      current.height === height
-                        ? current
-                        : {width, height},
-                    );
-                  }}
-                  role="menu"
-                  style={[
-                    baseStyles.menu,
-                    {
-                      backgroundColor: theme.bg.basic,
-                      borderColor: theme.role.border,
-                      shadowColor: theme.text.basic,
-                      maxHeight: windowSize.height - MARGIN * 2,
-                      maxWidth,
-                      minWidth: Math.min(MIN_WIDTH, maxWidth),
-                      opacity,
-                    },
-                    // Laid out off screen until both measurements are in.
-                    position
-                      ? {top: position.top, ...physicalLeft(position.left)}
-                      : baseStyles.unplaced,
-                    styles?.menu,
-                  ]}
-                  testID={testID}
-                >
-                  {/* Scrolls only when the actions do not fit the window. */}
-                  <ScrollView
-                    bounces={false}
-                    keyboardShouldPersistTaps="handled"
-                    style={baseStyles.scroll}
-                  >
-                    {items.map((item, index) => (
-                      <Pressable
-                        accessibilityLabel={item.text}
-                        accessibilityRole="menuitem"
-                        accessibilityState={{disabled: !!item.disabled}}
-                        disabled={item.disabled}
-                        key={`${index}-${item.text}`}
-                        onPress={() => choose(item)}
-                        ref={(node) => {
-                          itemRefs.current[index] = node;
-                        }}
-                        style={({pressed}) => [
-                          baseStyles.item,
-                          pressed && {backgroundColor: theme.role.underlay},
-                          styles?.item,
-                        ]}
-                        testID={item.testID ?? `${testID}-item-${index}`}
-                        {...(Platform.OS === 'web'
-                          ? {
-                              onKeyDown: (event: KeyEventLike) =>
-                                onKeyDown(index, event),
-                            }
-                          : null)}
-                      >
-                        {item.startElement}
-                        <Typography.Body2
-                          numberOfLines={1}
-                          style={[
-                            {
-                              color: item.disabled
-                                ? theme.text.disabled
-                                : item.destructive
-                                  ? theme.role.danger
-                                  : theme.text.basic,
-                            },
-                            baseStyles.text,
-                            styles?.text,
-                          ]}
-                        >
-                          {item.text}
-                        </Typography.Body2>
-                      </Pressable>
-                    ))}
-                  </ScrollView>
-                </Animated.View>
-              </>
+            setMenuSize((current) =>
+              current && current.width === width && current.height === height
+                ? current
+                : {width, height},
             );
           }}
-        </WindowTop>
+          role="menu"
+          style={[
+            baseStyles.menu,
+            {
+              backgroundColor: theme.bg.basic,
+              borderColor: theme.role.border,
+              shadowColor: theme.text.basic,
+              maxHeight: windowSize.height - MARGIN * 2,
+              maxWidth,
+              minWidth: Math.min(MIN_WIDTH, maxWidth),
+              opacity,
+            },
+            // Laid out off screen until both measurements are in.
+            position
+              ? {top: position.top, ...physicalLeft(position.left)}
+              : baseStyles.unplaced,
+            styles?.menu,
+          ]}
+          testID={testID}
+        >
+          {/* Scrolls only when the actions do not fit the window. */}
+          <ScrollView
+            bounces={false}
+            keyboardShouldPersistTaps="handled"
+            style={baseStyles.scroll}
+          >
+            {items.map((item, index) => (
+              <Pressable
+                accessibilityLabel={item.text}
+                accessibilityRole="menuitem"
+                accessibilityState={{disabled: !!item.disabled}}
+                disabled={item.disabled}
+                key={`${index}-${item.text}`}
+                onPress={() => choose(item)}
+                ref={(node) => {
+                  itemRefs.current[index] = node;
+                }}
+                style={({pressed}) => [
+                  baseStyles.item,
+                  pressed && {backgroundColor: theme.role.underlay},
+                  styles?.item,
+                ]}
+                testID={item.testID ?? `${testID}-item-${index}`}
+                {...(Platform.OS === 'web'
+                  ? {
+                      onKeyDown: (event: KeyEventLike) =>
+                        onKeyDown(index, event),
+                    }
+                  : null)}
+              >
+                {item.startElement}
+                <Typography.Body2
+                  numberOfLines={1}
+                  style={[
+                    {
+                      color: item.disabled
+                        ? theme.text.disabled
+                        : item.destructive
+                          ? theme.role.danger
+                          : theme.text.basic,
+                    },
+                    baseStyles.text,
+                    styles?.text,
+                  ]}
+                >
+                  {item.text}
+                </Typography.Body2>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </Animated.View>
       </Modal>
     </>
   );

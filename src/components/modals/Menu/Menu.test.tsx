@@ -6,7 +6,6 @@ import {
   Modal,
   Platform,
   ScrollView,
-  StatusBar,
   StyleSheet,
   Text,
 } from 'react-native';
@@ -153,20 +152,6 @@ describe('[Menu]', () => {
         left: 20,
         top: 144,
         backgroundColor: light.bg.basic,
-      });
-    });
-
-    it('adds the status bar on Android, where the window is measured from below it', () => {
-      jest.replaceProperty(Platform, 'OS', 'android');
-      jest.replaceProperty(StatusBar, 'currentHeight', 24);
-
-      render(Component());
-      layoutMenu();
-
-      // The modal is laid out from the top of the screen.
-      expect(StyleSheet.flatten(menu().props.style)).toMatchObject({
-        left: 20,
-        top: 168,
       });
     });
 
