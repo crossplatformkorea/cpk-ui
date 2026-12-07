@@ -1,8 +1,5 @@
-import '@expo/match-media';
-
 import React, {useEffect, useState, type ReactElement} from 'react';
-import type {ColorSchemeName} from 'react-native';
-import {useMediaQuery} from 'react-responsive';
+import {useWindowDimensions, type ColorSchemeName} from 'react-native';
 import {ThemeProvider as KStyledThemeProvider} from 'kstyled';
 import type {DefaultTheme} from 'kstyled';
 
@@ -27,6 +24,9 @@ export type ThemeContext = {
 };
 
 const [useCtx, CpkProvider] = createCtx<ThemeContext>();
+
+const MOBILE_MAX_WIDTH = 767;
+const TABLET_MAX_WIDTH = 992;
 
 export type ThemeProps = {
   children?: ReactElement;
@@ -102,23 +102,15 @@ export function ThemeProvider({
   customTheme = {},
   responsiveDesignMode = 'mobile-first',
 }: ThemeProps): ReactElement {
-  const isPortrait = useMediaQuery({orientation: 'portrait'});
+  const {width, height} = useWindowDimensions();
+  const mobileFirst = responsiveDesignMode === 'mobile-first';
 
-  const isMobile = useMediaQuery(
-    responsiveDesignMode === 'mobile-first'
-      ? {minWidth: 0}
-      : {minWidth: 0, maxWidth: 767},
-  );
-
-  const isTablet = useMediaQuery(
-    responsiveDesignMode === 'mobile-first'
-      ? {minWidth: 767}
-      : {minWidth: 768, maxWidth: 992},
-  );
-
-  const isDesktop = useMediaQuery(
-    responsiveDesignMode === 'mobile-first' ? {minWidth: 992} : {minWidth: 0},
-  );
+  const isPortrait = height >= width;
+  const isMobile = mobileFirst || width <= MOBILE_MAX_WIDTH;
+  const isTablet = mobileFirst
+    ? width >= MOBILE_MAX_WIDTH
+    : width > MOBILE_MAX_WIDTH && width <= TABLET_MAX_WIDTH;
+  const isDesktop = !mobileFirst || width >= TABLET_MAX_WIDTH;
 
   const colorScheme = useDebouncedColorScheme();
   const [themeType, setThemeType] = useState(initialThemeType ?? colorScheme);

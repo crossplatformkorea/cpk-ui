@@ -19,9 +19,9 @@ the same kstyled version.
 
 ```bash
 npx expo install cpk-ui@0.9.4 kstyled@0.4.1 @expo/vector-icons \
-  react-native-gesture-handler react-native-svg expo-screen-orientation \
-  react-native-reanimated react-native-worklets @shopify/flash-list \
-  @expo/match-media expo-haptics expo-font react-native-safe-area-context
+  react-native-gesture-handler react-native-svg react-native-reanimated \
+  react-native-worklets @shopify/flash-list expo-haptics expo-font \
+  react-native-safe-area-context
 bun add --dev babel-plugin-kstyled@0.4.1
 ```
 
@@ -32,9 +32,9 @@ Install Expo modules first, then add the same runtime dependencies:
 ```bash
 npx install-expo-modules@latest
 bun add cpk-ui@0.9.4 kstyled@0.4.1 @expo/vector-icons \
-  react-native-gesture-handler react-native-svg expo-screen-orientation \
-  react-native-reanimated react-native-worklets @shopify/flash-list \
-  @expo/match-media expo-haptics expo-font react-native-safe-area-context
+  react-native-gesture-handler react-native-svg react-native-reanimated \
+  react-native-worklets @shopify/flash-list expo-haptics expo-font \
+  react-native-safe-area-context
 bun add --dev babel-plugin-kstyled@0.4.1
 ```
 

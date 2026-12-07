@@ -42,7 +42,6 @@
     "prepare": "husky && husky install"
   },
   "dependencies": {
-    "@expo/match-media": "^0.4.0",
     "@gorhom/bottom-sheet": "^5.2.8",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/datetimepicker": "8.4.4",
@@ -53,7 +52,6 @@
     "expo-font": "~14.0.12",
     "expo-haptics": "~15.0.8",
     "expo-linear-gradient": "~15.0.8",
-    "expo-screen-orientation": "~9.0.9",
     "expo-status-bar": "~3.0.9",
     "kstyled": "0.4.1",
     "react": "19.1.0",
@@ -65,7 +63,6 @@
     "react-native-safe-area-context": "~5.6.0",
     "react-native-svg": "15.12.1",
     "react-native-web": "^0.21.2",
-    "react-responsive": "^10.0.1",
     "react-useinterval": "^1.0.2"
   },
   "devDependencies": {
@@ -104,7 +101,6 @@
     "@types/node": "^20.11.15",
     "@types/react": "~19.1.10",
     "@types/react-dom": "~19.1.7",
-    "@types/react-responsive": "^8.0.8",
     "@types/react-test-renderer": "^18.0.7",
     "@typescript-eslint/eslint-plugin": "^8.57.1",
     "@typescript-eslint/parser": "^8.57.1",

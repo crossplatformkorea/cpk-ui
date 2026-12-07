@@ -4,6 +4,18 @@ All notable changes to cpk-ui are documented here.
 
 ## Unreleased
 
+### Changed
+
+- Three fewer packages to install. `ThemeProvider` now derives `media`
+  (`isPortrait`, `isMobile`, `isTablet`, `isDesktop`) from React Native's
+  `useWindowDimensions`, so `react-responsive`, `@expo/match-media` and
+  `expo-screen-orientation` are no longer needed; you can uninstall the last
+  two if nothing else in your app uses them. The breakpoints are unchanged
+  (767 and 992). `isPortrait` now follows the window (height >= width) on
+  every platform, so it is also correct in split-screen windows. In
+  `desktop-first` mode, widths between 767 and 768 count as tablet instead of
+  matching no size.
+
 ### Fixed
 
 - The published manifest now declares every package the source imports.
