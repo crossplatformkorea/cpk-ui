@@ -21,6 +21,11 @@ In an Expo app, install the package and its peers:
 npx expo install cpk-ui kstyled @expo/vector-icons react-native-gesture-handler react-native-svg react-native-reanimated react-native-worklets @shopify/flash-list expo-haptics expo-font react-native-safe-area-context
 ```
 
+[`examples/consumer`](https://github.com/crossplatformkorea/cpk-ui/tree/main/examples/consumer)
+is a complete Expo app set up this way; every pull request installs the packed
+package into it on each supported Expo SDK. Copy it to start from a working
+setup.
+
 Wrap the app once and use a component:
 
 ```tsx
@@ -52,7 +57,7 @@ import {GestureHandlerRootView} from 'react-native-gesture-handler';
   <CpkProvider>
     <App />
   </CpkProvider>
-</GestureHandlerRootView>
+</GestureHandlerRootView>;
 ```
 
 ## Compile styles at build time (recommended)
@@ -76,7 +81,7 @@ module.exports = {
 ```
 
 Put kstyled before plugins that must run last, and keep `kstyled` and
-`babel-plugin-kstyled` on the same version. `cpk-ui@0.9.4` pairs with
+`babel-plugin-kstyled` on the same version. `cpk-ui@1.0.0` pairs with
 `kstyled@0.4.1`.
 
 ## Bundle size

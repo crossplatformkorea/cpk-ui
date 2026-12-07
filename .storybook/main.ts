@@ -19,7 +19,13 @@ const config: StorybookConfig = {
     {
       order: [
         'Overview',
-        ['Introduction', 'Release 0.8.0', 'Release 0.7.0', 'Engineering Notes'],
+        [
+          'Introduction',
+          'Release 1.0.0',
+          'Release 0.8.0',
+          'Release 0.7.0',
+          'Engineering Notes',
+        ],
         'Guides',
         [
           'Theming',
