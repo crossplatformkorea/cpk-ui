@@ -4,9 +4,10 @@
  * Consumer Smoke Test
  *
  * Installs the packed npm tarball into a copy of examples/consumer, outside
- * this repository, then typechecks that app and exports its web bundle. This
- * is the only check that resolves cpk-ui the way an application does: through
- * the published manifest, with none of this repository's node_modules.
+ * this repository, then typechecks that app and exports its web bundle, with
+ * and without the kstyled Babel plugin. This is the only check that resolves
+ * cpk-ui the way an application does: through the published manifest, with
+ * none of this repository's node_modules.
  *
  * Usage: node scripts/consumer-smoke.js [--keep]
  * Requires: bun run build
@@ -106,6 +107,24 @@ function main() {
     if (bundles.length === 0) {
       throw new Error('The web export produced no JavaScript bundle');
     }
+
+    // The kstyled Babel plugin is optional. An app that never configured
+    // Babel must bundle too.
+    fs.rmSync(path.join(app, 'babel.config.js'));
+    run(
+      'bun',
+      [
+        'x',
+        'expo',
+        'export',
+        '--platform',
+        'web',
+        '--output-dir',
+        'dist-runtime',
+        '--clear',
+      ],
+      app,
+    );
 
     const size = bundles.reduce((sum, file) => sum + fs.statSync(file).size, 0);
 

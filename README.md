@@ -38,7 +38,10 @@ bun add cpk-ui@0.9.4 kstyled@0.4.1 @expo/vector-icons \
 bun add --dev babel-plugin-kstyled@0.4.1
 ```
 
-Configure kstyled before plugins that must run last:
+The Babel plugin compiles the styles at build time. It is optional: without
+it the components render the same through kstyled's runtime parser (kstyled
+logs a development warning until you add it), so you can add it once the
+first screen works. Configure it before plugins that must run last:
 
 ```js title="babel.config.js"
 module.exports = {

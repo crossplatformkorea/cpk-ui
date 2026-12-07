@@ -24,7 +24,7 @@ const manifest = JSON.parse(
 // Declared packages the source does not import itself, with the reason each
 // one still has to be installed by the consumer.
 const REQUIRED_WITHOUT_IMPORT = {
-  'babel-plugin-kstyled': 'compiles the kstyled templates at build time',
+  'babel-plugin-kstyled': 'optional; compiles the kstyled templates',
   'react-native-worklets': 'peer dependency of react-native-reanimated',
 };
 

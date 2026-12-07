@@ -58,6 +58,9 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=8192
         run: bunx jest --coverage --forceExit --silent --ci
 
+      - name: Test without the kstyled compiler
+        run: bun run test:runtime -- --ci
+
       - name: E2E smoke test
         run: bun run e2e-smoke
 
