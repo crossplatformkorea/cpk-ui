@@ -8,19 +8,16 @@ import React, {
   useId,
   useRef,
   useState,
+  type ComponentRef,
   type ReactElement,
   type ReactNode,
 } from 'react';
-import type {
-  StyleProp,
-  TextStyle,
-  View as ViewType,
-  ViewStyle,
-} from 'react-native';
+import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
 import {Platform, StyleSheet, useWindowDimensions, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {physicalLeft} from '../../../utils/direction';
+import {keyOf, type KeyEventLike} from '../../../utils/keyboard';
 import {Typography} from '../Typography/Typography';
 import {MAX_WIDTH, tooltipOffset} from './utils';
 
@@ -65,7 +62,7 @@ export function Tooltip({
   const {theme} = useTheme();
   const {width: windowWidth} = useWindowDimensions();
   const id = useId();
-  const anchorRef = useRef<ViewType>(null);
+  const anchorRef = useRef<ComponentRef<typeof View>>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [visible, setVisible] = useState(false);
   const [anchor, setAnchor] = useState({x: 0, width: 0});
@@ -105,8 +102,8 @@ export function Tooltip({
           // Focus events bubble from the element inside.
           onFocus: show,
           onBlur: hide,
-          onKeyDown: (event: {key: string}) => {
-            if (event.key === 'Escape') {
+          onKeyDown: (event: KeyEventLike) => {
+            if (keyOf(event) === 'Escape') {
               hide();
             }
           },
