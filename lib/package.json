@@ -6,6 +6,21 @@
   "module": "index",
   "source": "index",
   "types": "index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
+    "./package.json": "./package.json",
+    "./react-native.config.cjs": "./react-native.config.cjs",
+    "./components/uis/Icon/*.ttf": "./components/uis/Icon/*.ttf",
+    "./components/uis/Icon/*.otf": "./components/uis/Icon/*.otf",
+    "./*": {
+      "types": "./*.d.ts",
+      "default": "./*.js"
+    }
+  },
+  "sideEffects": false,
   "files": [
     "components",
     "hooks",

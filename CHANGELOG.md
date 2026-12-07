@@ -16,6 +16,14 @@ All notable changes to cpk-ui are documented here.
   `desktop-first` mode, widths between 767 and 768 count as tablet instead of
   matching no size.
 
+### Added
+
+- The published manifest has an `exports` map and `"sideEffects": false`.
+  The root import, every existing deep import path
+  (`cpk-ui/components/...`), the bundled font files and `package.json`
+  resolve as before. Bundlers that honor `sideEffects` may drop unused
+  components.
+
 ### Fixed
 
 - The published manifest now declares every package the source imports.

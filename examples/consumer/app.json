@@ -1,0 +1,8 @@
+{
+  "expo": {
+    "name": "cpk-ui-consumer",
+    "slug": "cpk-ui-consumer",
+    "platforms": ["ios", "android", "web"],
+    "web": {"bundler": "metro"}
+  }
+}
