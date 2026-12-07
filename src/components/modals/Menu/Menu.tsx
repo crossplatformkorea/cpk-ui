@@ -204,10 +204,13 @@ export function Menu({
       >
         {children}
       </View>
+      {/* Not `statusBarTranslucent`: the anchor is measured in the app's own
+          window, so the menu must draw in the same frame. On Android an
+          edge-to-edge app's modal covers the status bar anyway, and in one
+          that is not, the window and so the anchor start below it. */}
       <Modal
         animationType="none"
         onRequestClose={onDismiss}
-        statusBarTranslucent
         transparent
         visible={visible}
       >

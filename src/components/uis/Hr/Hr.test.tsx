@@ -3,7 +3,7 @@ import {View} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
 import {render} from '@testing-library/react-native';
 
-import {createComponent} from '../../../../test/testUtils';
+import {createComponent, renderedContent} from '../../../../test/testUtils';
 import {Hr} from './Hr';
 
 let testingLib: RenderAPI;
@@ -21,6 +21,6 @@ describe('[Hr]', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 });

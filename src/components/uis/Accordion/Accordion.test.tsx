@@ -4,7 +4,7 @@ import {useReducedMotion} from 'react-native-reanimated';
 import type {RenderAPI} from '@testing-library/react-native';
 import {fireEvent, render} from '@testing-library/react-native';
 
-import {createComponent, createTestProps} from '../../../../test/testUtils';
+import {createComponent, createTestProps, renderedContent} from '../../../../test/testUtils';
 import {Accordion} from './Accordion';
 
 jest.mock('react-native-reanimated', () => ({
@@ -131,7 +131,7 @@ describe('[Accordion] render test', () => {
     testingLib = render(component);
 
     const json = testingLib.toJSON();
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('should render collapsed when collapseOnStart props is true (deprecated)', () => {
@@ -147,7 +147,7 @@ describe('[Accordion] render test', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('should render all expanded when expandAllOnStart is true', () => {
@@ -163,7 +163,7 @@ describe('[Accordion] render test', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('should render first item expanded when defaultExpandedIndexes is [0]', () => {
@@ -179,7 +179,7 @@ describe('[Accordion] render test', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('should render multiple items expanded when defaultExpandedIndexes is [0, 2]', () => {
@@ -195,7 +195,7 @@ describe('[Accordion] render test', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('should prioritize defaultExpandedIndexes over expandAllOnStart', () => {
@@ -212,7 +212,7 @@ describe('[Accordion] render test', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('should prioritize expandAllOnStart over collapseOnStart (deprecated)', () => {
@@ -229,7 +229,7 @@ describe('[Accordion] render test', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('should operate animation when shouldAnimate props is true', () => {
@@ -246,7 +246,7 @@ describe('[Accordion] render test', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('should adjust duration of animation depends on animDuration props value', () => {
@@ -262,7 +262,7 @@ describe('[Accordion] render test', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 });
 
@@ -327,7 +327,7 @@ describe('[Accordion] sizes', () => {
     testingLib = render(component);
 
     const json = testingLib.toJSON();
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('should render with medium size', () => {
@@ -342,7 +342,7 @@ describe('[Accordion] sizes', () => {
     testingLib = render(component);
 
     const json = testingLib.toJSON();
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('should render with large size', () => {
@@ -357,7 +357,7 @@ describe('[Accordion] sizes', () => {
     testingLib = render(component);
 
     const json = testingLib.toJSON();
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('should render with custom numeric size', () => {
@@ -372,6 +372,6 @@ describe('[Accordion] sizes', () => {
     testingLib = render(component);
 
     const json = testingLib.toJSON();
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 });

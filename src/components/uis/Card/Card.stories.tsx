@@ -68,7 +68,9 @@ export const ElevationScale: Story = {
 
 export const Interactive: Story = {
   render: () => (
-    <Card accessibilityLabel="Open release details" onPress={action('onPress')}>
+    // No accessibilityLabel: the name comes from the visible text, so voice
+    // control users can say what they see.
+    <Card onPress={action('onPress')}>
       <StoryStack>
         <StoryText>Release candidate</StoryText>
         <StoryText>Open details</StoryText>

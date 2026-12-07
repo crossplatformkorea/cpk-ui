@@ -155,6 +155,17 @@ describe('[Menu]', () => {
       });
     });
 
+    it('draws in the frame its anchor is measured in', () => {
+      // On Android a translucent status bar would start the modal at the top
+      // of the screen while an app that is not edge-to-edge measures the
+      // anchor below the status bar, opening the menu one bar too high.
+      render(Component());
+
+      expect(
+        screen.UNSAFE_getByType(Modal).props.statusBarTranslucent,
+      ).toBeUndefined();
+    });
+
     it('keeps its measured position in right-to-left layouts', () => {
       // React Native swaps left and right there, so the offset from the left
       // edge has to be given as `end`.

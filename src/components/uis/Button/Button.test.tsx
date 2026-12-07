@@ -16,7 +16,7 @@ import {css} from 'kstyled';
 import type {RenderAPI} from '@testing-library/react-native';
 import {fireEvent, render} from '@testing-library/react-native';
 
-import {createComponent} from '../../../../test/testUtils';
+import {createComponent, renderedContent} from '../../../../test/testUtils';
 import {Button} from './Button';
 import {LoadingIndicator} from '../LoadingIndicator/LoadingIndicator';
 import type {Props as ButtonProps} from './Button';
@@ -39,7 +39,7 @@ describe('[Button]', () => {
     testingLib = render(Component({}));
 
     const json = testingLib.toJSON();
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   describe('Index', () => {
@@ -231,7 +231,7 @@ describe('[Button]', () => {
       testingLib = render(Component({props: {disabled: true}}));
 
       const json = testingLib.toJSON();
-      expect(json).toBeTruthy();
+      expect(renderedContent(json)).toBeTruthy();
     });
 
     it('should render disabled status with disabled style', () => {
@@ -282,7 +282,7 @@ describe('[Button]', () => {
       );
 
       const json = testingLib.toJSON();
-      expect(json).toBeTruthy();
+      expect(renderedContent(json)).toBeTruthy();
     });
 
     it('pads the label so the pressed underlay does not hug the glyphs', () => {
