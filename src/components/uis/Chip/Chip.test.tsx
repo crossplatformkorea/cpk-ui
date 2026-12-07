@@ -1,5 +1,5 @@
 import React, {type ReactElement} from 'react';
-import {StyleSheet, Text} from 'react-native';
+import {Platform, StyleSheet, Text} from 'react-native';
 import {fireEvent, render, screen} from '@testing-library/react-native';
 
 import {createComponent} from '../../../../test/testUtils';
@@ -151,6 +151,25 @@ describe('[Chip]', () => {
       expect(screen.getByTestId('chip-press').props.accessibilityState).toEqual(
         {disabled: false},
       );
+    });
+
+    it('states whether a toggle is on through aria-pressed on the web', () => {
+      jest.replaceProperty(Platform, 'OS', 'web');
+
+      render(Component({onPress: jest.fn(), selected: true}));
+      expect(screen.getByTestId('chip-press').props['aria-pressed']).toBe(true);
+
+      screen.rerender(Component({onPress: jest.fn(), selected: false}));
+      expect(screen.getByTestId('chip-press').props['aria-pressed']).toBe(
+        false,
+      );
+
+      screen.rerender(Component({onPress: jest.fn()}));
+      expect(
+        screen.getByTestId('chip-press').props['aria-pressed'],
+      ).toBeUndefined();
+
+      jest.restoreAllMocks();
     });
 
     it('reports the disabled state', () => {
