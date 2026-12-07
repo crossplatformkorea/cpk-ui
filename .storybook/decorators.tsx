@@ -17,6 +17,9 @@ function StoryFrame({children}: {children: React.ReactNode}) {
   return (
     <Container>
       <View
+        // scripts/a11y-audit.js waits for this before it reads a story: it
+        // only mounts once the provider has settled its fonts.
+        testID="story-frame"
         style={{
           maxWidth: 1180,
           paddingHorizontal: width < 600 ? 16 : width < 900 ? 24 : 36,

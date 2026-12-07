@@ -428,6 +428,28 @@ describe('[AlertDialog]', () => {
       expect(onClose).toHaveBeenCalledTimes(1);
     });
 
+    it('is an alert dialog on the web, where aria-modal needs that role', () => {
+      const native = render(
+        createComponent(<AlertDialog body="Body" title="Title" visible />),
+      );
+
+      expect(native.getByLabelText('Title').props.accessibilityRole).toBe(
+        'alert',
+      );
+      expect(native.getByLabelText('Title').props.role).toBeUndefined();
+      native.unmount();
+
+      jest.replaceProperty(Platform, 'OS', 'web');
+
+      const web = render(
+        createComponent(<AlertDialog body="Body" title="Title" visible />),
+      );
+
+      expect(web.getByLabelText('Title').props.role).toBe('alertdialog');
+
+      jest.restoreAllMocks();
+    });
+
     it('ignores imperative open while visible is controlled', async () => {
       const TestControlledOpen = (): ReactElement => {
         const alertDialogRef = useRef<AlertDialogContext>(null);

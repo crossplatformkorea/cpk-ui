@@ -55,7 +55,11 @@ function Board(): React.ReactElement {
   const selected = TREND.find((point) => point.key === month) ?? TREND[5]!;
 
   return (
-    <View style={[styles.board, {backgroundColor: theme.role.accent}]}>
+    <View
+      style={[styles.board, {backgroundColor: theme.role.accent}]}
+      // The marker scripts/a11y-audit.js waits for; see .storybook/decorators.
+      testID="story-frame"
+    >
       <View style={[styles.panel, {backgroundColor: theme.bg.basic}]}>
         <Calendar
           locale="ko-KR"

@@ -231,19 +231,22 @@ describe('[Tabs]', () => {
       expect(onValueChange).toHaveBeenLastCalledWith('overview');
     });
 
-    it('swaps the arrow keys in right-to-left layouts', () => {
-      // On the web the direction comes from the document.
-      (globalThis as {document?: unknown}).document = {
-        documentElement: {dir: 'rtl'},
-      };
+    it('swaps the arrow keys where the browser lays the tabs out right to left', () => {
+      (globalThis as {getComputedStyle?: unknown}).getComputedStyle = () => ({
+        direction: 'rtl',
+      });
       const onValueChange = jest.fn();
 
       render(Component({onValueChange, selectedValue: 'activity'}));
-      press('activity', 'ArrowLeft');
+      tab('activity').props.onKeyDown({
+        key: 'ArrowLeft',
+        preventDefault: jest.fn(),
+        currentTarget: {},
+      });
 
       expect(onValueChange).toHaveBeenLastCalledWith('settings');
 
-      delete (globalThis as {document?: unknown}).document;
+      delete (globalThis as {getComputedStyle?: unknown}).getComputedStyle;
     });
 
     it('leaves other keys alone', () => {

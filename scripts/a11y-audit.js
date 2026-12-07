@@ -95,6 +95,14 @@ async function main() {
     .filter((entry) => !only || entry.id.includes(only))
     .map((entry) => entry.id);
 
+  if (stories.length === 0) {
+    throw new Error(
+      only
+        ? `No story id contains "${only}".`
+        : `${path.relative(ROOT, indexPath)} lists no stories.`,
+    );
+  }
+
   const {chromium} = require('playwright');
   const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), {
     encoding: 'utf8',
@@ -102,7 +110,7 @@ async function main() {
   const server = await serve(directory);
   const browser = await chromium.launch();
   const origin = `http://127.0.0.1:${server.address().port}`;
-  // rule id -> {help, impact, stories: Set, example}
+  // rule id -> {id, help, impact, stories: Map(story -> evidence)}
   const findings = new Map();
 
   try {
@@ -113,8 +121,13 @@ async function main() {
         await page.goto(
           `${origin}/iframe.html?id=${id}&viewMode=story&globals=theme:${theme}`,
         );
-        await page.waitForSelector('#storybook-root > *', {timeout: 30_000});
-        // Fonts and entrance animations settle before colors are judged.
+        // The provider shows a loading indicator until its fonts settle. The
+        // story frame only mounts after that, so wait for it, not for the
+        // first child of the root.
+        await page.waitForSelector('[data-testid="story-frame"]', {
+          timeout: 30_000,
+        });
+        // Entrance animations settle before colors are judged.
         await page.waitForTimeout(400);
         await page.evaluate(axeSource);
 
@@ -139,11 +152,18 @@ async function main() {
 
         for (const violation of violations) {
           const finding = findings.get(violation.id) ?? {
-            ...violation,
-            stories: new Set(),
+            id: violation.id,
+            help: violation.help,
+            impact: violation.impact,
+            stories: new Map(),
           };
 
-          finding.stories.add(`${id} (${theme})`);
+          // Each occurrence keeps its own evidence, so a report never shows
+          // one story's markup next to another story's name.
+          finding.stories.set(`${id} (${theme})`, {
+            example: violation.example,
+            summary: violation.summary,
+          });
           findings.set(violation.id, finding);
         }
       }
@@ -163,7 +183,7 @@ async function main() {
     // For writing the baseline: which components each rule fails in.
     for (const finding of findings.values()) {
       const components = new Set(
-        [...finding.stories].map((story) => story.split('--')[0]),
+        [...finding.stories.keys()].map((story) => story.split('--')[0]),
       );
 
       console.log(`${finding.id}: ${[...components].sort().join(', ')}`);
@@ -184,7 +204,7 @@ async function main() {
   let failed = false;
 
   for (const finding of findings.values()) {
-    const unexpected = [...finding.stories].filter(
+    const unexpected = [...finding.stories.keys()].filter(
       (story) => !isKnown(finding.id, story),
     );
 
@@ -196,8 +216,10 @@ async function main() {
     console.log(
       `\x1b[31m✗ ${finding.id}\x1b[0m (${finding.impact}): ${finding.help}`,
     );
-    console.log(`  ${finding.example}`);
-    console.log(`  ${finding.summary.split('\n').slice(0, 3).join('\n  ')}`);
+    const evidence = finding.stories.get(unexpected[0]);
+
+    console.log(`  ${evidence.example}`);
+    console.log(`  ${evidence.summary.split('\n').slice(0, 3).join('\n  ')}`);
     console.log(`  in ${unexpected.length} stories:`);
     for (const story of unexpected.slice(0, 12)) {
       console.log(`    ${story}`);
@@ -212,7 +234,7 @@ async function main() {
   if (!only) {
     for (const [rule, entry] of Object.entries(baseline)) {
       const seen = new Set(
-        [...(findings.get(rule)?.stories ?? [])].map(
+        [...(findings.get(rule)?.stories.keys() ?? [])].map(
           (story) => story.split('--')[0],
         ),
       );
@@ -232,7 +254,8 @@ async function main() {
   const known = [...findings.values()].reduce(
     (count, finding) =>
       count +
-      [...finding.stories].filter((story) => isKnown(finding.id, story)).length,
+      [...finding.stories.keys()].filter((story) => isKnown(finding.id, story))
+        .length,
     0,
   );
 

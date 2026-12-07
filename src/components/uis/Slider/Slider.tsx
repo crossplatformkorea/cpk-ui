@@ -12,7 +12,7 @@ import type {
 import {PanResponder, Platform, StyleSheet, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
-import {isRTL} from '../../../utils/direction';
+import {inlineStart, isRTL, isRTLAt} from '../../../utils/direction';
 
 export type SliderColor =
   'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info';
@@ -122,6 +122,9 @@ export function Slider({
 }: SliderProps): ReactElement {
   const {theme} = useTheme();
   const [width, setWidth] = useState(0);
+  // One source for the direction: it maps positions to values, picks the
+  // arrow keys and places the thumb.
+  const [rtl, setRtl] = useState(isRTL);
 
   const current = snapSliderValue(value, minimumValue, maximumValue, step);
   const range = maximumValue - minimumValue;
@@ -137,6 +140,7 @@ export function Slider({
     minimumValue,
     onSlidingComplete,
     onValueChange,
+    rtl,
     step,
     width,
   });
@@ -148,6 +152,7 @@ export function Slider({
     minimumValue,
     onSlidingComplete,
     onValueChange,
+    rtl,
     step,
     width,
   };
@@ -163,7 +168,7 @@ export function Slider({
         state.minimumValue,
         state.maximumValue,
         state.step,
-        isRTL(),
+        state.rtl,
       );
 
       if (next !== drag.current.value) {
@@ -218,8 +223,8 @@ export function Slider({
     key: string;
     preventDefault: () => void;
   }): void => {
-    const forward = isRTL() ? 'ArrowLeft' : 'ArrowRight';
-    const backward = isRTL() ? 'ArrowRight' : 'ArrowLeft';
+    const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+    const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
     const targets: Record<string, number> = {
       [forward]: current + keyStep,
       ArrowUp: current + keyStep,
@@ -260,7 +265,10 @@ export function Slider({
       aria-valuenow={current}
       aria-valuetext={valueText}
       onAccessibilityAction={onAccessibilityAction}
-      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
+      onLayout={(event) => {
+        setWidth(event.nativeEvent.layout.width);
+        setRtl(isRTLAt((event.nativeEvent as {target?: unknown}).target));
+      }}
       style={[baseStyles.container, style]}
       tabIndex={disabled ? -1 : 0}
       testID={testID}
@@ -293,9 +301,9 @@ export function Slider({
           {
             backgroundColor: theme.bg.basic,
             borderColor: activeColor,
-            // `start` follows the reading direction, like the fill.
-            start: fraction * travel,
           },
+          // From the edge the fill grows from.
+          inlineStart(fraction * travel, rtl),
           styles?.thumb,
         ]}
         testID={`${testID}-thumb`}

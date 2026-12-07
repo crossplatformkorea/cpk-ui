@@ -276,19 +276,32 @@ describe('[Slider]', () => {
       expect(onValueChange).toHaveBeenLastCalledWith(expected);
     });
 
-    it('swaps the arrows in right-to-left layouts', () => {
-      // On the web the direction comes from the document.
-      (globalThis as {document?: unknown}).document = {
-        documentElement: {dir: 'rtl'},
-      };
+    it('follows the direction the browser lays the slider out in', () => {
+      (globalThis as {getComputedStyle?: unknown}).getComputedStyle = () => ({
+        direction: 'rtl',
+      });
       const onValueChange = jest.fn();
 
       render(Component({onValueChange, maximumValue: 100, step: 1, value: 50}));
-      press('ArrowLeft');
+      fireEvent(slider(), 'layout', {
+        nativeEvent: {
+          layout: {width: WIDTH, height: 44, x: 0, y: 0},
+          target: {},
+        },
+      });
 
+      // The arrows swap, the left edge is the maximum, and the thumb is
+      // placed from the right: one direction for all three.
+      press('ArrowLeft');
       expect(onValueChange).toHaveBeenLastCalledWith(51);
 
-      delete (globalThis as {document?: unknown}).document;
+      slider().props.onResponderGrant(touch(12, 12));
+      expect(onValueChange).toHaveBeenLastCalledWith(100);
+
+      expect(flat('slider-thumb')).toMatchObject({right: 100});
+      expect(flat('slider-thumb').left).toBeUndefined();
+
+      delete (globalThis as {getComputedStyle?: unknown}).getComputedStyle;
     });
 
     it('leaves other keys alone', () => {

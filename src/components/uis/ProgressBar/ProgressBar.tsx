@@ -8,7 +8,7 @@ import type {StyleProp, ViewStyle} from 'react-native';
 import {Animated, Easing, Platform, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
-import {isRTL} from '../../../utils/direction';
+import {isRTL, isRTLAt} from '../../../utils/direction';
 import {useReduceMotion} from '../Calendar/useCalendarState';
 
 export type ProgressBarColor =
@@ -57,6 +57,7 @@ export function ProgressBar({
   const {theme} = useTheme();
   const reduceMotion = useReduceMotion();
   const [trackWidth, setTrackWidth] = useState(0);
+  const [rtl, setRtl] = useState(isRTL);
 
   const indeterminate = value === undefined;
   const fraction = indeterminate ? 0 : clampProgress(value);
@@ -111,7 +112,7 @@ export function ProgressBar({
 
   // The segment starts at the leading edge, so it travels the other way in
   // right-to-left layouts.
-  const direction = isRTL() ? -1 : 1;
+  const direction = rtl ? -1 : 1;
   const fillStyle = indeterminate
     ? sweeping
       ? {
@@ -153,7 +154,10 @@ export function ProgressBar({
       aria-valuemax={indeterminate ? undefined : 100}
       aria-valuemin={indeterminate ? undefined : 0}
       aria-valuenow={indeterminate ? undefined : Math.round(fraction * 100)}
-      onLayout={(event) => setTrackWidth(event.nativeEvent.layout.width)}
+      onLayout={(event) => {
+        setTrackWidth(event.nativeEvent.layout.width);
+        setRtl(isRTLAt((event.nativeEvent as {target?: unknown}).target));
+      }}
       style={[
         {
           height,

@@ -29,7 +29,7 @@ import {
 } from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
-import {isRTL, physicalLeft} from '../../../utils/direction';
+import {isRTLAt, physicalLeft} from '../../../utils/direction';
 import {useReduceMotion} from '../Calendar/useCalendarState';
 import {Typography} from '../Typography/Typography';
 
@@ -197,10 +197,11 @@ export function Tabs<T extends string | number = string | number>({
 
   const onKeyDown = (
     index: number,
-    event: {key: string; preventDefault: () => void},
+    event: {key: string; preventDefault: () => void; currentTarget?: unknown},
   ): void => {
-    const forward = isRTL() ? 'ArrowLeft' : 'ArrowRight';
-    const backward = isRTL() ? 'ArrowRight' : 'ArrowLeft';
+    const rtl = isRTLAt(event.currentTarget);
+    const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
+    const backward = rtl ? 'ArrowRight' : 'ArrowLeft';
     const target =
       event.key === forward
         ? nextEnabledIndex(values, index, 1)
@@ -253,8 +254,11 @@ export function Tabs<T extends string | number = string | number>({
         testID={`${testID}-tab-${item.value}`}
         {...(Platform.OS === 'web'
           ? {
-              onKeyDown: (event: {key: string; preventDefault: () => void}) =>
-                onKeyDown(index, event),
+              onKeyDown: (event: {
+                key: string;
+                preventDefault: () => void;
+                currentTarget?: unknown;
+              }) => onKeyDown(index, event),
             }
           : null)}
       >
