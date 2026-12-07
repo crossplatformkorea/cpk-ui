@@ -118,7 +118,7 @@ current window.
 | Area             | Components                                                                                                 |
 | ---------------- | ---------------------------------------------------------------------------------------------------------- |
 | Actions          | Button, CustomPressable, Fab, IconButton                                                                   |
-| Inputs           | Calendar, Checkbox, Chip, EditText, RadioGroup, Rating, SegmentedControl, SwitchToggle, TimePicker         |
+| Inputs           | Calendar, Checkbox, Chip, EditText, RadioGroup, Rating, SegmentedControl, Slider, SwitchToggle, TimePicker |
 | Feedback         | AlertDialog, ErrorBoundary, LoadingIndicator, ProgressBar, SelectionFeedback, Skeleton, Snackbar           |
 | Display          | Accordion, Avatar, Badge, Card, Hr, Icon, PageIndicator, ParallaxHeader, ReorderableList, Tabs, Typography |
 | Charts           | DonutChart, LineChart                                                                                      |

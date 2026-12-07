@@ -37,6 +37,9 @@ All notable changes to cpk-ui are documented here.
 
 ### Added
 
+- `Slider`: picks a number from a range by dragging, with optional steps.
+  Assistive technology can adjust it, and on the web the arrow keys, Page
+  Up, Page Down, Home and End change the value.
 - `Tabs`: a tab bar that switches between views, with equal-width or
   scrollable tabs and an indicator that slides to the selected tab. On the
   web the arrow keys, Home and End move between tabs.
