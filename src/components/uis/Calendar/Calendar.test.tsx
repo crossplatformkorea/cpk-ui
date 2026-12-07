@@ -603,6 +603,55 @@ describe('[Calendar] constraints', () => {
         .disabled,
     ).toBe(true);
   });
+
+  it.each([
+    ['minDate', {minDate: '2026-08-06'}, '2026-08-05'],
+    ['disabledDates', {disabledDates: ['2026-08-05']}, '2026-08-05'],
+    [
+      'marker.disabled',
+      {markers: Object.freeze({'2026-08-05': Object.freeze({disabled: true})})},
+      '2026-08-05',
+    ],
+  ] as const)(
+    'should not select a focused day disabled by %s from the keyboard',
+    (_name, constraint, disabledKey) => {
+      const onChange = jest.fn();
+
+      const testingLib = render(
+        createComponent(
+          <Calendar
+            {...constraint}
+            month="2026-08"
+            onChange={onChange}
+            paging="none"
+            testID="calendar"
+            today="2026-08-05"
+          />,
+        ),
+      );
+
+      // DOM shape (web) and React Native's native key event shape.
+      fireEvent(testingLib.getByTestId('calendar'), 'keyDown', {key: 'Enter'});
+      fireEvent(testingLib.getByTestId('calendar'), 'keyDown', {
+        nativeEvent: {key: 'Enter'},
+      });
+
+      expect(onChange).not.toHaveBeenCalled();
+      expect(
+        testingLib.getByTestId(`calendar-day-${disabledKey}`).props
+          .accessibilityState.selected,
+      ).toBe(false);
+
+      // An enabled day is still selected from the keyboard.
+      fireEvent(testingLib.getByTestId('calendar'), 'keyDown', {
+        key: 'ArrowRight',
+      });
+      fireEvent(testingLib.getByTestId('calendar'), 'keyDown', {key: 'Enter'});
+
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange.mock.calls[0][1]).toBe('2026-08-06');
+    },
+  );
 });
 
 describe('[Calendar] navigation', () => {

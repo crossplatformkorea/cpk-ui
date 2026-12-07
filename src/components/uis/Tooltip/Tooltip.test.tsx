@@ -9,7 +9,7 @@ import {tooltipOffset} from './utils';
 
 // The methods React Native's Jest setup puts on host components.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const mockNativeMethodsModule = require('react-native/jest/MockNativeMethods');
+const mockNativeMethodsModule = require('@react-native/jest-preset/jest/MockNativeMethods');
 const MockNativeMethods: Record<'measureInWindow', jest.Mock> =
   mockNativeMethodsModule.default ?? mockNativeMethodsModule;
 
@@ -208,6 +208,9 @@ describe('[Tooltip]', () => {
   describe('appearance', () => {
     const open = (props?: Partial<TooltipProps>): void => {
       render(Component(props));
+      fireEvent(anchor(), 'layout', {
+        nativeEvent: {layout: {width: 40, height: 40, x: 0, y: 0}},
+      });
       fireEvent(anchor(), 'touchStart');
       advance(500);
     };
@@ -229,7 +232,8 @@ describe('[Tooltip]', () => {
     it('sits above its anchor by default, centered on it', () => {
       open();
 
-      expect(boxStyle()).toMatchObject({bottom: '100%', left: -100});
+      // The anchor's measured height, not a percentage.
+      expect(boxStyle()).toMatchObject({bottom: 40, left: -100});
     });
 
     it('re-centers once it knows how wide the bubble is', () => {
@@ -259,7 +263,7 @@ describe('[Tooltip]', () => {
     it('can sit below', () => {
       open({placement: 'bottom'});
 
-      expect(boxStyle().top).toBe('100%');
+      expect(boxStyle().top).toBe(40);
     });
 
     it('raises its anchor above neighbours only while visible', () => {

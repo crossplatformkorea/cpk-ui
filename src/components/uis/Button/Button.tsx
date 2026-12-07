@@ -314,11 +314,11 @@ export function Button({
   );
 
   const viewStyle = useMemo(
-    () => StyleSheet.flatten<ViewStyle>(compositeStyles.container),
+    () => StyleSheet.flatten(compositeStyles.container) as ViewStyle,
     [compositeStyles.container],
   );
   const textStyle = useMemo(
-    () => StyleSheet.flatten<TextStyle>(compositeStyles.text),
+    () => StyleSheet.flatten(compositeStyles.text) as TextStyle,
     [compositeStyles.text],
   );
 
@@ -448,7 +448,7 @@ export function Button({
           disabled: innerDisabled || loading,
         }}
         disabled={innerDisabled || loading}
-        hitSlop={hitSlop}
+        hitSlop={hitSlop ?? undefined}
         onPress={handlePress}
         style={buttonStyles}
         testID={testID}
@@ -474,7 +474,7 @@ export function Button({
       activeOpacity={activeOpacity}
       delayPressIn={30}
       disabled={innerDisabled || loading || !onPress}
-      hitSlop={hitSlop}
+      hitSlop={hitSlop ?? undefined}
       onPress={handlePress}
       style={buttonStyles}
       testID={testID}

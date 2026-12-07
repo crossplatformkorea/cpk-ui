@@ -109,18 +109,23 @@ const COLLAPSE_DURATION = 220;
 const BADGE_FONT_SCALE_LIMIT = 1.3;
 const SINGLE_DOT_FONT_SCALE_LIMIT = 1.5;
 
+/**
+ * react-native-web passes the DOM `KeyboardEvent` (`event.key`). React Native
+ * 0.88 added a native `onKeyDown` for hardware keyboards whose key sits on
+ * `event.nativeEvent`. Older React Native never fires it.
+ */
 type KeyboardEventLike = {
-  key: string;
+  key?: string;
   shiftKey?: boolean;
+  nativeEvent?: {key?: string; shiftKey?: boolean};
   preventDefault?: () => void;
 };
 
-/**
- * `onKeyDown` is forwarded by react-native-web and simply never fires on native,
- * so one handler covers both platforms without a `.web.tsx` split.
- */
+/** One handler covers web and native without a `.web.tsx` split. */
 const KeyboardView = View as unknown as ComponentType<
-  ViewProps & {onKeyDown?: (event: KeyboardEventLike) => void}
+  Omit<ViewProps, 'onKeyDown'> & {
+    onKeyDown?: (event: KeyboardEventLike) => void;
+  }
 >;
 
 function buildGeometry(metrics: CalendarMetrics): CalendarChrome['geometry'] {
@@ -769,9 +774,15 @@ function CalendarContainer(
 
   const handleKeyDown = useCallback(
     (event: KeyboardEventLike) => {
+      const key = event.key ?? event.nativeEvent?.key;
+
+      if (!key) {
+        return;
+      }
+
       const action = resolveKeyboardAction({
-        key: event.key,
-        shiftKey: event.shiftKey === true,
+        key,
+        shiftKey: (event.shiftKey ?? event.nativeEvent?.shiftKey) === true,
         focusedKey: tabbableKey,
         weekStart: stateRef.current.weekStart,
         isRTL: I18nManager.isRTL,
@@ -785,6 +796,15 @@ function CalendarContainer(
       event.preventDefault?.();
 
       if (action.type === 'select') {
+        // Same rule as a pointer press: a disabled day is never selected.
+        const day = currentGrid.days.find(
+          (candidate) => candidate.key === tabbableKey,
+        );
+
+        if (day && isDisabled(day, markers[tabbableKey])) {
+          return;
+        }
+
         selectKey(tabbableKey, 'keyboard');
 
         return;
@@ -792,7 +812,7 @@ function CalendarContainer(
 
       focusKey(action.key, 'keyboard');
     },
-    [focusKey, selectKey, tabbableKey],
+    [currentGrid, focusKey, isDisabled, markers, selectKey, tabbableKey],
   );
 
   // ── imperative API ──────────────────────────────────────────────────────────

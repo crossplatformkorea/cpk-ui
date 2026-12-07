@@ -1,9 +1,6 @@
-import {withBackgrounds} from '@storybook/addon-ondevice-backgrounds';
 import type {Preview} from '@storybook/react';
 
 const preview: Preview = {
-  decorators: [withBackgrounds],
-
   parameters: {
     controls: {
       matchers: {
@@ -13,22 +10,15 @@ const preview: Preview = {
     },
 
     backgrounds: {
-      default: 'light', // 기본 배경 설정
-      values: [
-        {name: 'light', value: '#ffffff'},
-        {name: 'dark', value: '#333333'},
-      ],
-    },
-
-    previewTabs: {
-      'storybook/docs/panel': {
-        index: -1,
-        title: 'Notes',
+      options: {
+        light: {name: 'Light', value: '#ffffff'},
+        dark: {name: 'Dark', value: '#333333'},
       },
     },
   },
 
   initialGlobals: {
+    backgrounds: {value: 'light'},
     theme: 'light',
   },
 
@@ -36,7 +26,6 @@ const preview: Preview = {
     theme: {
       name: 'Theme',
       description: 'Global theme for components',
-      defaultValue: 'light',
       toolbar: {
         icon: 'circlehollow',
         items: [

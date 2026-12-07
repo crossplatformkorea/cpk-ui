@@ -270,7 +270,7 @@ describe('[EditText]', () => {
       expect(input).toBeTruthy();
 
       fireEvent.changeText(input, CHANGE_TEXT);
-      expect(mockedFn).toBeCalledWith(CHANGE_TEXT);
+      expect(mockedFn).toHaveBeenCalledWith(CHANGE_TEXT);
     });
 
     it('should have value', () => {

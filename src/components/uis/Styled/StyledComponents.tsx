@@ -1,5 +1,5 @@
 import {Animated} from 'react-native';
-import {styled, css} from 'kstyled';
+import {styled, css, type StyledComponent} from 'kstyled';
 import {getTheme} from '../../../utils/theme';
 import {Typography} from '../Typography/Typography';
 
@@ -147,11 +147,18 @@ export const RadioButtonWrapper = styled.View<{
 `;
 
 // RadioWrapper Component
-export const RadioWrapper = styled(Animated.View)<{
+type RadioWrapperProps = {
   $type: ButtonType;
   $disabled?: boolean;
   $selected?: boolean;
-}>`
+};
+
+// Annotated so the emitted declaration names `Animated.View` instead of
+// React Native 0.88's private `ReactNativeElement` path.
+export const RadioWrapper: StyledComponent<
+  typeof Animated.View,
+  RadioWrapperProps
+> = styled(Animated.View)<RadioWrapperProps>`
   flex: 1;
   align-self: stretch;
   background-color: ${({theme, $type, $disabled, $selected}) => {

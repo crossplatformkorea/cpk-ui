@@ -3,6 +3,7 @@ import React, {
   useEffect,
   useRef,
   useState,
+  type ComponentRef,
   type ReactElement,
 } from 'react';
 import type {
@@ -46,7 +47,7 @@ function CalendarPagerWebContainer({
 }: CalendarPagerProps): ReactElement {
   const {width: windowWidth} = useWindowDimensions();
   const [pageWidth, setPageWidth] = useState(windowWidth);
-  const scrollRef = useRef<ScrollView | null>(null);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const centerIndex = slots.findIndex((slot) => slot.offset === 0);

@@ -8,19 +8,16 @@ import React, {
   useId,
   useRef,
   useState,
+  type ComponentRef,
   type ReactElement,
   type ReactNode,
 } from 'react';
-import type {
-  StyleProp,
-  TextStyle,
-  View as ViewType,
-  ViewStyle,
-} from 'react-native';
+import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
 import {Platform, StyleSheet, useWindowDimensions, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {physicalLeft} from '../../../utils/direction';
+import {keyOf, type KeyEventLike} from '../../../utils/keyboard';
 import {Typography} from '../Typography/Typography';
 import {MAX_WIDTH, tooltipOffset} from './utils';
 
@@ -65,10 +62,13 @@ export function Tooltip({
   const {theme} = useTheme();
   const {width: windowWidth} = useWindowDimensions();
   const id = useId();
-  const anchorRef = useRef<ViewType>(null);
+  const anchorRef = useRef<ComponentRef<typeof View>>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [visible, setVisible] = useState(false);
   const [anchor, setAnchor] = useState({x: 0, width: 0});
+  // A measured height, not `100%`: React Native 0.88 resolves a percentage
+  // offset of an absolute child against the wrapping row, not this view.
+  const [anchorHeight, setAnchorHeight] = useState(0);
   const [bubbleWidth, setBubbleWidth] = useState(MAX_WIDTH);
 
   const cancel = (): void => {
@@ -105,8 +105,8 @@ export function Tooltip({
           // Focus events bubble from the element inside.
           onFocus: show,
           onBlur: hide,
-          onKeyDown: (event: {key: string}) => {
-            if (event.key === 'Escape') {
+          onKeyDown: (event: KeyEventLike) => {
+            if (keyOf(event) === 'Escape') {
               hide();
             }
           },
@@ -123,6 +123,7 @@ export function Tooltip({
     <View
       aria-describedby={visible ? id : undefined}
       collapsable={false}
+      onLayout={(event) => setAnchorHeight(event.nativeEvent.layout.height)}
       ref={anchorRef}
       style={[
         baseStyles.container,
@@ -141,8 +142,8 @@ export function Tooltip({
           style={[
             baseStyles.box,
             placement === 'top'
-              ? {bottom: '100%', paddingBottom: GAP}
-              : {top: '100%', paddingTop: GAP},
+              ? {bottom: anchorHeight, paddingBottom: GAP}
+              : {top: anchorHeight, paddingTop: GAP},
             // A measured offset from the left edge, kept in RTL layouts.
             physicalLeft(
               tooltipOffset(anchor.x, anchor.width, windowWidth, bubbleWidth),

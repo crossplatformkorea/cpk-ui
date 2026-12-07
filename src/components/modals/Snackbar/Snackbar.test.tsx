@@ -31,7 +31,8 @@ describe('[Snackbar]', () => {
   it('should render without crashing and mount nothing while hidden', () => {
     testingLib = render(<TestComponent />);
 
-    expect(testingLib.toJSON()).toBeNull();
+    // Only the test wrapper (GestureHandlerRootView) is mounted.
+    expect((testingLib.toJSON() as {children: unknown} | null)?.children).toBeNull();
   });
 
   describe('Size prop', () => {
