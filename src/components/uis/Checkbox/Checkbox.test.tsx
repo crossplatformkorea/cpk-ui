@@ -159,6 +159,27 @@ describe('[Checkbox]', () => {
       },
     );
 
+    it('picks a mark that reads on a fill the caller supplies', () => {
+      const markOn = (backgroundColor: string): unknown[] => {
+        testingLib = render(
+          Component({
+            color: 'success',
+            checked: true,
+            styles: {checkbox: {backgroundColor}},
+          }),
+        );
+
+        return testingLib
+          .UNSAFE_getAllByProps({name: 'Check'})
+          .map((node) => StyleSheet.flatten(node.props.style)?.color)
+          .filter(Boolean);
+      };
+
+      // Not the success fill's black text, which would vanish on black.
+      expect(markOn('#000000')).toContain(light.text.contrast);
+      expect(markOn('#FFF7AE')).toContain(light.text.basic);
+    });
+
     it('fills a disabled checked box with the disabled color', () => {
       testingLib = render(Component({checked: true, disabled: true}));
 

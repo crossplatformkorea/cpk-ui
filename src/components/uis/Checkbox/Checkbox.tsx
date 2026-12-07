@@ -1,6 +1,12 @@
 import React, {useCallback, useEffect, useMemo, useRef, type ReactElement} from 'react';
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
-import {Animated, Platform, TouchableOpacity, View} from 'react-native';
+import {
+  Animated,
+  Platform,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {styled, css} from 'kstyled';
 
 import {
@@ -10,6 +16,7 @@ import {
 import {Icon} from '../Icon/Icon';
 import {Typography} from '../Typography/Typography';
 import {useTheme} from '../../../providers/ThemeProvider';
+import {moreReadableOn} from '../../../utils/contrast';
 
 type Styles = {
   container?: StyleProp<ViewStyle>;
@@ -153,6 +160,16 @@ export function Checkbox({
   // color, so without this fill a checked box looks empty.
   const fillColor = disabled ? theme.bg.disabled : theme.button[color].bg;
 
+  // On the palette fill the mark is that fill's text color. A caller who
+  // replaces the fill through styles.checkbox gets whichever text color reads
+  // better on theirs; a disabled box keeps the page color, as before.
+  const customFill = StyleSheet.flatten(styles?.checkbox)?.backgroundColor;
+  const markColor = disabled
+    ? theme.bg.basic
+    : typeof customFill === 'string'
+      ? moreReadableOn(customFill, theme.text.basic, theme.text.contrast)
+      : theme.button[color].text;
+
   // Memoize animated styles
   const animatedStyles = useMemo(
     () => [
@@ -216,8 +233,7 @@ export function Checkbox({
           <AnimatedCheckbox style={animatedStyles}>
             <StyledCheck
               $checked={checked}
-              // The text color of the fill, so the mark reads on any of them.
-              $markColor={theme.button[color].text}
+              $markColor={markColor}
               name="Check"
               size={checkboxSize * 0.7}
               style={styles?.check}

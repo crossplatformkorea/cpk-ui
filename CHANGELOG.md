@@ -37,8 +37,9 @@ All notable changes to cpk-ui are documented here.
   and keep white text; `link` is `#9B4DE8` and `text.placeholder` is
   `#767676`. The `success` and `warning` fills stay vivid (`#1CD66C`,
   `#E2B101`) and carry black text instead of white. Drawn on the page, where
-  those two are too pale to read (an outlined `Button` or `Badge`, a text
-  `Button`, the selected tab), `role.success` (`#128845`) and `role.warning`
+  those two are too pale to see (an outlined `Button` or `Badge`, a text
+  `Button`, the selected tab, the `Slider` and `ProgressBar` tracks, the
+  outline of a `Checkbox`), `role.success` (`#128845`) and `role.warning`
   (`#927201`) stand in; a custom fill that can be made out against the page
   is used as it is. A checked `Checkbox` draws its mark in the fill's text
   color. In the dark theme `danger` and `text.validation` are `#FF4343` and

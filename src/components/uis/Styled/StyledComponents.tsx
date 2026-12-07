@@ -1,6 +1,6 @@
 import {Animated} from 'react-native';
 import {styled, css, type StyledComponent} from 'kstyled';
-import {getTheme} from '../../../utils/theme';
+import {getTheme, onSurfaceColor} from '../../../utils/theme';
 import {Typography} from '../Typography/Typography';
 
 export type ButtonType =
@@ -84,7 +84,7 @@ export const CheckboxWrapperOutlined = styled.View<{
     }
     return $type === 'light'
       ? resolvedTheme.role.primary
-      : resolvedTheme.button[$type ?? 'primary'].bg;
+      : onSurfaceColor(resolvedTheme, $type ?? 'primary');
   }};
 `;
 

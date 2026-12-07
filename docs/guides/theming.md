@@ -135,8 +135,21 @@ the page the `role` color of the same name stands in.
 | Filled (`button.*.bg`, with text) | `#1CD66C`     | `#E2B101`     |
 | On the page (`role.*`)            | `#128845`     | `#927201`     |
 
-In a custom theme, set `button.<name>.bg` and `role.<name>` together when the
-fill is pale.
+`Slider`, `ProgressBar` and the outline of a `Checkbox` follow the same rule:
+they have no text of their own to carry a pale fill.
+
+Three limits to know when you write a custom theme:
+
+- The 3:1 threshold decides whether a fill can be seen on the page. It does
+  not promise the 4.5:1 that body-size text needs: a fill of `#909090` passes
+  it and is 3.2:1 as text. Choose a fill of 4.5:1 or more if it will also be
+  text, or set `role.<name>` and a paler fill.
+- Only colors that can be measured are replaced: hex and `rgb()` values. A
+  named color such as `yellow` is used as it is.
+- `light` and `disabled` have no `role` color and always use their fill.
+
+So, when a custom fill is pale, set `button.<name>.bg` and `role.<name>`
+together, as hex.
 
 ## Typography
 

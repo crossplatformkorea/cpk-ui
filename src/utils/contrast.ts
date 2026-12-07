@@ -67,3 +67,20 @@ export function contrastRatio(a: string, b: string): number | null {
 
   return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
 }
+
+/**
+ * Whichever of two colours has the higher contrast against `background`, or
+ * the first when one of the three cannot be parsed.
+ */
+export function moreReadableOn(
+  background: string,
+  first: string,
+  second: string,
+): string {
+  const firstRatio = contrastRatio(background, first);
+  const secondRatio = contrastRatio(background, second);
+
+  return firstRatio !== null && secondRatio !== null && secondRatio > firstRatio
+    ? second
+    : first;
+}

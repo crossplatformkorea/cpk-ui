@@ -1,4 +1,9 @@
-import {contrastRatio, parseColor, relativeLuminance} from './contrast';
+import {
+  contrastRatio,
+  moreReadableOn,
+  parseColor,
+  relativeLuminance,
+} from './contrast';
 
 describe('contrast', () => {
   it('parses short hex, long hex and rgb()', () => {
@@ -24,5 +29,11 @@ describe('contrast', () => {
     expect(contrastRatio('#1CD66C', '#FFFFFF')).toBeCloseTo(1.93, 1);
     expect(contrastRatio('#000000', '#1CD66C')).toBeGreaterThan(7);
     expect(contrastRatio('limegreen', '#FFFFFF')).toBeNull();
+  });
+
+  it('picks the more readable of two colours, and the first when it cannot tell', () => {
+    expect(moreReadableOn('#000000', '#000000', '#FFFFFF')).toBe('#FFFFFF');
+    expect(moreReadableOn('#FFFFFF', '#000000', '#FFFFFF')).toBe('#000000');
+    expect(moreReadableOn('limegreen', '#000000', '#FFFFFF')).toBe('#000000');
   });
 });

@@ -43,9 +43,10 @@ provider font nor a `setFontFamily` override for that kind of text.
   warning keep their fills and take black text; where they are drawn on the
   page (outlined and text variants, a selected tab) the darker
   `role.success` and `role.warning` are used. The
-  [theming guide](./theming.md) lists the values. To keep a 0.9 color, pass
-  it through `customTheme`, for example
-  `{light: {button: {success: {text: '#FFFFFF'}}}}`.
+  [theming guide](./theming.md) lists the values. `customTheme` brings a 0.9
+  value back, for example white text on success with
+  `{light: {button: {success: {text: '#FFFFFF'}}}}`; that pair is 1.9:1,
+  which is why it is no longer the default.
 - **`Checkbox`** shows its checked state again: the box is filled with the
   checkbox color. Since 0.7 a checked box looked empty. If you worked around
   that through `styles.checkbox`, you can remove the workaround.
