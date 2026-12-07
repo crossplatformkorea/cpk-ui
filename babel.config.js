@@ -22,6 +22,10 @@ module.exports = (api) => {
     };
   }
 
+  // `bun run test:runtime` leaves the kstyled compiler out, to cover the
+  // runtime path an application without the Babel plugin gets.
+  const compileStyles = process.env.BABEL_ENV !== 'kstyled-runtime';
+
   return {
     presets: [
       [
@@ -33,7 +37,7 @@ module.exports = (api) => {
       '@babel/preset-typescript',
     ],
     plugins: [
-      ['babel-plugin-kstyled', {strict: true}],
+      ...(compileStyles ? [['babel-plugin-kstyled', {strict: true}]] : []),
       'react-native-reanimated/plugin',
     ],
   };

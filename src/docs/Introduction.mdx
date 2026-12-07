@@ -96,7 +96,9 @@ npx expo install cpk-ui@0.9.4 kstyled@0.4.1 @expo/vector-icons \
 bun add --dev babel-plugin-kstyled@0.4.1
 ```
 
-Put kstyled first in your Babel plugins and Reanimated last.
+The Babel plugin compiles the styles at build time. It is optional: without
+it the components render the same through kstyled's runtime parser. When you
+add it, put kstyled first in your Babel plugins and Reanimated last.
 
 ```js
 module.exports = {

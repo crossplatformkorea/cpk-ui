@@ -37,6 +37,10 @@ All notable changes to cpk-ui are documented here.
 
 ### Added
 
+- `babel-plugin-kstyled` is an optional peer dependency. Without it the
+  components render the same through kstyled's runtime parser; with it the
+  styles are compiled at build time, which remains the recommended setup. The
+  whole test suite now runs in both modes.
 - The published manifest has an `exports` map and `"sideEffects": false`.
   The root import, every existing deep import path
   (`cpk-ui/components/...`), the bundled font files and `package.json`
