@@ -15,7 +15,7 @@ import {SafeAreaInsetsContext} from 'react-native-safe-area-context';
 import {styled, css} from 'kstyled';
 
 import {SnackbarTimer} from './const';
-import {Button, ButtonColorType} from '../../uis/Button/Button';
+import {Button, type ButtonColorType} from '../../uis/Button/Button';
 import {useTheme} from '../../../providers/ThemeProvider';
 import {useReduceMotion} from '../../../hooks/useReduceMotion';
 import {Icon} from '../../uis/Icon/Icon';

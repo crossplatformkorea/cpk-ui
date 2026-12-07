@@ -167,8 +167,8 @@ function AlertDialogBasicStory({
                   renderBody: () => (
                     <View style={{gap: 12}}>
                       <Typography.Body2>
-                        Choose a unique handle. Outside taps do not dismiss
-                        this dialog.
+                        Choose a unique handle. Outside taps do not dismiss this
+                        dialog.
                       </Typography.Body2>
                       <EditText decoration="underline" label="Nickname" />
                     </View>

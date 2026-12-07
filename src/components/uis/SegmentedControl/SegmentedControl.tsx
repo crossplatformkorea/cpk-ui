@@ -9,13 +9,7 @@ import type {CpkTheme} from '../../../utils/theme';
 
 export type SegmentedControlSizeType = 'small' | 'medium' | 'large' | number;
 export type SegmentedControlColorType =
-  | 'primary'
-  | 'secondary'
-  | 'success'
-  | 'danger'
-  | 'warning'
-  | 'info'
-  | 'light';
+  'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'light';
 
 export type SegmentedControlItem = {
   value: string | number;
@@ -156,66 +150,65 @@ function SegmentedControlContainer({
   );
 
   // Memoize segments rendering
-  const segments = useMemo(
-    () => {
-      const cornerRadius = Math.max(borderRadius - 1, 0);
+  const segments = useMemo(() => {
+    const cornerRadius = Math.max(borderRadius - 1, 0);
 
-      return values.map((item: SegmentedControlItem, index: number) => {
-        const isSelected = selectedValue === item.value;
-        const isFirst = index === 0;
-        const isLast = index === values.length - 1;
+    return values.map((item: SegmentedControlItem, index: number) => {
+      const isSelected = selectedValue === item.value;
+      const isFirst = index === 0;
+      const isLast = index === values.length - 1;
 
-        return (
-          <TouchableOpacity
-            key={`segment-${index}`}
-            testID={`segment-${index}`}
-            accessibilityLabel={typeof item.text === 'string' ? item.text : undefined}
-            accessibilityRole="button"
-            accessibilityState={{selected: isSelected}}
-            aria-disabled={disabled}
-            aria-pressed={isSelected}
-            activeOpacity={0.7}
-            disabled={disabled}
-            onPress={() => handlePress(item.value)}
-            style={[
-              compositeStyles.segment,
-              isSelected && compositeStyles.selectedSegment,
-              {
-                borderTopLeftRadius: isFirst ? cornerRadius : 0,
-                borderBottomLeftRadius: isFirst ? cornerRadius : 0,
-                borderTopRightRadius: isLast ? cornerRadius : 0,
-                borderBottomRightRadius: isLast ? cornerRadius : 0,
-                borderRightWidth: isLast ? 0 : 1,
-                borderRightColor: theme.bg.disabled,
-              },
-            ]}
-          >
-            {typeof item.text === 'string' ? (
-              <Typography.Body2
-                style={[
-                  compositeStyles.text,
-                  isSelected && compositeStyles.selectedText,
-                ]}
-              >
-                {item.text}
-              </Typography.Body2>
-            ) : (
-              item.text
-            )}
-          </TouchableOpacity>
-        );
-      });
-    },
-    [
-      values,
-      selectedValue,
-      disabled,
-      handlePress,
-      compositeStyles,
-      borderRadius,
-      theme.bg.disabled,
-    ],
-  );
+      return (
+        <TouchableOpacity
+          key={`segment-${index}`}
+          testID={`segment-${index}`}
+          accessibilityLabel={
+            typeof item.text === 'string' ? item.text : undefined
+          }
+          accessibilityRole="button"
+          accessibilityState={{selected: isSelected}}
+          aria-disabled={disabled}
+          aria-pressed={isSelected}
+          activeOpacity={0.7}
+          disabled={disabled}
+          onPress={() => handlePress(item.value)}
+          style={[
+            compositeStyles.segment,
+            isSelected && compositeStyles.selectedSegment,
+            {
+              borderTopLeftRadius: isFirst ? cornerRadius : 0,
+              borderBottomLeftRadius: isFirst ? cornerRadius : 0,
+              borderTopRightRadius: isLast ? cornerRadius : 0,
+              borderBottomRightRadius: isLast ? cornerRadius : 0,
+              borderRightWidth: isLast ? 0 : 1,
+              borderRightColor: theme.bg.disabled,
+            },
+          ]}
+        >
+          {typeof item.text === 'string' ? (
+            <Typography.Body2
+              style={[
+                compositeStyles.text,
+                isSelected && compositeStyles.selectedText,
+              ]}
+            >
+              {item.text}
+            </Typography.Body2>
+          ) : (
+            item.text
+          )}
+        </TouchableOpacity>
+      );
+    });
+  }, [
+    values,
+    selectedValue,
+    disabled,
+    handlePress,
+    compositeStyles,
+    borderRadius,
+    theme.bg.disabled,
+  ]);
 
   return (
     <Container style={style} testID={testID}>
@@ -227,8 +220,6 @@ function SegmentedControlContainer({
 }
 
 // Export memoized component for better performance
-export const SegmentedControl = React.memo(
-  SegmentedControlContainer,
-);
+export const SegmentedControl = React.memo(SegmentedControlContainer);
 
 export default SegmentedControl;

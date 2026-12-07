@@ -53,7 +53,8 @@ function isWebScrollNode(node: unknown): node is WebScrollNode {
 function Pager({reducedMotion = false}: {reducedMotion?: boolean}) {
   const progress = useSharedValue(0);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const scrollRef = useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
+  const scrollRef =
+    useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     const node: unknown = scrollRef.current?.getScrollableNode();
@@ -61,7 +62,9 @@ function Pager({reducedMotion = false}: {reducedMotion?: boolean}) {
     // Unlike inactivity, scrollend waits for both scrolling and the user's
     // gesture to finish. A paused finger must not commit a new page.
     const onScrollEnd = (): void => {
-      setCurrentIndex(Math.max(0, Math.min(2, Math.round(node.scrollLeft / 280))));
+      setCurrentIndex(
+        Math.max(0, Math.min(2, Math.round(node.scrollLeft / 280))),
+      );
     };
     node.addEventListener('scrollend', onScrollEnd);
     return () => node.removeEventListener('scrollend', onScrollEnd);

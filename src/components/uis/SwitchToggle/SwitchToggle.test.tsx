@@ -24,7 +24,13 @@ describe('[SwitchToggle]', () => {
     expect(handlePress).toHaveBeenCalled();
   });
 
-  const getSwitchToggle = ({isOn, size}: {isOn: boolean; size?: SwitchToggleSizeType}): ReactElement =>
+  const getSwitchToggle = ({
+    isOn,
+    size,
+  }: {
+    isOn: boolean;
+    size?: SwitchToggleSizeType;
+  }): ReactElement =>
     createComponent(
       <SwitchToggle
         isOn={isOn}
@@ -77,7 +83,9 @@ describe('[SwitchToggle]', () => {
       ['large', 'large'],
       ['custom numeric', 28],
     ])('renders the switch with %s size', (_name, size) => {
-      testingLib = render(createComponent(getSwitchToggle({isOn: false, size})));
+      testingLib = render(
+        createComponent(getSwitchToggle({isOn: false, size})),
+      );
 
       // getByRole throws when no switch rendered.
       expect(testingLib.getByRole('switch')).toBeTruthy();

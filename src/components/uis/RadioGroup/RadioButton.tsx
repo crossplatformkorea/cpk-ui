@@ -79,12 +79,12 @@ export default function RadioButton({
       css`
         padding-top: 6;
         padding-bottom: 6;
-        padding-left: ${startElement || (label && labelPosition === 'left')
-          ? 8
-          : 0};
-        padding-right: ${endElement || (label && labelPosition === 'right')
-          ? 8
-          : 0};
+        padding-left: ${
+          startElement || (label && labelPosition === 'left') ? 8 : 0
+        };
+        padding-right: ${
+          endElement || (label && labelPosition === 'right') ? 8 : 0
+        };
 
         flex-direction: row;
         align-items: center;

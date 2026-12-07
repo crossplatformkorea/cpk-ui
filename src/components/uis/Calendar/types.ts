@@ -26,11 +26,7 @@ export type CalendarViewMode = 'month' | 'week';
 export type CalendarSizeType = 'compact' | 'regular' | 'expanded' | number;
 
 export type CalendarChangeSource =
-  | 'press'
-  | 'swipe'
-  | 'button'
-  | 'keyboard'
-  | 'imperative';
+  'press' | 'swipe' | 'button' | 'keyboard' | 'imperative';
 
 /**
  * Structural shape of a Reanimated `SharedValue<number>` in `[0, 1]`.

@@ -1,4 +1,4 @@
-import React, {Component, ReactNode} from 'react';
+import React, {Component, type ReactNode} from 'react';
 import {View, Text} from 'react-native';
 import type {StyleProp, ViewStyle, TextStyle} from 'react-native';
 
@@ -26,7 +26,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     this.props.onError?.(error, errorInfo);
-    
+
     // Log error in development
     if (__DEV__) {
       console.error('ErrorBoundary caught an error:', error, errorInfo);

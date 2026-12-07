@@ -1,11 +1,11 @@
-import "react-native";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { ThemeType, ThemeProvider } from "../src/providers/ThemeProvider";
-import React from "react";
-import type { ReactTestRendererJSON } from "react-test-renderer";
+import 'react-native';
+import {GestureHandlerRootView} from 'react-native-gesture-handler';
+import {type ThemeType, ThemeProvider} from '../src/providers/ThemeProvider';
+import React from 'react';
+import type {ReactTestRendererJSON} from 'react-test-renderer';
 
 export const createTestProps = (
-  obj?: Record<string, unknown>
+  obj?: Record<string, unknown>,
 ): Record<string, unknown> | unknown | any => ({
   navigation: {
     navigate: jest.fn(),
@@ -16,7 +16,7 @@ export const createTestProps = (
 
 export const createComponent = (
   children: React.JSX.Element,
-  themeType?: ThemeType
+  themeType?: ThemeType,
 ): React.JSX.Element => {
   // Gesture Handler 3 throws in development when a GestureDetector has no
   // GestureHandlerRootView ancestor, exactly as a host app must provide one.
@@ -27,7 +27,7 @@ export const createComponent = (
   );
 };
 
-const TEST_ROOT_ID = "cpk-test-root";
+const TEST_ROOT_ID = 'cpk-test-root';
 
 type RenderedJSON = ReactTestRendererJSON | ReactTestRendererJSON[] | null;
 
@@ -37,12 +37,16 @@ type RenderedJSON = ReactTestRendererJSON | ReactTestRendererJSON[] | null;
  * rendered nothing, which the wrapper's own view would otherwise hide.
  */
 export const renderedContent = (json: RenderedJSON): RenderedJSON => {
-  if (json === null || Array.isArray(json) || json.props.testID !== TEST_ROOT_ID) {
+  if (
+    json === null ||
+    Array.isArray(json) ||
+    json.props.testID !== TEST_ROOT_ID
+  ) {
     return json;
   }
 
   const children = (json.children ?? []).filter(
-    (child): child is ReactTestRendererJSON => typeof child !== "string"
+    (child): child is ReactTestRendererJSON => typeof child !== 'string',
   );
 
   if (children.length === 0) {

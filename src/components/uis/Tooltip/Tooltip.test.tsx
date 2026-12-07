@@ -8,7 +8,7 @@ import {Tooltip, type TooltipProps} from './Tooltip';
 import {tooltipOffset} from './utils';
 
 // The methods React Native's Jest setup puts on host components.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+
 const mockNativeMethodsModule = require('@react-native/jest-preset/jest/MockNativeMethods');
 const MockNativeMethods: Record<'measureInWindow', jest.Mock> =
   mockNativeMethodsModule.default ?? mockNativeMethodsModule;

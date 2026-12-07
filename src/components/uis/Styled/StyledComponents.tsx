@@ -4,21 +4,10 @@ import {getTheme} from '../../../utils/theme';
 import {Typography} from '../Typography/Typography';
 
 export type ButtonType =
-  | 'primary'
-  | 'secondary'
-  | 'success'
-  | 'danger'
-  | 'warning'
-  | 'info'
-  | 'light';
+  'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'light';
 
 export type SnackbarType =
-  | 'primary'
-  | 'secondary'
-  | 'success'
-  | 'warning'
-  | 'info'
-  | 'danger';
+  'primary' | 'secondary' | 'success' | 'warning' | 'info' | 'danger';
 
 // ButtonWrapper Component
 export const ButtonWrapper = styled.View<{
@@ -32,12 +21,16 @@ export const ButtonWrapper = styled.View<{
     const resolvedTheme = getTheme(theme);
 
     if ($loading) {
-      return $outlined ? undefined : resolvedTheme.button[$type ?? 'primary'].bg;
+      return $outlined
+        ? undefined
+        : resolvedTheme.button[$type ?? 'primary'].bg;
     }
     if ($disabled) {
       return undefined;
     }
-    return $outlined ? resolvedTheme.bg.basic : resolvedTheme.button[$type ?? 'primary'].bg;
+    return $outlined
+      ? resolvedTheme.bg.basic
+      : resolvedTheme.button[$type ?? 'primary'].bg;
   }};
   border-color: ${({theme, $type, $disabled}) => {
     const resolvedTheme = getTheme(theme);
@@ -138,9 +131,10 @@ export const RadioButtonWrapper = styled.View<{
     if ($disabled) {
       return resolvedTheme.bg.disabled;
     }
-    const buttonColor = $type === 'light'
-      ? resolvedTheme.role.primary
-      : resolvedTheme.button[$type ?? 'primary'].bg;
+    const buttonColor =
+      $type === 'light'
+        ? resolvedTheme.role.primary
+        : resolvedTheme.button[$type ?? 'primary'].bg;
     return $selected ? buttonColor : resolvedTheme.text.basic;
   }};
   background-color: transparent;
@@ -210,7 +204,9 @@ export const SnackbarWrapper = styled.View<{
   background-color: ${({theme, $type}) => {
     const resolvedTheme = getTheme(theme);
 
-    return !$type ? resolvedTheme.bg.disabled : resolvedTheme.button[$type ?? 'light'].bg;
+    return !$type
+      ? resolvedTheme.bg.disabled
+      : resolvedTheme.button[$type ?? 'light'].bg;
   }};
   flex-direction: row;
   text-align: left;

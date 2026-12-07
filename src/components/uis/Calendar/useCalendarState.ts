@@ -180,9 +180,7 @@ export function useDisabledState(args: {
 }
 
 export type CalendarKeyboardAction =
-  | {type: 'move'; key: CalendarDateKey}
-  | {type: 'select'}
-  | null;
+  {type: 'move'; key: CalendarDateKey} | {type: 'select'} | null;
 
 /**
  * One handler covers the whole grid. Moving past a page edge simply targets a day

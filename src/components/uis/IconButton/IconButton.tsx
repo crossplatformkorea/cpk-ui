@@ -11,7 +11,7 @@ import {css} from 'kstyled';
 import type {IconName} from '../Icon/Icon';
 import {Icon} from '../Icon/Icon';
 import {LoadingIndicator} from '../LoadingIndicator/LoadingIndicator';
-import {CpkTheme, getTheme} from '../../../utils/theme';
+import {type CpkTheme, getTheme} from '../../../utils/theme';
 import {useTheme} from '../../../providers/ThemeProvider';
 import * as Haptics from 'expo-haptics';
 import {useHoverState} from '../../../hooks/useHoverState';
@@ -27,13 +27,7 @@ type Styles = {
 type ButtonType = 'text' | 'solid' | 'outlined';
 
 type ButtonColorType =
-  | 'primary'
-  | 'secondary'
-  | 'success'
-  | 'danger'
-  | 'warning'
-  | 'info'
-  | 'light';
+  'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'light';
 
 type ButtonSizeType = 'small' | 'medium' | 'large' | number;
 

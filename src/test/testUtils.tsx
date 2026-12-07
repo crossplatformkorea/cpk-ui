@@ -1,7 +1,7 @@
 import {render, fireEvent, waitFor} from '@testing-library/react-native';
 import React, {type ReactElement} from 'react';
 import {CpkProvider} from '../providers';
-import {light as lightTheme} from '../utils/colors';
+import {type light as lightTheme} from '../utils/colors';
 
 /**
  * Custom render function that wraps components with necessary providers

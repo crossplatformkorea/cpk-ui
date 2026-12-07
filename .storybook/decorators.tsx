@@ -3,7 +3,7 @@ import {useWindowDimensions, View} from 'react-native';
 import {styled} from 'kstyled';
 import {CpkProvider} from '../src/providers';
 import {pretendard} from '../src/fonts/pretendard';
-import {ThemeParam} from '../src/utils/theme';
+import {type ThemeParam} from '../src/utils/theme';
 
 const Container = styled(View)`
   flex: 1;

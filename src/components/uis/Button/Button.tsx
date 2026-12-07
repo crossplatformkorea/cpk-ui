@@ -21,13 +21,7 @@ import {useHoverState} from '../../../hooks/useHoverState';
 
 export type ButtonType = 'text' | 'solid' | 'outlined';
 export type ButtonColorType =
-  | 'primary'
-  | 'secondary'
-  | 'success'
-  | 'danger'
-  | 'warning'
-  | 'info'
-  | 'light';
+  'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'light';
 export type ButtonSizeType = 'small' | 'medium' | 'large' | number;
 
 export type ButtonProps = {

@@ -20,7 +20,7 @@ import {createComponent, renderedContent} from '../../../../test/testUtils';
 import {Button} from './Button';
 import {LoadingIndicator} from '../LoadingIndicator/LoadingIndicator';
 import type {Props as ButtonProps} from './Button';
-import {ThemeType, ThemeProvider} from '../../../providers/ThemeProvider';
+import {type ThemeType, ThemeProvider} from '../../../providers/ThemeProvider';
 import {dark, light} from '../../../utils/colors';
 
 let testingLib: RenderAPI;
@@ -194,7 +194,9 @@ describe('[Button]', () => {
     });
 
     it('should render loading status', () => {
-      testingLib = render(Component({props: {loading: true, text: 'Add entry'}}));
+      testingLib = render(
+        Component({props: {loading: true, text: 'Add entry'}}),
+      );
 
       expect(LoadingIndicator).toBeDefined();
       expect(testingLib.getByTestId('loading-view')).toBeTruthy();

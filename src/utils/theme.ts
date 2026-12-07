@@ -1,4 +1,4 @@
-import {Colors, light} from './colors';
+import {type Colors, light} from './colors';
 
 // Internal base theme type for cpk-ui components
 export type CpkThemeBase = Colors & {

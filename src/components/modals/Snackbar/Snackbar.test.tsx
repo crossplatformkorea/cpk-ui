@@ -17,7 +17,7 @@ import {SafeAreaInsetsContext} from 'react-native-safe-area-context';
 
 import {createComponent} from '../../../../test/testUtils';
 import Snackbar, {type SnackbarContext} from './Snackbar';
-import {ThemeType} from '../../../providers/ThemeProvider';
+import {type ThemeType} from '../../../providers/ThemeProvider';
 
 let testingLib: RenderAPI;
 
@@ -32,7 +32,9 @@ describe('[Snackbar]', () => {
     testingLib = render(<TestComponent />);
 
     // Only the test wrapper (GestureHandlerRootView) is mounted.
-    expect((testingLib.toJSON() as {children: unknown} | null)?.children).toBeNull();
+    expect(
+      (testingLib.toJSON() as {children: unknown} | null)?.children,
+    ).toBeNull();
   });
 
   describe('Size prop', () => {

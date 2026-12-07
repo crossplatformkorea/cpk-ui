@@ -4,7 +4,11 @@ import {useReducedMotion} from 'react-native-reanimated';
 import type {RenderAPI} from '@testing-library/react-native';
 import {fireEvent, render} from '@testing-library/react-native';
 
-import {createComponent, createTestProps, renderedContent} from '../../../../test/testUtils';
+import {
+  createComponent,
+  createTestProps,
+  renderedContent,
+} from '../../../../test/testUtils';
 import {Accordion} from './Accordion';
 
 jest.mock('react-native-reanimated', () => ({
@@ -80,7 +84,9 @@ describe('[Accordion] controlled custom header', () => {
       ),
     );
     expect(screen.queryByText('Edit')).toBeNull();
-    expect(screen.queryByText('Edit', {includeHiddenElements: true})).toBeNull();
+    expect(
+      screen.queryByText('Edit', {includeHiddenElements: true}),
+    ).toBeNull();
   });
   it('disables motion for the system preference and explicit opt-out', () => {
     jest.mocked(useReducedMotion).mockReturnValue(true);

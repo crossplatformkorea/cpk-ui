@@ -2,7 +2,7 @@ import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react';
 
 import {withThemeProvider} from '../../../../.storybook/decorators';
-import {RadioButtonType, RadioGroup} from './RadioGroup';
+import {type RadioButtonType, RadioGroup} from './RadioGroup';
 import type {RadioButtonSizeType} from './RadioButton';
 
 const meta = {

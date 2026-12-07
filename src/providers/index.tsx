@@ -18,17 +18,17 @@ import {useFonts} from 'expo-font';
 
 import createCtx from '../utils/createCtx';
 import {
-  ThemeContext,
-  ThemeProps,
+  type ThemeContext,
+  type ThemeProps,
   ThemeProvider,
   useTheme,
 } from './ThemeProvider';
 import Snackbar, {
-  SnackbarContext,
-  SnackbarOptions,
+  type SnackbarContext,
+  type SnackbarOptions,
 } from '../components/modals/Snackbar/Snackbar';
 import AlertDialog, {
-  AlertDialogContext,
+  type AlertDialogContext,
 } from '../components/modals/AlertDialog/AlertDialog';
 import {LoadingIndicator} from '../components/uis/LoadingIndicator/LoadingIndicator';
 import {

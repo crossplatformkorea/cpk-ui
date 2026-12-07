@@ -1,4 +1,10 @@
-import React, {useCallback, useEffect, useMemo, useRef, type ReactElement} from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  type ReactElement,
+} from 'react';
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
 import {Animated, Platform, TouchableOpacity, View} from 'react-native';
 import {styled, css} from 'kstyled';
@@ -19,12 +25,7 @@ type Styles = {
 };
 
 export type CheckboxColor =
-  | 'primary'
-  | 'secondary'
-  | 'success'
-  | 'danger'
-  | 'warning'
-  | 'info';
+  'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info';
 
 export type CheckboxSizeType = 'small' | 'medium' | 'large' | number;
 
@@ -80,21 +81,23 @@ export function Checkbox({
   onPress,
   accessibilityLabel,
 }: CheckboxProps): ReactElement {
-  const checkboxSize = typeof size === 'number'
-    ? size
-    : size === 'small'
-      ? 16
-      : size === 'large'
-        ? 24
-        : 20;
-
-  const textFontSize = typeof size === 'number'
-    ? size * 0.7
-    : size === 'small'
-      ? 12
-      : size === 'large'
+  const checkboxSize =
+    typeof size === 'number'
+      ? size
+      : size === 'small'
         ? 16
-        : 14;
+        : size === 'large'
+          ? 24
+          : 20;
+
+  const textFontSize =
+    typeof size === 'number'
+      ? size * 0.7
+      : size === 'small'
+        ? 12
+        : size === 'large'
+          ? 16
+          : 14;
   // Separate animated values for fade and scale
   const fadeAnim = useRef(new Animated.Value(checked ? 1 : 0)).current;
   const scaleAnim = useRef(new Animated.Value(checked ? 1 : 0.8)).current; // Start from 0.8, not 0
@@ -183,11 +186,7 @@ export function Checkbox({
     if (!text) return null;
 
     if (typeof text === 'string') {
-      return (
-        <Typography.Body2 style={textStyles}>
-          {text}
-        </Typography.Body2>
-      );
+      return <Typography.Body2 style={textStyles}>{text}</Typography.Body2>;
     }
 
     return text;
@@ -195,7 +194,9 @@ export function Checkbox({
 
   return (
     <Container
-      accessibilityLabel={accessibilityLabel ?? (typeof text === 'string' ? text : undefined)}
+      accessibilityLabel={
+        accessibilityLabel ?? (typeof text === 'string' ? text : undefined)
+      }
       accessibilityRole="checkbox"
       accessibilityState={{checked, disabled}}
       aria-checked={checked}

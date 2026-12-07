@@ -121,15 +121,15 @@ export function SwitchToggle({
       size === 'large'
         ? largeContainer
         : size === 'small'
-        ? smallContainer
-        : mediumContainer;
+          ? smallContainer
+          : mediumContainer;
 
     const circleConfig =
       size === 'large'
         ? largeCircle
         : size === 'small'
-        ? smallCircle
-        : mediumCircle;
+          ? smallCircle
+          : mediumCircle;
 
     return {containerConfig, circleConfig};
   }, [size]);
@@ -242,16 +242,18 @@ export function SwitchToggle({
         ]}
       />
     ),
-    [switchStyles, animXValue, positions]
+    [switchStyles, animXValue, positions],
   );
 
   const OnElement = useMemo(
     () => (
-      <Animated.View style={[{opacity: animXValue}, switchStyles.onElementContainer]}>
+      <Animated.View
+        style={[{opacity: animXValue}, switchStyles.onElementContainer]}
+      >
         {onElement}
       </Animated.View>
     ),
-    [animXValue, switchStyles.onElementContainer, onElement]
+    [animXValue, switchStyles.onElementContainer, onElement],
   );
 
   const OffElement = useMemo(
@@ -270,7 +272,7 @@ export function SwitchToggle({
         {offElement}
       </Animated.View>
     ),
-    [animXValue, switchStyles.offElementContainer, offElement]
+    [animXValue, switchStyles.offElementContainer, offElement],
   );
 
   // Memoize container styles
@@ -291,7 +293,7 @@ export function SwitchToggle({
         }),
       },
     ],
-    [switchStyles, padding, animXValue]
+    [switchStyles, padding, animXValue],
   );
 
   return (

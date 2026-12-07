@@ -1,8 +1,8 @@
-import React from "react";
+import React from 'react';
 
 type CreateCtx<A> = readonly [
   () => A,
-  React.ProviderExoticComponent<React.ProviderProps<A | undefined>>
+  React.ProviderExoticComponent<React.ProviderProps<A | undefined>>,
 ];
 
 // create context with no upfront defaultValue
@@ -14,7 +14,7 @@ function createCtx<A>(): CreateCtx<A> {
     const c = React.useContext(ctx);
 
     if (!c) {
-      throw new Error("useTheme must be inside a ThemeProvider");
+      throw new Error('useTheme must be inside a ThemeProvider');
     }
 
     return c;

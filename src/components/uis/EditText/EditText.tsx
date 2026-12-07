@@ -52,11 +52,7 @@ export type EditTextStyles = {
 export type EditTextSizeType = 'small' | 'medium' | 'large' | number;
 
 export type EditTextStatus =
-  | 'disabled'
-  | 'error'
-  | 'focused'
-  | 'hovered'
-  | 'basic';
+  'disabled' | 'error' | 'focused' | 'hovered' | 'basic';
 
 type RenderType = (stats: EditTextStatus) => ReactElement;
 
@@ -339,15 +335,14 @@ export const EditText: ForwardRefExoticComponent<
 
     // Memoize render label function
     const renderLabel = useCallback((): ReactElement | null => {
-      // eslint-disable-next-line react/no-unstable-nested-components
       function Wrapper({children}: {children: ReactNode}): ReactElement {
         return (
           <View
             style={[
               css`
-                margin-bottom: ${decoration === 'boxed'
-                  ? sizeConfig.labelMargin
-                  : 0}px;
+                margin-bottom: ${
+                  decoration === 'boxed' ? sizeConfig.labelMargin : 0
+                }px;
 
                 flex-direction: row;
                 align-items: center;
@@ -419,12 +414,14 @@ export const EditText: ForwardRefExoticComponent<
                 css`
                   flex-direction: ${direction};
                   align-items: ${direction === 'row' ? 'center' : 'flex-start'};
-                  justify-content: ${direction === 'row'
-                    ? 'flex-start'
-                    : 'space-between'};
-                  border-color: ${labelPlaceholderColor
-                    ? labelPlaceholderColor.color
-                    : defaultColor};
+                  justify-content: ${
+                    direction === 'row' ? 'flex-start' : 'space-between'
+                  };
+                  border-color: ${
+                    labelPlaceholderColor
+                      ? labelPlaceholderColor.color
+                      : defaultColor
+                  };
                 `,
                 decoration === 'boxed'
                   ? css`
@@ -494,9 +491,11 @@ export const EditText: ForwardRefExoticComponent<
                   align-self: stretch;
                 `,
             css`
-              padding: ${decoration === 'boxed'
-                ? `${sizeConfig.padding * 0.4}px 0`
-                : `${sizeConfig.padding * 0.2}px 0`};
+              padding: ${
+                decoration === 'boxed'
+                  ? `${sizeConfig.padding * 0.4}px 0`
+                  : `${sizeConfig.padding * 0.2}px 0`
+              };
 
               flex-direction: row;
               align-items: center;
@@ -685,9 +684,9 @@ export const EditText: ForwardRefExoticComponent<
             style={css`
               margin-top: 6px;
 
-              flex-direction: ${!renderError() && renderCounter()
-                ? 'row-reverse'
-                : 'row'};
+              flex-direction: ${
+                !renderError() && renderCounter() ? 'row-reverse' : 'row'
+              };
               gap: 4px;
             `}
           >
