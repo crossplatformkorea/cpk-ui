@@ -149,17 +149,22 @@ export function Checkbox({
     [checkboxSize],
   );
 
+  // The fill behind the check mark. The mark is drawn in the page background
+  // color, so without this fill a checked box looks empty.
+  const fillColor = disabled ? theme.bg.disabled : theme.button[color].bg;
+
   // Memoize animated styles
   const animatedStyles = useMemo(
     () => [
       checkboxSizeStyles,
+      {backgroundColor: fillColor},
       styles?.checkbox,
       {
         opacity: fadeAnim,
         transform: [{scale: scaleAnim}],
       },
     ],
-    [checkboxSizeStyles, styles?.checkbox, fadeAnim, scaleAnim],
+    [checkboxSizeStyles, fillColor, styles?.checkbox, fadeAnim, scaleAnim],
   );
 
   // Memoize text styles

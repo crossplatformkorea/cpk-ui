@@ -45,6 +45,11 @@ All notable changes to cpk-ui are documented here.
 
 ### Fixed
 
+- A checked `Checkbox` is visible again. Since the move to kstyled the box
+  behind the check mark had no fill, and the mark is drawn in the page
+  background color, so a checked box looked the same as an unchecked one.
+  The box is filled with the checkbox color (the disabled color when
+  disabled); `styles.checkbox` can still override it.
 - Typography headings are bold in the platform font. The weight was only
   ever carried by the `Pretendard-Bold` family name, so without that font
   headings rendered at regular weight.

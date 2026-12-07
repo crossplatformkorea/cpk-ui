@@ -1,10 +1,15 @@
 import React, {type ReactElement} from 'react';
-import {Text, View} from 'react-native';
+import {StyleSheet, Text, View, type ViewStyle} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
 import {render} from '@testing-library/react-native';
+import type {ReactTestInstance} from 'react-test-renderer';
 
 import {createComponent} from '../../../../test/testUtils';
-import {Checkbox, type CheckboxProps} from './Checkbox';
+import {
+  Checkbox,
+  type CheckboxColor,
+  type CheckboxProps,
+} from './Checkbox';
 import {light} from '../../../utils/colors';
 
 let testingLib: RenderAPI;
@@ -118,6 +123,49 @@ describe('[Checkbox]', () => {
 
       const checkbox = testingLib.getByTestId('cpk-ui-checkbox');
       expect(checkbox).toBeTruthy();
+    });
+  });
+
+  describe('checked fill', () => {
+    // The check mark is drawn in the page background color, so a checked box
+    // is only visible when the box behind it is filled.
+    const fillOf = (): ViewStyle => {
+      const box = testingLib.getByTestId('cpk-ui-checkbox');
+
+      return StyleSheet.flatten(
+        (box.children[0] as ReactTestInstance).props.style,
+      );
+    };
+
+    it.each(['primary', 'secondary', 'success', 'info', 'warning', 'danger'])(
+      'fills a checked %s box with its color, behind a contrasting mark',
+      (color) => {
+        testingLib = render(
+          Component({color: color as CheckboxColor, checked: true}),
+        );
+
+        const fill = fillOf().backgroundColor;
+
+        expect(fill).toBe(light.button[color as CheckboxColor].bg);
+        expect(fill).not.toBe(light.bg.basic);
+      },
+    );
+
+    it('fills a disabled checked box with the disabled color', () => {
+      testingLib = render(Component({checked: true, disabled: true}));
+
+      expect(fillOf().backgroundColor).toBe(light.bg.disabled);
+    });
+
+    it('lets styles.checkbox override the fill', () => {
+      testingLib = render(
+        Component({
+          checked: true,
+          styles: {checkbox: {backgroundColor: 'rebeccapurple'}},
+        }),
+      );
+
+      expect(fillOf().backgroundColor).toBe('rebeccapurple');
     });
   });
 
