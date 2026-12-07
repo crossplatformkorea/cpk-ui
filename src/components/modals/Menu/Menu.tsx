@@ -31,6 +31,7 @@ import {useTheme} from '../../../providers/ThemeProvider';
 import {isRTLAt, physicalLeft} from '../../../utils/direction';
 import {useReduceMotion} from '../../uis/Calendar/useCalendarState';
 import {Typography} from '../../uis/Typography/Typography';
+import {MARGIN, placeMenu, type Rect, type Size} from './utils';
 
 export type MenuPlacement =
   'bottom-start' | 'bottom-end' | 'top-start' | 'top-end';
@@ -81,52 +82,9 @@ export type MenuProps = {
   styles?: Styles;
 };
 
-type Rect = {x: number; y: number; width: number; height: number};
-type Size = {width: number; height: number};
-
 const FADE_MS = 120;
-// Space kept between the menu and the window edges, and the anchor.
-const MARGIN = 8;
-const GAP = 4;
 const MIN_WIDTH = 160;
 const MAX_WIDTH = 280;
-
-/** Where the menu goes: next to the anchor, inside the window. */
-export function placeMenu(
-  anchor: Rect,
-  menu: Size,
-  window: Size,
-  placement: MenuPlacement,
-  isRTL: boolean,
-): {left: number; top: number} {
-  const [side, align] = placement.split('-');
-  const clamp = (value: number, max: number): number =>
-    Math.max(MARGIN, Math.min(value, max));
-
-  // "start" is the left edge, except in right-to-left layouts.
-  const alignLeft = (align === 'start') !== isRTL;
-  const left = clamp(
-    alignLeft ? anchor.x : anchor.x + anchor.width - menu.width,
-    window.width - menu.width - MARGIN,
-  );
-
-  const below = anchor.y + anchor.height + GAP;
-  const above = anchor.y - GAP - menu.height;
-  const fitsBelow = below + menu.height <= window.height - MARGIN;
-  const fitsAbove = above >= MARGIN;
-  const preferred = side === 'bottom' ? below : above;
-  const fits = side === 'bottom' ? fitsBelow : fitsAbove;
-  const otherFits = side === 'bottom' ? fitsAbove : fitsBelow;
-  const other = side === 'bottom' ? above : below;
-
-  return {
-    left,
-    top: clamp(
-      fits || !otherFits ? preferred : other,
-      window.height - menu.height - MARGIN,
-    ),
-  };
-}
 
 export function Menu({
   testID = 'menu',

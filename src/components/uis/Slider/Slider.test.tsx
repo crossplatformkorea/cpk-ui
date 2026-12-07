@@ -4,12 +4,8 @@ import {fireEvent, render, screen} from '@testing-library/react-native';
 
 import {createComponent} from '../../../../test/testUtils';
 import {light} from '../../../utils/colors';
-import {
-  Slider,
-  sliderValueAt,
-  snapSliderValue,
-  type SliderProps,
-} from './Slider';
+import {Slider, type SliderProps} from './Slider';
+import {sliderValueAt, snapSliderValue} from './utils';
 
 const Component = (props?: Partial<SliderProps>): ReactElement =>
   createComponent(<Slider value={0} {...props} />);

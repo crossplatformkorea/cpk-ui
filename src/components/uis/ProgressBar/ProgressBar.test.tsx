@@ -4,7 +4,8 @@ import {act, fireEvent, render, screen} from '@testing-library/react-native';
 
 import {createComponent} from '../../../../test/testUtils';
 import {light} from '../../../utils/colors';
-import {clampProgress, ProgressBar, type ProgressBarProps} from './ProgressBar';
+import {ProgressBar, type ProgressBarProps} from './ProgressBar';
+import {clampProgress} from './utils';
 
 const Component = (props?: ProgressBarProps): ReactElement =>
   createComponent(<ProgressBar {...props} />);

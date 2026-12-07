@@ -4,7 +4,8 @@ import {act, fireEvent, render, screen} from '@testing-library/react-native';
 
 import {createComponent} from '../../../../test/testUtils';
 import {light} from '../../../utils/colors';
-import {Tooltip, tooltipOffset, type TooltipProps} from './Tooltip';
+import {Tooltip, type TooltipProps} from './Tooltip';
+import {tooltipOffset} from './utils';
 
 // The methods React Native's Jest setup puts on host components.
 // eslint-disable-next-line @typescript-eslint/no-require-imports

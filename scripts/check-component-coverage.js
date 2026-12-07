@@ -43,16 +43,20 @@ console.log(
   `Component regression coverage: ${componentExports.length}/${componentExports.length} public components`,
 );
 
-// Every public component also has its own subpath export.
-try {
-  console.log(
-    execFileSync(
-      process.execPath,
-      [path.join(__dirname, 'sync-exports.js'), '--check'],
-      {encoding: 'utf8'},
-    ).trim(),
-  );
-} catch (error) {
-  console.error((error.stderr || error.message).trim());
-  process.exit(1);
+// Every public component also has its own subpath export, and the list of
+// public exports matches the recorded one.
+for (const [script, ...args] of [
+  ['sync-exports.js', '--check'],
+  ['check-public-api.js'],
+]) {
+  try {
+    console.log(
+      execFileSync(process.execPath, [path.join(__dirname, script), ...args], {
+        encoding: 'utf8',
+      }).trim(),
+    );
+  } catch (error) {
+    console.error((error.stderr || error.message).trim());
+    process.exit(1);
+  }
 }

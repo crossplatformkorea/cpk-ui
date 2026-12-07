@@ -10,6 +10,7 @@ import {Animated, Easing, Platform, View} from 'react-native';
 import {useTheme} from '../../../providers/ThemeProvider';
 import {isRTL, isRTLAt} from '../../../utils/direction';
 import {useReduceMotion} from '../Calendar/useCalendarState';
+import {clampProgress} from './utils';
 
 export type ProgressBarColor =
   'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info';
@@ -39,11 +40,6 @@ const CHANGE_MS = 200;
 const SWEEP_MS = 1200;
 // Width of the moving segment, as a fraction of the track.
 const SEGMENT = 0.4;
-
-/** Limits a value to the range 0 to 1. Anything that is not a number is 0. */
-export function clampProgress(value: number): number {
-  return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
-}
 
 export function ProgressBar({
   testID = 'progress-bar',

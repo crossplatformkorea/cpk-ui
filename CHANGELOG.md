@@ -41,6 +41,12 @@ All notable changes to cpk-ui are documented here.
 
 ### Added
 
+- `CpkTheme` and `ThemeParam` are exported: the type of the theme object and
+  of `customTheme`. `DoobooTheme`, the name of an earlier library, is
+  deprecated in their favor and goes away in 2.0.
+- The list of public exports is recorded in `scripts/public-api.json` and
+  checked by `components:check`, so an export cannot be added, removed or
+  renamed without it showing in a diff.
 - Every component has its own entry: `import {Button} from 'cpk-ui/Button'`
   bundles that component alone. `cpk-ui/providers`, `cpk-ui/hooks`,
   `cpk-ui/utils` and `cpk-ui/types` resolve too. On a web export, a screen

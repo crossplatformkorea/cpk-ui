@@ -28,6 +28,7 @@ import {SafeAreaInsetsContext} from 'react-native-safe-area-context';
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {useReduceMotion} from '../../uis/Calendar/useCalendarState';
+import {shouldDismissSheet} from './utils';
 
 type Styles = {
   backdrop?: StyleProp<ViewStyle>;
@@ -63,19 +64,7 @@ export type BottomSheetProps = {
 
 const OPEN_MS = 250;
 const CLOSE_MS = 200;
-// A drag past this share of the sheet's height, or faster than this, closes it.
-const DISMISS_DISTANCE = 0.3;
-const DISMISS_VELOCITY = 0.8;
 const MAX_HEIGHT = 0.9;
-
-/** Whether a drag that ended at `dy` with velocity `vy` should close the sheet. */
-export function shouldDismissSheet(
-  dy: number,
-  vy: number,
-  sheetHeight: number,
-): boolean {
-  return dy > sheetHeight * DISMISS_DISTANCE || vy > DISMISS_VELOCITY;
-}
 
 export function BottomSheet({
   testID = 'bottom-sheet',

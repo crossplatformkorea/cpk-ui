@@ -5,11 +5,8 @@ import {SafeAreaInsetsContext} from 'react-native-safe-area-context';
 
 import {createComponent} from '../../../../test/testUtils';
 import {light} from '../../../utils/colors';
-import {
-  BottomSheet,
-  shouldDismissSheet,
-  type BottomSheetProps,
-} from './BottomSheet';
+import {BottomSheet, type BottomSheetProps} from './BottomSheet';
+import {shouldDismissSheet} from './utils';
 
 const Component = (props?: Partial<BottomSheetProps>): ReactElement =>
   createComponent(

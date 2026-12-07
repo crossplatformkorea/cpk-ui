@@ -10,7 +10,8 @@ import {act, fireEvent, render, screen} from '@testing-library/react-native';
 
 import {createComponent} from '../../../../test/testUtils';
 import {light} from '../../../utils/colors';
-import {nextEnabledIndex, Tabs, type TabsProps} from './Tabs';
+import {Tabs, type TabsProps} from './Tabs';
+import {nextEnabledIndex} from './utils';
 
 const values = [
   {value: 'overview', text: 'Overview'},

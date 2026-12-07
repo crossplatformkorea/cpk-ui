@@ -10,6 +10,7 @@ import {Platform, StyleSheet, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {Typography} from '../Typography/Typography';
+import {formatBadgeText} from './utils';
 
 export type BadgeColor =
   'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'light';
@@ -49,18 +50,6 @@ const METRICS = {
   small: {height: 16, dot: 6, fontSize: 10, paddingHorizontal: 4},
   medium: {height: 20, dot: 8, fontSize: 12, paddingHorizontal: 6},
 } as const;
-
-/** The text a badge shows for a value, or `undefined` for a dot. */
-export function formatBadgeText(
-  text: string | number | undefined,
-  max: number,
-): string | undefined {
-  if (text === undefined || text === '') {
-    return undefined;
-  }
-
-  return typeof text === 'number' && text > max ? `${max}+` : String(text);
-}
 
 export function Badge({
   testID = 'badge',
