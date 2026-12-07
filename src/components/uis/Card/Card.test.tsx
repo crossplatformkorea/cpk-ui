@@ -5,7 +5,7 @@ import {Text} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
 import {fireEvent, render} from '@testing-library/react-native';
 
-import {createComponent} from '../../../../test/testUtils';
+import {createComponent, renderedContent} from '../../../../test/testUtils';
 import {Card} from './Card';
 import type {CardProps} from './Card';
 import type {ThemeType} from '../../../providers/ThemeProvider';
@@ -31,7 +31,7 @@ describe('[Card]', () => {
     testingLib = render(Component({}));
 
     const json = testingLib.toJSON();
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   it('should render with default props', () => {

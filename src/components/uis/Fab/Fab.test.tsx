@@ -1,7 +1,7 @@
 import React, {type ReactElement} from 'react';
 import {fireEvent, render} from '@testing-library/react-native';
 
-import {createComponent} from '../../../../test/testUtils';
+import {createComponent, renderedContent} from '../../../../test/testUtils';
 import type {IconName} from '../../..';
 import {Fab} from './Fab';
 
@@ -100,7 +100,7 @@ describe('[Fab]', () => {
 
     const json = testingLib.toJSON();
 
-    expect(json).toBeTruthy();
+    expect(renderedContent(json)).toBeTruthy();
   });
 
   describe('sizes', () => {
@@ -116,7 +116,7 @@ describe('[Fab]', () => {
       );
 
       const json = testingLib.toJSON();
-      expect(json).toBeTruthy();
+      expect(renderedContent(json)).toBeTruthy();
     });
 
     it('should render with medium size', async () => {
@@ -131,7 +131,7 @@ describe('[Fab]', () => {
       );
 
       const json = testingLib.toJSON();
-      expect(json).toBeTruthy();
+      expect(renderedContent(json)).toBeTruthy();
     });
 
     it('should render with large size', async () => {
@@ -146,7 +146,7 @@ describe('[Fab]', () => {
       );
 
       const json = testingLib.toJSON();
-      expect(json).toBeTruthy();
+      expect(renderedContent(json)).toBeTruthy();
     });
 
     it('should render with custom numeric size', async () => {
@@ -161,7 +161,7 @@ describe('[Fab]', () => {
       );
 
       const json = testingLib.toJSON();
-      expect(json).toBeTruthy();
+      expect(renderedContent(json)).toBeTruthy();
     });
   });
 });
