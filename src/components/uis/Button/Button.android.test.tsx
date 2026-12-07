@@ -9,7 +9,7 @@ jest.mock('react-native/Libraries/Utilities/Platform', () => {
 
 import React from 'react';
 import {View} from 'react-native';
-import {fireEvent, render} from '@testing-library/react-native';
+import {fireEvent, render, within} from '@testing-library/react-native';
 import {createComponent} from '../../../../test/testUtils';
 import {Button} from './Button';
 import {CustomPressable} from '../CustomPressable/CustomPressable';
@@ -37,13 +37,13 @@ describe('Android button feedback', () => {
       overflow: 'hidden',
     });
     const content = screen.getByTestId('button-container');
-    const parents = content.findAllByType(View);
+    const parents = within(content).UNSAFE_getAllByType(View);
     fireEvent.press(screen.getByTestId('create'));
     expect(onPress).toHaveBeenCalledTimes(1);
     screen.rerender(renderButton(true));
     expect(screen.getByTestId('loading-view')).toBe(content);
     for (const parent of parents)
-      expect(content.findAllByType(View)).toContain(parent);
+      expect(within(content).UNSAFE_getAllByType(View)).toContain(parent);
     fireEvent.press(screen.getByTestId('create'));
     expect(onPress).toHaveBeenCalledTimes(1);
   });

@@ -1,6 +1,9 @@
 /**
  * @jest-environment jsdom
  */
+// This file runs in jsdom; the project `lib` has no DOM types.
+/// <reference lib="dom" />
+/// <reference lib="dom.iterable" />
 import React, {act} from 'react';
 import {createRoot, type Root} from 'react-dom/client';
 
@@ -11,7 +14,7 @@ import {Text, TextInput} from 'react-native';
 import {setFontFamily} from './Typography';
 
 declare global {
-  var IS_REACT_ACT_ENVIRONMENT: boolean;
+  var IS_REACT_ACT_ENVIRONMENT: boolean | undefined;
 }
 
 describe('[setFontFamily] web', () => {

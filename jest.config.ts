@@ -38,6 +38,11 @@ const shared = {
 
 export default async (): Promise<Config.InitialOptions> => {
   return {
+    // A floor a little under today's numbers (93.9% of lines, 86.5% of
+    // branches). Codecov judges each change; this catches a slide.
+    coverageThreshold: {
+      global: {lines: 92, statements: 92, functions: 92, branches: 84},
+    },
     projects: [
       {
         ...shared,

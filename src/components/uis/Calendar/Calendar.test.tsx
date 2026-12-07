@@ -14,6 +14,7 @@ import * as packageRoot from '../../../index';
 import {Calendar} from './Calendar';
 import type {
   CalendarDayState,
+  CalendarHeaderContext,
   CalendarMarkerMap,
   CalendarPalette,
   CalendarRef,
@@ -46,14 +47,17 @@ const noop = (): void => undefined;
 
 type JsonNode = {
   props?: Record<string, unknown>;
-  children?: JsonNode[] | null;
+  children?: JsonChild[] | null;
 };
 
+/** A rendered child is an element or a text leaf. */
+type JsonChild = JsonNode | string;
+
 const findNode = (
-  node: JsonNode | JsonNode[] | null,
+  node: JsonChild | JsonChild[] | null,
   predicate: (candidate: JsonNode) => boolean,
 ): JsonNode | null => {
-  if (!node) {
+  if (!node || typeof node === 'string') {
     return null;
   }
 
@@ -76,12 +80,16 @@ const findNode = (
   return findNode(node.children ?? null, predicate);
 };
 
-const countLeaves = (node: JsonNode | null): number => {
+const countLeaves = (node: JsonChild | null): number => {
   if (!node) {
     return 0;
   }
 
-  if (!node.children || node.children.length === 0) {
+  if (
+    typeof node === 'string' ||
+    !node.children ||
+    node.children.length === 0
+  ) {
     return 1;
   }
 
@@ -135,7 +143,9 @@ describe('[Calendar] render', () => {
     const tree = findNode(screen.toJSON(), (node) => node.props?.testID === 'calendar');
     expect(
       tree?.children?.some(
-        (node) => node.props?.testID === 'calendar-weekday-row',
+        (node) =>
+          typeof node !== 'string' &&
+          node.props?.testID === 'calendar-weekday-row',
       ),
     ).toBe(true);
     expect(screen.getByTestId('calendar-weekday-row', {includeHiddenElements: true})).toHaveStyle({
@@ -917,7 +927,9 @@ describe('[Calendar] modes, layout and escape hatches', () => {
   });
 
   it('should use the caller header and weekday renderers', () => {
-    const renderHeader = jest.fn(() => <View testID="custom-header" />);
+    const renderHeader = jest.fn<ReactElement, [CalendarHeaderContext]>(() => (
+      <View testID="custom-header" />
+    ));
     const renderWeekdayLabel = jest.fn(() => <View testID="custom-weekday" />);
 
     const testingLib = render(

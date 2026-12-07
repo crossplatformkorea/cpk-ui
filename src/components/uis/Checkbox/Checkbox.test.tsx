@@ -38,28 +38,35 @@ describe('[Checkbox]', () => {
     expect(renderedContent(json)).toBeTruthy();
   });
 
-  it('should render `startElement`', () => {
-    testingLib = render(
-      Component({
-        startElement: <View />,
-      }),
-    );
+  describe('text', () => {
+    // The row that lays out the box and its text.
+    const rowDirection = (): ViewStyle['flexDirection'] => {
+      let row = testingLib.getByTestId('cpk-ui-checkbox').parent;
 
-    const json = testingLib.toJSON();
+      while (row && typeof row.type !== 'string') {
+        row = row.parent;
+      }
 
-    expect(renderedContent(json)).toBeTruthy();
-  });
+      if (!row) throw new Error('The checkbox box has no host parent');
 
-  it('should render `endElement`', () => {
-    testingLib = render(
-      Component({
-        endElement: <View />,
-      }),
-    );
+      return StyleSheet.flatten<ViewStyle>(row.props.style)?.flexDirection;
+    };
 
-    const json = testingLib.toJSON();
+    it('should render a string after the box by default', () => {
+      testingLib = render(Component({text: 'Remember me'}));
 
-    expect(renderedContent(json)).toBeTruthy();
+      expect(testingLib.getByText('Remember me')).toBeTruthy();
+      expect(rowDirection()).toBe('row');
+    });
+
+    it('should render a custom element before the box with `direction="left"`', () => {
+      testingLib = render(
+        Component({text: <Text>Custom label</Text>, direction: 'left'}),
+      );
+
+      expect(testingLib.getByText('Custom label')).toBeTruthy();
+      expect(rowDirection()).toBe('row-reverse');
+    });
   });
 
   describe('colors', () => {

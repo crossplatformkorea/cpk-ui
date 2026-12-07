@@ -47,7 +47,7 @@ describe('[SwitchToggle]', () => {
       />,
     );
 
-  context('when switch toggle is on', () => {
+  describe('when switch toggle is on', () => {
     it('renders as on state', async () => {
       testingLib = render(createComponent(getSwitchToggle({isOn: true})));
 
@@ -58,7 +58,7 @@ describe('[SwitchToggle]', () => {
     });
   });
 
-  context('when switch toggle is off', () => {
+  describe('when switch toggle is off', () => {
     it('renders as off state', () => {
       const component = createComponent(getSwitchToggle({isOn: false}));
       testingLib = render(component);
