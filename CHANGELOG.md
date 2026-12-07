@@ -37,6 +37,9 @@ All notable changes to cpk-ui are documented here.
 
 ### Added
 
+- `BottomSheet`: a panel that slides up over the current view. It closes on
+  a press outside, a drag down on its handle, Escape, the Android back button
+  and the VoiceOver escape gesture, unless `dismissible` is `false`.
 - `Slider`: picks a number from a range by dragging, with optional steps.
   Assistive technology can adjust it, and on the web the arrow keys, Page
   Up, Page Down, Home and End change the value.
