@@ -1,6 +1,6 @@
-import React, {type ReactElement} from 'react';
+import React, {memo, type ReactElement} from 'react';
 import {Text, useWindowDimensions} from 'react-native';
-import {render, screen} from '@testing-library/react-native';
+import {act, render, screen} from '@testing-library/react-native';
 
 import {ThemeProvider, useTheme, type ThemeProps} from './ThemeProvider';
 
@@ -125,5 +125,99 @@ describe('ThemeProvider media flags', () => {
       isTablet: true,
       isDesktop: true,
     });
+  });
+});
+
+describe('ThemeProvider render stability', () => {
+  type Reading = ReturnType<typeof useTheme>;
+
+  const readings: Reading[] = [];
+
+  // A component that renders only when its own inputs change, so each entry
+  // in `readings` is a render the theme context caused.
+  const Reader = memo(function Reader(): ReactElement {
+    readings.push(useTheme());
+
+    return <Text>reader</Text>;
+  });
+
+  const tree = (props?: ThemeProps): ReactElement => (
+    <ThemeProvider {...props}>
+      <Reader />
+    </ThemeProvider>
+  );
+
+  const last = (): Reading => readings[readings.length - 1];
+
+  beforeEach(() => {
+    readings.length = 0;
+    setWindow(390, 844);
+  });
+
+  it('does not re-render readers when the provider renders again with the same inputs', () => {
+    render(tree());
+    screen.rerender(tree());
+    screen.rerender(tree());
+
+    expect(readings).toHaveLength(1);
+  });
+
+  it('treats a custom theme written inline as the same theme', () => {
+    render(tree({customTheme: {light: {role: {primary: '#123456'}}}}));
+    screen.rerender(tree({customTheme: {light: {role: {primary: '#123456'}}}}));
+
+    expect(readings).toHaveLength(1);
+    expect(last().theme.role.primary).toBe('#123456');
+  });
+
+  it('rebuilds the theme when the custom theme changes', () => {
+    render(tree({customTheme: {light: {role: {primary: '#123456'}}}}));
+    screen.rerender(tree({customTheme: {light: {role: {primary: '#654321'}}}}));
+
+    expect(readings).toHaveLength(2);
+    expect(last().theme.role.primary).toBe('#654321');
+  });
+
+  it('ignores a resize that stays in the same size class and orientation', () => {
+    render(tree());
+    setWindow(400, 860);
+    screen.rerender(tree());
+
+    expect(readings).toHaveLength(1);
+  });
+
+  it('re-renders readers when a breakpoint is crossed', () => {
+    render(tree());
+    setWindow(1024, 1366);
+    screen.rerender(tree());
+
+    expect(readings).toHaveLength(2);
+    expect(last().media.isDesktop).toBe(true);
+    expect(last().theme.isDesktop).toBe(true);
+  });
+
+  it('keeps changeThemeType stable and toggles with it', () => {
+    render(tree({initialThemeType: 'light'}));
+
+    const {changeThemeType} = last();
+
+    act(() => changeThemeType());
+
+    expect(last().themeType).toBe('dark');
+    expect(last().changeThemeType).toBe(changeThemeType);
+
+    act(() => changeThemeType('light'));
+
+    expect(last().themeType).toBe('light');
+    expect(readings).toHaveLength(3);
+
+    act(() => changeThemeType());
+    act(() => changeThemeType());
+
+    // Dark and back: two more renders, each with the matching colors.
+    expect(last().themeType).toBe('light');
+    expect(last().theme.bg.basic).toBe(readings[0].theme.bg.basic);
+    expect(readings[3].theme.bg.basic).not.toBe(readings[0].theme.bg.basic);
+    expect(readings).toHaveLength(5);
   });
 });
