@@ -41,7 +41,13 @@ module.exports = [
 
   // JavaScript 설정
   {
-    files: ['*.js', '*.jsx', 'scripts/**/*.js', '.storybook/**/*.js'],
+    files: [
+      '*.js',
+      '*.jsx',
+      'scripts/**/*.js',
+      '.storybook/**/*.js',
+      'examples/**/*.js',
+    ],
     languageOptions: {
       sourceType: 'commonjs',
       globals: commonGlobals,

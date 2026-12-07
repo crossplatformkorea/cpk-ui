@@ -144,6 +144,7 @@ versions.
 bun run test:all
 bun run build
 bun run e2e-smoke
+bun run consumer-smoke
 bun run storybook:build
 bun run pack:dry
 ```
