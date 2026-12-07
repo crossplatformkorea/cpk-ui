@@ -373,6 +373,8 @@ export const EditText: ForwardRefExoticComponent<
       return typeof label === 'string' ? (
         <Wrapper>
           <Typography.Heading5
+            // The label of a disabled field is inactive with it.
+            {...(isWeb() && !editable ? {'aria-disabled': true} : null)}
             style={[
               css`
                 color: ${defaultColor};
@@ -391,6 +393,7 @@ export const EditText: ForwardRefExoticComponent<
     }, [
       decoration,
       defaultColor,
+      editable,
       focused,
       label,
       required,
@@ -519,6 +522,9 @@ export const EditText: ForwardRefExoticComponent<
                 accessibilityLabel ??
                 (typeof label === 'string' ? label : placeholder)
               }
+              // react-native-web renders `editable={false}` as read-only,
+              // which still counts as an active field.
+              {...(isWeb() && !editable ? {'aria-disabled': true} : null)}
               autoCapitalize={autoCapitalize}
               autoComplete={autoComplete}
               editable={editable}

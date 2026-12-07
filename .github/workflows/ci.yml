@@ -69,6 +69,34 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
 
+  # Runs axe-core on every story of the built Storybook, in both themes.
+  accessibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22.x
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install modules
+        run: bun install --frozen-lockfile
+
+      - name: Install the test browser
+        run: bunx playwright install --with-deps chromium
+
+      - name: Build Storybook
+        run: bun run storybook:build
+
+      - name: Accessibility audit
+        run: bun run a11y:audit
+
   # Installs the packed tarball into a fresh app on each supported Expo SDK,
   # then typechecks, bundles and drives that app in a browser.
   compatibility:

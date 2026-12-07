@@ -21,6 +21,7 @@
     "storybook-generate": "sb-rn-get-stories --config-path .ondevice",
     "storybook:audit:ios": "node scripts/audit-native-storybook.js --platform ios",
     "storybook:audit:android": "node scripts/audit-native-storybook.js --platform android",
+    "a11y:audit": "node scripts/a11y-audit.js",
     "storybook:check": "node scripts/check-story-coverage.js",
     "components:check": "node scripts/check-component-coverage.js",
     "storybook": "cross-env EXPO_PUBLIC_STORYBOOK_ENABLED='true' expo start",
