@@ -796,6 +796,15 @@ function CalendarContainer(
       event.preventDefault?.();
 
       if (action.type === 'select') {
+        // Same rule as a pointer press: a disabled day is never selected.
+        const day = currentGrid.days.find(
+          (candidate) => candidate.key === tabbableKey,
+        );
+
+        if (day && isDisabled(day, markers[tabbableKey])) {
+          return;
+        }
+
         selectKey(tabbableKey, 'keyboard');
 
         return;
@@ -803,7 +812,7 @@ function CalendarContainer(
 
       focusKey(action.key, 'keyboard');
     },
-    [focusKey, selectKey, tabbableKey],
+    [currentGrid, focusKey, isDisabled, markers, selectKey, tabbableKey],
   );
 
   // ── imperative API ──────────────────────────────────────────────────────────

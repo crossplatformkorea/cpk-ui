@@ -147,6 +147,10 @@ All notable changes to cpk-ui are documented here.
 - `Calendar` keyboard navigation also reads the key from React Native 0.88's
   native `onKeyDown` event shape (`nativeEvent.key`), not only the DOM
   `KeyboardEvent` that the web passes.
+- `Calendar` no longer selects a disabled day from the keyboard. Enter and
+  Space on a day outside `minDate`/`maxDate`, in `disabledDates`, rejected by
+  `isDateDisabled` or marked `disabled` now leave the selection and `onChange`
+  alone, as a press already did.
 
 ### Documentation
 
