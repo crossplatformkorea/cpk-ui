@@ -3,5 +3,5 @@
   "compilerOptions": {
     "strict": true
   },
-  "include": ["index.ts", "App.tsx"]
+  "include": ["index.ts", "App.tsx", "App.minimal.tsx"]
 }

@@ -11,13 +11,13 @@ import React, {
 } from 'react';
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
 import {Animated, Platform, StyleSheet, View} from 'react-native';
-import {useReducedMotion} from 'react-native-reanimated';
 import {SafeAreaInsetsContext} from 'react-native-safe-area-context';
 import {styled, css} from 'kstyled';
 
 import {SnackbarTimer} from './const';
 import {Button, ButtonColorType} from '../../uis/Button/Button';
 import {useTheme} from '../../../providers/ThemeProvider';
+import {useReduceMotion} from '../../../hooks/useReduceMotion';
 import {Icon} from '../../uis/Icon/Icon';
 import {Typography} from '../../uis/Typography/Typography';
 
@@ -109,7 +109,9 @@ function Snackbar(
   // Stays true through the fade-out so the overlay unmounts only once it is transparent.
   const [rendered, setRendered] = useState(false);
   const opacity = useRef(new Animated.Value(0)).current;
-  const reducedMotion = useReducedMotion();
+  // React Native's own setting. Reanimated's hook would pull that whole
+  // library into every app, because the provider always mounts a snackbar.
+  const reducedMotion = useReduceMotion();
   const {theme} = useTheme();
   // The overlay spans the whole window, so the surface keeps clear of the
   // bottom and side insets here; without a provider there are none.

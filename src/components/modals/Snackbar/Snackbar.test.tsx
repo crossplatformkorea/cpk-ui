@@ -3,10 +3,16 @@ import '@testing-library/jest-native/extend-expect';
 import {readdirSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import React, {type ReactElement, useRef} from 'react';
-import {Modal, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {
+  AccessibilityInfo,
+  Modal,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
 import {act, fireEvent, render, waitFor} from '@testing-library/react-native';
-import {useReducedMotion} from 'react-native-reanimated';
 import {SafeAreaInsetsContext} from 'react-native-safe-area-context';
 
 import {createComponent} from '../../../../test/testUtils';
@@ -485,8 +491,10 @@ describe('[Snackbar]', () => {
       expect(testingLib.queryByTestId('snackbar-overlay')).toBeNull();
     });
 
-    it('skips the fade when the system asks for reduced motion', () => {
-      jest.mocked(useReducedMotion).mockReturnValue(true);
+    it('skips the fade when the system asks for reduced motion', async () => {
+      const reduceMotion = jest
+        .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
+        .mockResolvedValue(true);
       const snackbarRef = React.createRef<SnackbarContext>();
       testingLib = render(
         <ScreenWithSnackbar
@@ -494,12 +502,20 @@ describe('[Snackbar]', () => {
           snackbarRef={snackbarRef}
         />,
       );
+      // The setting is read when the snackbar mounts.
+      await act(async () => {});
 
       act(() => snackbarRef.current?.open({text: 'Saved', timer: 10000}));
       act(() => snackbarRef.current?.close());
       act(() => jest.advanceTimersByTime(50));
       expect(testingLib.queryByTestId('snackbar-overlay')).toBeNull();
-      jest.mocked(useReducedMotion).mockReturnValue(false);
+      reduceMotion.mockRestore();
+    });
+
+    it('does not load Reanimated, which every app would then pay for', () => {
+      const source = readFileSync(join(__dirname, 'Snackbar.tsx'), 'utf8');
+
+      expect(source).not.toContain('react-native-reanimated');
     });
   });
 });

@@ -25,6 +25,10 @@ All notable changes to cpk-ui are documented here.
 
 ### Changed
 
+- An app that uses only the provider and simple components no longer loads
+  Reanimated. `Snackbar`, which the provider always mounts, imported it for a
+  single reduced-motion check and now reads React Native's own setting. That
+  removed about 750 kB from such an app's web bundle.
 - Three fewer packages to install. `ThemeProvider` now derives `media`
   (`isPortrait`, `isMobile`, `isTablet`, `isDesktop`) from React Native's
   `useWindowDimensions`, so `react-responsive`, `@expo/match-media` and
@@ -37,6 +41,13 @@ All notable changes to cpk-ui are documented here.
 
 ### Added
 
+- Every component has its own entry: `import {Button} from 'cpk-ui/Button'`
+  bundles that component alone. `cpk-ui/providers`, `cpk-ui/hooks`,
+  `cpk-ui/utils` and `cpk-ui/types` resolve too. On a web export, a screen
+  with a provider, a heading and a button adds 337 kB this way, against
+  1,773 kB from the package root.
+- A bundle budget: the consumer smoke test measures both numbers on every
+  supported Expo SDK and fails when one passes `scripts/bundle-budget.json`.
 - An accessibility audit, `node scripts/a11y-audit.js`: it runs axe-core on
   every story of the built Storybook in the light and the dark theme, and
   fails on any violation that `scripts/a11y-baseline.json` does not list.

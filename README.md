@@ -67,6 +67,29 @@ Put kstyled before plugins that must run last, and keep `kstyled` and
 `babel-plugin-kstyled` on the same version. `cpk-ui@0.9.4` pairs with
 `kstyled@0.4.1`.
 
+## Bundle size
+
+Importing from `cpk-ui` brings in every component, and with them Reanimated,
+Gesture Handler, FlashList and SVG, unless your bundler removes unused code.
+Every component also has its own entry, so you can import only what a screen
+uses:
+
+```tsx
+import {Button} from 'cpk-ui/Button';
+import {CpkProvider, useCPK} from 'cpk-ui/providers';
+```
+
+Measured on a web export of the same screen (a provider, a heading and a
+button) with Expo SDK 54, against the app without cpk-ui:
+
+| Import                                       | Added to the bundle |
+| -------------------------------------------- | ------------------: |
+| everything `from 'cpk-ui'`                   |            1,773 kB |
+| `cpk-ui/Button`, `/Typography`, `/providers` |              337 kB |
+
+Both numbers are checked on every pull request against
+`scripts/bundle-budget.json`.
+
 ## Fonts
 
 Text uses the platform font unless you pass a `font`:
@@ -151,7 +174,7 @@ and driven in a browser. See [supported versions](./docs/SUPPORT.md).
 - [ReorderableList](./docs/guides/reorderable-list.md)
 - [AlertDialog: custom slots](./docs/guides/alert-dialog.md)
 - [Supported versions](./docs/SUPPORT.md)
-- [Performance](./docs/PERFORMANCE.md)
+- [Performance](./docs/PERFORMANCE.md), with the bundle measurements
 - [Changelog](./CHANGELOG.md)
 - Release notes: [0.8.0](./docs/releases/0.8.0.md), [0.7 engineering notes](./docs/blog/2026-07-11-cpk-ui-0.7.0.md)
 - [Roadmap to 1.0.0](https://github.com/crossplatformkorea/cpk-ui/issues/47)

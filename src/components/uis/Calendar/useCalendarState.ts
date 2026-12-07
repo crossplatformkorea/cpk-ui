@@ -1,5 +1,5 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {AccessibilityInfo, AppState} from 'react-native';
+import {AppState} from 'react-native';
 
 import type {
   CalendarDateKey,
@@ -105,40 +105,7 @@ export function useToday(explicit?: Date | CalendarDateKey): Date {
 }
 
 /** Every spring and timing in the component collapses to duration 0 when this is on. */
-export function useReduceMotion(): boolean {
-  const [reduceMotion, setReduceMotion] = useState(false);
-  const currentRef = useRef(false);
-
-  useEffect(() => {
-    let mounted = true;
-
-    // Only ever schedules a render when the setting actually differs.
-    const apply = (enabled: boolean): void => {
-      if (!mounted || currentRef.current === enabled) {
-        return;
-      }
-
-      currentRef.current = enabled;
-      setReduceMotion(enabled);
-    };
-
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then(apply)
-      .catch(() => undefined);
-
-    const subscription = AccessibilityInfo.addEventListener(
-      'reduceMotionChanged',
-      apply,
-    );
-
-    return () => {
-      mounted = false;
-      subscription.remove();
-    };
-  }, []);
-
-  return reduceMotion;
-}
+export {useReduceMotion} from '../../../hooks/useReduceMotion';
 
 let disabledVersionSeq = 0;
 
