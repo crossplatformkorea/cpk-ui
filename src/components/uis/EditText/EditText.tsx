@@ -1,4 +1,11 @@
-import type {MutableRefObject, ReactNode, RefObject} from 'react';
+import type {
+  ComponentRef,
+  ForwardRefExoticComponent,
+  MutableRefObject,
+  ReactNode,
+  RefAttributes,
+  RefObject,
+} from 'react';
 import React, {
   forwardRef,
   isValidElement,
@@ -106,9 +113,18 @@ export function editTextSelectionColors({
   return {selectionColor: caretColor};
 }
 
+/**
+ * The ref value of a `TextInput`. React Native 0.88's generated types declare
+ * `TextInput` as a function component, so its name no longer doubles as the
+ * instance type. `ComponentRef` resolves to the right type on every version.
+ */
+type TextInputInstance = ComponentRef<typeof TextInput>;
+
 export type EditTextProps = {
   testID?: TextInputProps['testID'];
-  inputRef?: MutableRefObject<TextInput | undefined> | RefObject<TextInput>;
+  inputRef?:
+    | MutableRefObject<TextInputInstance | undefined>
+    | RefObject<TextInputInstance | null>;
   style?: StyleProp<ViewStyle>;
   styles?: EditTextStyles;
   size?: EditTextSizeType;
@@ -169,7 +185,11 @@ export type EditTextProps = {
   };
 };
 
-export const EditText = forwardRef<TextInput, EditTextProps>(
+// Annotated so the emitted declaration uses the local `TextInputInstance`
+// alias instead of React Native 0.88's private TextInput type path.
+export const EditText: ForwardRefExoticComponent<
+  EditTextProps & RefAttributes<TextInputInstance>
+> = forwardRef<TextInputInstance, EditTextProps>(
   (
     {
       testID,
@@ -257,8 +277,9 @@ export const EditText = forwardRef<TextInput, EditTextProps>(
       }
     }, [size]);
     const [focused, setFocused] = useState(false);
-    const defaultInputRef = useRef(null);
-    const inputRef = (ref as MutableRefObject<TextInput>) || defaultInputRef;
+    const defaultInputRef = useRef<TextInputInstance>(null);
+    const inputRef =
+      (ref as RefObject<TextInputInstance | null>) || defaultInputRef;
     const {hovered, hoverProps} = useHoverState();
 
     // Memoize default container style

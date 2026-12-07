@@ -106,13 +106,23 @@ describe('[TimePicker] locale format', () => {
   });
 
   it('falls back to a 24-hour colon format without formatToParts', () => {
-    const original = Intl.DateTimeFormat.prototype.formatToParts;
+    // Jest's fake timers wrap Intl.DateTimeFormat, so removing the prototype
+    // method does not reach the instances; hand out formatters without it.
+    const Original = Intl.DateTimeFormat;
+    const spy = jest
+      .spyOn(Intl, 'DateTimeFormat')
+      .mockImplementation(((
+        ...args: ConstructorParameters<typeof Intl.DateTimeFormat>
+      ) => {
+        const format = new Original(...args);
+
+        return {
+          format: format.format.bind(format),
+          resolvedOptions: format.resolvedOptions.bind(format),
+        };
+      }) as unknown as typeof Intl.DateTimeFormat);
 
     try {
-      Object.defineProperty(Intl.DateTimeFormat.prototype, 'formatToParts', {
-        configurable: true,
-        value: undefined,
-      });
       expect(resolveTimeFormat('fr-CA')).toEqual({
         hourCycle: 'h23',
         separator: ':',
@@ -121,10 +131,7 @@ describe('[TimePicker] locale format', () => {
         padHour: true,
       });
     } finally {
-      Object.defineProperty(Intl.DateTimeFormat.prototype, 'formatToParts', {
-        configurable: true,
-        value: original,
-      });
+      spy.mockRestore();
     }
   });
 });

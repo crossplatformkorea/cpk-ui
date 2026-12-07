@@ -213,9 +213,9 @@ export function SwitchToggle({
             backgroundColor: animXValue.interpolate({
               inputRange: [0.5, 1],
               outputRange: [
-                switchStyles.circleColorOff as string | number,
-                switchStyles.circleColorOn as string | number,
-              ] as string[] | number[],
+                switchStyles.circleColorOff as string,
+                switchStyles.circleColorOn as string,
+              ],
             }),
           },
           {
@@ -224,9 +224,9 @@ export function SwitchToggle({
                 translateX: animXValue.interpolate({
                   inputRange: [0, 1],
                   outputRange: [
-                    positions.circlePosXStart as string | number,
-                    positions.circlePosXEnd as string | number,
-                  ] as string[] | number[],
+                    positions.circlePosXStart,
+                    positions.circlePosXEnd,
+                  ],
                 }),
               },
             ],
@@ -278,9 +278,9 @@ export function SwitchToggle({
         backgroundColor: animXValue.interpolate({
           inputRange: [0, 1],
           outputRange: [
-            switchStyles.backgroundColorOff as string | number,
-            switchStyles.backgroundColorOn as string | number,
-          ] as string[] | number[],
+            switchStyles.backgroundColorOff as string,
+            switchStyles.backgroundColorOn as string,
+          ],
         }),
       },
     ],

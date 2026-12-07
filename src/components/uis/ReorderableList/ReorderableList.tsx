@@ -161,8 +161,10 @@ function ReorderableContent<T>({
                     {...(Platform.OS === 'web'
                       ? {
                           tabIndex: 0 as const,
+                          // The DOM KeyboardEvent; typed loosely because React
+                          // Native 0.88's ViewProps declares the native shape.
                           onKeyDown: (event: {
-                            key: string;
+                            key?: string;
                             preventDefault: () => void;
                           }) => {
                             if (

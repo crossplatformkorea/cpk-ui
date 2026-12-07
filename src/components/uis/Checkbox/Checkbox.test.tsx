@@ -227,9 +227,8 @@ describe('[Checkbox]', () => {
         }),
       );
 
-      const json = testingLib.toJSON();
+      const json = testingLib.getByRole('checkbox');
       expect(json).toBeTruthy();
-      // The root element should have accessibilityRole
       expect((json as any).props.accessibilityRole).toBe('checkbox');
     });
 
@@ -240,7 +239,7 @@ describe('[Checkbox]', () => {
         }),
       );
 
-      const json = testingLib.toJSON();
+      const json = testingLib.getByRole('checkbox');
       expect((json as any).props.accessibilityLabel).toBe('Accept terms');
     });
 
@@ -252,7 +251,7 @@ describe('[Checkbox]', () => {
         }),
       );
 
-      const json = testingLib.toJSON();
+      const json = testingLib.getByRole('checkbox');
       expect((json as any).props.accessibilityLabel).toBe('Accept terms and conditions');
     });
 
@@ -264,7 +263,7 @@ describe('[Checkbox]', () => {
         }),
       );
 
-      const json = testingLib.toJSON();
+      const json = testingLib.getByRole('checkbox');
       expect((json as any).props.accessibilityState).toEqual({
         checked: true,
         disabled: false,
@@ -279,7 +278,7 @@ describe('[Checkbox]', () => {
         }),
       );
 
-      const json = testingLib.toJSON();
+      const json = testingLib.getByRole('checkbox');
       expect((json as any).props.accessibilityState).toEqual({
         checked: false,
         disabled: false,
@@ -294,7 +293,7 @@ describe('[Checkbox]', () => {
         }),
       );
 
-      const json = testingLib.toJSON();
+      const json = testingLib.getByRole('checkbox');
       expect((json as any).props.accessibilityState).toEqual({
         checked: false,
         disabled: true,
@@ -308,7 +307,7 @@ describe('[Checkbox]', () => {
         }),
       );
 
-      const json = testingLib.toJSON();
+      const json = testingLib.getByRole('checkbox');
       expect((json as any).props.accessibilityLabel).toBeUndefined();
     });
   });

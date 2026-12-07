@@ -3,6 +3,7 @@ import React, {
   useMemo,
   useRef,
   useState,
+  type ComponentRef,
   type ReactElement,
 } from 'react';
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
@@ -242,7 +243,7 @@ function TimePickerContainer({
   );
   const [focused, setFocused] = useState<TimePickerField | null>(null);
   const [draft, setDraft] = useState('');
-  const minuteRef = useRef<TextInput>(null);
+  const minuteRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   const hours = value.getHours();
   const minutes = value.getMinutes();

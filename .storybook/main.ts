@@ -1,14 +1,41 @@
-/** @type{import("@storybook/react-webpack5").StorybookConfig} */
-module.exports = {
+import {createRequire} from 'node:module';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+import type {StorybookConfig} from '@storybook/react-webpack5';
+import webpack from 'webpack';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url);
+
+const config: StorybookConfig = {
   stories: [
     '../src/docs/**/*.mdx',
     '../src/docs/**/*.stories.@(js|jsx|ts|tsx)',
     '../src/components/**/*.stories.@(js|jsx|ts|tsx)',
   ],
 
+  storySorts: [
+    {
+      order: [
+        'Overview',
+        ['Introduction', 'Release 0.8.0', 'Release 0.7.0', 'Engineering Notes'],
+        'Foundations',
+        ['Colors', 'Typography'],
+        'Actions',
+        'Inputs',
+        'Charts',
+        'Feedback',
+        'Display',
+        'Media',
+        'System',
+      ],
+    },
+  ],
+
   addons: [
     '@storybook/addon-links',
-    '@storybook/addon-essentials',
+    '@storybook/addon-docs',
     '@storybook/addon-a11y',
     '@storybook/addon-react-native-web',
     '@storybook/addon-webpack5-compiler-babel',
@@ -24,10 +51,6 @@ module.exports = {
     defaultName: 'Docs',
   },
 
-  typescript: {
-    reactDocgen: 'react-docgen-typescript',
-  },
-
   webpackFinal: async (config) => {
     // Add fallback for Node.js modules that are not available in the browser
     config.resolve = config.resolve || {};
@@ -39,14 +62,21 @@ module.exports = {
       os: false,
     };
 
-    const path = require('path');
-    const webpack = require('webpack');
-
     config.plugins = config.plugins || [];
     config.plugins.push(
       new webpack.DefinePlugin({
         'process.env.EXPO_OS': JSON.stringify('web'),
       }),
+      // @storybook/addon-react-native-web compiles project code with
+      // @react-native/babel-preset, whose async transform calls a global
+      // `regeneratorRuntime` that React Native installs and browsers do not.
+      new webpack.ProvidePlugin({
+        regeneratorRuntime: 'regenerator-runtime',
+      }),
+      new webpack.NormalModuleReplacementPlugin(
+        /^node:async_hooks$/,
+        path.resolve(__dirname, 'async-hooks-shim.mjs'),
+      ),
       new webpack.ContextReplacementPlugin(
         /src[\\/]components$/,
         /^\.\/.*\.stories\.(?:js|jsx|ts|tsx)$/,
@@ -58,6 +88,13 @@ module.exports = {
     config.resolve.alias = {
       ...config.resolve.alias,
       'react-dom$': path.resolve(__dirname, 'react-dom-shim.js'),
+      // react-native-svg 15.16 imports React Native's asset registry, which
+      // React Native 0.88 no longer installs. On web the registry Metro and
+      // react-native-web share is react-native-web's own.
+      '@react-native/assets-registry/registry': path.resolve(
+        __dirname,
+        '../node_modules/react-native-web/dist/modules/AssetRegistry',
+      ),
     };
 
     // Expo/RN packages that contain class properties syntax and need babel transpilation
@@ -79,6 +116,8 @@ module.exports = {
       '@shopify/flash-list',
     ];
 
+    config.module = config.module || {};
+    config.module.rules = config.module.rules || [];
     config.module.rules.push({
       test: /\.(js|jsx|ts|tsx)$/,
       include: transpileModules.map((mod) =>
@@ -105,3 +144,5 @@ module.exports = {
     return config;
   },
 };
+
+export default config;

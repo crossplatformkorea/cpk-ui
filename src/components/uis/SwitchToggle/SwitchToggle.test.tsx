@@ -24,7 +24,7 @@ describe('[SwitchToggle]', () => {
 
     const {getByRole} = testingLib;
     fireEvent.press(getByRole('switch'));
-    expect(handlePress).toBeCalled();
+    expect(handlePress).toHaveBeenCalled();
   });
 
   const getSwitchToggle = ({isOn, size}: {isOn: boolean; size?: SwitchToggleSizeType}): ReactElement =>
@@ -118,7 +118,7 @@ describe('[SwitchToggle]', () => {
         createComponent(<SwitchToggle isOn={true} onPress={handlePress} />),
       );
 
-      const json = testingLib.toJSON();
+      const json = testingLib.getByRole('switch');
       expect((json as any).props.accessibilityState).toEqual({checked: true});
     });
 
@@ -127,7 +127,7 @@ describe('[SwitchToggle]', () => {
         createComponent(<SwitchToggle isOn={false} onPress={handlePress} />),
       );
 
-      const json = testingLib.toJSON();
+      const json = testingLib.getByRole('switch');
       expect((json as any).props.accessibilityState).toEqual({checked: false});
     });
 
@@ -142,7 +142,7 @@ describe('[SwitchToggle]', () => {
         ),
       );
 
-      const json = testingLib.toJSON();
+      const json = testingLib.getByRole('switch');
       expect((json as any).props.accessibilityLabel).toBe('Toggle dark mode');
     });
   });

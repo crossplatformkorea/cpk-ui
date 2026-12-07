@@ -1,4 +1,4 @@
-import {create} from '@storybook/theming/create';
+import {create} from 'storybook/theming/create';
 
 // The palette is cpk-ui's own light tokens (src/utils/colors.ts), so the
 // workbench reads in the same ink, paper and signal blue as the components.
