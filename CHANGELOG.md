@@ -61,6 +61,8 @@ All notable changes to cpk-ui are documented here.
 
 ### Added
 
+- `ButtonProps`: the props of `Button`, which were exported under the bare
+  name `Props`. That name still works and is deprecated.
 - `CpkTheme` and `ThemeParam` are exported: the type of the theme object and
   of `customTheme`. `DoobooTheme`, the name of an earlier library, is
   deprecated in their favor and goes away in 2.0.

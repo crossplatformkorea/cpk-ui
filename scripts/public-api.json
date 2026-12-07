@@ -97,6 +97,7 @@
     "BaseStyles",
     "BottomSheetProps",
     "ButtonColorType",
+    "ButtonProps",
     "ButtonSizeType",
     "ButtonType",
     "CalendarChangeSource",
