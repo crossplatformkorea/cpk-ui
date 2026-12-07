@@ -19,11 +19,8 @@ describe('[SwitchToggle]', () => {
       createComponent(<SwitchToggle isOn={false} onPress={handlePress} />),
     );
 
-    const baseElement = await waitFor(() => testingLib.toJSON());
-    expect(baseElement).toBeTruthy();
-
     const {getByRole} = testingLib;
-    fireEvent.press(getByRole('switch'));
+    fireEvent.press(await waitFor(() => getByRole('switch')));
     expect(handlePress).toHaveBeenCalled();
   });
 
@@ -54,8 +51,10 @@ describe('[SwitchToggle]', () => {
     it('renders as on state', async () => {
       testingLib = render(createComponent(getSwitchToggle({isOn: true})));
 
-      const baseElement = await waitFor(() => testingLib.toJSON());
-      expect(baseElement).toBeTruthy();
+      // Query the switch itself: the test root renders even when it does not.
+      const switchElement = await waitFor(() => testingLib.getByRole('switch'));
+      expect(switchElement.props.accessibilityState).toEqual({checked: true});
+      expect(testingLib.getByText('on')).toBeTruthy();
     });
   });
 
@@ -64,42 +63,24 @@ describe('[SwitchToggle]', () => {
       const component = createComponent(getSwitchToggle({isOn: false}));
       testingLib = render(component);
 
-      const baseElement = testingLib.toJSON();
-      expect(baseElement).toBeTruthy();
+      expect(testingLib.getByRole('switch').props.accessibilityState).toEqual({
+        checked: false,
+      });
+      expect(testingLib.getByText('off')).toBeTruthy();
     });
   });
 
   describe('sizes', () => {
-    it('renders with small size', () => {
-      const component = createComponent(getSwitchToggle({size: 'small'}));
-      testingLib = render(component);
+    it.each<[string, SwitchToggleSizeType]>([
+      ['small', 'small'],
+      ['medium', 'medium'],
+      ['large', 'large'],
+      ['custom numeric', 28],
+    ])('renders the switch with %s size', (_name, size) => {
+      testingLib = render(createComponent(getSwitchToggle({isOn: false, size})));
 
-      const baseElement = testingLib.toJSON();
-      expect(baseElement).toBeTruthy();
-    });
-
-    it('renders with medium size', () => {
-      const component = createComponent(getSwitchToggle({size: 'medium'}));
-      testingLib = render(component);
-
-      const baseElement = testingLib.toJSON();
-      expect(baseElement).toBeTruthy();
-    });
-
-    it('renders with large size', () => {
-      const component = createComponent(getSwitchToggle({size: 'large'}));
-      testingLib = render(component);
-
-      const baseElement = testingLib.toJSON();
-      expect(baseElement).toBeTruthy();
-    });
-
-    it('renders with custom numeric size', () => {
-      const component = createComponent(getSwitchToggle({size: 28}));
-      testingLib = render(component);
-
-      const baseElement = testingLib.toJSON();
-      expect(baseElement).toBeTruthy();
+      // getByRole throws when no switch rendered.
+      expect(testingLib.getByRole('switch')).toBeTruthy();
     });
   });
 
