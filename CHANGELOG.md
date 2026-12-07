@@ -26,6 +26,17 @@ All notable changes to cpk-ui are documented here.
 
 ### Changed
 
+- The default colors meet WCAG AA. In the light theme the role and button
+  colors are darker, so that white text on them and they as text on the page
+  reach 4.5:1: `secondary` `#3374D6`, `success` `#128845`, `danger` `#D93B3B`,
+  `warning` `#927201`, `info` `#2C73DD`, `link` `#9B4DE8`, and
+  `text.placeholder` is `#767676`. In the dark theme `danger` and
+  `text.validation` are `#FF4343` and `link` is `#AF68F5`. To keep an earlier
+  color, set it through `customTheme`. The accessibility audit now runs on
+  every pull request and no longer lists a color contrast exception.
+- `EditText` shows a resting label in the placeholder color instead of the
+  disabled one, which was 1.85:1 on white. `Calendar` does the same for the
+  days of adjacent months and for week numbers.
 - An app that uses only the provider and simple components no longer loads
   Reanimated. `Snackbar`, which the provider always mounts, imported it for a
   single reduced-motion check and now reads React Native's own setting. That
@@ -57,7 +68,7 @@ All notable changes to cpk-ui are documented here.
   checked by `components:check`, so an export cannot be added, removed or
   renamed without it showing in a diff.
 - Every component module has its own entry: `import {Button} from
-  'cpk-ui/Button'` bundles that component alone (`RadioButton` comes with
+'cpk-ui/Button'` bundles that component alone (`RadioButton` comes with
   `cpk-ui/RadioGroup`). `cpk-ui/providers`, `cpk-ui/hooks`,
   `cpk-ui/utils` and `cpk-ui/types` resolve too. On a web export, a screen
   with a provider, a heading and a button adds 337 kB this way, against
@@ -119,6 +130,10 @@ All notable changes to cpk-ui are documented here.
 
 ### Fixed
 
+- Disabled elements say so on the web: disabled `Calendar` days, a disabled
+  `Chip` without a press action, the label of a disabled `Select`, and
+  disabled `EditText` and `TimePicker` fields, which react-native-web
+  rendered as read-only.
 - `AlertDialog` is a modal view for VoiceOver and closes on its escape
   gesture. The area outside the dialog is no longer offered to assistive
   technology; a test that presses `alert-dialog-backdrop` now needs

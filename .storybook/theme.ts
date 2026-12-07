@@ -4,8 +4,8 @@ import {create} from 'storybook/theming/create';
 // workbench reads in the same ink, paper and signal blue as the components.
 const ink = '#1B1B1B';
 const label = '#4D4D4D';
-const signal = '#3D8BFF';
-// The signal blue is 3.3:1 on white; text uses this 5.3:1 shade of it.
+const signal = '#3374D6';
+// Links are a shade darker than the signal blue.
 const link = '#1A66D9';
 const mist = '#EDEDED';
 const pretendard =

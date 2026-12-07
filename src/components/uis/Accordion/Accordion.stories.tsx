@@ -1,10 +1,11 @@
 import {useState} from 'react';
-import {Text, View} from 'react-native';
+import {View} from 'react-native';
 import {css} from 'kstyled';
 import type {Meta, StoryObj} from '@storybook/react';
 import {Accordion} from './Accordion';
 import {Button} from '../Button/Button';
 import {withThemeProvider} from '../../../../.storybook/decorators';
+import {StoryText} from '../../../../.storybook/story-ui';
 
 const ACCORDION_DOCS =
   'Groups related sections behind disclosure controls. Use defaultExpandedIndexes for intentional initial disclosure; avoid expanding every section when the content is long.';
@@ -109,7 +110,7 @@ function ControlledActionsExample() {
             padding: 16,
           }}
         >
-          <Text>{title}</Text>
+          <StoryText>{title}</StoryText>
           <Button text="More" type="text" onPress={toggle} />
         </View>
       )}
