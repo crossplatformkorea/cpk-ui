@@ -39,15 +39,33 @@ describe('[utils] accessibility', () => {
     });
   });
 
-  it('uses the placeholder as the text input hint', () => {
+  it('leaves the text input role to the native TextInput', () => {
     expect(getTextInputAccessibilityProps('Email', 'name@example.com')).toEqual(
       {
-        accessibilityRole: 'text',
         accessibilityLabel: 'Email',
         accessibilityHint: 'name@example.com',
-        accessibilityState: {},
       },
     );
+    expect(getTextInputAccessibilityProps('Email')).toEqual({
+      accessibilityLabel: 'Email',
+    });
+  });
+
+  it('announces required and invalid through the hint instead of unrelated states', () => {
+    const props = getTextInputAccessibilityProps(
+      'Email',
+      'name@example.com',
+      true,
+      true,
+    );
+
+    expect(props.accessibilityHint).toBe('name@example.com. Required. Invalid');
+    expect(props.accessibilityState).toBeUndefined();
+    expect(props.accessibilityRole).toBeUndefined();
+    expect(
+      getTextInputAccessibilityProps('Email', undefined, true)
+        .accessibilityHint,
+    ).toBe('Required');
   });
 
   it('describes expandable sections with a matching hint', () => {
