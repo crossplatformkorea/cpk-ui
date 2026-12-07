@@ -4,17 +4,22 @@
  * Consumer Smoke Test
  *
  * Installs the packed npm tarball into a copy of examples/consumer, outside
- * this repository, then typechecks that app and exports its web bundle, with
- * and without the kstyled Babel plugin. This is the only check that resolves
- * cpk-ui the way an application does: through the published manifest, with
- * none of this repository's node_modules.
+ * this repository, then typechecks that app, exports its web bundle with and
+ * without the kstyled Babel plugin, and drives both bundles in a headless
+ * browser. This is the only check that resolves cpk-ui the way an application
+ * does: through the published manifest, with none of this repository's
+ * node_modules.
  *
- * Usage: node scripts/consumer-smoke.js [--keep]
- * Requires: bun run build
+ * Usage: node scripts/consumer-smoke.js [--expo <sdk>] [--keep]
+ *   --expo <sdk>  Move the app to that Expo SDK (for example 58) before the
+ *                 checks. Without it the app stays on the SDK in its manifest.
+ *   --keep        Keep the temporary app folder.
+ * Requires: bun run build, and `bunx playwright install chromium` once.
  */
 
 const {execFileSync} = require('child_process');
 const fs = require('fs');
+const http = require('http');
 const os = require('os');
 const path = require('path');
 
@@ -22,7 +27,28 @@ const ROOT = path.resolve(__dirname, '..');
 const LIB = path.join(ROOT, 'lib');
 const FIXTURE = path.join(ROOT, 'examples', 'consumer');
 const KEEP = process.argv.includes('--keep');
+const EXPO_SDK = readOption('--expo');
 const TIMEOUT_MS = 600_000;
+
+const MIME_TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.json': 'application/json',
+  '.otf': 'font/otf',
+  '.ttf': 'font/ttf',
+};
+
+function readOption(name) {
+  const index = process.argv.indexOf(name);
+
+  return index === -1 ? undefined : process.argv[index + 1];
+}
+
+function pass(label, started) {
+  console.log(
+    `\x1b[32m✓\x1b[0m  ${label} \x1b[90m(${Date.now() - started}ms)\x1b[0m`,
+  );
+}
 
 function run(command, args, cwd) {
   const started = Date.now();
@@ -43,8 +69,23 @@ function run(command, args, cwd) {
     );
   }
 
-  console.log(
-    `\x1b[32m✓\x1b[0m  ${command} ${args.join(' ')} \x1b[90m(${Date.now() - started}ms)\x1b[0m`,
+  pass(`${command} ${args.join(' ')}`, started);
+}
+
+function exportWeb(app, outputDirectory) {
+  run(
+    'bun',
+    [
+      'x',
+      'expo',
+      'export',
+      '--platform',
+      'web',
+      '--output-dir',
+      outputDirectory,
+      '--clear',
+    ],
+    app,
   );
 }
 
@@ -58,7 +99,77 @@ function listFiles(directory) {
     );
 }
 
-function main() {
+function serve(directory) {
+  const server = http.createServer((request, response) => {
+    const pathname = decodeURIComponent(request.url.split('?')[0]);
+    const filePath = path.join(
+      directory,
+      pathname === '/' ? 'index.html' : pathname,
+    );
+
+    if (!filePath.startsWith(directory) || !fs.existsSync(filePath)) {
+      response.writeHead(404).end();
+
+      return;
+    }
+
+    response.writeHead(200, {
+      'Content-Type':
+        MIME_TYPES[path.extname(filePath)] || 'application/octet-stream',
+    });
+    fs.createReadStream(filePath).pipe(response);
+  });
+
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => resolve(server));
+  });
+}
+
+/**
+ * Loads an exported bundle and uses the app: the screen renders, a press
+ * opens the snackbar, and nothing is logged as an error on the way.
+ */
+async function renderInBrowser(directory, label) {
+  const started = Date.now();
+  const {chromium} = require('playwright');
+  const server = await serve(directory);
+  const browser = await chromium.launch();
+
+  try {
+    const page = await browser.newPage();
+    const errors = [];
+
+    page.on('pageerror', (error) => errors.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error') errors.push(message.text());
+    });
+
+    await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    await page.getByText('cpk-ui', {exact: true}).waitFor({timeout: 30_000});
+
+    const checkbox = page.getByRole('checkbox');
+
+    if ((await checkbox.getAttribute('aria-checked')) !== 'true') {
+      throw new Error('The checkbox did not render as checked');
+    }
+
+    await page.getByRole('button', {name: 'Save'}).click();
+    await page.getByText('Saved', {exact: true}).waitFor({timeout: 10_000});
+
+    if (errors.length > 0) {
+      throw new Error(`The page logged errors:\n${errors.join('\n')}`);
+    }
+  } catch (error) {
+    throw new Error(`${label}: ${error.message}`);
+  } finally {
+    await browser.close();
+    server.close();
+  }
+
+  pass(`${label} render and respond in a browser`, started);
+}
+
+async function main() {
   if (!fs.existsSync(path.join(LIB, 'index.js'))) {
     throw new Error('lib/index.js not found. Run `bun run build` first.');
   }
@@ -87,9 +198,19 @@ function main() {
     const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 
     manifest.dependencies['cpk-ui'] = `file:${path.join(workspace, tarball)}`;
+
+    if (EXPO_SDK) {
+      manifest.dependencies.expo = `~${EXPO_SDK}.0.0`;
+    }
+
     fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 
     run('bun', ['install'], app);
+
+    if (EXPO_SDK) {
+      // Aligns React, React Native and every Expo-managed package with the SDK.
+      run('bun', ['x', 'expo', 'install', '--fix'], app);
+    }
 
     const installed = path.join(app, 'node_modules', 'cpk-ui');
 
@@ -97,8 +218,21 @@ function main() {
       throw new Error('cpk-ui was linked, not installed from the tarball');
     }
 
+    const versions = ['expo', 'react-native', 'react']
+      .map((name) => {
+        const {version} = JSON.parse(
+          fs.readFileSync(
+            path.join(app, 'node_modules', name, 'package.json'),
+            'utf8',
+          ),
+        );
+
+        return `${name} ${version}`;
+      })
+      .join(', ');
+
     run('bun', ['run', 'typecheck'], app);
-    run('bun', ['run', 'export:web'], app);
+    exportWeb(app, 'dist');
 
     const bundles = listFiles(path.join(app, 'dist')).filter((file) =>
       file.endsWith('.js'),
@@ -108,28 +242,18 @@ function main() {
       throw new Error('The web export produced no JavaScript bundle');
     }
 
+    await renderInBrowser(path.join(app, 'dist'), 'Compiled styles');
+
     // The kstyled Babel plugin is optional. An app that never configured
-    // Babel must bundle too.
+    // Babel must bundle and render too.
     fs.rmSync(path.join(app, 'babel.config.js'));
-    run(
-      'bun',
-      [
-        'x',
-        'expo',
-        'export',
-        '--platform',
-        'web',
-        '--output-dir',
-        'dist-runtime',
-        '--clear',
-      ],
-      app,
-    );
+    exportWeb(app, 'dist-runtime');
+    await renderInBrowser(path.join(app, 'dist-runtime'), 'Runtime styles');
 
     const size = bundles.reduce((sum, file) => sum + fs.statSync(file).size, 0);
 
     console.log(
-      `\n\x1b[32m✓ Consumer app typechecks and bundles from ${tarball}\x1b[0m \x1b[90m(web bundle ${(size / 1024).toFixed(0)} kB)\x1b[0m\n`,
+      `\n\x1b[32m✓ Consumer app works from ${tarball}\x1b[0m \x1b[90m(${versions}; web bundle ${(size / 1024).toFixed(0)} kB)\x1b[0m\n`,
     );
   } finally {
     if (KEEP) {
@@ -140,9 +264,7 @@ function main() {
   }
 }
 
-try {
-  main();
-} catch (error) {
+main().catch((error) => {
   console.error(`\n\x1b[31m✗ ${error.message}\x1b[0m\n`);
   process.exit(1);
-}
+});

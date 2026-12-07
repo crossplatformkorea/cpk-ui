@@ -139,15 +139,16 @@ bun add cpk-ui kstyled @expo/vector-icons react-native-gesture-handler react-nat
 
 ## Compatibility
 
-cpk-ui needs React 19, React Native 0.76 or later with the New Architecture,
-and Reanimated 4. Each release is developed and verified with Expo 54, React
-Native 0.81, kstyled 0.4 and React Native Web 0.21. This is the validation
-matrix, not a claim that every consumer must use those exact versions.
+cpk-ui needs React 19, React Native on the New Architecture, and Reanimated 4.
+Every pull request is tested against Expo SDK 54 to 58 (React Native 0.81 to
+0.88): the packed package is installed into a fresh app on each SDK, bundled
+and driven in a browser. See [supported versions](./docs/SUPPORT.md).
 
 ## Guides
 
 - [ReorderableList](./docs/guides/reorderable-list.md)
 - [AlertDialog: custom slots](./docs/guides/alert-dialog.md)
+- [Supported versions](./docs/SUPPORT.md)
 - [Performance](./docs/PERFORMANCE.md)
 - [Changelog](./CHANGELOG.md)
 - Release notes: [0.8.0](./docs/releases/0.8.0.md), [0.7 engineering notes](./docs/blog/2026-07-11-cpk-ui-0.7.0.md)
@@ -164,6 +165,8 @@ bun run e2e-smoke
 bun run consumer-smoke
 bun run storybook:build
 ```
+
+`consumer-smoke` needs a browser once: `bunx playwright install chromium`.
 
 Releases are published only from the main-branch GitHub Actions workflow, with
 npm provenance; local publishing is rejected.
