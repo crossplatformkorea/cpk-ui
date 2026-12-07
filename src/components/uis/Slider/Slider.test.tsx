@@ -117,10 +117,17 @@ describe('[Slider]', () => {
     });
 
     it('uses the color for the fill and the thumb border', () => {
+      render(Component({value: 0.5, color: 'info'}));
+
+      expect(flat('slider-fill').backgroundColor).toBe(light.button.info.bg);
+      expect(flat('slider-thumb').borderColor).toBe(light.button.info.bg);
+    });
+
+    it('draws a pale color in its page shade, so the track can be told from the rest', () => {
       render(Component({value: 0.5, color: 'success'}));
 
-      expect(flat('slider-fill').backgroundColor).toBe(light.button.success.bg);
-      expect(flat('slider-thumb').borderColor).toBe(light.button.success.bg);
+      expect(flat('slider-fill').backgroundColor).toBe(light.role.success);
+      expect(flat('slider-thumb').borderColor).toBe(light.role.success);
     });
 
     it('greys out when disabled', () => {

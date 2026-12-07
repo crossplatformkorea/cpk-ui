@@ -1,6 +1,10 @@
 // Every default text and fill pair meets WCAG AA (4.5:1) on the page
-// background of its theme; `bun run a11y-audit` checks the stories. `accent`
+// background of its theme; `bun run a11y:audit` checks the stories. `accent`
 // is a decorative fill, not a text color.
+//
+// `role` colors are drawn on the page: text, borders, the selected tab. In
+// the light theme success and warning are darker there than as fills, where
+// they stay vivid and carry black text.
 const baseColors = {
   success: '#128845',
   warning: '#927201',
@@ -14,9 +18,9 @@ const buttonColors = {
   light: {
     primary: {bg: '#1B1B1B', text: '#FFFFFF'},
     secondary: {bg: '#3374D6', text: '#FFFFFF'},
-    success: {bg: baseColors.success, text: '#FFFFFF'},
+    success: {bg: '#1CD66C', text: '#000000'},
     danger: {bg: baseColors.danger, text: '#FFFFFF'},
-    warning: {bg: baseColors.warning, text: '#FFFFFF'},
+    warning: {bg: '#E2B101', text: '#000000'},
     info: {bg: baseColors.info, text: '#FFFFFF'},
     light: {bg: '#E8E8E8', text: '#232323'},
     disabled: {bg: '#EDEDED', text: '#BEBEBE'},

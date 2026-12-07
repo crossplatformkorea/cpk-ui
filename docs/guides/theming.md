@@ -104,9 +104,9 @@ prop.
 | ------------------ | --------------------- | --------------------- |
 | `button.primary`   | `#1B1B1B` / `#FFFFFF` | `#FFFFFF` / `#000000` |
 | `button.secondary` | `#3374D6` / `#3D8BFF` | `#FFFFFF` / `#000000` |
-| `button.success`   | `#128845` / `#2FFA86` | `#FFFFFF` / `#000000` |
+| `button.success`   | `#1CD66C` / `#2FFA86` | `#000000` / `#000000` |
 | `button.danger`    | `#D93B3B` / `#FF4343` | `#FFFFFF` / `#000000` |
-| `button.warning`   | `#927201` / `#F4CC3E` | `#FFFFFF` / `#000000` |
+| `button.warning`   | `#E2B101` / `#F4CC3E` | `#000000` / `#000000` |
 | `button.info`      | `#2C73DD` / `#2998FF` | `#FFFFFF` / `#000000` |
 | `button.light`     | `#E8E8E8` / `#313131` | `#232323` / `#FFFFFF` |
 | `button.disabled`  | `#EDEDED` / `#292929` | `#BEBEBE` / `#474747` |
@@ -120,6 +120,36 @@ a pair fails CI.
 
 On `bg.paper` the light role colors are a little under 4.5:1 (3.9:1). Put
 colored text on `bg.basic`, or darken the token for your app.
+
+### A fill and its color on the page
+
+A `button` fill is made to sit under its own text. Where the same color name
+is drawn on the page instead (the text and border of an outlined `Button` or
+`Badge`, a text `Button`, the selected tab of `Tabs`), the fill is used as
+long as it can be made out against `bg.basic` (3:1). The light theme's success
+green and warning yellow cannot: they are vivid fills with black text, so on
+the page the `role` color of the same name stands in.
+
+|                                   | Light success | Light warning |
+| --------------------------------- | ------------- | ------------- |
+| Filled (`button.*.bg`, with text) | `#1CD66C`     | `#E2B101`     |
+| On the page (`role.*`)            | `#128845`     | `#927201`     |
+
+`Slider`, `ProgressBar` and the outline of a `Checkbox` follow the same rule:
+they have no text of their own to carry a pale fill.
+
+Three limits to know when you write a custom theme:
+
+- The 3:1 threshold decides whether a fill can be seen on the page. It does
+  not promise the 4.5:1 that body-size text needs: a fill of `#909090` passes
+  it and is 3.2:1 as text. Choose a fill of 4.5:1 or more if it will also be
+  text, or set `role.<name>` and a paler fill.
+- Only colors that can be measured are replaced: hex and `rgb()` values. A
+  named color such as `yellow` is used as it is.
+- `light` and `disabled` have no `role` color and always use their fill.
+
+So, when a custom fill is pale, set `button.<name>.bg` and `role.<name>`
+together, as hex.
 
 ## Typography
 

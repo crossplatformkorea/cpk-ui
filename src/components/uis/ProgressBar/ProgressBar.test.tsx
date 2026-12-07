@@ -143,7 +143,12 @@ describe('[ProgressBar]', () => {
     ] as const)('fills with %s', (color) => {
       render(Component({value: 0.5, color}));
 
-      expect(fillStyle().backgroundColor).toBe(light.button[color].bg);
+      // The fill itself, except the two that are too pale next to the track.
+      expect(fillStyle().backgroundColor).toBe(
+        color === 'success' || color === 'warning'
+          ? light.role[color]
+          : light.button[color].bg,
+      );
     });
 
     it('rounds the track to its height', () => {

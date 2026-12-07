@@ -29,6 +29,7 @@ import {
 } from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
+import {onSurfaceColor} from '../../../utils/theme';
 import {isRTLAt, physicalLeft} from '../../../utils/direction';
 import {keyOf, type KeyEventLike} from '../../../utils/keyboard';
 import {useReduceMotion} from '../Calendar/useCalendarState';
@@ -98,7 +99,8 @@ export function Tabs<T extends string | number = string | number>({
   const scale = useRef(new Animated.Value(0)).current;
   const placed = useRef(false);
 
-  const activeColor = theme.button[color].bg;
+  // The selected tab's text and indicator sit on the page.
+  const activeColor = onSurfaceColor(theme, color);
   const selectedLayout = layouts[String(selectedValue)];
 
   // Slide the indicator under the selected tab once its position is known.

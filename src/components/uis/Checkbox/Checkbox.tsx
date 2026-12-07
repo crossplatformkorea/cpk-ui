@@ -1,6 +1,12 @@
 import React, {useCallback, useEffect, useMemo, useRef, type ReactElement} from 'react';
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
-import {Animated, Platform, TouchableOpacity, View} from 'react-native';
+import {
+  Animated,
+  Platform,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {styled, css} from 'kstyled';
 
 import {
@@ -10,6 +16,7 @@ import {
 import {Icon} from '../Icon/Icon';
 import {Typography} from '../Typography/Typography';
 import {useTheme} from '../../../providers/ThemeProvider';
+import {moreReadableOn} from '../../../utils/contrast';
 
 type Styles = {
   container?: StyleProp<ViewStyle>;
@@ -63,9 +70,9 @@ const AnimatedCheckbox = styled(AnimatedView)`
   align-items: center;
 `;
 
-const StyledCheck = styled(Icon)<{$checked?: boolean}>`
+const StyledCheck = styled(Icon)<{$checked?: boolean; $markColor: string}>`
   font-weight: bold;
-  color: ${({theme, $checked}) => ($checked ? theme.bg.basic : 'transparent')};
+  color: ${({$checked, $markColor}) => ($checked ? $markColor : 'transparent')};
 `;
 
 export function Checkbox({
@@ -149,9 +156,19 @@ export function Checkbox({
     [checkboxSize],
   );
 
-  // The fill behind the check mark. The mark is drawn in the page background
+  // The fill behind the check mark. The mark is drawn in the fill's text
   // color, so without this fill a checked box looks empty.
   const fillColor = disabled ? theme.bg.disabled : theme.button[color].bg;
+
+  // On the palette fill the mark is that fill's text color. A caller who
+  // replaces the fill through styles.checkbox gets whichever text color reads
+  // better on theirs; a disabled box keeps the page color, as before.
+  const customFill = StyleSheet.flatten(styles?.checkbox)?.backgroundColor;
+  const markColor = disabled
+    ? theme.bg.basic
+    : typeof customFill === 'string'
+      ? moreReadableOn(customFill, theme.text.basic, theme.text.contrast)
+      : theme.button[color].text;
 
   // Memoize animated styles
   const animatedStyles = useMemo(
@@ -216,6 +233,7 @@ export function Checkbox({
           <AnimatedCheckbox style={animatedStyles}>
             <StyledCheck
               $checked={checked}
+              $markColor={markColor}
               name="Check"
               size={checkboxSize * 0.7}
               style={styles?.check}

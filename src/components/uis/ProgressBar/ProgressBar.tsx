@@ -8,6 +8,7 @@ import type {StyleProp, ViewStyle} from 'react-native';
 import {Animated, Easing, Platform, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
+import {onSurfaceColor} from '../../../utils/theme';
 import {isRTL, isRTLAt} from '../../../utils/direction';
 import {useReduceMotion} from '../Calendar/useCalendarState';
 import {clampProgress} from './utils';
@@ -173,7 +174,8 @@ export function ProgressBar({
           {
             height: '100%',
             borderRadius: height / 2,
-            backgroundColor: theme.button[color].bg,
+            // Drawn on the page, next to a grey track.
+            backgroundColor: onSurfaceColor(theme, color),
           },
           fillStyle,
           styles?.fill,
