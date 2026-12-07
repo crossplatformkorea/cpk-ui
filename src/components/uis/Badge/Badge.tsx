@@ -9,6 +9,7 @@ import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
 import {Platform, StyleSheet, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
+import {onSurfaceColor} from '../../../utils/theme';
 import {Typography} from '../Typography/Typography';
 import {formatBadgeText} from './utils';
 
@@ -71,6 +72,8 @@ export function Badge({
   const metrics = METRICS[size];
   const {bg, text: onBg} = theme.button[color];
   const outlined = type === 'outlined';
+  // An outlined badge draws its color on the page, not under its own text.
+  const line = onSurfaceColor(theme, color);
   const announced = accessibilityLabel ?? label;
 
   const badge = hidden ? null : (
@@ -98,7 +101,7 @@ export function Badge({
               paddingHorizontal: metrics.paddingHorizontal,
             },
         outlined
-          ? {borderWidth: 1, borderColor: bg, backgroundColor: theme.bg.basic}
+          ? {borderWidth: 1, borderColor: line, backgroundColor: theme.bg.basic}
           : {backgroundColor: bg},
         children !== undefined && baseStyles.pinnedBadge,
         children === undefined && style,
@@ -111,7 +114,7 @@ export function Badge({
           numberOfLines={1}
           style={[
             {
-              color: outlined ? bg : onBg,
+              color: outlined ? line : onBg,
               fontSize: metrics.fontSize,
               lineHeight: metrics.fontSize * 1.3,
             },

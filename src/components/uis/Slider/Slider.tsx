@@ -12,6 +12,7 @@ import type {
 import {PanResponder, Platform, StyleSheet, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
+import {onSurfaceColor} from '../../../utils/theme';
 import {inlineStart, isRTL, isRTLAt} from '../../../utils/direction';
 import {keyOf, type KeyEventLike} from '../../../utils/keyboard';
 import {sliderValueAt, snapSliderValue, THUMB_SIZE} from './utils';
@@ -189,7 +190,11 @@ export function Slider({
     }
   };
 
-  const activeColor = disabled ? theme.bg.disabled : theme.button[color].bg;
+  // The track and the thumb's ring are drawn on the page, with no text of
+  // their own to carry a pale fill.
+  const activeColor = disabled
+    ? theme.bg.disabled
+    : onSurfaceColor(theme, color);
   const percent = Math.round(fraction * 100);
   const valueText = formatValue?.(current) ?? String(current);
   const travel = Math.max(0, width - THUMB_SIZE);
