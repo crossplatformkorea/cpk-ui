@@ -37,6 +37,9 @@ All notable changes to cpk-ui are documented here.
 
 ### Added
 
+- `Chip`: a compact label for a filter, a choice or a tag. It can be a
+  button (`onPress`), a toggle (`selected`) and removable (`onClose`), and
+  accepts presses in a 44 point band.
 - `Badge`: a count or short status, on its own or pinned to the corner of
   another element. Counts above `max` show as `99+`, a zero count hides the
   badge, and without `text` it is a dot.
