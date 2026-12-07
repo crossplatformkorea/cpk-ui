@@ -37,6 +37,9 @@ All notable changes to cpk-ui are documented here.
 
 ### Added
 
+- `Skeleton`: a placeholder in the shape of content that is still loading.
+  It pulses unless the system asks to reduce motion and is hidden from
+  assistive technology.
 - `Chip`: a compact label for a filter, a choice or a tag. It can be a
   button (`onPress`), a toggle (`selected`) and removable (`onClose`), and
   accepts presses in a 44 point band.
