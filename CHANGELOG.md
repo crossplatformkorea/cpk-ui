@@ -86,6 +86,10 @@ All notable changes to cpk-ui are documented here.
 - An accessibility audit, `node scripts/a11y-audit.js`: it runs axe-core on
   every story of the built Storybook in the light and the dark theme, and
   fails on any violation that `scripts/a11y-baseline.json` does not list.
+- The documentation site has a Guides section: theming, migrating from 0.9,
+  supported versions, versioning, performance, and the ReorderableList and
+  AlertDialog guides. The pages render the files in `docs/`, so the site and
+  the repository cannot drift apart.
 - More of the repository is checked on every pull request: ESLint now lints
   `src` (its patterns had matched only the files at the root), TypeScript
   checks the test files too, `bun audit` fails on a high or critical
