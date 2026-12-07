@@ -106,6 +106,20 @@ describe('[Badge]', () => {
       });
     });
 
+    it('hangs the badge from a corner without a width, so a narrow target cannot cut the text short', () => {
+      render(Component({text: 120, children: <Text testID="target">.</Text>}));
+
+      const corner = screen.getByTestId('badge').parent?.parent;
+
+      expect(screen.getByText('99+')).toBeTruthy();
+      expect(StyleSheet.flatten(corner?.props.style)).toMatchObject({
+        position: 'absolute',
+        top: 0,
+        end: 0,
+        width: 0,
+      });
+    });
+
     it('keeps the children when a zero count hides the badge', () => {
       render(
         Component({text: 0, children: <Text testID="target">Inbox</Text>}),

@@ -1,12 +1,28 @@
 import React, {type ReactElement} from 'react';
 import {AccessibilityInfo, Modal, StyleSheet, Text} from 'react-native';
 import {act, fireEvent, render, screen} from '@testing-library/react-native';
-import {SafeAreaInsetsContext} from 'react-native-safe-area-context';
+import {
+  SafeAreaInsetsContext,
+  type Metrics,
+} from 'react-native-safe-area-context';
 
 import {createComponent} from '../../../../test/testUtils';
 import {light} from '../../../utils/colors';
 import {BottomSheet, type BottomSheetProps} from './BottomSheet';
 import {shouldDismissSheet} from './utils';
+
+// What the screen itself reported at launch. Jest has no native side to ask.
+const mockScreen: {metrics: Metrics | null} = {metrics: null};
+
+jest.mock('react-native-safe-area-context', () =>
+  // A getter, read at render time: the factory itself runs before the
+  // variable above exists.
+  Object.defineProperty(
+    {...jest.requireActual('react-native-safe-area-context')},
+    'initialWindowMetrics',
+    {get: () => mockScreen.metrics},
+  ),
+);
 
 const Component = (props?: Partial<BottomSheetProps>): ReactElement =>
   createComponent(
@@ -49,6 +65,9 @@ const drag = (dy: number, elapsed = 1000): Record<string, unknown> => ({
 const dragHandle = (dy: number): void => {
   const {props} = screen.getByTestId('bottom-sheet-handle');
 
+  // Inside a native Modal the handle only gets the drag if it claims the
+  // touch at the start.
+  expect(props.onStartShouldSetResponder(drag(0, 0))).toBe(true);
   props.onResponderGrant(drag(0, 0));
   props.onResponderMove(drag(dy));
   props.onResponderRelease(drag(dy));
@@ -56,6 +75,7 @@ const dragHandle = (dy: number): void => {
 
 describe('[BottomSheet]', () => {
   beforeEach(() => {
+    mockScreen.metrics = null;
     jest.useFakeTimers();
     jest
       .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
@@ -195,11 +215,10 @@ describe('[BottomSheet]', () => {
       );
 
       expect(onDismiss).not.toHaveBeenCalled();
-      expect(
-        screen
-          .getByTestId('bottom-sheet-handle')
-          .props.onMoveShouldSetResponder(drag(200)),
-      ).toBe(false);
+      const handle = screen.getByTestId('bottom-sheet-handle').props;
+
+      expect(handle.onStartShouldSetResponder(drag(0, 0))).toBe(false);
+      expect(handle.onMoveShouldSetResponder(drag(200))).toBe(false);
       expect(closeArea().props.accessible).toBe(false);
     });
   });
@@ -220,6 +239,25 @@ describe('[BottomSheet]', () => {
         backgroundColor: light.bg.basic,
         paddingBottom: 50,
       });
+    });
+
+    it('keeps the screen inset when the nearest provider stops above the home indicator', () => {
+      mockScreen.metrics = {
+        frame: {x: 0, y: 0, width: 390, height: 844},
+        insets: {top: 47, right: 0, bottom: 34, left: 0},
+      };
+
+      render(
+        createComponent(
+          <SafeAreaInsetsContext.Provider
+            value={{top: 0, right: 0, bottom: 0, left: 0}}
+          >
+            <BottomSheet onDismiss={jest.fn()} visible />
+          </SafeAreaInsetsContext.Provider>,
+        ),
+      );
+
+      expect(sheetStyle().paddingBottom).toBe(50);
     });
 
     it('works without a safe area provider', () => {

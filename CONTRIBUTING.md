@@ -63,6 +63,19 @@
 6. Run `bun run test:all` before pushing. Use `bun run storybook:web` for
    interactive component review and `bun run build` to verify package output.
 
+7. A component that opens in a modal, follows a finger or measures the screen
+   also needs a look on a device: Jest does not run React Native's native
+   layout, touch handling or windows. With `bun run storybook` running and
+   Expo Go on a simulator or an emulator:
+
+   ```bash
+   bun run build-storybook          # the story index the audits read
+   bun run storybook:audit:ios      # renders every story, fails on errors
+   bun run storybook:audit:android
+   bun run e2e:ios                  # uses the interactive ones, with Maestro
+   bun run e2e:android
+   ```
+
 ---
 
 ### Commit Messages

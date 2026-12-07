@@ -78,6 +78,12 @@ All notable changes to cpk-ui are documented here.
 - An accessibility audit, `node scripts/a11y-audit.js`: it runs axe-core on
   every story of the built Storybook in the light and the dark theme, and
   fails on any violation that `scripts/a11y-baseline.json` does not list.
+- A device flow, `bun run e2e:ios` and `bun run e2e:android`: Maestro opens
+  the menu, the bottom sheet, the select, the tooltip, the tabs and the
+  slider in Expo Go and uses them. It found, on a simulator and an emulator,
+  what the unit tests could not: a sheet handle that never received its drag
+  inside a native modal, and a pinned badge whose "99+" was cut short. Both
+  are fixed.
 - `Tooltip`: a short label that appears next to an element on hover and
   keyboard focus, and on a long press on touch screens.
 - `Select`: a field that opens a list in a bottom sheet to choose one value
