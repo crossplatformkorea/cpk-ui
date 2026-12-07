@@ -73,9 +73,9 @@ Light and dark values are listed as `light / dark`.
 | ------------------ | --------------------- | -------------------------------------- |
 | `text.basic`       | `#000000` / `#FFFFFF` | Body text                              |
 | `text.label`       | `#4D4D4D` / `#BEBEBE` | Field labels, secondary text           |
-| `text.placeholder` | `#787878` / `#909090` | Placeholders, unselected tabs          |
+| `text.placeholder` | `#767676` / `#909090` | Placeholders, unselected tabs          |
 | `text.disabled`    | `#BEBEBE` / `#6D6D6D` | Disabled text                          |
-| `text.validation`  | `#DA0000` / `#FF2C2C` | Error messages                         |
+| `text.validation`  | `#DA0000` / `#FF4343` | Error messages                         |
 | `text.contrast`    | `#FFFFFF` / `#000000` | Text on a surface of the opposite tone |
 
 ### `role`: meaning
@@ -83,13 +83,13 @@ Light and dark values are listed as `light / dark`.
 | Token                   | Default                                             | Use                           |
 | ----------------------- | --------------------------------------------------- | ----------------------------- |
 | `role.primary`          | `#1B1B1B` / `#FFFFFF`                               | The main action and selection |
-| `role.secondary`        | `#3D8BFF` / `#3D8BFF`                               | A second emphasis             |
-| `role.success`          | `#1CD66C` / `#2FFA86`                               | Done, positive                |
-| `role.warning`          | `#E2B101` / `#F4CC3E`                               | Needs attention               |
-| `role.danger`           | `#F84444` / `#FF3C3C`                               | Destructive, error            |
-| `role.info`             | `#307EF1` / `#2998FF`                               | Neutral information           |
+| `role.secondary`        | `#3374D6` / `#3D8BFF`                               | A second emphasis             |
+| `role.success`          | `#128845` / `#2FFA86`                               | Done, positive                |
+| `role.warning`          | `#927201` / `#F4CC3E`                               | Needs attention               |
+| `role.danger`           | `#D93B3B` / `#FF4343`                               | Destructive, error            |
+| `role.info`             | `#2C73DD` / `#2998FF`                               | Neutral information           |
 | `role.accent`           | `#6BF3C5` / `#4AE3AD`                               | Decorative highlight          |
-| `role.link`             | `#A351F4` / `#A351F4`                               | Links                         |
+| `role.link`             | `#9B4DE8` / `#AF68F5`                               | Links                         |
 | `role.border`           | `#CCCCCC` / `#363636`                               | Lines and outlines            |
 | `role.underlay`         | `rgba(0, 0, 0, 0.16)` / `rgba(255, 255, 255, 0.16)` | Pressed states, tracks        |
 | `role.underlayContrast` | `rgba(0, 0, 0, 0.8)` / `rgba(255, 255, 255, 0.8)`   | Strong overlays               |
@@ -103,19 +103,23 @@ prop.
 | Token              | `bg`                  | `text`                |
 | ------------------ | --------------------- | --------------------- |
 | `button.primary`   | `#1B1B1B` / `#FFFFFF` | `#FFFFFF` / `#000000` |
-| `button.secondary` | `#3D8BFF` / `#3D8BFF` | `#FFFFFF` / `#000000` |
-| `button.success`   | `#1CD66C` / `#2FFA86` | `#FFFFFF` / `#000000` |
-| `button.danger`    | `#F84444` / `#FF3C3C` | `#FFFFFF` / `#000000` |
-| `button.warning`   | `#E2B101` / `#F4CC3E` | `#FFFFFF` / `#000000` |
-| `button.info`      | `#307EF1` / `#2998FF` | `#FFFFFF` / `#000000` |
+| `button.secondary` | `#3374D6` / `#3D8BFF` | `#FFFFFF` / `#000000` |
+| `button.success`   | `#128845` / `#2FFA86` | `#FFFFFF` / `#000000` |
+| `button.danger`    | `#D93B3B` / `#FF4343` | `#FFFFFF` / `#000000` |
+| `button.warning`   | `#927201` / `#F4CC3E` | `#FFFFFF` / `#000000` |
+| `button.info`      | `#2C73DD` / `#2998FF` | `#FFFFFF` / `#000000` |
 | `button.light`     | `#E8E8E8` / `#313131` | `#232323` / `#FFFFFF` |
 | `button.disabled`  | `#EDEDED` / `#292929` | `#BEBEBE` / `#474747` |
 
-> In the light theme, white text on the success, warning, secondary, danger
-> and info fills is below the 4.5:1 contrast that WCAG AA asks for. This is
-> tracked in the [1.0.0 roadmap](https://github.com/crossplatformkorea/cpk-ui/issues/45).
-> Until it is settled, override `button.*.text` or `button.*.bg` if your app
-> has to meet AA.
+Every default pair meets the 4.5:1 contrast of WCAG AA: each `text` and
+`role` color on `bg.basic` of its theme, and each button `text` on its `bg`.
+Two tokens are exempt by design: `text.disabled`, for controls that are
+inactive, and `role.accent`, a decorative fill that is not meant for text. The
+accessibility audit checks every story in both themes, so a change that breaks
+a pair fails CI.
+
+On `bg.paper` the light role colors are a little under 4.5:1 (3.9:1). Put
+colored text on `bg.basic`, or darken the token for your app.
 
 ## Typography
 

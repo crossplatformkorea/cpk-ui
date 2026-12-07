@@ -4,6 +4,7 @@ import React, {
   useMemo,
   useRef,
   useState,
+  type ComponentRef,
   type ReactElement,
 } from 'react';
 import type {LayoutChangeEvent, TextStyle, ViewStyle} from 'react-native';
@@ -16,6 +17,7 @@ import type {
   CalendarMarker,
   CalendarPalette,
 } from './types';
+import {setDomAttribute} from '../../../utils/dom';
 import {isSameMarker} from './utils';
 import {
   SelectionFeedback,
@@ -230,6 +232,22 @@ function CalendarDayContainer(props: CalendarDayProps): ReactElement {
     chrome.onLongPress?.(day.key);
   }, [chrome, day.key, isDisabled]);
 
+  // A disabled day still takes the press that reports it, so it cannot use
+  // Pressable's `disabled`; and react-native-web's Pressable overwrites an
+  // `aria-disabled` prop with that one. On the web the state is therefore put
+  // on the element itself.
+  const cellRef = useRef<ComponentRef<typeof Pressable>>(null);
+
+  useEffect(() => {
+    if (Platform.OS === 'web') {
+      setDomAttribute(
+        cellRef.current,
+        'aria-disabled',
+        isDisabled ? 'true' : undefined,
+      );
+    }
+  }, [isDisabled]);
+
   const cellStyle = useCallback(
     ({pressed}: {pressed: boolean}) =>
       pressed && !isDisabled
@@ -275,13 +293,13 @@ function CalendarDayContainer(props: CalendarDayProps): ReactElement {
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       accessibilityState={{disabled: isDisabled, selected: isSelected}}
-      aria-disabled={isDisabled}
       // A day is a toggle button. aria-selected is not valid on a button, and
       // react-native-web does not map accessibilityState.
       {...(Platform.OS === 'web' ? {'aria-pressed': isSelected} : null)}
       onLayout={chrome.selectionAnimation ? onLayout : undefined}
       onLongPress={chrome.onLongPress ? handleLongPress : undefined}
       onPress={handlePress}
+      ref={cellRef}
       style={cellStyle}
       tabIndex={isTabbable ? 0 : -1}
       testID={`calendar-day-${day.key}`}

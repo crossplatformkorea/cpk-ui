@@ -53,6 +53,8 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 }
 
+// Fixed colors, not theme tokens: the fallback also has to render when the
+// provider itself is what failed. Both text colors pass 4.5:1 on the surface.
 const defaultErrorStyle = {
   container: {
     flex: 1,
@@ -64,12 +66,12 @@ const defaultErrorStyle = {
   title: {
     fontSize: 18,
     fontWeight: 'bold' as const,
-    color: '#dc3545',
+    color: '#B02A37',
     marginBottom: 8,
   },
   message: {
     fontSize: 14,
-    color: '#6c757d',
+    color: '#565E64',
     textAlign: 'center' as const,
   },
 } satisfies Record<string, StyleProp<ViewStyle | TextStyle>>;

@@ -38,6 +38,10 @@ provider font nor a `setFontFamily` override for that kind of text.
 - **`media.isPortrait`** follows the window (`height >= width`) on every
   platform. On native it used to follow the device orientation, which is wrong
   in a split-screen window.
+- **Default colors** are darker in the light theme, so that every default
+  pair meets WCAG AA; the [theming guide](./theming.md) lists the values. To
+  keep a 0.9 color, pass it through `customTheme`, for example
+  `{light: {role: {success: '#1CD66C'}, button: {success: {bg: '#1CD66C'}}}}`.
 - **`Checkbox`** shows its checked state again: the box is filled with the
   checkbox color. Since 0.7 a checked box looked empty. If you worked around
   that through `styles.checkbox`, you can remove the workaround.

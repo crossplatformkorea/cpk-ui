@@ -458,7 +458,11 @@ export const CustomRenderDay: Story = {
                 borderColor: palette.todayRing,
               }}
             >
-              <StoryText>{String(day.dayOfMonth)}</StoryText>
+              <StoryText
+                color={isSelected ? palette.selectedText : palette.dayText}
+              >
+                {String(day.dayOfMonth)}
+              </StoryText>
             </View>
           )}
         />
