@@ -3,6 +3,7 @@ import {StyleSheet, View} from 'react-native';
 import type {Meta, StoryObj} from '@storybook/react';
 
 import {CpkProvider} from '../providers';
+import {pretendard} from '../fonts/pretendard';
 import {Button} from '../components/uis/Button/Button';
 import {Calendar} from '../components/uis/Calendar/Calendar';
 import type {CalendarMarkerMap} from '../components/uis/Calendar/types';
@@ -129,6 +130,7 @@ const meta = {
     (Story, context) => (
       <CpkProvider
         key={context.globals.theme}
+        font={pretendard}
         themeConfig={{
           initialThemeType: context.globals.theme === 'dark' ? 'dark' : 'light',
         }}

@@ -30,6 +30,10 @@ import AlertDialog, {
   AlertDialogContext,
 } from '../components/modals/AlertDialog/AlertDialog';
 import {LoadingIndicator} from '../components/uis/LoadingIndicator/LoadingIndicator';
+import {
+  setProviderFontFamilies,
+  type CpkFont,
+} from '../components/uis/Typography/fontFamilies';
 
 export type ThemeType = ThemeContext['themeType'];
 export type DoobooTheme = ThemeContext['theme'];
@@ -46,12 +50,15 @@ export const DEFAULT_FONT_LOAD_TIMEOUT = 10000;
 
 export class FontLoadTimeoutError extends Error {
   constructor(timeout: number) {
-    super(`cpk-ui: bundled fonts did not load within ${timeout} ms`);
+    super(`cpk-ui: fonts did not load within ${timeout} ms`);
     this.name = 'FontLoadTimeoutError';
   }
 }
 
-type FontProps = Pick<CpkProviderProps, 'onFontError' | 'fontLoadTimeout'>;
+type FontProps = Pick<
+  CpkProviderProps,
+  'font' | 'onFontError' | 'fontLoadTimeout'
+>;
 
 function reportFontError(
   error: Error,
@@ -72,19 +79,22 @@ function reportFontError(
 }
 
 /**
- * Loads the bundled fonts and decides when children may mount: once the
- * fonts load, or, falling back to the platform font, once they fail or the
- * wait passes `fontLoadTimeout`.
+ * Loads the icon font and the optional text font, and decides when children
+ * may mount: once the fonts load, or, falling back to the platform font, once
+ * they fail or the wait passes `fontLoadTimeout`.
  */
 function useBundledFonts({
+  font,
   onFontError,
   fontLoadTimeout = DEFAULT_FONT_LOAD_TIMEOUT,
 }: FontProps): {assetLoaded: boolean; fontSettled: boolean} {
+  // Typography reads the families while children render, so they are set
+  // during this render, before any child. The assignment is idempotent.
+  setProviderFontFamilies(font?.families);
+
   const [loaded, fontError] = useFonts({
     cpk: require('../components/uis/Icon/cpk.ttf'),
-    'Pretendard-Bold': require('../components/uis/Icon/Pretendard-Bold.otf'),
-    Pretendard: require('../components/uis/Icon/Pretendard-Regular.otf'),
-    'Pretendard-Thin': require('../components/uis/Icon/Pretendard-Thin.otf'),
+    ...font?.files,
   });
   const assetLoaded = !!loaded;
   const [timedOut, setTimedOut] = useState(false);
@@ -131,10 +141,12 @@ function useBundledFonts({
 
 function AppProvider({
   children,
+  font,
   onFontError,
   fontLoadTimeout,
 }: CpkProviderProps): ReactElement {
   const {assetLoaded, fontSettled} = useBundledFonts({
+    font,
     onFontError,
     fontLoadTimeout,
   });
@@ -213,14 +225,21 @@ export type CpkProviderProps = {
   snackbarConfig?: SnackbarOptions;
   children: ReactElement;
   /**
-   * Called when the bundled fonts fail to load, or with a
+   * The text font for Typography and the components built on it. Without it,
+   * text uses the platform font. `pretendard` from `cpk-ui/fonts/pretendard`
+   * is ready to pass; any `{files, families}` object works. The files are
+   * loaded once, when the provider mounts.
+   */
+  font?: CpkFont;
+  /**
+   * Called when the fonts fail to load, or with a
    * `FontLoadTimeoutError` when they have not loaded within
    * `fontLoadTimeout`. Children then render with the platform fallback font.
    * Without it, development builds log a warning.
    */
   onFontError?: (error: Error) => void;
   /**
-   * Milliseconds to wait for the bundled fonts before rendering children with
+   * Milliseconds to wait for the fonts before rendering children with
    * the platform fallback font. Default `10000`; `Infinity` waits for the load
    * to settle.
    */

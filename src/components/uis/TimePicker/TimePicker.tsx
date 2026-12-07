@@ -20,6 +20,7 @@ import {useTheme} from '../../../providers/ThemeProvider';
 import type {CpkTheme} from '../../../utils/theme';
 import {isWeb} from '../../../utils/platform';
 import {resolveLocale} from '../Calendar/intl';
+import {getFontFamilies} from '../Typography/fontFamilies';
 import {
   displayHour,
   padTwo,
@@ -182,7 +183,6 @@ const FIELD_FONT_SIZE = 20;
 
 const textStyles = StyleSheet.create({
   field: {
-    fontFamily: 'Pretendard',
     fontSize: FIELD_FONT_SIZE,
     fontVariant: ['tabular-nums'],
     includeFontPadding: false,
@@ -190,12 +190,10 @@ const textStyles = StyleSheet.create({
     textAlign: 'center',
   },
   separator: {
-    fontFamily: 'Pretendard',
     fontSize: 20,
     lineHeight: 26,
   },
   dayPeriod: {
-    fontFamily: 'Pretendard',
     fontSize: 15,
     lineHeight: 20,
   },
@@ -344,6 +342,7 @@ function TimePickerContainer({
           FIELD,
           textStyles.field,
           {
+            fontFamily: getFontFamilies(false)?.normal,
             backgroundColor: palette.fieldBackground,
             borderColor: isFocused
               ? palette.focusedFieldBorder
@@ -372,7 +371,10 @@ function TimePickerContainer({
                 maxFontSizeMultiplier={maxFontSizeMultiplier}
                 style={[
                   textStyles.separator,
-                  {color: disabled ? palette.disabledText : palette.separator},
+                  {
+                    fontFamily: getFontFamilies(false)?.normal,
+                    color: disabled ? palette.disabledText : palette.separator,
+                  },
                   styles?.separator,
                 ]}
               >
@@ -426,6 +428,7 @@ function TimePickerContainer({
                 style={[
                   textStyles.dayPeriod,
                   {
+                    fontFamily: getFontFamilies(false)?.normal,
                     color: disabled
                       ? palette.disabledText
                       : selected

@@ -50,11 +50,15 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
+      - name: Install the test browser
+        run: bunx playwright install --with-deps chromium
+
       - name: Run release checks
         run: |
           bun run test:all
           bun run build
           bun run e2e-smoke
+          bun run consumer-smoke
           bun run storybook:build
 
       - name: Read and validate version

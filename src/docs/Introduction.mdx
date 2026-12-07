@@ -90,13 +90,15 @@ on the same version.
 
 ```bash
 npx expo install cpk-ui@0.9.4 kstyled@0.4.1 @expo/vector-icons \
-  react-native-gesture-handler react-native-svg expo-screen-orientation \
-  react-native-reanimated react-native-worklets @shopify/flash-list \
-  @expo/match-media expo-haptics
+  react-native-gesture-handler react-native-svg react-native-reanimated \
+  react-native-worklets @shopify/flash-list expo-haptics expo-font \
+  react-native-safe-area-context
 bun add --dev babel-plugin-kstyled@0.4.1
 ```
 
-Put kstyled first in your Babel plugins and Reanimated last.
+The Babel plugin compiles the styles at build time. It is optional: without
+it the components render the same through kstyled's runtime parser. When you
+add it, put kstyled first in your Babel plugins and Reanimated last.
 
 ```js
 module.exports = {
@@ -108,15 +110,18 @@ module.exports = {
 };
 ```
 
-Wrap the app once. `CpkProvider` loads Pretendard and supplies the light and
-dark tokens. If the fonts fail or take longer than `fontLoadTimeout`, it
-renders the app in the platform font and reports the error to `onFontError`.
+Wrap the app once. `CpkProvider` loads the icon font and supplies the light
+and dark tokens. Text uses the platform font unless you pass a `font`;
+`pretendard` (Latin and Hangul) ships with the package and is only added to an
+app that imports it. If the fonts fail or take longer than `fontLoadTimeout`,
+the app renders in the platform font and the error goes to `onFontError`.
 
 ```tsx
 import {CpkProvider} from 'cpk-ui';
+import {pretendard} from 'cpk-ui/fonts/pretendard';
 
 export function App() {
-  return <CpkProvider>{/* your screens */}</CpkProvider>;
+  return <CpkProvider font={pretendard}>{/* your screens */}</CpkProvider>;
 }
 ```
 

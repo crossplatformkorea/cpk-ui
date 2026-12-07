@@ -2,6 +2,73 @@
 
 All notable changes to cpk-ui are documented here.
 
+## Unreleased
+
+### Breaking
+
+- The text font is opt-in. `CpkProvider` no longer loads Pretendard by
+  default; text uses the platform font, and an app that does not ask for
+  Pretendard ships 4.9 MB less. To keep the previous look, pass the font:
+
+  ```tsx
+  import {pretendard} from 'cpk-ui/fonts/pretendard';
+
+  <CpkProvider font={pretendard}>
+  ```
+
+  `font` accepts any `{files, families}` object, so the same prop loads your
+  own font. `setFontFamily` still works and overrides the provider font per
+  weight. The font files moved from `components/uis/Icon/` to
+  `fonts/pretendard/`; update the path if your `expo-font` config plugin or
+  native asset linking names them.
+- `getFontFamilies()` returns `undefined` when no font is configured.
+
+### Changed
+
+- Three fewer packages to install. `ThemeProvider` now derives `media`
+  (`isPortrait`, `isMobile`, `isTablet`, `isDesktop`) from React Native's
+  `useWindowDimensions`, so `react-responsive`, `@expo/match-media` and
+  `expo-screen-orientation` are no longer needed; you can uninstall the last
+  two if nothing else in your app uses them. The breakpoints are unchanged
+  (767 and 992). `isPortrait` now follows the window (height >= width) on
+  every platform, so it is also correct in split-screen windows. In
+  `desktop-first` mode, widths between 767 and 768 count as tablet instead of
+  matching no size.
+
+### Added
+
+- Every pull request is now tested against Expo SDK 54, 55, 56, 57 and 58
+  (React Native 0.81 to 0.88). See `docs/SUPPORT.md` for the matrix and the
+  support policy.
+- `babel-plugin-kstyled` is an optional peer dependency. Without it the
+  components render the same through kstyled's runtime parser; with it the
+  styles are compiled at build time, which remains the recommended setup. The
+  whole test suite now runs in both modes.
+- The published manifest has an `exports` map and `"sideEffects": false`.
+  The root import, every existing deep import path
+  (`cpk-ui/components/...`), the bundled font files and `package.json`
+  resolve as before. Bundlers that honor `sideEffects` may drop unused
+  components.
+
+### Fixed
+
+- A checked `Checkbox` is visible again. Since the move to kstyled the box
+  behind the check mark had no fill, and the mark is drawn in the page
+  background color, so a checked box looked the same as an unchecked one.
+  The box is filled with the checkbox color (the disabled color when
+  disabled); `styles.checkbox` can still override it.
+- Typography headings are bold in the platform font. The weight was only
+  ever carried by the `Pretendard-Bold` family name, so without that font
+  headings rendered at regular weight.
+- The published manifest now declares every package the source imports.
+  `expo-font` and `react-native-safe-area-context` are peer dependencies;
+  they were already required at runtime but were not listed, so a missing one
+  failed in the bundler instead of at install. The install commands in the
+  README list them.
+- `hyochan-welcome` and `react-native-web-hooks` are no longer dependencies.
+  Nothing imported them, and the first ran a `postinstall` script in every
+  consumer project.
+
 ## 0.9.4 - 2026-12-03
 
 ### Fixed

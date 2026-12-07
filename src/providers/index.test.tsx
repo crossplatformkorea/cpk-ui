@@ -1,5 +1,5 @@
 import React, {type ReactElement} from 'react';
-import {Text} from 'react-native';
+import {StyleSheet, Text} from 'react-native';
 import {act, render, screen} from '@testing-library/react-native';
 import {useFonts} from 'expo-font';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -10,6 +10,8 @@ import {
   FontLoadTimeoutError,
   useCPK,
 } from '.';
+import {Typography} from '../components/uis/Typography/Typography';
+import {pretendard} from '../fonts/pretendard';
 
 jest.mock('expo-font', () => ({
   loadAsync: jest.fn().mockResolvedValue(true),
@@ -160,6 +162,80 @@ describe('CpkProvider font loading', () => {
 
     expect(screen.queryByTestId('child')).toBeNull();
     expect(onFontError).not.toHaveBeenCalled();
+  });
+});
+
+describe('CpkProvider text font', () => {
+  const font = {
+    files: {Brand: 11, 'Brand-Bold': 12},
+    families: {normal: 'Brand', bold: 'Brand-Bold'},
+  };
+
+  function FontProbe(): ReactElement {
+    return (
+      <>
+        <Typography.Body1 testID="body">Body</Typography.Body1>
+        <Typography.Heading1 testID="heading">Heading</Typography.Heading1>
+      </>
+    );
+  }
+
+  function fontFamilyOf(testID: string): string | undefined {
+    return StyleSheet.flatten(screen.getByTestId(testID).props.style)
+      .fontFamily;
+  }
+
+  beforeEach(() => {
+    mockedUseFonts.mockReset();
+    setFonts([true, null]);
+  });
+
+  it('loads only the icon font and leaves the platform font by default', () => {
+    render(
+      <CpkProvider>
+        <FontProbe />
+      </CpkProvider>,
+    );
+
+    expect(Object.keys(mockedUseFonts.mock.calls[0][0])).toEqual(['cpk']);
+    expect(fontFamilyOf('body')).toBeUndefined();
+    expect(fontFamilyOf('heading')).toBeUndefined();
+  });
+
+  it('loads the given font files and applies their families', () => {
+    render(
+      <CpkProvider font={font}>
+        <FontProbe />
+      </CpkProvider>,
+    );
+
+    expect(mockedUseFonts.mock.calls[0][0]).toMatchObject(font.files);
+    expect(Object.keys(mockedUseFonts.mock.calls[0][0])).toContain('cpk');
+    expect(fontFamilyOf('body')).toBe('Brand');
+    expect(fontFamilyOf('heading')).toBe('Brand-Bold');
+  });
+
+  it('returns to the platform font when a provider mounts without one', () => {
+    const {unmount} = render(
+      <CpkProvider font={font}>
+        <FontProbe />
+      </CpkProvider>,
+    );
+
+    unmount();
+    render(
+      <CpkProvider>
+        <FontProbe />
+      </CpkProvider>,
+    );
+
+    expect(fontFamilyOf('body')).toBeUndefined();
+  });
+
+  it('ships Pretendard as a ready font with a file for every family', () => {
+    expect(Object.keys(pretendard.files).sort()).toEqual(
+      Object.values(pretendard.families).sort(),
+    );
   });
 });
 

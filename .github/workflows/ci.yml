@@ -35,6 +35,9 @@ jobs:
       - name: Check peer dependencies
         run: bun run check-peer-deps
 
+      - name: Check declared dependencies
+        run: bun run deps:check
+
       - name: Check component regression coverage
         run: bun run components:check
 
@@ -55,6 +58,9 @@ jobs:
           NODE_OPTIONS: --max-old-space-size=8192
         run: bunx jest --coverage --forceExit --silent --ci
 
+      - name: Test without the kstyled compiler
+        run: bun run test:runtime -- --ci
+
       - name: E2E smoke test
         run: bun run e2e-smoke
 
@@ -62,3 +68,37 @@ jobs:
         uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
+
+  # Installs the packed tarball into a fresh app on each supported Expo SDK,
+  # then typechecks, bundles and drives that app in a browser.
+  compatibility:
+    name: expo-${{ matrix.expo }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        expo: [54, 55, 56, 57, 58]
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22.x
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install modules
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
+
+      - name: Install the test browser
+        run: bunx playwright install --with-deps chromium
+
+      - name: Consumer smoke test on Expo ${{ matrix.expo }}
+        run: bun run consumer-smoke -- --expo ${{ matrix.expo }}
