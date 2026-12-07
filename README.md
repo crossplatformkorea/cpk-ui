@@ -119,7 +119,7 @@ current window.
 | ---------------- | ---------------------------------------------------------------------------------------------------- |
 | Actions          | Button, CustomPressable, Fab, IconButton                                                             |
 | Inputs           | Calendar, Checkbox, Chip, EditText, RadioGroup, Rating, SegmentedControl, SwitchToggle, TimePicker   |
-| Feedback         | AlertDialog, ErrorBoundary, LoadingIndicator, SelectionFeedback, Skeleton, Snackbar                  |
+| Feedback         | AlertDialog, ErrorBoundary, LoadingIndicator, ProgressBar, SelectionFeedback, Skeleton, Snackbar     |
 | Display          | Accordion, Avatar, Badge, Card, Hr, Icon, PageIndicator, ParallaxHeader, ReorderableList, Typography |
 | Charts           | DonutChart, LineChart                                                                                |
 | Media and system | PinchZoom, StatusBarBrightness                                                                       |

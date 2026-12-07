@@ -37,6 +37,10 @@ All notable changes to cpk-ui are documented here.
 
 ### Added
 
+- `ProgressBar`: how much of a task is done (`value` from 0 to 1), or a
+  sweeping segment while the amount of work is unknown. It reports its
+  percentage to assistive technology and stops moving when the system asks
+  to reduce motion.
 - `Skeleton`: a placeholder in the shape of content that is still loading.
   It pulses unless the system asks to reduce motion and is hidden from
   assistive technology.
