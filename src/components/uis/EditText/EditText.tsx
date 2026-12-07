@@ -28,6 +28,7 @@ import {Icon} from '../Icon/Icon';
 import {cloneElemWithDefaultColors} from '../../../utils/guards';
 import {useTheme} from '../../../providers/ThemeProvider';
 import {Typography} from '../Typography/Typography';
+import {getFontFamilies} from '../Typography/fontFamilies';
 import {isWeb} from '../../../utils/platform';
 import {useHoverState} from '../../../hooks/useHoverState';
 
@@ -524,7 +525,7 @@ export const EditText = forwardRef<TextInput, EditTextProps>(
                 {
                   color: defaultColor,
                   flex: 1,
-                  fontFamily: 'Pretendard',
+                  fontFamily: getFontFamilies(false)?.normal,
                   fontSize: inputMetrics.fontSize,
                   includeFontPadding: false,
                   lineHeight: inputMetrics.lineHeight,

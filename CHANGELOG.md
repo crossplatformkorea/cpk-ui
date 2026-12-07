@@ -4,6 +4,25 @@ All notable changes to cpk-ui are documented here.
 
 ## Unreleased
 
+### Breaking
+
+- The text font is opt-in. `CpkProvider` no longer loads Pretendard by
+  default; text uses the platform font, and an app that does not ask for
+  Pretendard ships 4.9 MB less. To keep the previous look, pass the font:
+
+  ```tsx
+  import {pretendard} from 'cpk-ui/fonts/pretendard';
+
+  <CpkProvider font={pretendard}>
+  ```
+
+  `font` accepts any `{files, families}` object, so the same prop loads your
+  own font. `setFontFamily` still works and overrides the provider font per
+  weight. The font files moved from `components/uis/Icon/` to
+  `fonts/pretendard/`; update the path if your `expo-font` config plugin or
+  native asset linking names them.
+- `getFontFamilies()` returns `undefined` when no font is configured.
+
 ### Changed
 
 - Three fewer packages to install. `ThemeProvider` now derives `media`
@@ -26,11 +45,14 @@ All notable changes to cpk-ui are documented here.
 
 ### Fixed
 
+- Typography headings are bold in the platform font. The weight was only
+  ever carried by the `Pretendard-Bold` family name, so without that font
+  headings rendered at regular weight.
 - The published manifest now declares every package the source imports.
-  `expo-font`, `react-native-safe-area-context`, `@expo/match-media` and its
-  peer `expo-screen-orientation` are peer dependencies; they were already
-  required at runtime but were not listed, so a missing one failed in the
-  bundler instead of at install. The install commands in the README list them.
+  `expo-font` and `react-native-safe-area-context` are peer dependencies;
+  they were already required at runtime but were not listed, so a missing one
+  failed in the bundler instead of at install. The install commands in the
+  README list them.
 - `hyochan-welcome` and `react-native-web-hooks` are no longer dependencies.
   Nothing imported them, and the first ran a `postinstall` script in every
   consumer project.

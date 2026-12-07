@@ -6,9 +6,9 @@ export default {
         {
           fonts: [
             './src/components/uis/Icon/cpk.ttf',
-            './src/components/uis/Icon/Pretendard-Bold.otf',
-            './src/components/uis/Icon/Pretendard-Regular.otf',
-            './src/components/uis/Icon/Pretendard-Thin.otf',
+            './src/fonts/pretendard/Pretendard-Bold.otf',
+            './src/fonts/pretendard/Pretendard-Regular.otf',
+            './src/fonts/pretendard/Pretendard-Thin.otf',
           ],
         },
       ],

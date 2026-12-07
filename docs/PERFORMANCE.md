@@ -36,8 +36,9 @@ The 0.7.0 release dry-run is approximately:
 | unpacked package | 13.1 MB | 6.8 MB |
 
 The largest remaining published assets are the Pretendard font files and the
-cpk icon font. They are intentional compatibility costs and should be reviewed
-before adding another bundled font weight.
+cpk icon font. Since 0.10.0 Pretendard is opt-in (`cpk-ui/fonts/pretendard`):
+it stays in the npm package, but only an app that imports it bundles the
+4.9 MB of font files.
 
 ## Validation
 

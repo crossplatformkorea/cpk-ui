@@ -72,8 +72,22 @@ function App() {
 }
 ```
 
-`CpkProvider` loads the bundled Pretendard font families and supplies light or
-dark theme tokens. It mounts its children once the fonts load, so text never
+`CpkProvider` loads the icon font and supplies light or dark theme tokens.
+Text uses the platform font unless you pass a `font`:
+
+```tsx
+import {CpkProvider} from 'cpk-ui';
+import {pretendard} from 'cpk-ui/fonts/pretendard';
+
+<CpkProvider font={pretendard}>
+```
+
+`pretendard` (Latin and Hangul, three weights, about 4.9 MB) is only added to
+an app that imports it. Any `{files, families}` object works for your own
+font; `families` names the entry of `files` to use for `normal`, `bold` and
+`thin` text.
+
+The provider mounts its children once the fonts load, so text never
 flashes in the fallback font. If the fonts fail, or have not loaded within
 `fontLoadTimeout` (default `10000` ms; `Infinity` waits for the load to
 settle), it mounts the children with the platform font and passes the error
