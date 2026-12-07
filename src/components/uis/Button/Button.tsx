@@ -12,7 +12,7 @@ import {styled, css} from 'kstyled';
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {cloneElemWithDefaultColors} from '../../../utils/guards';
-import type {CpkTheme} from '../../../utils/theme';
+import {onSurfaceColor, type CpkTheme} from '../../../utils/theme';
 import {LoadingIndicator} from '../LoadingIndicator/LoadingIndicator';
 import {Typography} from '../Typography/Typography';
 import {CustomPressable} from '../CustomPressable/CustomPressable';
@@ -141,14 +141,14 @@ const calculateStyles = ({
     type === 'outlined'
       ? isDisabled
         ? theme.bg.disabled
-        : theme.button[color].bg
+        : onSurfaceColor(theme, color)
       : backgroundColor;
 
   const textColor = isDisabled
     ? theme.button.disabled.text
     : type === 'solid'
       ? theme.button[color].text
-      : theme.button[color].bg;
+      : onSurfaceColor(theme, color);
 
   return {
     container: [

@@ -73,6 +73,15 @@ describe('[Badge]', () => {
       expect(badgeStyle().backgroundColor).toBe(light.button[color].bg);
     });
 
+    it('outlined uses the color meant for the page when the fill is too pale for it', () => {
+      render(Component({text: 'Paid', color: 'success', type: 'outlined'}));
+
+      expect(badgeStyle().borderColor).toBe(light.role.success);
+      expect(
+        StyleSheet.flatten(screen.getByText('Paid').props.style).color,
+      ).toBe(light.role.success);
+    });
+
     it('outlined draws the color as a border over the page background', () => {
       render(Component({text: 1, color: 'info', type: 'outlined'}));
 

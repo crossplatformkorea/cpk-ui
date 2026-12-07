@@ -32,14 +32,18 @@ All notable changes to cpk-ui are documented here.
   are made of changes: a parent re-rendering, a window resized within the same
   size class, or a `customTheme` written inline with the same content no
   longer reach the components below.
-- The default colors meet WCAG AA. In the light theme the role and button
-  colors are darker, so that white text on them and they as text on the page
-  reach 4.5:1: `secondary` `#3374D6`, `success` `#128845`, `danger` `#D93B3B`,
-  `warning` `#927201`, `info` `#2C73DD`, `link` `#9B4DE8`, and
-  `text.placeholder` is `#767676`. In the dark theme `danger` and
-  `text.validation` are `#FF4343` and `link` is `#AF68F5`. To keep an earlier
-  color, set it through `customTheme`. The accessibility audit now runs on
-  every pull request and no longer lists a color contrast exception.
+- The default colors meet WCAG AA. In the light theme `secondary`
+  (`#3374D6`), `danger` (`#D93B3B`) and `info` (`#2C73DD`) are a little darker
+  and keep white text; `link` is `#9B4DE8` and `text.placeholder` is
+  `#767676`. The `success` and `warning` fills stay vivid (`#1CD66C`,
+  `#E2B101`) and carry black text instead of white. Drawn on the page, where
+  those two are too pale to read (an outlined `Button` or `Badge`, a text
+  `Button`, the selected tab), `role.success` (`#128845`) and `role.warning`
+  (`#927201`) stand in; a custom fill that can be made out against the page
+  is used as it is. A checked `Checkbox` draws its mark in the fill's text
+  color. In the dark theme `danger` and `text.validation` are `#FF4343` and
+  `link` is `#AF68F5`. The accessibility audit now runs on every pull request
+  and no longer lists a color contrast exception.
 - `EditText` shows a resting label in the placeholder color instead of the
   disabled one, which was 1.85:1 on white. `Calendar` does the same for the
   days of adjacent months and for week numbers.

@@ -5,11 +5,7 @@ import {render} from '@testing-library/react-native';
 import type {ReactTestInstance} from 'react-test-renderer';
 
 import {createComponent, renderedContent} from '../../../../test/testUtils';
-import {
-  Checkbox,
-  type CheckboxColor,
-  type CheckboxProps,
-} from './Checkbox';
+import {Checkbox, type CheckboxColor, type CheckboxProps} from './Checkbox';
 import {light} from '../../../utils/colors';
 
 let testingLib: RenderAPI;
@@ -84,11 +80,7 @@ describe('[Checkbox]', () => {
         createComponent(
           <View>
             {colors.map((color) => (
-              <Checkbox
-                key={color}
-                checked={true}
-                color={color as any}
-              />
+              <Checkbox key={color} checked={true} color={color as any} />
             ))}
           </View>,
         ),
@@ -155,6 +147,15 @@ describe('[Checkbox]', () => {
 
         expect(fill).toBe(light.button[color as CheckboxColor].bg);
         expect(fill).not.toBe(light.bg.basic);
+        // The mark is the fill's own text color: white on the dark fills,
+        // black on the vivid success and warning ones.
+        const markColors = testingLib
+          .UNSAFE_getAllByProps({name: 'Check'})
+          .map((node) => StyleSheet.flatten(node.props.style)?.color)
+          .filter(Boolean);
+
+        expect(markColors).toContain(light.button[color as CheckboxColor].text);
+        expect(markColors).not.toContain('transparent');
       },
     );
 
@@ -259,7 +260,9 @@ describe('[Checkbox]', () => {
       );
 
       const json = testingLib.getByRole('checkbox');
-      expect((json as any).props.accessibilityLabel).toBe('Accept terms and conditions');
+      expect((json as any).props.accessibilityLabel).toBe(
+        'Accept terms and conditions',
+      );
     });
 
     it('should have accessibilityState with checked=true when checked', () => {

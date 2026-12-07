@@ -11,7 +11,7 @@ import {css} from 'kstyled';
 import type {IconName} from '../Icon/Icon';
 import {Icon} from '../Icon/Icon';
 import {LoadingIndicator} from '../LoadingIndicator/LoadingIndicator';
-import {CpkTheme, getTheme} from '../../../utils/theme';
+import {CpkTheme, getTheme, onSurfaceColor} from '../../../utils/theme';
 import {useTheme} from '../../../providers/ThemeProvider';
 import * as Haptics from 'expo-haptics';
 import {useHoverState} from '../../../hooks/useHoverState';
@@ -66,7 +66,9 @@ const ButtonStyles = ({
 
   if (type === 'outlined') {
     backgroundColor = isDisabled ? theme.bg.disabled : theme.bg.basic;
-    borderColor = isDisabled ? theme.bg.disabled : theme.button[color].bg;
+    borderColor = isDisabled
+      ? theme.bg.disabled
+      : onSurfaceColor(theme, color);
   }
 
   if (type === 'solid' || color === 'light') {

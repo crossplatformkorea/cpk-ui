@@ -63,9 +63,9 @@ const AnimatedCheckbox = styled(AnimatedView)`
   align-items: center;
 `;
 
-const StyledCheck = styled(Icon)<{$checked?: boolean}>`
+const StyledCheck = styled(Icon)<{$checked?: boolean; $markColor: string}>`
   font-weight: bold;
-  color: ${({theme, $checked}) => ($checked ? theme.bg.basic : 'transparent')};
+  color: ${({$checked, $markColor}) => ($checked ? $markColor : 'transparent')};
 `;
 
 export function Checkbox({
@@ -149,7 +149,7 @@ export function Checkbox({
     [checkboxSize],
   );
 
-  // The fill behind the check mark. The mark is drawn in the page background
+  // The fill behind the check mark. The mark is drawn in the fill's text
   // color, so without this fill a checked box looks empty.
   const fillColor = disabled ? theme.bg.disabled : theme.button[color].bg;
 
@@ -216,6 +216,8 @@ export function Checkbox({
           <AnimatedCheckbox style={animatedStyles}>
             <StyledCheck
               $checked={checked}
+              // The text color of the fill, so the mark reads on any of them.
+              $markColor={theme.button[color].text}
               name="Check"
               size={checkboxSize * 0.7}
               style={styles?.check}

@@ -558,7 +558,9 @@ describe('[Button]', () => {
 
       expect(button).toHaveStyle({
         backgroundColor: light.bg.basic,
-        borderBottomColor: light.button.success.bg,
+        // The success fill is too faint as a line on the page; the role
+        // color of the same name takes its place.
+        borderBottomColor: light.role.success,
       });
     });
 
@@ -576,7 +578,7 @@ describe('[Button]', () => {
 
       expect(button).toHaveStyle({
         backgroundColor: light.bg.basic,
-        borderBottomColor: light.button.warning.bg,
+        borderBottomColor: light.role.warning,
       });
     });
 

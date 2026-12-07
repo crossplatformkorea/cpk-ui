@@ -93,6 +93,12 @@ describe('[Tabs]', () => {
       expect(textColor('Activity')).toBe(light.text.placeholder);
       expect(textColor('Billing')).toBe(light.text.disabled);
     });
+
+    it('draws a pale fill in its page color, so the selected tab stays readable', () => {
+      render(Component({color: 'warning'}));
+
+      expect(textColor('Overview')).toBe(light.role.warning);
+    });
   });
 
   describe('indicator', () => {
