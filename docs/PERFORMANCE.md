@@ -20,6 +20,17 @@ prevents repeated subscriptions or allocation. Memoization is not applied
 indiscriminately; simple values remain simple, and dependency arrays are tested
 through controlled state transitions.
 
+### Providers that do not fan out
+
+Every component reads the theme, so a provider that hands out a new object on
+each of its own renders re-renders the whole app with it. `ThemeProvider` and
+`CpkProvider` keep the theme, `media`, `changeThemeType`, `snackbar` and
+`alertDialog` identical until their inputs change: the color scheme, the
+custom theme's content (compared by value, so writing it inline is fine), or
+a size class or orientation boundary being crossed. A window resized from 390
+to 400 points changes nothing below the provider. The tests count the renders
+of a memoized reader to keep it that way.
+
 ### Icon loading
 
 The icon component creates its glyph map from the typed icon name list. The
