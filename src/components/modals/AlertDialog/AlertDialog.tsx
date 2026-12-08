@@ -74,41 +74,119 @@ const ActionRow = styled.View<{$marginTop: number}>`
 export type AlertDialogSizeType = 'small' | 'medium' | 'large' | number;
 
 export type AlertDialogStyles = {
+  /**
+   * The dialog card. It takes 87% of the screen width through `flex: 0.87`;
+   * set `flex: 0` and a `width` to size it yourself.
+   */
   container?: StyleProp<ViewStyle>;
+  /** The row with the title and the close button. */
   titleContainer?: StyleProp<ViewStyle>;
+  /** The title text. It applies only when `title` is a string. */
   title?: StyleProp<TextStyle>;
+  /** The view around the body, which sets the space above and below it. */
   bodyContainer?: StyleProp<ViewStyle>;
+  /** The body text. It applies only when `body` is a string. */
   body?: StyleProp<TextStyle>;
+  /** The row of action buttons below the body. */
   actionContainer?: StyleProp<ViewStyle>;
 };
 
 export type AlertDialogOptions = {
+  /**
+   * Styles for each part: `container`, `titleContainer`, `title`,
+   * `bodyContainer`, `body` and `actionContainer`.
+   */
   styles?: AlertDialogStyles;
+  /**
+   * The heading. A string is also the name assistive technology reads for
+   * the dialog; with an element, or without a title, that name is
+   * "Alert dialog".
+   */
   title?: string | ReactElement;
+  /**
+   * The message below the title. A string is set in the body text style; an
+   * element is rendered as it is.
+   */
   body?: string | ReactElement;
+  /** Opacity of the black layer behind the dialog, from 0 to 1. Default 0.2. */
   backdropOpacity?: number;
+  /**
+   * Whether a press outside the dialog closes it. Default `true`. With
+   * `false`, the close button, the Android back button and Escape on the web
+   * still close it.
+   */
   closeOnTouchOutside?: boolean;
+  /**
+   * The buttons below the body, in one row. Each gets an equal share of the
+   * width, with 12 points between two buttons; a `style` on the element is
+   * applied after that. Pressing one does not close the dialog: call
+   * `alertDialog.close()` in its `onPress`.
+   */
   actions?: ReactElement[];
+  /**
+   * Shows the X button at the end of the title row. Default `true`. Its
+   * accessible name is the fixed English text "Close dialog".
+   */
   showCloseButton?: boolean;
+  /**
+   * Scales the title, the body text, the close icon, the padding and the
+   * spacing together. The title is 14, 16 or 18 points for `small`, `medium`
+   * and `large`; a number is the title's font size and the rest follows from
+   * it. Default `medium`.
+   */
   size?: AlertDialogSizeType;
-  /** Custom slots take precedence over title/body/actions. Keep title for a11y. */
+  /**
+   * Draws the heading in place of `title`. Still pass a string `title`: it
+   * stays the dialog's accessible name. Called as a function while the dialog
+   * renders, so it cannot use hooks itself.
+   */
   renderHeader?: (context: AlertDialogRenderContext) => ReactElement | null;
+  /**
+   * Draws the body in place of `body`, for content such as a form field. It
+   * receives `close`. Called as a function while the dialog renders, so it
+   * cannot use hooks itself.
+   */
   renderBody?: (context: AlertDialogRenderContext) => ReactElement | null;
+  /**
+   * Returns the buttons in place of `actions`; they are laid out the same
+   * way. It receives `close`, so a button can close the dialog from its
+   * `onPress`.
+   */
   renderActions?: (context: AlertDialogRenderContext) => ReactElement[] | null;
 };
 
 export type AlertDialogRenderContext = {
+  /** Closes the dialog, as `alertDialog.close()` does. */
   close: () => void;
 };
 
 export type AlertDialogProps = {
+  /**
+   * Style of the empty view that holds the modal in the tree. It does not
+   * style the dialog; use `styles.container` for that.
+   */
   style?: StyleProp<ViewStyle>;
+  /**
+   * Shows or hides a dialog you render yourself instead of opening it through
+   * `useCPK()`. Once it is set, the dialog reads its content from the props,
+   * and `open()` on the ref does nothing.
+   */
   visible?: boolean;
+  /**
+   * Called when the dialog is asked to close: the close button, a press
+   * outside it, the Android back button, Escape on the web, the VoiceOver
+   * escape gesture, or `close()`. With `visible` set, set it to `false` here.
+   */
   onClose?: () => void;
 } & AlertDialogOptions;
 
 export type AlertDialogContext = {
+  /**
+   * Shows the dialog with these options. The options are kept as passed: to
+   * change what an open dialog shows, call `open()` again.
+   */
   open(alertDialogOptions?: AlertDialogOptions): void;
+  /** Hides the dialog. */
   close(): void;
 };
 

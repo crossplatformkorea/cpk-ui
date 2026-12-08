@@ -34,26 +34,54 @@ export type MenuPlacement =
   'bottom-start' | 'bottom-end' | 'top-start' | 'top-end';
 
 export type MenuItem = {
+  /**
+   * The action as it reads in the menu, and its name for assistive
+   * technology. It stays on one line; text that does not fit is cut off.
+   */
   text: string;
+  /** Called when the action is chosen, right after the menu's `onDismiss`. */
   onPress?: () => void;
   /** An icon before the text. */
   startElement?: ReactElement;
+  /**
+   * Keeps the action in the menu, dimmed, and stops it being chosen. The
+   * arrow keys skip it on the web.
+   */
   disabled?: boolean;
   /** Shows the action in the danger color, for deleting and the like. */
   destructive?: boolean;
+  /**
+   * Identifies the action in tests. Without it, the menu's `testID` and the
+   * position are used: `menu-item-0`.
+   */
   testID?: string;
 };
 
 type Styles = {
   /** The wrapper around `children`, which the menu is measured from. */
   anchor?: StyleProp<ViewStyle>;
+  /**
+   * The floating panel. It is 160 to 280 points wide unless the window is
+   * narrower.
+   */
   menu?: StyleProp<ViewStyle>;
+  /** One row of the menu. */
   item?: StyleProp<ViewStyle>;
+  /** The text of one row. */
   text?: StyleProp<TextStyle>;
 };
 
 export type MenuProps = {
+  /**
+   * Identifies the menu panel in tests. The wrapper of the trigger, the area
+   * outside and each action derive theirs from it: `menu-anchor`,
+   * `menu-backdrop`, `menu-item-0`.
+   */
   testID?: string;
+  /**
+   * Whether the menu is open. The trigger is measured each time this turns
+   * true, so the menu follows a trigger that has moved.
+   */
   visible: boolean;
   /**
    * Called when the menu should close: an action was chosen, or the user
@@ -61,6 +89,10 @@ export type MenuProps = {
    * the VoiceOver escape gesture. Set `visible` to `false` in response.
    */
   onDismiss: () => void;
+  /**
+   * The actions, in the order the menu lists them. The list scrolls when it
+   * is taller than the window.
+   */
   items: MenuItem[];
   /**
    * The element the menu opens from, usually a button that shows it. The
@@ -76,6 +108,7 @@ export type MenuProps = {
   placement?: MenuPlacement;
   /** Names the menu for assistive technology. */
   accessibilityLabel?: string;
+  /** Styles for each part: `anchor`, `menu`, `item` and `text`. */
   styles?: Styles;
 };
 

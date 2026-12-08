@@ -12,6 +12,7 @@ import {
   StoryText,
 } from '../../../../.storybook/story-ui';
 import {TimePicker, type TimePickerProps} from './TimePicker';
+import ReminderTime from './TimePicker.example';
 
 const EVENING = new Date(2026, 10, 2, 21, 5);
 
@@ -22,8 +23,19 @@ const meta = {
     docs: {
       description: {
         component:
-          'Hour and minute fields that write a time the way the given locale does: its hour cycle, separator, segment order and day period words come from Intl.DateTimeFormat, not from the device language. Typing commits every digit that forms a valid time; the date part of the value is kept.',
+          'Hour and minute fields for typing a time of day, written the way the given locale does: its hour cycle, separator, segment order and day period words come from `Intl.DateTimeFormat` for the `locale` you pass. Typing commits every digit that forms a valid time, and the date part of the value is kept. It edits hours and minutes only and draws no label, so put the text that says what the time is for beside it, and use Calendar for the day.',
       },
+      accessibility: [
+        '- The hour and the minute are two text fields named by `labels.hour` and `labels.minute`. Without `labels` the names come from `Intl.DisplayNames` for the `locale`, or are "Hour", "Minute" and "AM/PM" where the runtime has none.',
+        '- With a 12-hour clock the day period is a `radiogroup` named by `labels.dayPeriod`. Its two options are `radio` buttons named by the words the locale uses for AM and PM, and the chosen one is checked.',
+        '- `disabled` makes the fields read-only and reports the fields and both options as disabled.',
+        '- The fields open the number pad and select their text on focus, so typing replaces the value. When the hour is complete the focus moves to the minute.',
+        '- On the web the Tab key moves through the hour, the minute and each day period option; the options do not answer the arrow keys. The focused field shows the `focusedFieldBorder` color in place of the browser outline.',
+        '- The fields and the options are at least 44 points tall. A field is at least 52 points wide and an option at least 48.',
+        '- Text follows the system font size up to `maxFontSizeMultiplier`, and the fields widen with it.',
+        '- Nothing in the component animates.',
+        '- TimePicker has no visible label and no error message. Supply the text that says what the time is for.',
+      ].join('\n'),
     },
   },
   args: {
@@ -69,6 +81,18 @@ function ControlledPicker(props: TimePickerProps) {
   );
 }
 
+/**
+ * A reminder time kept in state. `onChange` hands back a new `Date` on the
+ * same day, with the hours and the minutes the user typed.
+ */
+export const Usage: Story = {
+  render: () => <ReminderTime />,
+};
+
+/**
+ * Change a control to see the picker respond. Type into either field, or
+ * press the day period.
+ */
 export const Basic: Story = {
   render: (args) => (
     <StoryCanvas>
@@ -83,6 +107,10 @@ export const Basic: Story = {
   ),
 };
 
+/**
+ * The same time in six locales. The hour cycle, the order of the parts, the
+ * separator and the day period words all follow the locale.
+ */
 export const Locales: Story = {
   args: {},
   render: () => (
@@ -102,6 +130,10 @@ export const Locales: Story = {
   ),
 };
 
+/**
+ * `hourCycle` forces a 12-hour or a 24-hour clock, for an application with its
+ * own setting for it. The words and the separator stay those of the locale.
+ */
 export const HourCycleOverride: Story = {
   args: {},
   render: () => (
@@ -122,6 +154,10 @@ export const HourCycleOverride: Story = {
   ),
 };
 
+/**
+ * A time that is shown but cannot be edited, for example while a form is
+ * being saved.
+ */
 export const Disabled: Story = {
   args: {disabled: true, locale: 'en-US'},
   render: (args) => (

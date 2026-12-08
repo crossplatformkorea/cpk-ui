@@ -6,7 +6,14 @@ import {useTheme} from '../../../providers/ThemeProvider';
 const DEFAULT_HIT_SLOP = {top: 4, bottom: 4, left: 6, right: 6};
 
 function CustomPressable(
-  props: PressableProps & {style?: StyleProp<ViewStyle>},
+  props: PressableProps & {
+    /**
+     * Style of the pressable. Unlike `Pressable` it takes no function: the
+     * component adds the pressed look itself, a ripple clipped to this
+     * style's shape on Android and a lower opacity elsewhere.
+     */
+    style?: StyleProp<ViewStyle>;
+  },
 ): ReactElement {
   const {
     accessibilityRole = 'button',

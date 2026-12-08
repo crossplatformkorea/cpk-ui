@@ -17,23 +17,39 @@ export type ProgressBarColor =
   'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info';
 
 type Styles = {
+  /** The bar behind the fill. It is applied after `style`. */
   track?: StyleProp<ViewStyle>;
+  /**
+   * The colored part: the completed share, or the moving segment when there
+   * is no `value`.
+   */
   fill?: StyleProp<ViewStyle>;
 };
 
 export type ProgressBarProps = {
+  /**
+   * Identifies the track in tests. The fill derives its own from it:
+   * `progress-bar-fill`.
+   */
   testID?: string;
   /**
    * The completed fraction, from 0 to 1. Leave it out while the amount of
-   * work is unknown, and the bar shows a moving segment instead.
+   * work is unknown, and the bar shows a moving segment instead. A value
+   * outside the range is brought to the nearest end.
    */
   value?: number;
+  /** Which role color of the theme the fill takes. */
   color?: ProgressBarColor;
   /** Thickness in points. */
   height?: number;
   /** What is progressing, for assistive technology: "Uploading photo". */
   accessibilityLabel?: string;
+  /**
+   * Style of the track. The bar is as wide as its parent unless you set a
+   * `width` here. `styles.track` is applied after it.
+   */
   style?: StyleProp<ViewStyle>;
+  /** Styles for each part: `track` and `fill`. */
   styles?: Styles;
 };
 

@@ -34,12 +34,22 @@ const WEEK_NUMBER_SPACER = css`
 export type CalendarWeekdayRowProps = {
   /** Seven precomputed labels, already rotated to start at `weekStart`. */
   weekdayLabels: readonly string[];
+  /** The weekday of the first column: 0 is Sunday. */
   weekStart: WeekStart;
+  /** The resolved colors; the row reads the weekday and weekend colors. */
   palette: CalendarPalette;
+  /** The resolved sizes; the row reads its height and font size. */
   metrics: CalendarMetrics;
+  /**
+   * The `styles` prop of the calendar; the row reads `weekdayRow` and
+   * `weekdayLabel`.
+   */
   styles: CalendarStyles;
+  /** The cap on font scaling for the labels. */
   maxFontSizeMultiplier: number;
+  /** Leaves an empty cell above the week number column. */
   showWeekNumbers: boolean;
+  /** Draws one label in place of the default text. */
   renderWeekdayLabel?: (ctx: {
     weekday: CalendarWeekday;
     label: string;

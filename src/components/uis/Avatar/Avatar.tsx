@@ -23,12 +23,19 @@ export type AvatarSize = 'small' | 'medium' | 'large' | number;
 export type AvatarShape = 'circle' | 'rounded';
 
 type Styles = {
+  /** The clipped frame that sets the size, the shape and the fill. */
   container?: StyleProp<ViewStyle>;
+  /** The image, when there is one to show. */
   image?: StyleProp<ImageStyle>;
+  /** The initials. */
   text?: StyleProp<TextStyle>;
 };
 
 export type AvatarProps = {
+  /**
+   * Identifies the avatar in tests. The image and the initials derive
+   * theirs from it: `avatar-image` and `avatar-initials`.
+   */
   testID?: string;
   /**
    * The image to show. When it is missing or fails to load, the avatar shows
@@ -39,13 +46,24 @@ export type AvatarProps = {
   name?: string;
   /** `small` 32, `medium` 40, `large` 56, or a number of points. */
   size?: AvatarSize;
+  /**
+   * `circle` for a person. `rounded` is a square whose corners are a
+   * quarter of its size, for a team, a workspace or a product.
+   */
   shape?: AvatarShape;
   /** Shown instead of the initials when there is no image. */
   fallback?: ReactElement;
   /** Overrides `name` for assistive technology. */
   accessibilityLabel?: string;
+  /**
+   * Called when the user presses the avatar. With it the avatar is
+   * announced as a button, so say in `accessibilityLabel` what pressing
+   * does.
+   */
   onPress?: () => void;
+  /** Style of the frame. `styles.container` is applied after it. */
   style?: StyleProp<ViewStyle>;
+  /** Styles for each part: `container`, `image` and `text`. */
   styles?: Styles;
 };
 

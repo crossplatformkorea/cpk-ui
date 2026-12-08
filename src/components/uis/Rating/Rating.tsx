@@ -18,22 +18,57 @@ const StarContainer = styled(View)`
 `;
 
 type Styles = {
+  /** The view around each of the five icons. It is as wide as one icon. */
   starContainer: StyleProp<ViewStyle>;
 };
 
 export type RatingSizeType = 'small' | 'medium' | 'large' | number;
 
 export type RatingProps = {
+  /**
+   * Given to the view around every icon, so a query by it finds five views,
+   * in order.
+   */
   testID?: string;
+  /** Styles for each part: `starContainer`. */
   styles?: Styles;
+  /** Style of the outer view that lays out the five icons. */
   style?: StyleProp<ViewStyle>;
+  /**
+   * Size of each icon: `small` is 18, `medium` 24 and `large` 32. A number is
+   * used as the size.
+   */
   size?: RatingSizeType;
+  /** `star` draws stars. `dooboo` draws the `QuestBox` icon in their place. */
   iconType?: 'star' | 'dooboo';
+  /**
+   * The score shown at first, from 0 to 5. The component keeps the score
+   * itself after that and does not follow later changes of this prop.
+   */
   initialRating?: number;
+  /** Lays the icons out in a row or in a column. */
   direction?: 'horizontal' | 'vertical';
+  /**
+   * Lets each half of an icon be pressed, so the score moves in steps of 0.5.
+   * With `false` a press gives a whole number and no icon is drawn half
+   * filled.
+   */
   allowHalfRating?: boolean;
+  /**
+   * Called with the new score each time the user presses an icon, including
+   * when it is the score already shown. The lowest score a press gives is
+   * one step, not 0.
+   */
   onRatingUpdate?: (score: number) => void;
+  /**
+   * Stops the icons from being pressed. They look the same, so use it to show
+   * a score that cannot be changed.
+   */
   disabled?: boolean;
+  /**
+   * Color of the icons, filled and empty. Defaults to the theme's text
+   * color.
+   */
   color?: string;
 };
 

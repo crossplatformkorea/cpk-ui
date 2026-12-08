@@ -110,9 +110,13 @@ export {useReduceMotion} from '../../../hooks/useReduceMotion';
 let disabledVersionSeq = 0;
 
 export type CalendarDisabledState = {
+  /** Answers whether a day cannot be selected. */
   resolver: CalendarDisabledResolver;
+  /** Changes whenever one of the rules does, so memoized rows render again. */
   version: number;
+  /** `minDate` as a day key, or `null` without one. */
   minKey: CalendarDateKey | null;
+  /** `maxDate` as a day key, or `null` without one. */
   maxKey: CalendarDateKey | null;
 };
 
@@ -180,9 +184,7 @@ export function useDisabledState(args: {
 }
 
 export type CalendarKeyboardAction =
-  | {type: 'move'; key: CalendarDateKey}
-  | {type: 'select'}
-  | null;
+  {type: 'move'; key: CalendarDateKey} | {type: 'select'} | null;
 
 /**
  * One handler covers the whole grid. Moving past a page edge simply targets a day

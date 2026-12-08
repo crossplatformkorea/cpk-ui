@@ -10,6 +10,7 @@ import {
 } from '../../../../.storybook/story-ui';
 
 import {IconButton} from './IconButton';
+import ArticleToolbar from './IconButton.example';
 
 const onPress = action('onPress');
 
@@ -21,8 +22,15 @@ const meta = {
     docs: {
       description: {
         component:
-          'A compact icon-only command with shared Button variants, sizes, loading, and disabled states. Always provide an accessibilityLabel.',
+          'A round command that shows an icon and no text, for toolbars, list rows and other places where a label does not fit. It has the three types and seven colors of Button, a spinner for `loading`, and a `size` that sets the icon. Always give it an `accessibilityLabel`. When there is room for words, use Button; for a floating main action that opens more actions, use Fab.',
       },
+      accessibility: [
+        '- The button has the `button` role. Its name is the `accessibilityLabel`. Without one it is announced by the name of `icon`, such as "MagnifyingGlass", and with `iconElement` it has no name at all, so always supply a label that says what the button does.',
+        '- It reports itself as disabled when `disabled` is set and while `loading` is on, and as busy while `loading` is on.',
+        '- On the web it takes focus with Tab and is pressed with Enter or Space. A disabled or loading button leaves the tab order.',
+        '- The button is the icon plus 12 points of padding on every side: 40 points across at `small`, 48 at `medium` and 56 at `large`. Android adds a hit slop of 4 points above and below and 6 at the sides. On iOS a `small` button is under 44 points, so pass a `hitSlop` in `touchableHighlightProps` or leave space around it.',
+        '- Press feedback is a change of opacity on iOS and the web and a ripple on Android. The button has no animation of its own to reduce.',
+      ].join('\n'),
     },
   },
   args: {
@@ -61,8 +69,21 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/**
+ * Two toggles in a toolbar. Each `accessibilityLabel` says what pressing the
+ * button does, and changes with the state.
+ */
+export const Usage: Story = {
+  render: () => <ArticleToolbar />,
+};
+
+/** Change a control to see the button respond. */
 export const Playground: Story = {};
 
+/**
+ * The three types, the named sizes beside a numeric one, and a button as it
+ * is idle, disabled and loading.
+ */
 export const Variants: Story = {
   render: () => (
     <StoryCanvas>

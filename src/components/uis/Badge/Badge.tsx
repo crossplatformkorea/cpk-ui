@@ -21,11 +21,14 @@ export type BadgeSize = 'small' | 'medium';
 type Styles = {
   /** The wrapper around `children`, when the badge is pinned to them. */
   container?: StyleProp<ViewStyle>;
+  /** The pill, or the dot, itself. */
   badge?: StyleProp<ViewStyle>;
+  /** The text inside the pill. */
   text?: StyleProp<TextStyle>;
 };
 
 export type BadgeProps = {
+  /** Identifies the pill, or the dot, in tests. */
   testID?: string;
   /** What the badge says. Without it the badge is a dot. */
   text?: string | number;
@@ -33,8 +36,20 @@ export type BadgeProps = {
   max?: number;
   /** Show a numeric `0`. By default a zero count hides the badge. */
   showZero?: boolean;
+  /**
+   * The theme color that carries the meaning: `danger` for something that
+   * needs attention, `success` for a good state, and so on.
+   */
   color?: BadgeColor;
+  /**
+   * `solid` fills the badge with `color`. `outlined` draws the border and
+   * the text in `color` on the page background, for a quieter status.
+   */
   type?: BadgeType;
+  /**
+   * `medium` is 20 points tall, or an 8 point dot. `small` is 16 points
+   * tall, or a 6 point dot.
+   */
   size?: BadgeSize;
   /**
    * What the badge means, for assistive technology: "3 unread messages"
@@ -43,7 +58,12 @@ export type BadgeProps = {
   accessibilityLabel?: string;
   /** An element to pin the badge to, at its top trailing corner. */
   children?: ReactNode;
+  /**
+   * Style of the badge on its own. With `children` it styles the wrapper
+   * around them instead, and `styles.badge` reaches the badge.
+   */
   style?: StyleProp<ViewStyle>;
+  /** Styles for each part: `container`, `badge` and `text`. */
   styles?: Styles;
 };
 

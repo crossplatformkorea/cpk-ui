@@ -9,6 +9,7 @@ import {
 } from '../../../../.storybook/story-ui';
 import {Typography} from '../Typography/Typography';
 import type {IconName} from './Icon';
+import DeliveryStatus from './Icon.example';
 
 const commonIcons: IconName[] = [
   'MagnifyingGlass',
@@ -32,8 +33,14 @@ const meta = {
     docs: {
       description: {
         component:
-          'The shared glyph set for cpk-ui. Use a semantic icon name, inherit color from the surrounding control when possible, and pair standalone icons with accessible text.',
+          'One glyph from the icon font of the library, chosen by `name`. `iconList` holds every name; a name that ends in `Fill` is the filled drawing of the same icon. The glyph is drawn in the basic text color of the theme unless you pass a `color`. An icon is a picture, not a control: for an icon the user can press, use IconButton, which adds the press target and the accessible name.',
       },
+      accessibility: [
+        '- The icon is a text glyph from a private-use code point. It has no role and no accessible name, and it takes no `accessibilityLabel`.',
+        '- Put an icon that carries meaning next to visible text that says the same thing, or inside a labeled control such as IconButton or a Button with a `startElement`.',
+        '- The glyph does not grow with the system font size. Set `size` yourself where the text around it scales.',
+        '- The default color is the basic text color of the theme. When you pass a `color`, check its contrast against the surface behind it.',
+      ].join('\n'),
     },
   },
   args: {
@@ -44,16 +51,10 @@ const meta = {
     name: {
       control: 'select',
       options: iconList,
-      description: 'Name of the icon to display',
     },
     size: {
       control: 'radio',
       options: ['small', 'medium', 'large', 16, 24, 32, 48],
-      description:
-        'Icon size: "small" (18px), "medium" (24px), "large" (32px), or custom number in pixels',
-    },
-    color: {
-      description: 'Custom color for the icon',
     },
   },
   decorators: [withThemeProvider],
@@ -63,10 +64,23 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/**
+ * Icons beside the text they illustrate. The colors come from the theme, so
+ * they follow the light and the dark mode.
+ */
+export const Usage: Story = {
+  render: () => <DeliveryStatus />,
+};
+
+/** Change a control to see the icon respond. */
 export const Basic: Story = {
   args: {},
 };
 
+/**
+ * A dozen icons that most applications need, with their names, and the three
+ * named sizes beside a numeric one.
+ */
 export const CommonIcons: Story = {
   args: {},
   render: () => (

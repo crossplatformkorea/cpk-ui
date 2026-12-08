@@ -34,13 +34,25 @@ import {useReduceMotion} from '../../uis/Calendar/useCalendarState';
 import {shouldDismissSheet} from './utils';
 
 type Styles = {
+  /** The dimmed layer over the screen behind the sheet. */
   backdrop?: StyleProp<ViewStyle>;
+  /** The panel itself. It is applied after `style`. */
   sheet?: StyleProp<ViewStyle>;
+  /** The small bar at the top of the sheet. */
   handle?: StyleProp<ViewStyle>;
 };
 
 export type BottomSheetProps = {
+  /**
+   * Identifies the component in tests. The backdrop, the sheet and the
+   * handle derive theirs from it: `bottom-sheet-backdrop`,
+   * `bottom-sheet-sheet`, `bottom-sheet-handle`.
+   */
   testID?: string;
+  /**
+   * Whether the sheet is open. It slides in and out when this changes, and
+   * nothing is rendered once it has closed.
+   */
   visible: boolean;
   /**
    * Called when the user asks to close the sheet: a press outside it, a drag
@@ -48,20 +60,34 @@ export type BottomSheetProps = {
    * `false` in response.
    */
   onDismiss: () => void;
+  /**
+   * The content of the sheet. The sheet grows with it up to 90% of the
+   * window height and does not scroll: put a long list in a list or scroll
+   * view of its own.
+   */
   children?: ReactNode;
   /**
    * `false` keeps the sheet open until the app closes it: the gestures above
    * do nothing. Use it when a choice is required.
    */
   dismissible?: boolean;
-  /** The grabber at the top, which is also the drag target. */
+  /**
+   * The grabber at the top, which is also the drag target. Without it the
+   * sheet cannot be dragged down.
+   */
   showHandle?: boolean;
+  /** Opacity of the black layer behind the sheet once it is open, 0 to 1. */
   backdropOpacity?: number;
   /** Names the sheet for assistive technology. */
   accessibilityLabel?: string;
-  /** Label of the area outside the sheet, which closes it. */
+  /**
+   * Label of the area outside the sheet, which closes it. Pass a translated
+   * string in an application that is not in English.
+   */
   closeAccessibilityLabel?: string;
+  /** Style of the panel. `styles.sheet` is applied after it. */
   style?: StyleProp<ViewStyle>;
+  /** Styles for each part: `backdrop`, `sheet` and `handle`. */
   styles?: Styles;
 };
 

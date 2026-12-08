@@ -24,25 +24,49 @@ import {MAX_WIDTH, tooltipOffset} from './utils';
 export type TooltipPlacement = 'top' | 'bottom';
 
 type Styles = {
+  /**
+   * The wrapper around the element, which the tooltip is positioned from. It
+   * does not stretch: it has `alignSelf: 'flex-start'`.
+   */
   container?: StyleProp<ViewStyle>;
+  /** The bubble. */
   tooltip?: StyleProp<ViewStyle>;
+  /** The text in the bubble. */
   text?: StyleProp<TextStyle>;
 };
 
 export type TooltipProps = {
+  /**
+   * Identifies the bubble in tests. The wrapper around the element and the
+   * box that positions the bubble derive theirs from it: `tooltip-anchor`,
+   * `tooltip-box`.
+   */
   testID?: string;
   /** What the tooltip says. Keep it to a few words. */
   text: string;
   /** The element the tooltip describes. */
   children: ReactNode;
+  /**
+   * Whether the tooltip appears above or below the element. It stays on that
+   * side even when there is no room there; sideways it moves to stay inside
+   * the window.
+   */
   placement?: TooltipPlacement;
-  /** Milliseconds the pointer rests on the element before it appears. */
+  /**
+   * Milliseconds the pointer rests on the element before it appears. Web
+   * only; keyboard focus shows it at once.
+   */
   hoverDelay?: number;
-  /** Milliseconds a touch is held before it appears. */
+  /** Milliseconds a touch is held before it appears, on iOS and Android. */
   longPressDelay?: number;
-  /** Milliseconds it stays after a touch ends. */
+  /** Milliseconds it stays after a touch ends, on iOS and Android. */
   touchDuration?: number;
+  /**
+   * Style of the wrapper around the element. `styles.container` is applied
+   * after it.
+   */
   style?: StyleProp<ViewStyle>;
+  /** Styles for each part: `container`, `tooltip` and `text`. */
   styles?: Styles;
 };
 

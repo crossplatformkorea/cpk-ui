@@ -3783,9 +3783,16 @@ export type IconName = IconNames[number];
 export type IconSizeType = 'small' | 'medium' | 'large' | number;
 
 export type IconProps = {
+  /** Which glyph to draw. `iconList` holds every name. */
   name: IconName;
+  /**
+   * The size of the glyph: `small` 18, `medium` 24, `large` 32, or a number
+   * of points. It does not grow with the system font size.
+   */
   size?: IconSizeType;
+  /** Color of the glyph. It defaults to the theme's basic text color. */
   color?: string;
+  /** Style of the glyph, for a margin or a position. */
   style?: StyleProp<ViewStyle>;
 };
 

@@ -1,4 +1,10 @@
-import React, {useCallback, useEffect, useMemo, useRef, type ReactElement} from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  type ReactElement,
+} from 'react';
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
 import {
   Animated,
@@ -19,32 +25,60 @@ import {useTheme} from '../../../providers/ThemeProvider';
 import {moreReadableOn} from '../../../utils/contrast';
 
 type Styles = {
+  /** The row inside the pressable that holds the box and the text. */
   container?: StyleProp<ViewStyle>;
+  /**
+   * The box. A `backgroundColor` here replaces the fill of a checked box, and
+   * the check mark then takes whichever theme text color reads better on it.
+   */
   checkbox?: StyleProp<ViewStyle>;
+  /** The check mark inside the box. */
   check?: ViewStyle;
+  /** The text beside the box. It applies only when `text` is a string. */
   text?: StyleProp<TextStyle>;
 };
 
 export type CheckboxColor =
-  | 'primary'
-  | 'secondary'
-  | 'success'
-  | 'danger'
-  | 'warning'
-  | 'info';
+  'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info';
 
 export type CheckboxSizeType = 'small' | 'medium' | 'large' | number;
 
 export interface CheckboxProps {
+  /**
+   * Called when the user presses the box or its text. The component does not
+   * change `checked` itself, so flip your state here.
+   */
   onPress?: () => void;
+  /** Style of the pressable around the box and the text. */
   style?: StyleProp<ViewStyle>;
+  /** Styles for each part: `container`, `checkbox`, `check` and `text`. */
   styles?: Styles;
+  /** The theme color of the border and of the fill of a checked box. */
   color?: CheckboxColor;
+  /**
+   * Side of the box: `small` is 16, `medium` 20 and `large` 24. A number is
+   * used as the side, and the text is drawn at 0.7 times that size.
+   */
   size?: CheckboxSizeType;
+  /**
+   * Stops presses and draws the box in the theme's disabled color. A checked
+   * box keeps its mark, and the text keeps its color.
+   */
   disabled?: boolean;
+  /** Whether the box is checked. Keep it in state and flip it in `onPress`. */
   checked?: boolean;
+  /**
+   * The text beside the box; pressing it presses the checkbox. A string also
+   * names the checkbox for assistive technology. With an element, pass
+   * `accessibilityLabel` as well.
+   */
   text?: string | ReactElement;
+  /** The side of the box the text is on. */
   direction?: 'left' | 'right';
+  /**
+   * Names the checkbox for assistive technology. Without it the name is the
+   * `text` when that is a string.
+   */
   accessibilityLabel?: string;
 }
 
@@ -87,21 +121,23 @@ export function Checkbox({
   onPress,
   accessibilityLabel,
 }: CheckboxProps): ReactElement {
-  const checkboxSize = typeof size === 'number'
-    ? size
-    : size === 'small'
-      ? 16
-      : size === 'large'
-        ? 24
-        : 20;
-
-  const textFontSize = typeof size === 'number'
-    ? size * 0.7
-    : size === 'small'
-      ? 12
-      : size === 'large'
+  const checkboxSize =
+    typeof size === 'number'
+      ? size
+      : size === 'small'
         ? 16
-        : 14;
+        : size === 'large'
+          ? 24
+          : 20;
+
+  const textFontSize =
+    typeof size === 'number'
+      ? size * 0.7
+      : size === 'small'
+        ? 12
+        : size === 'large'
+          ? 16
+          : 14;
   // Separate animated values for fade and scale
   const fadeAnim = useRef(new Animated.Value(checked ? 1 : 0)).current;
   const scaleAnim = useRef(new Animated.Value(checked ? 1 : 0.8)).current; // Start from 0.8, not 0
@@ -200,11 +236,7 @@ export function Checkbox({
     if (!text) return null;
 
     if (typeof text === 'string') {
-      return (
-        <Typography.Body2 style={textStyles}>
-          {text}
-        </Typography.Body2>
-      );
+      return <Typography.Body2 style={textStyles}>{text}</Typography.Body2>;
     }
 
     return text;
@@ -212,7 +244,9 @@ export function Checkbox({
 
   return (
     <Container
-      accessibilityLabel={accessibilityLabel ?? (typeof text === 'string' ? text : undefined)}
+      accessibilityLabel={
+        accessibilityLabel ?? (typeof text === 'string' ? text : undefined)
+      }
       accessibilityRole="checkbox"
       accessibilityState={{checked, disabled}}
       aria-checked={checked}

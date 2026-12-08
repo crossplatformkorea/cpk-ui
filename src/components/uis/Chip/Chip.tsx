@@ -17,29 +17,52 @@ export type ChipColor =
 export type ChipSize = 'small' | 'medium';
 
 type Styles = {
+  /** The pill: its border, fill and shape. It is applied after `style`. */
   container?: StyleProp<ViewStyle>;
+  /** The chip's text. */
   text?: StyleProp<TextStyle>;
+  /** The remove button that `onClose` adds. */
   close?: StyleProp<ViewStyle>;
 };
 
 export type ChipProps = {
+  /**
+   * Identifies the chip in tests. The pressable label and the remove button
+   * derive theirs from it: `chip-press` and `chip-close`.
+   */
   testID?: string;
+  /**
+   * The chip's text, kept on one line. It is also the name assistive
+   * technology reads unless `accessibilityLabel` is set.
+   */
   text: string;
   /** Fills the chip with `color`. Pass a boolean to make it a toggle. */
   selected?: boolean;
+  /**
+   * Dims the text and the remove icon, drops the selected fill, and stops the
+   * chip and its remove button from being pressed.
+   */
   disabled?: boolean;
   /** The fill when selected. */
   color?: ChipColor;
+  /** Height of the chip: `medium` is 32 points and `small` 24. */
   size?: ChipSize;
   /** An icon or avatar before the text. */
   startElement?: ReactElement;
+  /**
+   * Makes the chip a button and is called when it is pressed. Without it the
+   * chip is plain text. The component does not change `selected` itself.
+   */
   onPress?: () => void;
   /** Adds a remove button after the text. */
   onClose?: () => void;
   /** Label of the remove button. Defaults to "Remove" and the chip text. */
   closeAccessibilityLabel?: string;
+  /** Names the chip for assistive technology in place of `text`. */
   accessibilityLabel?: string;
+  /** Style of the pill. `styles.container` is applied after it. */
   style?: StyleProp<ViewStyle>;
+  /** Styles for each part: `container`, `text` and `close`. */
   styles?: Styles;
 };
 

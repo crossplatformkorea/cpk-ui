@@ -11,6 +11,7 @@ import {
 import {Avatar} from '../Avatar/Avatar';
 import {Icon} from '../Icon/Icon';
 import {Chip} from './Chip';
+import CategoryFilter from './Chip.example';
 
 const meta = {
   title: 'Inputs/Chip',
@@ -20,8 +21,17 @@ const meta = {
     docs: {
       description: {
         component:
-          'A compact label for a filter, a choice or a tag. Pass `onPress` to make it a button, `selected` to make it a toggle, and `onClose` to add a remove button. Presses are accepted in a 44 point band, so chips stay comfortable to tap.',
+          'A compact label for a filter, a choice or a tag. Pass `onPress` to make it a button, a boolean `selected` to make it a toggle, and `onClose` to add a remove button; with none of them it is plain text. Chips suit a set of options that wraps onto several lines. For one choice among a few that stay side by side, use SegmentedControl; for an action, use Button.',
       },
+      accessibility: [
+        '- With `onPress` the chip is a `button`. Its name is the `accessibilityLabel`, or the `text`.',
+        '- With a boolean `selected` the button reports whether it is selected, and whether it is pressed on the web. Leave `selected` undefined for a chip that only does something.',
+        '- Without `onPress` the chip is text: on iOS and Android one element with the `text` role, on the web its visible text. An `accessibilityLabel` on the web turns it into a named `group`.',
+        '- The remove button is a second `button`, named by `closeAccessibilityLabel`. The default is the English word "Remove" and the chip text, so pass a translated label in other languages.',
+        '- A disabled chip reports both buttons as disabled, and neither responds.',
+        '- On iOS and Android both buttons accept presses in a band 44 points tall around the chip, which is 32 or 24 points tall. The band comes from `hitSlop`, which react-native-web does not apply, so on the web the target is the chip as drawn.',
+        '- On the web the chip and its remove button are separate tab stops, and Enter or Space presses them.',
+      ].join('\n'),
     },
   },
   args: {
@@ -44,6 +54,15 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/**
+ * A filter where several categories can be on at once. Each chip is a toggle:
+ * `selected` comes from your state and `onPress` flips it.
+ */
+export const Usage: Story = {
+  render: () => <CategoryFilter />,
+};
+
+/** Change a control to see the chip respond. */
 export const Playground: Story = {
   args: {onPress: () => {}},
 };
@@ -82,6 +101,11 @@ function RemovableChips() {
   );
 }
 
+/**
+ * Chips as a filter with one selected at a time, as removable tags, in every
+ * color when selected, and with a start element, at the small size and
+ * disabled.
+ */
 export const States: Story = {
   render: () => (
     <StoryCanvas>

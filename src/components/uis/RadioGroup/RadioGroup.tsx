@@ -12,33 +12,69 @@ import RadioButtonComp from './RadioButton';
 import {Typography} from '../Typography/Typography';
 
 type Styles = {
+  /**
+   * The view around the options. They run in a row and wrap unless this says
+   * otherwise.
+   */
   container?: StyleProp<ViewStyle>;
+  /** The title text. */
   title?: StyleProp<TextStyle>;
+  /** The pressable of every option. */
   radio?: StyleProp<ViewStyle>;
+  /**
+   * The parts inside every option: `container`, `label`, `circleWrapper` and
+   * `circle`.
+   */
   radioStyles?: RadioButtonStyles;
 };
 
 export type RadioButtonType =
-  | 'primary'
-  | 'secondary'
-  | 'success'
-  | 'danger'
-  | 'warning'
-  | 'info'
-  | 'light';
+  'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'light';
 
 type Props<T> = {
+  /** Text above the options, drawn in the heading style. */
   title?: string;
+  /** The values to choose from. Each one becomes an option, in this order. */
   data: T[];
+  /**
+   * The item of `data` that is selected. It is compared with `===`, so pass
+   * the same string, number or object reference that is in `data`.
+   */
   selectedValue: T;
+  /**
+   * Called with the item the user pressed, including when it is already
+   * selected. The component does not change `selectedValue` itself, so update
+   * your state here.
+   */
   selectValue?: (item: T) => void;
+  /**
+   * The theme color of the selected option: its ring, dot and label. `light`
+   * uses the theme's primary color.
+   */
   type?: RadioButtonType;
+  /**
+   * Diameter of each circle: `small` is 16, `medium` 20 and `large` 24. A
+   * number is used as the diameter, and the labels are drawn at 0.7 times it.
+   */
   size?: RadioButtonSizeType;
+  /** Stops every option from being pressed and draws the circles disabled. */
   disabled?: boolean;
+  /** Style of the outer view, which holds the title and the options. */
   style?: StyleProp<ViewStyle>;
+  /** Styles for each part: `container`, `title`, `radio` and `radioStyles`. */
   styles?: Styles;
+  /**
+   * The text of each option, matched to `data` by position. An option without
+   * one shows only its circle and has no name for assistive technology.
+   */
   labels?: string[];
+  /**
+   * Further props for every option, such as `startElement`, `endElement` or
+   * `selectionAnimation`. The group sets `label`, `labelPosition`, `onPress`,
+   * `selected`, `style` and `styles` itself and ignores them here.
+   */
   radioType?: Omit<RadioButtonProps, 'type' | 'size' | 'disabled'>;
+  /** The side of the circle each label is on. The default is `right`. */
   labelPosition?: 'left' | 'right';
 };
 

@@ -39,36 +39,71 @@ export {
   type TimePickerSegment,
 } from './timeFormat';
 
-/** The resolved colour set. Every key defaults to a cpk-ui theme token. */
+/** The resolved color set. Every key defaults to a cpk-ui theme token. */
 export type TimePickerPalette = Readonly<{
+  /**
+   * The fill of the hour and minute fields and of the day period option that
+   * is not chosen.
+   */
   fieldBackground: string;
+  /** The border of a field without focus and of the day period control. */
   fieldBorder: string;
+  /**
+   * The border of the field that has focus. The caret and the text selection
+   * in the fields take it too.
+   */
   focusedFieldBorder: string;
+  /** The digits in the two fields. */
   text: string;
+  /** The mark between the hour and the minute. */
   separator: string;
+  /** The fill of the chosen day period option. */
   selectedBackground: string;
+  /** The word on the chosen day period option. */
   selectedText: string;
+  /** The word on the other day period option. */
   unselectedText: string;
+  /** The digits, the separator and both day period words while `disabled`. */
   disabledText: string;
 }>;
 
+/** Overrides for single colors. Every key left out keeps its theme color. */
 export type TimePickerColors = Partial<TimePickerPalette>;
 
 /** Screen reader names. Defaults come from `Intl.DisplayNames` where the runtime has it. */
 export type TimePickerLabels = {
+  /** Names the hour field. "Hour" where the runtime has no localized name. */
   hour?: string;
+  /**
+   * Names the minute field. "Minute" where the runtime has no localized name.
+   */
   minute?: string;
+  /**
+   * Names the group of the two day period options. "AM/PM" where the runtime
+   * has no localized name.
+   */
   dayPeriod?: string;
 };
 
 export type TimePickerStyles = {
+  /**
+   * The row around the fields and the day period control. Applied after
+   * `style`.
+   */
   container?: StyleProp<ViewStyle>;
+  /** The hour field and the minute field. */
   field?: StyleProp<TextStyle>;
+  /** Added to `field` while that field has focus. */
   focusedField?: StyleProp<TextStyle>;
+  /** The mark between the hour and the minute. */
   separator?: StyleProp<TextStyle>;
+  /** The bordered control that holds the two day period options. */
   dayPeriod?: StyleProp<ViewStyle>;
+  /** Each of the two day period options. */
   dayPeriodOption?: StyleProp<ViewStyle>;
+  /** Added to `dayPeriodOption` for the chosen one. */
   selectedDayPeriodOption?: StyleProp<ViewStyle>;
+  /** The word on each day period option. */
   dayPeriodText?: StyleProp<TextStyle>;
 };
 
@@ -77,24 +112,56 @@ export type TimePickerProps = {
   value: Date;
   /**
    * Fires with a copy of `value` carrying the new hours and minutes, seconds zeroed,
-   * whenever a typed digit or a day period press forms a valid time.
+   * whenever a typed digit or a day period press forms a valid time. It is
+   * not called when the time stays the same.
    */
   onChange?: (date: Date) => void;
-  /** BCP-47 tag. Decides the hour cycle, separator, order and day period words. */
+  /**
+   * BCP-47 tag. Decides the hour cycle, separator, order and day period words.
+   * Defaults to the runtime locale.
+   */
   locale?: string;
-  /** Overrides the locale's hour cycle. */
+  /**
+   * Overrides the locale's hour cycle: `h12` shows 1 to 12 with the day
+   * period control, `h23` shows 0 to 23 without it.
+   */
   hourCycle?: TimePickerHourCycle;
+  /**
+   * Keeps the time visible but stops typing and day period presses. The text
+   * takes the `disabledText` color.
+   */
   disabled?: boolean;
+  /** Replaces single colors. Every key left out keeps its theme color. */
   colors?: TimePickerColors;
+  /**
+   * The names assistive technology reads for the hour field, the minute field
+   * and the day period group. They are localized from `locale` unless set.
+   */
   labels?: TimePickerLabels;
-  /** Multiplier cap applied to every text node. */
+  /**
+   * Multiplier cap applied to every text node. The fields widen with the
+   * font scale up to the same cap. 1.6 unless set.
+   */
   maxFontSizeMultiplier?: number;
+  /** Style of the outer row. `styles.container` is applied after it. */
   style?: StyleProp<ViewStyle>;
+  /**
+   * Styles for each part: `container`, `field`, `focusedField`, `separator`,
+   * `dayPeriod`, `dayPeriodOption`, `selectedDayPeriodOption` and
+   * `dayPeriodText`.
+   */
   styles?: TimePickerStyles;
-  /** Prefix for `-hour`, `-minute`, `-am` and `-pm`. */
+  /**
+   * Identifies the outer row in tests, `time-picker` unless set. Prefix for
+   * `-hour`, `-minute`, `-am` and `-pm`.
+   */
   testID?: string;
 };
 
+/**
+ * The colors a TimePicker draws with under `theme`: each key of `colors`, or
+ * the theme token behind it.
+ */
 export function resolveTimePickerPalette(
   theme: CpkTheme,
   colors?: TimePickerColors,
@@ -465,6 +532,10 @@ function TimePickerContainer({
   );
 }
 
+/**
+ * Hour and minute fields, with a day period control where the locale uses a
+ * 12-hour clock.
+ */
 export const TimePicker = React.memo(TimePickerContainer);
 
 export default TimePicker;

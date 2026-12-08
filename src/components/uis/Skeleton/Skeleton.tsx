@@ -13,8 +13,17 @@ import {useReduceMotion} from '../Calendar/useCalendarState';
 export type SkeletonShape = 'rounded' | 'rectangle' | 'circle';
 
 export type SkeletonProps = {
+  /** Identifies the placeholder in tests. */
   testID?: string;
+  /**
+   * Width in points, or a share of the parent such as `'60%'`. Vary it from
+   * line to line so a block of text does not look like a solid box.
+   */
   width?: DimensionValue;
+  /**
+   * Height in points, or a share of the parent. Match the line height or the
+   * size of what will appear, so the layout does not jump when it loads.
+   */
   height?: DimensionValue;
   /**
    * `rounded` suits a line of text or a card, `rectangle` an image, and
@@ -23,6 +32,10 @@ export type SkeletonProps = {
   shape?: SkeletonShape;
   /** Pulse while loading. Always off when the system asks to reduce motion. */
   animated?: boolean;
+  /**
+   * Style of the placeholder, applied after the size and the shape. Use it
+   * for margins or a corner radius of your own.
+   */
   style?: StyleProp<ViewStyle>;
 };
 

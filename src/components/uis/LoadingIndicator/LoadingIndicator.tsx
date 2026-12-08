@@ -1,29 +1,70 @@
-import React, {useMemo, useCallback, type ReactElement} from "react";
+import React, {useMemo, useCallback, type ReactElement} from 'react';
 import type {
   ImageSourcePropType,
   ImageStyle,
   StyleProp,
   ViewStyle,
-} from "react-native";
-import { ActivityIndicator, Image, Platform, View } from "react-native";
-import {styled} from "kstyled";
-import { useTheme } from "../../../providers/ThemeProvider";
-import type {BaseComponentProps} from "../../../types/common";
+} from 'react-native';
+import {ActivityIndicator, Image, Platform, View} from 'react-native';
+import {styled} from 'kstyled';
+import {useTheme} from '../../../providers/ThemeProvider';
+import type {BaseComponentProps} from '../../../types/common';
 
 type Styles = {
+  /** The spinner. It does not reach an image or a `customElement`. */
   activityIndicator?: ViewStyle;
+  /**
+   * The image shown for `imgSource`. It is applied after `size`, so a
+   * `width` and `height` here win.
+   */
   image?: ImageStyle;
 };
 
 export type LoadingIndicatorSizeType = 'small' | 'medium' | 'large' | number;
 
 export interface LoadingIndicatorProps extends BaseComponentProps {
+  /**
+   * Identifies the wrapping view in tests. The spinner and the image derive
+   * theirs from it: `<testID>-activity-indicator` and `<testID>-image`.
+   */
+  testID?: string;
+  /**
+   * Accepted for consistency with other components. It does not change the
+   * indicator.
+   */
+  disabled?: boolean;
+  /**
+   * What is loading, for assistive technology: "Loading messages". The
+   * default is the English word "Loading". It is not applied to a
+   * `customElement`.
+   */
   accessibilityLabel?: string;
+  /** Style of the view around the indicator, which centers it. */
   style?: StyleProp<ViewStyle>;
+  /** Styles for each part: `activityIndicator` and `image`. */
   styles?: Styles;
+  /**
+   * Color of the spinner. Without it the spinner takes the theme's
+   * `role.secondary` color. It does not tint an image or a `customElement`.
+   */
   color?: string;
+  /**
+   * The spinner comes in two sizes, so `medium` and `large` draw the same
+   * one. A number is its size in points on Android and the web; iOS draws
+   * the large spinner for it. An image is 30, 40 or 50 points square for
+   * `small`, `medium` and `large`, or the number.
+   */
   size?: LoadingIndicatorSizeType;
+  /**
+   * An image shown in place of the spinner, such as an animated GIF. A string
+   * is used as its URI.
+   */
   imgSource?: string | ImageSourcePropType;
+  /**
+   * An element, or a function that returns one, shown in place of the spinner
+   * and of `imgSource`. Give it its own accessible name: `accessibilityLabel`,
+   * `color` and `size` are not applied to it.
+   */
   customElement?: ReactElement | (() => ReactElement);
 }
 
@@ -33,16 +74,16 @@ const Container = styled(View)`
 `;
 
 function LoadingIndicator({
-  accessibilityLabel = "Loading",
+  accessibilityLabel = 'Loading',
   customElement,
   style,
   styles,
-  size = "large",
+  size = 'large',
   color,
   imgSource,
   testID,
 }: LoadingIndicatorProps): ReactElement {
-  const { theme } = useTheme();
+  const {theme} = useTheme();
 
   // Convert size to ActivityIndicator compatible format
   // Note: iOS only supports 'small' | 'large', Android also supports numbers
@@ -60,8 +101,8 @@ function LoadingIndicator({
   const imageSource = useMemo((): ImageSourcePropType | undefined => {
     if (!imgSource) return undefined;
 
-    if (typeof imgSource === "string") {
-      return { uri: imgSource };
+    if (typeof imgSource === 'string') {
+      return {uri: imgSource};
     }
     return imgSource;
   }, [imgSource]);
@@ -69,16 +110,16 @@ function LoadingIndicator({
   // Memoize image style calculation
   const imageStyle = useMemo(() => {
     if (typeof size === 'number') {
-      return [{ width: size, height: size }, styles?.image];
+      return [{width: size, height: size}, styles?.image];
     }
     return [
-      size === "large"
-        ? { width: 50, height: 50 }
-        : size === "medium"
-        ? { width: 40, height: 40 }
-        : size === "small"
-        ? { width: 30, height: 30 }
-        : undefined,
+      size === 'large'
+        ? {width: 50, height: 50}
+        : size === 'medium'
+          ? {width: 40, height: 40}
+          : size === 'small'
+            ? {width: 30, height: 30}
+            : undefined,
       styles?.image,
     ];
   }, [size, styles?.image]);
@@ -91,7 +132,9 @@ function LoadingIndicator({
   // Memoize content renderer
   const renderContent = useCallback(() => {
     if (customElement) {
-      return typeof customElement === "function" ? customElement() : customElement;
+      return typeof customElement === 'function'
+        ? customElement()
+        : customElement;
     }
 
     if (imageSource) {
@@ -114,7 +157,16 @@ function LoadingIndicator({
         testID={`${testID}-activity-indicator`}
       />
     );
-  }, [accessibilityLabel, customElement, imageSource, imageStyle, testID, activityIndicatorColor, activityIndicatorSize, styles?.activityIndicator]);
+  }, [
+    accessibilityLabel,
+    customElement,
+    imageSource,
+    imageStyle,
+    testID,
+    activityIndicatorColor,
+    activityIndicatorSize,
+    styles?.activityIndicator,
+  ]);
 
   return (
     <Container style={style} testID={testID}>

@@ -67,27 +67,68 @@ const SnackbarText = styled(Typography.Body2)<{
 `;
 
 export type SnackbarProps = {
+  /**
+   * Style of the transparent, full-window layer that positions the snackbar.
+   * Touches pass through that layer to the screen behind.
+   */
   style?: StyleProp<ViewStyle>;
 };
 
 export type SnackbarStyles = {
+  /**
+   * The colored surface with the message and the button. It sits 52 points
+   * above the bottom safe area; change `marginBottom` to move it.
+   */
   container?: StyleProp<ViewStyle>;
+  /** The message text. */
   text?: StyleProp<TextStyle>;
+  /**
+   * The view around the action button, or around the X button when there is
+   * no `actionText`.
+   */
   actionContainer?: StyleProp<ViewStyle>;
+  /** The label of the action button. It does not reach the X icon. */
   actionText?: StyleProp<TextStyle>;
 };
 
 export type SnackbarOptions = {
+  /**
+   * Which button color of the theme fills the surface. The message and the
+   * button take that color's text color. Default `primary`.
+   */
   color?: ButtonColorType;
+  /**
+   * Styles for each part: `container`, `text`, `actionContainer` and
+   * `actionText`.
+   */
   styles?: SnackbarStyles;
+  /** The message. It is also the snackbar's name for assistive technology. */
   text?: string;
+  /**
+   * Shows a text button with this label in place of the X button. Pressing it
+   * closes the snackbar and nothing else: there is no option for a callback.
+   */
   actionText?: string;
+  /**
+   * Milliseconds until the snackbar closes by itself. Default 2000. Give a
+   * longer message, or one with an action, more time.
+   */
   timer?: SnackbarTimer | number;
+  /**
+   * Scales the message text, the X icon, the padding and the side margins.
+   * The text is 12, 14 or 16 points for `small`, `medium` and `large`; a
+   * number is the font size in points. Default `medium`.
+   */
   size?: SnackbarSizeType;
 };
 
 export type SnackbarContext = {
+  /**
+   * Shows the snackbar with these options and restarts its timer. A snackbar
+   * that is already showing is replaced, not stacked.
+   */
   open(snackbarOptions?: SnackbarOptions): void;
+  /** Hides the snackbar now, without waiting for its timer. */
   close(): void;
 };
 

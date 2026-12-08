@@ -8,6 +8,7 @@ import {withThemeProvider} from '../../../../.storybook/decorators';
 import {StoryText} from '../../../../.storybook/story-ui';
 import {useTheme} from '../../../providers/ThemeProvider';
 import {ParallaxHeader, useParallaxHeader} from './ParallaxHeader';
+import ReadingList from './ParallaxHeader.example';
 
 const STORY_OFFSET: SharedValue<number> = {
   value: 0,
@@ -88,8 +89,16 @@ const meta = {
     docs: {
       description: {
         component:
-          'A list-agnostic, sticky header driven by a Reanimated shared scroll offset. It keeps a fixed layout height and performs the collapse with UI-thread transforms and opacity, so ScrollView, FlatList and FlashList consumers can share the same component on native and web.',
+          'A tall header that shrinks to a bar as the list under it scrolls. Use it on a screen whose title deserves room at the top, such as a profile or a collection; a screen with a plain bar does not need it. The header lies over the list instead of inside it: `useParallaxHeader()` gives the scroll handler for an animated ScrollView, FlatList or FlashList and the offset for the header, and the list content takes `expandedHeight` as its top padding. The collapse runs on the UI thread, without a React render per scroll event, on native and on the web. It has three layers: `expandedContent` fades out, `collapsedContent` fades in, and `children` stay at the top and are the only part that can be pressed.',
       },
+      accessibility: [
+        '- The header sets no role, name or heading level on any of its parts. A screen reader finds what you render in `children`, `expandedContent` and `collapsedContent`, so mark your title as a heading yourself.',
+        '- `expandedContent` and `collapsedContent` are both mounted the whole time and are only faded with opacity. The header does not hide the faded one from assistive technology; when both hold the same title, hide one of them yourself.',
+        '- `expandedContent` and `collapsedContent` take no touches. Put every control that must be pressed or focused in `children`, which stay at the top at every scroll position.',
+        '- The row for `children` is as tall as `collapsedHeight`; keep it at 44 points or more when it holds buttons.',
+        '- When the device asks for reduced motion, the two contents do not cross-fade and the expanded content does not drift: they swap at the moment the header is fully collapsed. The header still follows the scroll position.',
+        '- The header does not scroll the list or move focus.',
+      ].join('\n'),
     },
   },
 } satisfies Meta<typeof ParallaxHeader>;
@@ -98,10 +107,30 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/**
+ * A reading list under a header that shrinks from 160 to 56 points. The Add
+ * button is in `children`, so it can be pressed at every scroll position.
+ */
+export const Usage: Story = {
+  render: () => (
+    <View style={{height: 480, width: '100%', maxWidth: 480}}>
+      <ReadingList />
+    </View>
+  ),
+};
+
+/**
+ * A 176-point header that collapses to a 56-point bar, on the primary
+ * color. Scroll the rows to see the large title give way to the small one.
+ */
 export const Standard: Story = {
   render: () => <ParallaxExample collapsedHeight={56} expandedHeight={176} />,
 };
 
+/**
+ * A shorter range, from 132 to 52 points, for a screen where the list
+ * should start higher. The collapse finishes after 80 points of scrolling.
+ */
 export const CompactRange: Story = {
   render: () => <ParallaxExample collapsedHeight={52} expandedHeight={132} />,
 };

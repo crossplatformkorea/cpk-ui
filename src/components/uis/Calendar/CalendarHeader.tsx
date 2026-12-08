@@ -37,19 +37,40 @@ const SPACER = css`
 `;
 
 export type CalendarHeaderProps = {
+  /**
+   * The formatted title of the page. It is a header and a polite live region.
+   */
   title: string;
+  /** Chooses between the month and the week names of the two buttons. */
   mode: CalendarViewMode;
+  /** The resolved colors; the header reads `headerText` and `navIcon`. */
   palette: CalendarPalette;
+  /**
+   * The resolved sizes; the header reads `headerHeight` and `headerFontSize`.
+   */
   metrics: CalendarMetrics;
+  /** The accessible names of the previous and next buttons. */
   labels: Required<CalendarLabels>;
+  /**
+   * The `styles` prop of the calendar; the header reads `header` and
+   * `headerTitle`.
+   */
   styles: CalendarStyles;
+  /** The cap on font scaling for the title. */
   maxFontSizeMultiplier: number;
+  /** Draws the two buttons. Without them a spacer keeps the title centered. */
   showNavigationButtons: boolean;
+  /** Enables the previous button. */
   canGoPrevious: boolean;
+  /** Enables the next button. */
   canGoNext: boolean;
+  /** Called when the previous button is pressed. */
   onPrevious: () => void;
+  /** Called when the next button is pressed. */
   onNext: () => void;
+  /** Replaces everything the header draws. */
   renderHeader?: (ctx: CalendarHeaderContext) => ReactNode;
+  /** What `renderHeader` receives. */
   headerContext: CalendarHeaderContext;
 };
 

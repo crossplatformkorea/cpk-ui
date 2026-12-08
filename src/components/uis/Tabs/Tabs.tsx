@@ -36,29 +36,57 @@ import {useReduceMotion} from '../Calendar/useCalendarState';
 import {Typography} from '../Typography/Typography';
 import {nextEnabledIndex} from './utils';
 
+/** The theme color role of the selected tab and of the indicator. */
 export type TabsColor =
   'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info';
+/** `fixed` shares the width between the tabs, `scrollable` lets them scroll. */
 export type TabsLayout = 'fixed' | 'scrollable';
 
 export type TabsItem<T extends string | number = string | number> = {
+  /**
+   * What `onValueChange` reports when this tab is chosen. It must be unique
+   * in the list, and it ends the test id of the tab.
+   */
   value: T;
+  /** The label of the tab, on one line. It is also its accessible name. */
   text: string;
   /** An icon before the text. */
   startElement?: ReactElement;
+  /**
+   * Dims the tab and stops it from being chosen. The arrow keys skip it on
+   * the web.
+   */
   disabled?: boolean;
 };
 
 type Styles = {
+  /** The bar with the line under it. Applied after `style`. */
   container?: StyleProp<ViewStyle>;
+  /** The pressable area of each tab. */
   tab?: StyleProp<ViewStyle>;
+  /** The text of each tab. */
   text?: StyleProp<TextStyle>;
+  /** The line that slides under the selected tab. */
   indicator?: StyleProp<ViewStyle>;
 };
 
 export type TabsProps<T extends string | number = string | number> = {
+  /**
+   * Identifies the bar in tests, `tabs` unless set. Each tab and the
+   * indicator derive theirs from it: `tabs-tab-overview`, `tabs-indicator`.
+   */
   testID?: string;
+  /** The tabs, in the order the bar shows them. */
   values: TabsItem<T>[];
+  /**
+   * The `value` of the tab shown as selected. Tabs keeps no selection of its
+   * own: update this in `onValueChange`.
+   */
   selectedValue: T;
+  /**
+   * Called with the `value` of the tab the user pressed, or moved to with the
+   * arrow keys on the web. Pressing the selected tab calls it again.
+   */
   onValueChange?: (value: T) => void;
   /**
    * `fixed` shares the width equally between the tabs. `scrollable` sizes
@@ -69,7 +97,9 @@ export type TabsProps<T extends string | number = string | number> = {
   color?: TabsColor;
   /** Names the set of tabs for assistive technology. */
   accessibilityLabel?: string;
+  /** Style of the outer view. `styles.container` is applied after it. */
   style?: StyleProp<ViewStyle>;
+  /** Styles for each part: `container`, `tab`, `text` and `indicator`. */
   styles?: Styles;
 };
 

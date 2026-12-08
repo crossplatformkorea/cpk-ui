@@ -1,5 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/react';
 import {Typography} from './Typography';
+import ArticleIntro from './Typography.example';
 import {withThemeProvider} from '../../../../.storybook/decorators';
 import {ScrollView, View} from 'react-native';
 import type {ThemeParam} from '../../../utils/theme';
@@ -16,8 +17,16 @@ const meta = {
     docs: {
       description: {
         component:
-          'The text hierarchy shared across cpk-ui. Select a semantic variant before applying local style overrides so size, weight, and line height remain consistent across platforms.',
+          'Text in the sizes the library uses: `Title`, `Heading1` to `Heading5` and `Body1` to `Body4`. Each variant is a React Native `Text` with a set size, line height and weight and the text color of the theme, and it takes every `Text` prop. Use a variant in place of `Text` so that type stays consistent and follows the theme and the configured font, and add local `style` overrides on top of it. `TypographyInverted` has the same variants in the contrast color, for text on a filled surface.',
       },
+      accessibility: [
+        '- Every variant renders a React Native `Text`, so it is read as text and passes on any `Text` prop, such as `accessibilityLabel` or `numberOfLines`.',
+        '- A heading variant sets the size and the weight only. It has no heading role: pass `accessibilityRole="header"` to the text that titles a screen or a section.',
+        '- Text scales with the system font size. Typography sets no `maxFontSizeMultiplier`, so pass one where a layout cannot grow.',
+        '- The line height of each variant is about 1.4 times its font size, from 36 on 50.4 for `Title` to 12 on 16.4 for `Body4`.',
+        '- The color is `theme.text.basic`, and `theme.text.contrast` for `TypographyInverted`. Contrast against a background you set yourself is yours to check.',
+        '- On iOS, Korean text breaks between words, not inside them.',
+      ].join('\n'),
     },
   },
   argTypes: {},
@@ -35,6 +44,18 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/**
+ * A heading, a caption and a paragraph from three variants. The heading takes
+ * `accessibilityRole="header"` because a variant sets the look only.
+ */
+export const Usage: Story = {
+  render: () => <ArticleIntro />,
+};
+
+/**
+ * Every variant from `Title` to `Body4`, in the size, weight and line height
+ * it sets. Use it to pick the variant for a piece of text.
+ */
 export const AllTypography: Story = {
   render: (args) => (
     <ScrollView contentContainerStyle={{padding: 16}}>
@@ -52,6 +73,10 @@ export const AllTypography: Story = {
   },
 };
 
+/**
+ * A title under a custom theme. The color comes from `theme.text.basic`, so a
+ * theme recolors every variant without a `style` on each text.
+ */
 export const CustomTitle: Story = {
   args: {
     children: 'Theme-aware title',
@@ -59,6 +84,10 @@ export const CustomTitle: Story = {
   parameters: {customTheme: customTypographyTheme},
 };
 
+/**
+ * Korean body text in a narrow column. On iOS a line breaks between words,
+ * not inside one.
+ */
 export const KoreanWrapping: Story = {
   render: (args) => (
     <View style={{padding: 16, width: 220}}>

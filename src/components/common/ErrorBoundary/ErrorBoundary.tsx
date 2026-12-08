@@ -3,9 +3,26 @@ import {View, Text} from 'react-native';
 import type {StyleProp, ViewStyle, TextStyle} from 'react-native';
 
 interface Props {
+  /**
+   * The part of the screen to guard. It is shown as it is until a component
+   * inside it throws while rendering.
+   */
   children: ReactNode;
+  /**
+   * Shown in place of `children` after an error. Without it, a plain panel
+   * shows "Something went wrong" and the message of the error. It does not
+   * receive the error: read that in `onError`.
+   */
   fallback?: ReactNode;
+  /**
+   * Called with the error and React's component stack when the boundary
+   * catches an error. Report the error to your logging service here.
+   */
   onError?: (error: Error, errorInfo: React.ErrorInfo) => void;
+  /**
+   * Style of the default fallback panel, applied after its own. It is not
+   * applied to `children` or to a `fallback` of your own.
+   */
   style?: StyleProp<ViewStyle>;
 }
 
@@ -26,7 +43,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     this.props.onError?.(error, errorInfo);
-    
+
     // Log error in development
     if (__DEV__) {
       console.error('ErrorBoundary caught an error:', error, errorInfo);

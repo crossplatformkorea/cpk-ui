@@ -4,6 +4,7 @@ import type {Meta, StoryObj} from '@storybook/react';
 import {withThemeProvider} from '../../../../.storybook/decorators';
 import {RadioButtonType, RadioGroup} from './RadioGroup';
 import type {RadioButtonSizeType} from './RadioButton';
+import DeliverySpeed from './RadioGroup.example';
 
 const meta = {
   title: 'Inputs/RadioGroup',
@@ -12,8 +13,16 @@ const meta = {
     docs: {
       description: {
         component:
-          'A single-choice field for mutually exclusive options. Keep every option visible, use a group title when the choice needs context, and control the selected value from the parent form.',
+          'A set of radio buttons built from a list of values, with an optional title, for choosing exactly one. Keep `selectedValue` in state and update it in `selectValue`. Use it for two to about five options that should all stay visible; for a longer list use Select, and for switching between views use SegmentedControl. When each option needs its own layout, compose RadioButton yourself.',
       },
+      accessibility: [
+        '- Each option is a pressable with the `radio` role. Its name is its entry in `labels`; an option without a label has no name.',
+        '- Each option reports whether it is checked and whether it is disabled.',
+        '- The group itself has no role and no name. The `title` is ordinary text above the options and is not tied to them, so a screen reader reads it only when the user moves through it.',
+        '- On the web every enabled option is a tab stop and the Enter key selects it. The arrow keys do not move between options.',
+        '- An option has 6 points of padding above and below and no extra hit area, so at the `medium` size it is about 34 points tall.',
+        '- A newly selected circle confirms with a short pop. It stays still when the system asks for reduced motion.',
+      ].join('\n'),
     },
   },
   argTypes: {
@@ -28,24 +37,20 @@ const meta = {
         'success',
         'warning',
       ] as RadioButtonType[],
-      description: 'Color variant of the radio buttons',
     },
     size: {
       control: 'radio',
       options: ['small', 'medium', 'large', 16, 20, 24, 32],
-      description:
-        'Size can be "small" (16px), "medium" (20px), "large" (24px) or a custom number in pixels',
     },
     disabled: {
       control: 'boolean',
-      description: 'Disables all radio buttons in the group',
     },
-    title: {
-      description: 'Optional title displayed above the radio group',
-    },
-    labelPosition: {
-      description: 'Position of the label text relative to the radio button',
-    },
+  },
+  // The two required props, so a story that renders its own example needs no
+  // args. Basic and CustomSize set both themselves.
+  args: {
+    data: ['development', 'staging', 'production'],
+    selectedValue: 'staging',
   },
   decorators: [withThemeProvider],
 } satisfies Meta<typeof RadioGroup>;
@@ -54,6 +59,15 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/**
+ * One choice out of three. The selected value lives in your state: pass it
+ * back in `selectValue`.
+ */
+export const Usage: Story = {
+  render: () => <DeliverySpeed />,
+};
+
+/** Change a control to see the group respond. Press an option to select it. */
 export const Basic: Story = {
   render: (args) => {
     const [selectedValue, setSelectedValue] = useState(args.selectedValue);
@@ -84,6 +98,10 @@ export const Basic: Story = {
   },
 };
 
+/**
+ * A number as `size` sets the diameter of the circles, and the labels scale
+ * with it. Use it when the presets do not match the text around the group.
+ */
 export const CustomSize: Story = {
   render: (args) => {
     const [selectedValue, setSelectedValue] = useState(args.selectedValue);
@@ -115,7 +133,6 @@ export const CustomSize: Story = {
   argTypes: {
     size: {
       control: {type: 'number', min: 12, max: 48, step: 2},
-      description: 'Custom size in pixels',
     },
   },
 };

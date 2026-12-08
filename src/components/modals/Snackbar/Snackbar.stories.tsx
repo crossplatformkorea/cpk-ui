@@ -11,6 +11,7 @@ import {
 } from '../../../../.storybook/story-ui';
 import type {SnackbarSizeType} from './Snackbar';
 import {SnackbarTimer} from './const';
+import NotificationSettings from './Snackbar.example';
 import {Typography} from '../../uis/Typography/Typography';
 
 type SnackbarBasicStoryProps = {
@@ -119,8 +120,16 @@ const meta = {
     docs: {
       description: {
         component:
-          'Transient feedback presented above application content through useCPK(). Use a short message, add an action only when it can immediately reverse or continue the operation, and avoid stacking notices.',
+          'A short message at the bottom of the screen that confirms what just happened and goes away by itself: saved, sent, copied. It has no element of its own to render: `CpkProvider` mounts one, and any component below it shows the message with `useCPK().snackbar.open({...})`. `open()` takes `text`, `color`, `actionText`, `timer`, `size` and `styles`. One snackbar shows at a time, and a new one replaces it. The screen behind stays usable while it is up. Keep the message to one short sentence. Choose AlertDialog when the user has to answer before going on, and BottomSheet when there are choices to make; a snackbar is for news the user may miss without harm.',
       },
+      accessibility: [
+        '- The snackbar has the `alert` role and takes its name from `text`.',
+        '- On Android and the web it is a polite live region (`accessibilityLiveRegion="polite"`), which a screen reader announces without moving focus.',
+        '- It is not a modal. Focus stays where it was, and the screen behind keeps taking touches and keys.',
+        '- Without `actionText`, the X button is a button named "Dismiss notification". The name is fixed English text. With `actionText`, the button is named by that text.',
+        '- It closes by itself after `timer` milliseconds, 2000 by default, and the timer does not wait for a screen reader. Give a message that matters a longer `timer`, and do not put information in a snackbar that the user cannot find anywhere else.',
+        '- When the system asks for reduced motion, it appears and disappears without fading.',
+      ].join('\n'),
     },
   },
   argTypes: {
@@ -142,6 +151,20 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/**
+ * Call `snackbar.open()` after the work is done, with the result as `text`.
+ * `color` picks the surface color and `timer` how long it stays.
+ */
+export const Usage: Story = {
+  // The example takes no props; the story type asks for the shared ones.
+  args: {pattern: 'status', size: 'medium'},
+  render: () => <NotificationSettings />,
+};
+
+/**
+ * A success and an information message. Use `color` to match the kind of
+ * news, and `size` to scale the text and padding.
+ */
 export const StatusMessages: Story = {
   args: {
     pattern: 'status',
@@ -149,6 +172,10 @@ export const StatusMessages: Story = {
   },
 };
 
+/**
+ * `actionText` puts a text button in place of the X. Pressing it closes the
+ * snackbar; it does not run a callback.
+ */
 export const UndoAction: Story = {
   args: {
     pattern: 'undo',

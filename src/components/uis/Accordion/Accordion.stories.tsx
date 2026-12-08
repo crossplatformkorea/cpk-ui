@@ -3,12 +3,24 @@ import {View} from 'react-native';
 import {css} from 'kstyled';
 import type {Meta, StoryObj} from '@storybook/react';
 import {Accordion} from './Accordion';
+import FrequentlyAskedQuestions from './Accordion.example';
 import {Button} from '../Button/Button';
 import {withThemeProvider} from '../../../../.storybook/decorators';
 import {StoryText} from '../../../../.storybook/story-ui';
 
 const ACCORDION_DOCS =
-  'Groups related sections behind disclosure controls. Use defaultExpandedIndexes for intentional initial disclosure; avoid expanding every section when the content is long.';
+  'A stack of titled sections that open and close one by one, so a long page shows its outline first. Any number of sections can be open at once. Use it for content the reader needs only part of, such as frequently asked questions or grouped settings; for views the user switches between, where exactly one is on screen, use Tabs instead. Sections start closed: open some with `defaultExpandedIndexes`, or own the state with `expandedIndexes` and `onExpandedChange`. Avoid opening every section when the content is long.';
+
+const ACCORDION_ACCESSIBILITY = [
+  '- Each title row is a button. Its name is the section `title` when that is a string. A title of any other type is named "Accordion section", so give such a section its own header with `renderHeader`.',
+  '- The title row reports whether its section is expanded or collapsed. Its hint, "Double tap to expand" or "Double tap to collapse", is in English and cannot be changed.',
+  '- On the web the title rows are in the tab order, and Enter or Space opens and closes the focused section.',
+  '- The body of a closed section is not rendered and is hidden from assistive technology.',
+  '- A header drawn by `renderHeader` gets none of this. Give your control the button role, a name and the expanded state, and call `toggle` from it.',
+  '- Rows made pressable with `onPressItem` have no role of their own; they are announced by their content.',
+  '- The title row is at least 40 points tall at `small`, 48 at `medium` and 56 at `large`.',
+  '- Opening and closing are not animated when the device asks for reduced motion.',
+].join('\n');
 
 const meta = {
   title: 'Display/Accordion',
@@ -18,6 +30,7 @@ const meta = {
       description: {
         component: ACCORDION_DOCS,
       },
+      accessibility: ACCORDION_ACCESSIBILITY,
     },
   },
   argTypes: {
@@ -50,6 +63,23 @@ const defaultData = [
   },
 ];
 
+/**
+ * Questions and their answers. The first section starts open so the reader
+ * sees what a section holds.
+ */
+export const Usage: Story = {
+  args: {data: defaultData},
+  render: () => (
+    <View style={{maxWidth: 480}}>
+      <FrequentlyAskedQuestions />
+    </View>
+  ),
+};
+
+/**
+ * Every section starts closed, the default. Use it when the titles alone let
+ * the reader find the section they need.
+ */
 export const Basic: Story = {
   args: {
     size: 'medium',
@@ -61,6 +91,10 @@ export const Basic: Story = {
   },
 };
 
+/**
+ * `defaultExpandedIndexes={[0]}` opens the first section at the start, for a
+ * page where one section answers most visits.
+ */
 export const FirstItemExpanded: Story = {
   args: {
     size: 'medium',
@@ -72,6 +106,10 @@ export const FirstItemExpanded: Story = {
   },
 };
 
+/**
+ * Several sections start open. Opening one section never closes another, so
+ * the reader can compare them.
+ */
 export const MultipleItemsExpanded: Story = {
   args: {
     size: 'medium',
@@ -83,6 +121,10 @@ export const MultipleItemsExpanded: Story = {
   },
 };
 
+/**
+ * `expandAllOnStart` opens every section at the start. It suits short
+ * content that the reader may want to fold away.
+ */
 export const AllItemsExpanded: Story = {
   args: {
     size: 'medium',
@@ -127,6 +169,11 @@ function ControlledActionsExample() {
   );
 }
 
+/**
+ * The open sections live in your state through `expandedIndexes`, and
+ * `renderHeader` draws the header, so a button other than the title row
+ * opens the section.
+ */
 export const ControlledActions: Story = {
   args: {data: defaultData},
   render: () => <ControlledActionsExample />,

@@ -7,6 +7,13 @@ import webpack from 'webpack';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
+const root = path.resolve(__dirname, '..');
+const {exampleSources} = require('../scripts/example-source.js') as {
+  exampleSources: (root: string) => Record<string, string>;
+};
+const {pageTypeReference} = require('../scripts/type-reference.js') as {
+  pageTypeReference: (root: string) => Record<string, unknown>;
+};
 
 const config: StorybookConfig = {
   stories: [
@@ -18,17 +25,18 @@ const config: StorybookConfig = {
   storySorts: [
     {
       order: [
-        'Overview',
-        ['Introduction', 'Release 0.8.0', 'Release 0.7.0', 'Engineering Notes'],
+        'Getting started',
+        ['Overview', 'Installation', 'Usage', 'Supported versions'],
+        'Customization',
+        ['Customizing a component', 'Theming', 'Responsive layout'],
         'Guides',
         [
-          'Theming',
-          'Migrating from 0.9 to 1.0',
-          'Supported versions',
-          'Versioning',
+          'Accessibility',
           'Performance',
           'ReorderableList',
           'AlertDialog custom slots',
+          'Migrating from 0.9 to 1.0',
+          'Versioning',
         ],
         'Foundations',
         ['Colors', 'Typography'],
@@ -39,6 +47,8 @@ const config: StorybookConfig = {
         'Display',
         'Media',
         'System',
+        'Releases',
+        ['1.0.0', '0.8.0', '0.7.0', '0.7 engineering notes'],
       ],
     },
   ],
@@ -76,6 +86,14 @@ const config: StorybookConfig = {
     config.plugins.push(
       new webpack.DefinePlugin({
         'process.env.EXPO_OS': JSON.stringify('web'),
+        // The component page prints the source of each `*.example.tsx`.
+        __CPK_EXAMPLE_SOURCES__: webpack.DefinePlugin.runtimeValue(
+          () => JSON.stringify(exampleSources(root)),
+          {contextDependencies: [path.join(root, 'src', 'components')]},
+        ),
+        // The tables under "Types" on a component page. Read once: the
+        // development server shows a changed type after a restart.
+        __CPK_TYPE_REFERENCE__: JSON.stringify(pageTypeReference(root)),
       }),
       // @storybook/addon-react-native-web compiles project code with
       // @react-native/babel-preset, whose async transform calls a global
@@ -90,6 +108,12 @@ const config: StorybookConfig = {
       new webpack.ContextReplacementPlugin(
         /src[\\/]components$/,
         /^\.\/.*\.stories\.(?:js|jsx|ts|tsx)$/,
+      ),
+      // The tests beside the pages are not part of the site, and one of them
+      // imports a test renderer that needs Node's `util`.
+      new webpack.ContextReplacementPlugin(
+        /src[\\/]docs$/,
+        /^\.\/.*\.(?:mdx|stories\.(?:js|jsx|ts|tsx))$/,
       ),
     );
 

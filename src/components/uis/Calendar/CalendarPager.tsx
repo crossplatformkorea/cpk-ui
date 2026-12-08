@@ -39,13 +39,21 @@ const COMMIT_RATIO = 0.28;
 const VELOCITY_PROJECTION = 0.15;
 
 type PagerPageProps = {
+  /** The page to draw and where it sits relative to the visible one. */
   slot: CalendarPagerSlot;
+  /** 1 in left-to-right layouts, -1 in right-to-left ones. */
   direction: number;
+  /** The measured width of the pager, in points. */
   pageWidth: CalendarCollapseProgress;
+  /** The horizontal drag offset shared by the three pages. */
   pagerX: CalendarCollapseProgress;
+  /** 0 for the full month, 1 for a single week. */
   collapse: CalendarCollapseProgress;
+  /** The index of the row that stays visible when the month collapses. */
   activeRow: CalendarCollapseProgress;
+  /** The height of one week row, in points. */
   rowHeight: number;
+  /** The full height of the page, in points. */
   height: number;
 };
 
