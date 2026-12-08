@@ -92,6 +92,22 @@ describe('[Select]', () => {
     expect(style.flex).toBeUndefined();
   });
 
+  it('lets a `flex` in `styles.text` replace that default', () => {
+    render(
+      Component({
+        placeholder: 'Choose a country',
+        styles: {text: {flex: 0, width: 80}},
+      }),
+    );
+
+    const style = StyleSheet.flatten(
+      screen.getByText('Choose a country').props.style,
+    );
+
+    expect(style).toMatchObject({flex: 0, width: 80});
+    expect(style.flexGrow).toBeUndefined();
+  });
+
   describe('choosing', () => {
     it('keeps the list closed until the field is pressed', async () => {
       await renderSelect();

@@ -40,6 +40,7 @@ import {useTheme} from '../../../providers/ThemeProvider';
 import {Typography} from '../Typography/Typography';
 import {getFontFamilies} from '../Typography/fontFamilies';
 import {getTextInputAccessibilityProps} from '../../../utils/accessibility';
+import {growFromContent} from '../../../utils/flex';
 import {isWeb} from '../../../utils/platform';
 import {useHoverState} from '../../../hooks/useHoverState';
 
@@ -342,10 +343,6 @@ export type EditTextProps = {
 };
 
 const LIVE_REGION: ViewStyle = {flex: 1};
-// Takes the room that is left, starting from its own width. `flex: 1` starts
-// from none, and a field that nothing stretches would then be narrower than
-// its placeholder on iOS and Android.
-const FILLS_THE_ROW: ViewStyle = {flexGrow: 1, flexShrink: 1};
 // An empty view placed like this adds nothing to the height of the field and
 // is skipped by a `gap` on its parent.
 const OUT_OF_FLOW: ViewStyle = {position: 'absolute'};
@@ -668,7 +665,7 @@ export const EditText: ForwardRefExoticComponent<
                       border-bottom-width: 1px;
                     `,
                 // Beside the label, the field takes the rest of the row.
-                direction === 'row' && FILLS_THE_ROW,
+                direction === 'row' && growFromContent(styles?.container),
                 styles?.container,
               ]}
             >
@@ -718,10 +715,7 @@ export const EditText: ForwardRefExoticComponent<
         <View
           style={[
             direction === 'row'
-              ? css`
-                  flex-grow: 1;
-                  flex-shrink: 1;
-                `
+              ? growFromContent(styles?.inputContainer)
               : css`
                   align-self: stretch;
                 `,
@@ -789,7 +783,10 @@ export const EditText: ForwardRefExoticComponent<
               style={[
                 {
                   color: inputColor,
-                  ...FILLS_THE_ROW,
+                  // Not `flex: 1`, which starts from no width: a field that
+                  // nothing stretches would be narrower than its placeholder
+                  // on iOS and Android.
+                  ...growFromContent(styles?.input),
                   fontFamily: getFontFamilies(false)?.normal,
                   fontSize: inputMetrics.fontSize,
                   includeFontPadding: false,

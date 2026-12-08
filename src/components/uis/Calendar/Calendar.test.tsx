@@ -1,6 +1,6 @@
 import * as React from 'react';
 import {type ReactElement} from 'react';
-import {Platform, StyleSheet, View} from 'react-native';
+import {Platform, StyleSheet, View, type ViewStyle} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
 import {
   fireEvent,
@@ -131,8 +131,8 @@ beforeEach(() => {
 });
 
 describe('[Calendar] where nothing stretches it', () => {
-  const minWidthOf = (props: CalendarProps = {}): unknown =>
-    StyleSheet.flatten(
+  const styleOf = (id: string, props: CalendarProps = {}): ViewStyle =>
+    StyleSheet.flatten<ViewStyle>(
       render(
         createComponent(
           <Calendar
@@ -142,31 +142,106 @@ describe('[Calendar] where nothing stretches it', () => {
             {...props}
           />,
         ),
-      ).getByTestId('calendar').props.style,
-    ).minWidth;
+      ).getByTestId(id).props.style,
+    ) ?? {};
+
+  const ownWidthOf = (props?: CalendarProps): ViewStyle =>
+    styleOf('calendar-own-width', props);
 
   const {numberSize, weekNumberWidth} = resolveMetrics('regular', 1, 1);
 
-  it('is at least seven day numbers wide', () => {
-    // The days share the width from nothing, so without this a calendar in
-    // a parent that is as wide as its content draws them over each other.
-    expect(minWidthOf()).toBe(numberSize * 7);
+  it('holds an empty view seven day numbers wide', () => {
+    // The days share the width from nothing, so without it a calendar in a
+    // parent that is as wide as its content draws them over each other.
+    expect(ownWidthOf()).toMatchObject({height: 0, width: numberSize * 7});
   });
 
   it('counts the week numbers', () => {
-    expect(minWidthOf({showWeekNumbers: true})).toBe(
+    expect(ownWidthOf({showWeekNumbers: true}).width).toBe(
       numberSize * 7 + weekNumberWidth,
     );
   });
 
   it('counts both months and the gap between them', () => {
-    expect(minWidthOf({monthsToShow: 2})).toBe(numberSize * 14 + 24);
+    expect(ownWidthOf({monthsToShow: 2}).width).toBe(numberSize * 14 + 24);
   });
 
-  it('still fits a narrow phone at the largest font scale', () => {
-    // The day numbers are 48 points there. Seven of them would not fit in
-    // the 288 points a 320 point phone leaves.
-    expect(minWidthOf({maxFontSizeMultiplier: 1.6})).toBe(36 * 7);
+  it('never pushes the calendar past a narrower parent', () => {
+    // A least width on the calendar would. The view is cut to its parent.
+    expect(ownWidthOf().maxWidth).toBe('100%');
+    expect(styleOf('calendar').minWidth).toBeUndefined();
+  });
+
+  it('takes back the gap a caller puts between the parts', () => {
+    expect(ownWidthOf().marginBottom).toBe(0);
+    expect(ownWidthOf({styles: {container: {gap: 12}}}).marginBottom).toBe(-12);
+    expect(ownWidthOf({style: {gap: 12, rowGap: 4}}).marginBottom).toBe(-4);
+  });
+});
+
+describe('[Calendar] a column narrower than the day number', () => {
+  const pillOf = (
+    width: number,
+    props: CalendarProps = {},
+  ): {width?: unknown; height?: unknown; borderRadius?: unknown} => {
+    const lib = render(
+      createComponent(
+        <Calendar
+          defaultMonth="2026-08"
+          maxFontSizeMultiplier={1.6}
+          paging="none"
+          size="regular"
+          today={TODAY}
+          {...props}
+        />,
+      ),
+    );
+
+    fireEvent(lib.getByTestId('calendar'), 'layout', {
+      nativeEvent: {layout: {x: 0, y: 0, width, height: 400}},
+    });
+
+    const number = within(lib.getByTestId('calendar-day-2026-08-12')).getByText(
+      '12',
+    );
+    let pill = number.parent;
+
+    while (pill && typeof pill.type !== 'string') pill = pill.parent;
+
+    return StyleSheet.flatten(pill?.props.style) ?? {};
+  };
+
+  // 48 points at this font scale.
+  const {numberSize, weekNumberWidth} = resolveMetrics('regular', 2, 1.6);
+
+  it('keeps the day number as it is while the column has room', () => {
+    expect(pillOf(numberSize * 7)).toMatchObject({
+      width: numberSize,
+      height: numberSize,
+    });
+  });
+
+  it('fits the circle of a day to the column, without selection motion too', () => {
+    // A day clips what is wider than it, so a 48 point circle in a 40 point
+    // column lost its sides.
+    expect(pillOf(280)).toMatchObject({
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+    });
+  });
+
+  it('leaves the week numbers and the padding of the calendar out', () => {
+    expect(
+      pillOf(280 + weekNumberWidth, {showWeekNumbers: true}),
+    ).toMatchObject({width: 40});
+    expect(
+      pillOf(300, {styles: {container: {paddingHorizontal: 10}}}),
+    ).toMatchObject({width: 40});
+  });
+
+  it('counts both months and the gap between them', () => {
+    expect(pillOf(280 * 2 + 24, {monthsToShow: 2})).toMatchObject({width: 40});
   });
 });
 

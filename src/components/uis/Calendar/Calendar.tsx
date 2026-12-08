@@ -10,10 +10,11 @@ import React, {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import type {ViewProps, ViewStyle} from 'react-native';
+import type {LayoutChangeEvent, ViewProps, ViewStyle} from 'react-native';
 import {
   AccessibilityInfo,
   Platform,
+  StyleSheet,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -27,6 +28,7 @@ import {
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {isRTLAt} from '../../../utils/direction';
+import {paddingOf} from '../../../utils/padding';
 import {CalendarHeader} from './CalendarHeader';
 import {CalendarPage, type CalendarPagerSlot} from './CalendarPage';
 import {CalendarPager} from './CalendarPager';
@@ -82,10 +84,6 @@ const CONTAINER = css`
 `;
 
 const TWO_UP_GAP = 24;
-// The day number grows with the font scale of the device. Seven columns of
-// this many points fit the narrowest phone, 320 points less 16 on each side,
-// so the least width never pushes a stretched calendar past its parent.
-const MAX_MIN_COLUMN = 36;
 
 const TWO_UP_ROW = css`
   flex-direction: row;
@@ -138,14 +136,20 @@ const KeyboardView = View as unknown as ComponentType<
   }
 >;
 
-function buildGeometry(metrics: CalendarMetrics): CalendarChrome['geometry'] {
+function buildGeometry(
+  metrics: CalendarMetrics,
+  narrowColumn: number | undefined,
+): CalendarChrome['geometry'] {
+  // The circle of a day fits its column. A day clips what is wider.
+  const pillSize = narrowColumn ?? metrics.numberSize;
+
   return Object.freeze({
     row: {height: metrics.rowHeight},
     cell: {height: metrics.rowHeight, paddingTop: metrics.pillOffset},
     pill: {
-      width: metrics.numberSize,
-      height: metrics.numberSize,
-      borderRadius: metrics.numberSize / 2,
+      width: pillSize,
+      height: pillSize,
+      borderRadius: pillSize / 2,
     },
     dayText: {fontSize: metrics.dayFontSize},
     badgeText: {fontSize: metrics.badgeFontSize},
@@ -413,7 +417,13 @@ function CalendarContainer(
     [fontScale, maxFontSizeMultiplier, resolvedSize],
   );
 
-  const geometry = useMemo(() => buildGeometry(metrics), [metrics]);
+  // The width of a day column, while it is narrower than the day number:
+  // on a narrow phone at a large font scale, or in a narrow parent.
+  const [narrowColumn, setNarrowColumn] = useState<number>();
+  const geometry = useMemo(
+    () => buildGeometry(metrics, narrowColumn),
+    [metrics, narrowColumn],
+  );
 
   // A field passed as undefined keeps its default; a spread would erase it.
   const labels = useMemo<Required<CalendarLabels>>(
@@ -1168,17 +1178,50 @@ function CalendarContainer(
     () => ({
       backgroundColor: palette.background,
       maxWidth: metrics.cellSize * 7 * 1.6 * monthsToShow,
-      // The days share the width with `flex: 1`, which gives a calendar
-      // that nothing stretches no width of its own, and its days were drawn
-      // over each other. Seven day numbers side by side is the least it
-      // takes.
-      minWidth:
-        (Math.min(metrics.numberSize, MAX_MIN_COLUMN) * 7 +
+    }),
+    [metrics.cellSize, monthsToShow, palette.background],
+  );
+
+  // The days share the width with `flex: 1`, which gives a calendar that
+  // nothing stretches no width of its own, and its days were drawn over
+  // each other. This empty view is as wide as seven day numbers side by
+  // side, so a parent that is as wide as its content gets that width. In a
+  // narrower parent it is cut to the parent, where a least width on the
+  // calendar would push it past the edge. Its margin takes back the gap a
+  // caller's style puts after it.
+  const ownWidth = useMemo<ViewStyle>(() => {
+    const {gap, rowGap} = StyleSheet.flatten([styles.container, style]) ?? {};
+    const after = rowGap ?? gap;
+
+    return {
+      height: 0,
+      marginBottom: typeof after === 'number' ? -after : 0,
+      maxWidth: '100%',
+      width:
+        (metrics.numberSize * 7 +
           (showWeekNumbers ? metrics.weekNumberWidth : 0)) *
           monthsToShow +
         TWO_UP_GAP * (monthsToShow - 1),
-    }),
-    [metrics, monthsToShow, palette.background, showWeekNumbers],
+    };
+  }, [metrics, monthsToShow, showWeekNumbers, style, styles.container]);
+
+  const handleLayout = useCallback(
+    (event: LayoutChangeEvent): void => {
+      const inner =
+        event.nativeEvent.layout.width -
+        paddingOf([styles.container, style]).horizontal;
+      const month =
+        (inner - TWO_UP_GAP * (monthsToShow - 1)) / monthsToShow -
+        (showWeekNumbers ? metrics.weekNumberWidth : 0);
+      const column = month / 7;
+
+      // Kept only while it is the narrower of the two, so that a calendar
+      // with room for its day numbers does not render again.
+      setNarrowColumn(
+        column > 0 && column < metrics.numberSize ? column : undefined,
+      );
+    },
+    [metrics, monthsToShow, showWeekNumbers, style, styles.container],
   );
 
   const weekdayRow = !showWeekdayRow ? null : monthsToShow === 1 ? (
@@ -1217,9 +1260,11 @@ function CalendarContainer(
     <KeyboardView
       accessibilityLabel={accessibilityLabel ?? title}
       onKeyDown={handleKeyDown}
+      onLayout={handleLayout}
       style={[CONTAINER, containerStyle, styles.container, style]}
       testID={testID}
     >
+      <View style={ownWidth} testID={`${testID}-own-width`} />
       {showHeader ? (
         <CalendarHeader
           canGoNext={canGoNext}

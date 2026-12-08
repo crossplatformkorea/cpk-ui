@@ -222,6 +222,25 @@ describe('[EditText]', () => {
       expect(style.flex).toBeUndefined();
     });
 
+    it('lets a `flex` in `styles.input` replace that default', () => {
+      testingLib = render(
+        Component({
+          styles: {input: {flex: 0, width: 80}},
+          textInputProps: {testID: 'INPUT_TEST'},
+        }),
+      );
+
+      const style = StyleSheet.flatten(
+        testingLib.getByTestId('INPUT_TEST').props.style,
+      );
+
+      // React Native lets an explicit `flexGrow` win over `flex`, so the
+      // default has to step aside.
+      expect(style).toMatchObject({flex: 0, width: 80});
+      expect(style.flexGrow).toBeUndefined();
+      expect(style.flexShrink).toBeUndefined();
+    });
+
     it('renders [direction] column with the label above the field', () => {
       testingLib = render(
         Component({

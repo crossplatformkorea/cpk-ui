@@ -279,8 +279,13 @@ All notable changes to cpk-ui are documented here.
   its content, such as a view inside one that centers its children. There
   the days of a calendar were drawn over each other, a field was narrower
   than its placeholder or value, and the labels of the tabs were not drawn.
-  A calendar is now at least seven day numbers wide, a field as wide as its
-  placeholder or value, and each tab as wide as its label.
+  A calendar there is now as wide as seven day numbers, a field as wide as
+  its placeholder or value, and each tab as wide as its label. A `flex` in
+  `styles.input`, `styles.container` or `styles.text` still replaces the
+  default.
+- `Calendar`: the circle of the selected day and of today fits a column that
+  is narrower than the day number, as on a narrow phone at a large font
+  scale. Its sides were cut off unless `selectionAnimation` was on.
 - `getTheme()` without an argument threw instead of returning the light
   theme: it inspected the missing theme before checking for it.
 - A disabled `ReorderableList` can be scrolled from the keyboard on the web:

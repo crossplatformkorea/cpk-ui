@@ -76,6 +76,15 @@ describe('[Checkbox]', () => {
       expect(rowStyle().flexBasis).toBeUndefined();
     });
 
+    it('lets a `flex` in `styles.container` replace that default', () => {
+      testingLib = render(
+        Component({text: 'Remember me', styles: {container: {flex: 0}}}),
+      );
+
+      expect(rowStyle()).toMatchObject({flex: 0});
+      expect(rowStyle().flexGrow).toBeUndefined();
+    });
+
     it('lets long text wrap beside the box', () => {
       testingLib = render(Component({text: 'Remember me'}));
 
