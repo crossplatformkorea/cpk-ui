@@ -2,7 +2,7 @@
 
 All notable changes to cpk-ui are documented here.
 
-## 1.0.0 - 2026-12-07
+## 1.0.0 - 2026-12-09
 
 ### Breaking
 

@@ -59,11 +59,11 @@ decides what is bundled.
 
 | Expo SDK | Everything `from 'cpk-ui'` | Subpath imports |
 | -------- | -------------------------: | --------------: |
-| 54       |                   1,769 kB |          337 kB |
-| 55       |                   1,744 kB |          336 kB |
-| 56       |                   1,742 kB |          338 kB |
-| 57       |                   1,806 kB |          338 kB |
-| 58       |                   1,736 kB |          342 kB |
+| 54       |                   1,787 kB |          340 kB |
+| 55       |                   1,760 kB |          340 kB |
+| 56       |                   1,762 kB |          339 kB |
+| 57       |                   1,824 kB |          340 kB |
+| 58       |                   1,754 kB |          345 kB |
 
 Both columns are the same screen; only the import lines differ.
 
@@ -110,12 +110,14 @@ mount time and update time for each. `bun run benchmark` reproduces it.
 
 ## Package Baseline
 
-The 0.7.0 release dry-run is approximately:
+The release dry-runs of 0.7.0 and 1.0.0 are approximately:
 
-| Metric           |  Before |  0.7.0 |
-| ---------------- | ------: | -----: |
-| npm tarball      |  5.5 MB | 3.9 MB |
-| unpacked package | 13.1 MB | 6.8 MB |
+| Metric           |  Before |  0.7.0 |  1.0.0 |
+| ---------------- | ------: | -----: | -----: |
+| npm tarball      |  5.5 MB | 3.9 MB | 4.2 MB |
+| unpacked package | 13.1 MB | 6.8 MB | 8.1 MB |
+
+1.0.0 has 40 component modules where 0.7.0 had 21.
 
 The largest remaining published assets are the Pretendard font files and the
 cpk icon font. Since 1.0.0 Pretendard is opt-in (`cpk-ui/fonts/pretendard`):

@@ -146,11 +146,11 @@ Kilobytes of JavaScript in the production web export. "Added" is the difference 
 | Implementation               | Version |   Raw | Gzip | Added raw | Added gzip |
 | ---------------------------- | ------: | ----: | ---: | --------: | ---------: |
 | React Native only (baseline) |         |   341 |  101 |           |            |
-| cpk-ui, subpath imports      |   0.9.4 |   679 |  189 |      +338 |        +87 |
-| cpk-ui, root import          |   0.9.4 | 2,107 |  503 |    +1,766 |       +402 |
+| cpk-ui, subpath imports      |   1.0.0 |   679 |  189 |      +339 |        +88 |
+| cpk-ui, root import          |   1.0.0 | 2,107 |  504 |    +1,767 |       +402 |
 | react-native-paper           |  5.15.5 |   883 |  241 |      +543 |       +140 |
 | @rneui/themed                |   5.0.0 | 1,236 |  345 |      +895 |       +244 |
-| tamagui                      |   3.3.3 | 1,254 |  331 |      +913 |       +230 |
+| tamagui                      |   3.3.3 | 1,253 |  331 |      +913 |       +230 |
 | @gluestack-ui/themed         |  1.1.73 | 1,890 |  443 |    +1,549 |       +342 |
 
 ### First mount, until React commits
@@ -159,13 +159,13 @@ The first mount of the screen after a page load. Milliseconds, median (first qua
 
 | Implementation               | List, 500 rows | Form, 51 controls |   500 buttons |
 | ---------------------------- | -------------: | ----------------: | ------------: |
-| React Native only (baseline) |     56 (56-58) |        19 (19-21) |    49 (49-49) |
-| cpk-ui, subpath imports      |  139 (138-139) |        51 (51-53) | 122 (121-123) |
-| cpk-ui, root import          |  139 (138-140) |        49 (48-50) | 120 (119-121) |
-| react-native-paper           |  225 (224-225) |        76 (75-77) | 203 (202-208) |
-| @rneui/themed                |  122 (121-127) |        40 (39-40) | 105 (104-106) |
-| tamagui                      |  143 (142-144) |     105 (104-110) | 142 (141-144) |
-| @gluestack-ui/themed         |  249 (247-251) |     131 (129-131) | 205 (204-206) |
+| React Native only (baseline) |     59 (58-60) |        20 (20-22) |    50 (49-51) |
+| cpk-ui, subpath imports      |  141 (141-144) |        53 (52-53) | 125 (123-126) |
+| cpk-ui, root import          |  142 (140-142) |        51 (50-53) | 123 (123-128) |
+| react-native-paper           |  230 (228-231) |        79 (76-81) | 208 (207-211) |
+| @rneui/themed                |  127 (125-133) |        40 (40-42) | 108 (107-109) |
+| tamagui                      |  148 (146-149) |     108 (106-110) | 146 (145-149) |
+| @gluestack-ui/themed         |  257 (256-259) |     137 (135-140) | 214 (208-218) |
 
 ### First mount, until the frame is drawn
 
@@ -173,13 +173,13 @@ The same mounts, measured until the browser has drawn the frame. Milliseconds, m
 
 | Implementation               | List, 500 rows | Form, 51 controls |   500 buttons |
 | ---------------------------- | -------------: | ----------------: | ------------: |
-| React Native only (baseline) |     88 (87-89) |        39 (38-40) |    77 (76-77) |
-| cpk-ui, subpath imports      |  181 (180-183) |        79 (78-81) | 163 (161-163) |
-| cpk-ui, root import          |  182 (180-183) |        77 (77-78) | 160 (157-161) |
-| react-native-paper           |  279 (277-289) |     128 (127-129) | 250 (248-254) |
-| @rneui/themed                |  164 (163-169) |        64 (63-64) | 143 (141-144) |
-| tamagui                      |  186 (186-187) |     109 (108-114) | 181 (180-183) |
-| @gluestack-ui/themed         |  347 (344-348) |     176 (174-180) | 286 (286-289) |
+| React Native only (baseline) |     94 (93-97) |        40 (40-41) |    79 (78-79) |
+| cpk-ui, subpath imports      |  185 (184-188) |        80 (79-81) | 165 (163-166) |
+| cpk-ui, root import          |  188 (185-190) |        83 (81-83) | 163 (162-170) |
+| react-native-paper           |  290 (288-292) |     132 (130-136) | 256 (255-259) |
+| @rneui/themed                |  172 (169-179) |        67 (65-68) | 146 (144-150) |
+| tamagui                      |  195 (193-197) |     113 (111-114) | 186 (184-188) |
+| @gluestack-ui/themed         |  358 (356-360) |     187 (184-191) | 298 (291-306) |
 
 ### Repeated mount, until React commits
 
@@ -187,13 +187,13 @@ The screen is unmounted and mounted again in the same page. Milliseconds, median
 
 | Implementation               | List, 500 rows | Form, 51 controls |   500 buttons |
 | ---------------------------- | -------------: | ----------------: | ------------: |
-| React Native only (baseline) |     35 (34-36) |     7.5 (6.7-8.4) |    29 (29-32) |
-| cpk-ui, subpath imports      |   101 (99-108) |        22 (21-23) |    87 (85-92) |
-| cpk-ui, root import          |   101 (99-108) |        22 (21-23) |    89 (87-94) |
-| react-native-paper           |  175 (170-180) |        33 (32-36) | 158 (153-164) |
-| @rneui/themed                |     92 (90-99) |        15 (14-16) |    79 (76-84) |
-| tamagui                      |     85 (82-89) |        40 (38-43) |    85 (82-90) |
-| @gluestack-ui/themed         |  167 (164-175) |        37 (35-40) | 131 (128-134) |
+| React Native only (baseline) |     35 (34-37) |     7.6 (7.0-8.8) |    30 (29-32) |
+| cpk-ui, subpath imports      |  104 (101-109) |        22 (22-23) |    89 (87-93) |
+| cpk-ui, root import          |  105 (101-110) |        23 (23-25) |    91 (89-95) |
+| react-native-paper           |  179 (173-186) |        34 (33-36) | 163 (157-168) |
+| @rneui/themed                |     94 (92-99) |        15 (14-16) |    82 (79-84) |
+| tamagui                      |     87 (85-91) |        40 (39-43) |    86 (84-91) |
+| @gluestack-ui/themed         |  172 (168-183) |        38 (37-41) | 134 (131-139) |
 
 ### Repeated mount, until the frame is drawn
 
@@ -201,13 +201,13 @@ Milliseconds, median (first quartile-third quartile).
 
 | Implementation               | List, 500 rows | Form, 51 controls |   500 buttons |
 | ---------------------------- | -------------: | ----------------: | ------------: |
-| React Native only (baseline) |     52 (51-54) |        11 (10-12) |    43 (42-47) |
-| cpk-ui, subpath imports      |  133 (130-139) |        30 (29-32) | 114 (113-118) |
-| cpk-ui, root import          |  132 (130-140) |        31 (30-32) | 116 (113-122) |
-| react-native-paper           |  210 (204-215) |        54 (52-57) | 186 (182-193) |
-| @rneui/themed                |  118 (116-125) |        19 (19-21) |  102 (99-107) |
-| tamagui                      |  113 (110-117) |        42 (40-45) | 108 (105-115) |
-| @gluestack-ui/themed         |  255 (250-263) |        60 (59-65) | 202 (198-206) |
+| React Native only (baseline) |     53 (52-57) |        12 (11-13) |    44 (43-47) |
+| cpk-ui, subpath imports      |  136 (133-141) |        31 (31-33) | 117 (115-121) |
+| cpk-ui, root import          |  138 (133-143) |        32 (31-33) | 119 (116-124) |
+| react-native-paper           |  215 (208-223) |        55 (53-59) | 191 (186-198) |
+| @rneui/themed                |  122 (120-127) |        20 (19-21) | 105 (102-108) |
+| tamagui                      |  116 (113-120) |        43 (42-46) | 109 (107-115) |
+| @gluestack-ui/themed         |  259 (255-272) |        62 (61-67) | 207 (203-210) |
 
 ### Update, until React commits
 
@@ -215,13 +215,13 @@ Milliseconds, median (first quartile-third quartile).
 
 | Implementation               |    20 re-renders | Light to dark theme |
 | ---------------------------- | ---------------: | ------------------: |
-| React Native only (baseline) |    340 (335-350) |                 n/a |
-| cpk-ui, subpath imports      |       83 (80-88) |          74 (73-75) |
-| cpk-ui, root import          |       84 (80-88) |          74 (73-76) |
-| react-native-paper           | 2012 (1990-2065) |       144 (142-148) |
-| @rneui/themed                | 1161 (1145-1196) |          58 (57-61) |
-| tamagui                      |    821 (808-838) |       6.8 (6.6-7.4) |
-| @gluestack-ui/themed         | 2464 (2454-2518) |       272 (270-281) |
+| React Native only (baseline) |    352 (344-375) |                 n/a |
+| cpk-ui, subpath imports      |       85 (82-91) |          75 (74-76) |
+| cpk-ui, root import          |       86 (82-93) |          76 (74-78) |
+| react-native-paper           | 2060 (2039-2093) |       146 (145-151) |
+| @rneui/themed                | 1204 (1186-1226) |          59 (58-61) |
+| tamagui                      |    856 (832-878) |       7.3 (6.9-7.9) |
+| @gluestack-ui/themed         | 2526 (2499-2559) |       276 (274-288) |
 
 ### Update, until the frame is drawn
 
@@ -229,13 +229,13 @@ Milliseconds, median (first quartile-third quartile).
 
 | Implementation               |    20 re-renders | Light to dark theme |
 | ---------------------------- | ---------------: | ------------------: |
-| React Native only (baseline) |    342 (337-352) |                 n/a |
-| cpk-ui, subpath imports      |       87 (83-90) |          80 (79-81) |
-| cpk-ui, root import          |       87 (83-92) |          80 (78-82) |
-| react-native-paper           | 2017 (1995-2070) |       151 (149-155) |
-| @rneui/themed                | 1165 (1149-1200) |          62 (60-65) |
-| tamagui                      |    824 (810-841) |          22 (22-23) |
-| @gluestack-ui/themed         | 2544 (2534-2597) |       466 (461-477) |
+| React Native only (baseline) |    355 (346-378) |                 n/a |
+| cpk-ui, subpath imports      |       88 (85-94) |          80 (80-83) |
+| cpk-ui, root import          |       89 (86-96) |          82 (81-85) |
+| react-native-paper           | 2065 (2044-2099) |       153 (152-158) |
+| @rneui/themed                | 1208 (1190-1231) |          63 (62-65) |
+| tamagui                      |    858 (835-882) |          23 (23-25) |
+| @gluestack-ui/themed         | 2606 (2580-2644) |       481 (469-594) |
 
 ### Elements in the document
 
@@ -254,10 +254,13 @@ How many DOM elements each mounted screen consists of.
 ### Other runs
 
 The tables are from one complete run with nothing else running on the
-machine. Three complete runs were made earlier the same day, on a busier
-machine. Their medians were up to 29 percent higher, and the order of the
-rows was the same in every column except between rows within a few percent
-of each other:
+machine. Four more complete runs were made the same day: one like it, on the
+code just before the version became 1.0.0, and three on a busier machine.
+The medians of the first were within 10 percent of the ones above. Those of
+the busy runs were up to 40 percent higher, and Tamagui's theme switch, a
+time of a few milliseconds, took 12 ms in the busiest. The order of the rows
+was the same in every column in all five, except between rows within a few
+percent of each other:
 
 - the two cpk-ui rows, which run the same component code;
 - cpk-ui and Tamagui on the first mount of the list;
@@ -266,7 +269,7 @@ of each other:
 
 Treat differences of that size as ties.
 
-Those three runs were made before cpk-ui exported its memoized `Button`
+The three busy runs were made before cpk-ui exported its memoized `Button`
 from the package entry. Its 20 re-renders took 1,152 to 1,271 ms in them,
 between Tamagui and React Native Elements. No other time of cpk-ui moved
 by more than the difference between runs.
@@ -296,19 +299,19 @@ faster here is not necessarily faster on a device.
 
 **Where cpk-ui is larger or slower:**
 
-- **The root import.** Imported from `'cpk-ui'`, these screens add 1,766 kB
+- **The root import.** Imported from `'cpk-ui'`, these screens add 1,767 kB
   of JavaScript (402 kB gzipped). That is more than any other row in the
-  table. Imported from subpaths, the same screens add 338 kB (87 kB), less
+  table. Imported from subpaths, the same screens add 339 kB (88 kB), less
   than the four other libraries. Nothing else differs between the two rows.
   [Performance](./PERFORMANCE.md#bundle-cost) says where the root import
   goes.
-- **Against the baseline.** A cpk-ui screen takes 2.5 to 3 times as long to
+- **Against the baseline.** A cpk-ui screen takes 2.4 to 3 times as long to
   mount as the same screen written with React Native's own components, until
   React commits, and 2 to 2.7 times as long until the frame is drawn.
 - **Against React Native Elements.** cpk-ui is slower in every mount column,
-  by 10 to 47 percent, and in the theme switch (74 ms against 58 ms).
+  by 9 to 47 percent, and in the theme switch (75 ms against 59 ms).
 - **Against Tamagui.** cpk-ui is slower on the repeated mount of the list
-  (101 ms against 85 ms) and on the theme switch (74 ms against 6.8 ms).
+  (104 ms against 87 ms) and on the theme switch (75 ms against 7.3 ms).
   cpk-ui re-renders every component that reads the theme.
 - **Elements.** A cpk-ui button is 5 DOM elements, against 2 in the baseline
   and in gluestack-ui, 3 in Tamagui and 4 in React Native Paper and React
@@ -318,7 +321,7 @@ faster here is not necessarily faster on a device.
 **Other things the tables show:**
 
 - Only cpk-ui skips the unchanged buttons. Its `Button` is memoized, so 20
-  re-renders of the parent cost 83 ms, less than one mount of the buttons
+  re-renders of the parent cost 85 ms, less than one mount of the buttons
   and a quarter of the baseline, which renders its 500 `Pressable`s again
   each time. In every other row, 20 re-renders cost between 10 and 19 times
   one repeated mount. The skip needs the same props: this screen gives every

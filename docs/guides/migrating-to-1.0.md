@@ -147,8 +147,8 @@ Each of these did nothing or collided, so the edit is a deletion or a rename.
 ## Worth doing while you are here
 
 - **Import from subpaths** where bundle size matters. A screen with a
-  provider, a heading and a button adds 337 kB to a web bundle from
-  `cpk-ui/Button` and `cpk-ui/providers`, against 1,769 kB from the package
+  provider, a heading and a button adds 340 kB to a web bundle from
+  `cpk-ui/Button` and `cpk-ui/providers`, against 1,787 kB from the package
   root. See [Performance](../PERFORMANCE.md).
 - **New components**: Avatar, Badge, BottomSheet, Chip, Menu, ProgressBar,
   Select, Skeleton, Slider, Tabs and Tooltip.

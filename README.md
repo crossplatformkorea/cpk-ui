@@ -116,8 +116,8 @@ button) with Expo SDK 54, against the app without cpk-ui:
 
 | Import                                       | Added to the bundle |
 | -------------------------------------------- | ------------------: |
-| everything `from 'cpk-ui'`                   |            1,769 kB |
-| `cpk-ui/Button`, `/Typography`, `/providers` |              337 kB |
+| everything `from 'cpk-ui'`                   |            1,787 kB |
+| `cpk-ui/Button`, `/Typography`, `/providers` |              340 kB |
 
 Both numbers are checked on every pull request against
 `scripts/bundle-budget.json`.
