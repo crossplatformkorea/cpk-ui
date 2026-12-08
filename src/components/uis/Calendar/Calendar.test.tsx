@@ -180,35 +180,41 @@ describe('[Calendar] where nothing stretches it', () => {
 });
 
 describe('[Calendar] a column narrower than the day number', () => {
-  const pillOf = (
-    width: number,
-    props: CalendarProps = {},
-  ): {width?: unknown; height?: unknown; borderRadius?: unknown} => {
-    const lib = render(
-      createComponent(
-        <Calendar
-          defaultMonth="2026-08"
-          maxFontSizeMultiplier={1.6}
-          paging="none"
-          size="regular"
-          today={TODAY}
-          {...props}
-        />,
-      ),
+  const tree = (props: CalendarProps = {}): ReactElement =>
+    createComponent(
+      <Calendar
+        defaultMonth="2026-08"
+        maxFontSizeMultiplier={1.6}
+        paging="none"
+        size="regular"
+        today={TODAY}
+        {...props}
+      />,
     );
 
-    fireEvent(lib.getByTestId('calendar'), 'layout', {
+  /** Reports the width of the pager: what the days of a page share. */
+  const layoutPager = (lib: RenderAPI, width: number): void => {
+    fireEvent(lib.getByTestId('calendar-pager'), 'layout', {
       nativeEvent: {layout: {x: 0, y: 0, width, height: 400}},
     });
+  };
 
-    const number = within(lib.getByTestId('calendar-day-2026-08-12')).getByText(
+  const pillStyle = (lib: RenderAPI): ViewStyle => {
+    let pill = within(lib.getByTestId('calendar-day-2026-08-12')).getByText(
       '12',
-    );
-    let pill = number.parent;
+    ).parent;
 
     while (pill && typeof pill.type !== 'string') pill = pill.parent;
 
-    return StyleSheet.flatten(pill?.props.style) ?? {};
+    return StyleSheet.flatten<ViewStyle>(pill?.props.style) ?? {};
+  };
+
+  const pillOf = (width: number, props?: CalendarProps): ViewStyle => {
+    const lib = render(tree(props));
+
+    layoutPager(lib, width);
+
+    return pillStyle(lib);
   };
 
   // 48 points at this font scale.
@@ -231,12 +237,9 @@ describe('[Calendar] a column narrower than the day number', () => {
     });
   });
 
-  it('leaves the week numbers and the padding of the calendar out', () => {
+  it('leaves the week numbers out', () => {
     expect(
       pillOf(280 + weekNumberWidth, {showWeekNumbers: true}),
-    ).toMatchObject({width: 40});
-    expect(
-      pillOf(300, {styles: {container: {paddingHorizontal: 10}}}),
     ).toMatchObject({width: 40});
   });
 
@@ -244,55 +247,38 @@ describe('[Calendar] a column narrower than the day number', () => {
     expect(pillOf(280 * 2 + 24, {monthsToShow: 2})).toMatchObject({width: 40});
   });
 
-  it('leaves the borders of the calendar out', () => {
-    // The width React Native reports includes them.
-    expect(pillOf(308, {styles: {container: {borderWidth: 14}}})).toMatchObject(
-      {width: 40},
+  it('reads the width of the pager, inside the padding and borders of the calendar', () => {
+    // Nothing is worked out from the style of the calendar, so no padding,
+    // border or logical edge can be read wrong.
+    const lib = render(
+      tree({style: {borderWidth: 14, paddingStart: 0, paddingLeft: 240}}),
     );
-    expect(
-      pillOf(300, {style: {borderLeftWidth: 4, borderRightWidth: 16}}),
-    ).toMatchObject({width: 40});
-    // A logical edge wins over the physical one it falls on.
-    expect(
-      pillOf(308, {
-        style: {borderLeftWidth: 0, borderRightWidth: 0, borderStartWidth: 28},
-      }),
-    ).toMatchObject({width: 40});
+
+    expect(lib.getByTestId('calendar').props.onLayout).toBeUndefined();
+
+    layoutPager(lib, 252);
+
+    expect(pillStyle(lib)).toMatchObject({width: 36});
+  });
+
+  it('never draws a circle wider than a column with no room', () => {
+    expect(pillOf(20, {showWeekNumbers: true})).toMatchObject({width: 0});
   });
 
   it('follows the font scale when the width stays the same', () => {
-    const tree = (maxFontSizeMultiplier: number): ReactElement =>
-      createComponent(
-        <Calendar
-          defaultMonth="2026-08"
-          maxFontSizeMultiplier={maxFontSizeMultiplier}
-          paging="none"
-          size="regular"
-          today={TODAY}
-        />,
-      );
-    const lib = render(tree(1.6));
-    const pillWidth = (): unknown => {
-      let pill = within(lib.getByTestId('calendar-day-2026-08-12')).getByText(
-        '12',
-      ).parent;
+    const lib = render(tree());
 
-      while (pill && typeof pill.type !== 'string') pill = pill.parent;
+    layoutPager(lib, 280);
+    expect(pillStyle(lib).width).toBe(40);
 
-      return StyleSheet.flatten(pill?.props.style)?.width;
-    };
+    // No layout is reported: the pager is as wide as before.
+    lib.rerender(tree({maxFontSizeMultiplier: 1}));
+    expect(pillStyle(lib).width).toBe(
+      resolveMetrics('regular', 2, 1).numberSize,
+    );
 
-    fireEvent(lib.getByTestId('calendar'), 'layout', {
-      nativeEvent: {layout: {x: 0, y: 0, width: 280, height: 400}},
-    });
-    expect(pillWidth()).toBe(40);
-
-    // No layout is reported: the calendar is as wide as before.
-    lib.rerender(tree(1));
-    expect(pillWidth()).toBe(resolveMetrics('regular', 2, 1).numberSize);
-
-    lib.rerender(tree(1.6));
-    expect(pillWidth()).toBe(40);
+    lib.rerender(tree({maxFontSizeMultiplier: 1.6}));
+    expect(pillStyle(lib).width).toBe(40);
   });
 });
 

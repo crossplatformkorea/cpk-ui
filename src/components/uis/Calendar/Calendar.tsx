@@ -10,7 +10,7 @@ import React, {
   type ReactElement,
   type ReactNode,
 } from 'react';
-import type {LayoutChangeEvent, ViewProps, ViewStyle} from 'react-native';
+import type {ViewProps, ViewStyle} from 'react-native';
 import {
   AccessibilityInfo,
   Platform,
@@ -28,7 +28,6 @@ import {
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {isRTLAt} from '../../../utils/direction';
-import {horizontalInset} from '../../../utils/padding';
 import {CalendarHeader} from './CalendarHeader';
 import {CalendarPage, type CalendarPagerSlot} from './CalendarPage';
 import {CalendarPager} from './CalendarPager';
@@ -1205,37 +1204,37 @@ function CalendarContainer(
     };
   }, [metrics, monthsToShow, showWeekNumbers, style, styles.container]);
 
-  // The width of a day column at a width of the calendar, while it is
-  // narrower than the day number. A calendar with room for its day numbers
-  // gets `undefined` every time and does not render again.
+  // The width of a day column at a width of the pager, while it is narrower
+  // than the day number. A calendar with room for its day numbers gets
+  // `undefined` every time and does not render again.
   const narrowColumnAt = useCallback(
     (width: number): number | undefined => {
-      // The width React Native reports includes the borders.
-      const inner = width - horizontalInset([styles.container, style]);
       const month =
-        (inner - TWO_UP_GAP * (monthsToShow - 1)) / monthsToShow -
+        (width - TWO_UP_GAP * (monthsToShow - 1)) / monthsToShow -
         (showWeekNumbers ? metrics.weekNumberWidth : 0);
       const column = month / 7;
 
-      return column > 0 && column < metrics.numberSize ? column : undefined;
+      return column < metrics.numberSize ? Math.max(column, 0) : undefined;
     },
-    [metrics, monthsToShow, showWeekNumbers, style, styles.container],
+    [metrics, monthsToShow, showWeekNumbers],
   );
 
-  const laidOutWidth = useRef<number | undefined>(undefined);
-  const handleLayout = useCallback(
-    (event: LayoutChangeEvent): void => {
-      laidOutWidth.current = event.nativeEvent.layout.width;
-      setNarrowColumn(narrowColumnAt(laidOutWidth.current));
+  // The pager is as wide as the days of a page have together, whatever
+  // padding and borders the calendar has around it.
+  const pagerWidth = useRef<number | undefined>(undefined);
+  const handlePagerWidth = useCallback(
+    (width: number): void => {
+      pagerWidth.current = width;
+      setNarrowColumn(narrowColumnAt(width));
     },
     [narrowColumnAt],
   );
 
-  // The size, the font scale or the padding can change while the width
-  // stays, and then no layout is reported.
+  // The size or the font scale can change while the width stays, and then
+  // no layout is reported.
   useEffect(() => {
-    if (laidOutWidth.current !== undefined) {
-      setNarrowColumn(narrowColumnAt(laidOutWidth.current));
+    if (pagerWidth.current !== undefined) {
+      setNarrowColumn(narrowColumnAt(pagerWidth.current));
     }
   }, [narrowColumnAt]);
 
@@ -1275,7 +1274,6 @@ function CalendarContainer(
     <KeyboardView
       accessibilityLabel={accessibilityLabel ?? title}
       onKeyDown={handleKeyDown}
-      onLayout={handleLayout}
       style={[CONTAINER, containerStyle, styles.container, style]}
       testID={testID}
     >
@@ -1306,6 +1304,7 @@ function CalendarContainer(
         activeRow={activeRow}
         collapse={collapse}
         onCommit={handleSwipeCommit}
+        onWidth={handlePagerWidth}
         reduceMotion={reduceMotion}
         rowCount={rowCount}
         rowHeight={metrics.rowHeight}
