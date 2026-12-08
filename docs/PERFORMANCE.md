@@ -25,8 +25,9 @@ renders often, are memoized: `Accordion`, `Button`, `Calendar`, `Checkbox`,
 `CustomPressable`, `EditText`, `Hr`, `IconButton`, `LoadingIndicator`,
 `RadioButton`, `RadioGroup`, `Rating`, `SegmentedControl`,
 `StatusBarBrightness`, `SwitchToggle` and `TimePicker`. Each skips a render
-when its parent renders with the same props. A new object or function in a
-prop is another prop, so the skip needs stable values; Consumer Guidance
+when its parent renders with the same props. A change of the theme, or of a
+state the component keeps itself, still renders it. A new object or function
+in a prop is another prop, so the skip needs stable values; Consumer Guidance
 below says where that matters. A test checks that the package entry exports
 the memoized component, and the `Button x200, same props` timing below
 measures the skip.

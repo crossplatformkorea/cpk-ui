@@ -103,15 +103,26 @@ screen.getByTestId('alert-dialog-backdrop', {includeHiddenElements: true});
 
 `Button`, `IconButton`, `Checkbox`, `EditText`, `SwitchToggle`, `Rating`,
 `RadioButton`, `Accordion`, `LoadingIndicator`, `CustomPressable` and
-`StatusBarBrightness` are memoized now, as `Calendar` and `RadioGroup`
+`StatusBarBrightness` are memoized now, as `RadioGroup` and `TimePicker`
 already were. A test that looks one up by its type finds nothing, as with
-React Native's own `Pressable`. Query what the user sees:
+React Native's own `Pressable`. `EditText` is the exception: it forwards a
+ref, and such a component is still found. Query what the user sees:
 
 ```tsx
 // before
 screen.UNSAFE_getByType(Button);
 // after
 screen.getByRole('button', {name: 'Save'});
+```
+
+`StatusBarBrightness` draws nothing to query. Look up the `StatusBar` of
+React Native that it renders:
+
+```tsx
+// before
+screen.UNSAFE_getByType(StatusBarBrightness);
+// after
+screen.UNSAFE_getByType(StatusBar).props.barStyle;
 ```
 
 ## 5. Removed and renamed
