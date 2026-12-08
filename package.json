@@ -37,6 +37,8 @@
     "deps:check": "node scripts/check-declared-deps.js",
     "e2e-smoke": "node scripts/e2e-smoke.js",
     "consumer-smoke": "node scripts/consumer-smoke.js",
+    "perf:measure": "jest --selectProjects native --testMatch '<rootDir>/perf/**/*.perf.tsx' --runInBand",
+    "perf:compare": "node scripts/perf-compare.js",
     "test:all": "bun run lint && bun run deps:check && bun run components:check && bun run storybook:check && bun run tsc && bun run test && bun run test:runtime",
     "prebuild": "find ./lib -mindepth 1 ! -name 'package.json' -exec rm -rf {} +",
     "build": "tsc --project tsconfigBuild.json && cpx './src/**/*.{ts,tsx}' ./lib/src/",
