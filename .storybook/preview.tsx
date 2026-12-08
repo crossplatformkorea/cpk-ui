@@ -1,7 +1,8 @@
 import type {Preview} from '@storybook/react';
 
 import {ComponentPage} from './ComponentPage';
-import {cpkStorybookTheme} from './theme';
+import {SiteDocsContainer} from './SiteDocsContainer';
+import {initialSiteTheme} from './theme';
 import './preview.css';
 
 const viewports = {
@@ -50,11 +51,11 @@ const preview: Preview = {
     },
 
     docs: {
+      container: SiteDocsContainer,
       page: ComponentPage,
       source: {
         state: 'closed',
       },
-      theme: cpkStorybookTheme,
       toc: {headingSelector: 'h2, h3'},
     },
 
@@ -65,7 +66,8 @@ const preview: Preview = {
 
   initialGlobals: {
     backgrounds: {value: 'light'},
-    theme: 'light',
+    // The site opens in the theme the system asks for.
+    theme: initialSiteTheme(),
   },
 
   globalTypes: {

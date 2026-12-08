@@ -22,17 +22,18 @@ const config: StorybookConfig = {
   storySorts: [
     {
       order: [
-        'Overview',
-        ['Introduction', 'Release 0.8.0', 'Release 0.7.0', 'Engineering Notes'],
+        'Getting started',
+        ['Overview', 'Installation', 'Usage', 'Supported versions'],
+        'Customization',
+        ['Customizing a component', 'Theming'],
         'Guides',
         [
-          'Theming',
-          'Migrating from 0.9 to 1.0',
-          'Supported versions',
-          'Versioning',
+          'Accessibility',
           'Performance',
           'ReorderableList',
           'AlertDialog custom slots',
+          'Migrating from 0.9 to 1.0',
+          'Versioning',
         ],
         'Foundations',
         ['Colors', 'Typography'],
@@ -43,6 +44,8 @@ const config: StorybookConfig = {
         'Display',
         'Media',
         'System',
+        'Releases',
+        ['1.0.0', '0.8.0', '0.7.0', '0.7 engineering notes'],
       ],
     },
   ],

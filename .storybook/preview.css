@@ -3,12 +3,19 @@
   --cpk-ink: #1b1b1b;
   --cpk-label: #4d4d4d;
   --cpk-mist: #ededed;
-  --cpk-signal: #3374d6;
-  --cpk-link: #1a66d9;
+  --cpk-paper: #ffffff;
   --cpk-font:
     'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
     system-ui, sans-serif;
   font-family: var(--cpk-font);
+}
+
+:root[data-cpk-theme='dark'] {
+  color-scheme: dark;
+  --cpk-ink: #ffffff;
+  --cpk-label: #bebebe;
+  --cpk-mist: #363636;
+  --cpk-paper: #242424;
 }
 
 html,
@@ -28,7 +35,7 @@ body {
 }
 
 .sbdocs-wrapper {
-  background: #ffffff;
+  background: var(--cpk-paper);
   padding: 56px 56px 96px;
 }
 
@@ -78,11 +85,22 @@ body {
   letter-spacing: -0.01em;
 }
 
+.sbdocs .sbdocs-content :where(p, li, td) a,
 .sbdocs-a {
-  color: var(--cpk-link);
+  color: var(--cpk-ink);
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
+}
+
+/* The table of contents: the current heading in ink, the rest in the label
+   gray, in both themes. */
+.sbdocs-wrapper .toc-link {
+  color: var(--cpk-label);
+}
+
+.sbdocs-wrapper .toc-link.is-active-link {
+  color: var(--cpk-ink);
 }
 
 .docs-story {
@@ -145,7 +163,7 @@ body {
   box-sizing: border-box;
   max-width: 100%;
   overflow-x: auto;
-  color: #ffffff;
+  color: var(--cpk-paper);
   display: inline-block;
   font-size: 14px;
   margin: 28px 0 0;
@@ -202,7 +220,7 @@ body {
 
 .cpk-index a:hover,
 .cpk-index a:focus-visible {
-  color: var(--cpk-link);
+  color: var(--cpk-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -267,6 +285,21 @@ body {
   box-sizing: border-box;
   min-height: 112px;
   padding: 18px;
+}
+
+.cpk-docs-grid--links > a {
+  border: 1px solid var(--cpk-mist);
+  border-radius: 12px;
+  box-sizing: border-box;
+  display: block;
+  min-height: 112px;
+  padding: 18px;
+  text-decoration: none;
+}
+
+.cpk-docs-grid--links > a:hover,
+.cpk-docs-grid--links > a:focus-visible {
+  border-color: var(--cpk-ink);
 }
 
 .cpk-docs-grid h3 {

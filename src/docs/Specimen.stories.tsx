@@ -56,7 +56,7 @@ function Board(): React.ReactElement {
 
   return (
     <View
-      style={[styles.board, {backgroundColor: theme.role.accent}]}
+      style={[styles.board, {backgroundColor: theme.bg.paper}]}
       // The marker scripts/a11y-audit.js waits for; see .storybook/decorators.
       testID="story-frame"
     >

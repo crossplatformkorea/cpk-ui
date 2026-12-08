@@ -13,12 +13,13 @@ import {
 
 import manifest from '../lib/package.json';
 import publicApi from '../scripts/public-api.json';
+import {pageLink} from '../src/docs/onSite';
 
 /** The printed source of every `*.example.tsx`; see scripts/example-source.js. */
 declare const __CPK_EXAMPLE_SOURCES__: Record<string, string>;
 
 const USAGE = 'Usage';
-const PERFORMANCE_GUIDE = './?path=/docs/guides-performance--docs';
+const PERFORMANCE_GUIDE = pageLink('Guides/Performance');
 
 function importSource(name: string): string | undefined {
   if (!publicApi.values.includes(name)) return undefined;
@@ -68,7 +69,7 @@ export function ComponentPage(): ReactElement {
       {imports ? (
         <>
           <Heading>Import</Heading>
-          <Source code={imports} language="tsx" />
+          <Source code={imports} dark language="tsx" />
           {imports.includes('\n') ? (
             <Markdown>
               {`The second form loads this component alone. Use it where the bundler does not remove unused exports, which is how Metro bundles by default; the [performance guide](${PERFORMANCE_GUIDE}) has the measurements.`}

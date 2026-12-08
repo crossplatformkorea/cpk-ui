@@ -185,7 +185,15 @@ install command.
 
 ## Guides
 
+The [documentation site](https://ui.crossplatformkorea.com) has a page for
+every component, with the import, a complete example, the accessibility notes
+and every prop, and these guides:
+
+- [Installation](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/installation.md)
+- [Usage](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/usage.md)
+- [Customizing a component](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/customization.md)
 - [Theming](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/theming.md)
+- [Accessibility](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/accessibility.md)
 - [ReorderableList](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/reorderable-list.md)
 - [AlertDialog: custom slots](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/alert-dialog.md)
 - [Migrating from 0.9 to 1.0](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/migrating-to-1.0.md)
