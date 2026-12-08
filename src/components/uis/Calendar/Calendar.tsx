@@ -81,6 +81,12 @@ const CONTAINER = css`
   width: 100%;
 `;
 
+const TWO_UP_GAP = 24;
+// The day number grows with the font scale of the device. Seven columns of
+// this many points fit the narrowest phone, 320 points less 16 on each side,
+// so the least width never pushes a stretched calendar past its parent.
+const MAX_MIN_COLUMN = 36;
+
 const TWO_UP_ROW = css`
   flex-direction: row;
   align-items: flex-start;
@@ -1162,8 +1168,17 @@ function CalendarContainer(
     () => ({
       backgroundColor: palette.background,
       maxWidth: metrics.cellSize * 7 * 1.6 * monthsToShow,
+      // The days share the width with `flex: 1`, which gives a calendar
+      // that nothing stretches no width of its own, and its days were drawn
+      // over each other. Seven day numbers side by side is the least it
+      // takes.
+      minWidth:
+        (Math.min(metrics.numberSize, MAX_MIN_COLUMN) * 7 +
+          (showWeekNumbers ? metrics.weekNumberWidth : 0)) *
+          monthsToShow +
+        TWO_UP_GAP * (monthsToShow - 1),
     }),
-    [metrics.cellSize, monthsToShow, palette.background],
+    [metrics, monthsToShow, palette.background, showWeekNumbers],
   );
 
   const weekdayRow = !showWeekdayRow ? null : monthsToShow === 1 ? (

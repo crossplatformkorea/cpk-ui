@@ -80,6 +80,18 @@ describe('[Select]', () => {
     });
   });
 
+  it('is as wide as its text where nothing stretches the field', () => {
+    render(Component({placeholder: 'Choose a country'}));
+
+    const style = StyleSheet.flatten(
+      screen.getByText('Choose a country').props.style,
+    );
+
+    // `flex: 1` starts from no width, which cuts the text to an ellipsis.
+    expect(style).toMatchObject({flexGrow: 1, flexShrink: 1});
+    expect(style.flex).toBeUndefined();
+  });
+
   describe('choosing', () => {
     it('keeps the list closed until the field is pressed', async () => {
       await renderSelect();

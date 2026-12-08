@@ -183,11 +183,17 @@ describe('[EditText]', () => {
       // The label and the input are both inside the one row.
       expect(within(row).getByText('Email')).toBeTruthy();
       expect(within(row).getByTestId('INPUT_TEST')).toBeTruthy();
-      // The field takes the width the label leaves.
+      // The field takes the width the label leaves, starting from its own.
       expect(testingLib.getByTestId('container-touch')).toHaveStyle({
-        flex: 1,
+        flexGrow: 1,
+        flexShrink: 1,
         flexDirection: 'row',
       });
+      expect(
+        StyleSheet.flatten(
+          testingLib.getByTestId('container-touch').props.style,
+        ).flex,
+      ).toBeUndefined();
       // No space is kept below a label that sits beside the field, and the
       // text starts at the edge of the field.
       expect(hostParent(testingLib.getByText('Email'))).toHaveStyle({
@@ -196,6 +202,24 @@ describe('[EditText]', () => {
       expect(testingLib.getByTestId('INPUT_TEST')).toHaveStyle({
         paddingLeft: 0,
       });
+    });
+
+    it('is as wide as its placeholder or text where nothing stretches it', () => {
+      testingLib = render(
+        Component({
+          placeholder: 'you@example.com',
+          textInputProps: {testID: 'INPUT_TEST'},
+        }),
+      );
+
+      const style = StyleSheet.flatten(
+        testingLib.getByTestId('INPUT_TEST').props.style,
+      );
+
+      // `flex: 1` starts from no width: in a parent that centers the field,
+      // iOS and Android then cut the placeholder.
+      expect(style).toMatchObject({flexGrow: 1, flexShrink: 1});
+      expect(style.flex).toBeUndefined();
     });
 
     it('renders [direction] column with the label above the field', () => {

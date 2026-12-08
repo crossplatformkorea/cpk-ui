@@ -246,8 +246,11 @@ const baseStyles = StyleSheet.create({
     flexDirection: 'row',
     minHeight: 44,
   },
+  // Not `flex: 1`, which starts from no width: a field that nothing stretches
+  // is then as wide as its text.
   text: {
-    flex: 1,
+    flexGrow: 1,
+    flexShrink: 1,
   },
   error: {
     marginTop: 4,

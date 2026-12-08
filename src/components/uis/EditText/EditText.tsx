@@ -342,6 +342,10 @@ export type EditTextProps = {
 };
 
 const LIVE_REGION: ViewStyle = {flex: 1};
+// Takes the room that is left, starting from its own width. `flex: 1` starts
+// from none, and a field that nothing stretches would then be narrower than
+// its placeholder on iOS and Android.
+const FILLS_THE_ROW: ViewStyle = {flexGrow: 1, flexShrink: 1};
 // An empty view placed like this adds nothing to the height of the field and
 // is skipped by a `gap` on its parent.
 const OUT_OF_FLOW: ViewStyle = {position: 'absolute'};
@@ -664,7 +668,7 @@ export const EditText: ForwardRefExoticComponent<
                       border-bottom-width: 1px;
                     `,
                 // Beside the label, the field takes the rest of the row.
-                direction === 'row' && {flex: 1},
+                direction === 'row' && FILLS_THE_ROW,
                 styles?.container,
               ]}
             >
@@ -715,7 +719,8 @@ export const EditText: ForwardRefExoticComponent<
           style={[
             direction === 'row'
               ? css`
-                  flex: 1;
+                  flex-grow: 1;
+                  flex-shrink: 1;
                 `
               : css`
                   align-self: stretch;
@@ -784,7 +789,7 @@ export const EditText: ForwardRefExoticComponent<
               style={[
                 {
                   color: inputColor,
-                  flex: 1,
+                  ...FILLS_THE_ROW,
                   fontFamily: getFontFamilies(false)?.normal,
                   fontSize: inputMetrics.fontSize,
                   includeFontPadding: false,

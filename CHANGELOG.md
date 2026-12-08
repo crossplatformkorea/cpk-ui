@@ -269,6 +269,13 @@ All notable changes to cpk-ui are documented here.
   centers it, has segments as wide as their labels on iOS and Android. The
   labels were not drawn there. A label too long for its segment ends in an
   ellipsis instead of breaking inside a word.
+- `Calendar`, `EditText`, `Select` and `Tabs` with `layout="fixed"` keep a
+  width of their own on iOS and Android in a parent that is only as wide as
+  its content, such as a view inside one that centers its children. There
+  the days of a calendar were drawn over each other, a field was narrower
+  than its placeholder or value, and the labels of the tabs were not drawn.
+  A calendar is now at least seven day numbers wide, a field as wide as its
+  placeholder or value, and each tab as wide as its label.
 - `getTheme()` without an argument threw instead of returning the light
   theme: it inspected the missing theme before checking for it.
 - A disabled `ReorderableList` can be scrolled from the keyboard on the web:

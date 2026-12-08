@@ -17,9 +17,10 @@ import type {
   CalendarHeaderContext,
   CalendarMarkerMap,
   CalendarPalette,
+  CalendarProps,
   CalendarRef,
 } from './types';
-import {clearCalendarGridCache} from './utils';
+import {clearCalendarGridCache, resolveMetrics} from './utils';
 
 /** Injected so nothing in the suite depends on the wall clock. */
 const TODAY = new Date(2026, 7, 24, 12);
@@ -127,6 +128,46 @@ const weekdayLabels = (tree: JsonNode | null): string[] =>
 beforeEach(() => {
   renderedDays.length = 0;
   clearCalendarGridCache();
+});
+
+describe('[Calendar] where nothing stretches it', () => {
+  const minWidthOf = (props: CalendarProps = {}): unknown =>
+    StyleSheet.flatten(
+      render(
+        createComponent(
+          <Calendar
+            maxFontSizeMultiplier={1}
+            size="regular"
+            today={TODAY}
+            {...props}
+          />,
+        ),
+      ).getByTestId('calendar').props.style,
+    ).minWidth;
+
+  const {numberSize, weekNumberWidth} = resolveMetrics('regular', 1, 1);
+
+  it('is at least seven day numbers wide', () => {
+    // The days share the width from nothing, so without this a calendar in
+    // a parent that is as wide as its content draws them over each other.
+    expect(minWidthOf()).toBe(numberSize * 7);
+  });
+
+  it('counts the week numbers', () => {
+    expect(minWidthOf({showWeekNumbers: true})).toBe(
+      numberSize * 7 + weekNumberWidth,
+    );
+  });
+
+  it('counts both months and the gap between them', () => {
+    expect(minWidthOf({monthsToShow: 2})).toBe(numberSize * 14 + 24);
+  });
+
+  it('still fits a narrow phone at the largest font scale', () => {
+    // The day numbers are 48 points there. Seven of them would not fit in
+    // the 288 points a 320 point phone leaves.
+    expect(minWidthOf({maxFontSizeMultiplier: 1.6})).toBe(36 * 7);
+  });
 });
 
 describe('[Calendar] render', () => {
