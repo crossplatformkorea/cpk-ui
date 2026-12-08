@@ -89,7 +89,7 @@ provider font nor a `setFontFamily` override for that kind of text.
 - **`Accordion` `defaultExpandedIndexes={[]}`** opens nothing, even with
   `expandAllOnStart`.
 
-## 4. Tests that query hidden elements
+## 4. Queries in tests
 
 `AlertDialog` is now a modal view for assistive technology, so the area
 outside the dialog is hidden from queries, as it is from VoiceOver:
@@ -99,6 +99,19 @@ outside the dialog is hidden from queries, as it is from VoiceOver:
 screen.getByTestId('alert-dialog-backdrop');
 // after
 screen.getByTestId('alert-dialog-backdrop', {includeHiddenElements: true});
+```
+
+`Button`, `IconButton`, `Checkbox`, `EditText`, `SwitchToggle`, `Rating`,
+`RadioButton`, `Accordion`, `LoadingIndicator`, `CustomPressable` and
+`StatusBarBrightness` are memoized now, as `Calendar` and `RadioGroup`
+already were. A test that looks one up by its type finds nothing, as with
+React Native's own `Pressable`. Query what the user sees:
+
+```tsx
+// before
+screen.UNSAFE_getByType(Button);
+// after
+screen.getByRole('button', {name: 'Save'});
 ```
 
 ## 5. Removed and renamed

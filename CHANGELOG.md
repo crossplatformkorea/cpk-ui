@@ -40,6 +40,14 @@ All notable changes to cpk-ui are documented here.
 
 ### Changed
 
+- `Button`, `IconButton`, `Checkbox`, `EditText`, `SwitchToggle`, `Rating`,
+  `Accordion`, `LoadingIndicator`, `CustomPressable`, `StatusBarBrightness`
+  and `RadioButton` skip a render when their parent renders with the same
+  props. They were memoized only as the default export of their files, which
+  the package does not export. 200 buttons below such a parent took 12.6 ms
+  to update and take 0.9 ms. A test that looks one of them up by its type
+  (`UNSAFE_getByType(Button)`) finds nothing now; query by role, text or
+  `testID`.
 - A control drawn smaller than 44 points takes touches on a larger area, on
   iOS, Android and the web, also inside a parent that wraps it tightly. A
   side with room around it reaches 44 points. A side that meets a
