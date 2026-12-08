@@ -28,7 +28,7 @@ import {
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {isRTLAt} from '../../../utils/direction';
-import {paddingOf} from '../../../utils/padding';
+import {horizontalInset} from '../../../utils/padding';
 import {CalendarHeader} from './CalendarHeader';
 import {CalendarPage, type CalendarPagerSlot} from './CalendarPage';
 import {CalendarPager} from './CalendarPager';
@@ -1210,18 +1210,8 @@ function CalendarContainer(
   // gets `undefined` every time and does not render again.
   const narrowColumnAt = useCallback(
     (width: number): number | undefined => {
-      const outer = StyleSheet.flatten([styles.container, style]) ?? {};
       // The width React Native reports includes the borders.
-      const borders =
-        (outer.borderLeftWidth ??
-          outer.borderStartWidth ??
-          outer.borderWidth ??
-          0) +
-        (outer.borderRightWidth ??
-          outer.borderEndWidth ??
-          outer.borderWidth ??
-          0);
-      const inner = width - borders - paddingOf(outer).horizontal;
+      const inner = width - horizontalInset([styles.container, style]);
       const month =
         (inner - TWO_UP_GAP * (monthsToShow - 1)) / monthsToShow -
         (showWeekNumbers ? metrics.weekNumberWidth : 0);

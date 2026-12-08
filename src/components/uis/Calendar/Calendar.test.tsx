@@ -252,6 +252,12 @@ describe('[Calendar] a column narrower than the day number', () => {
     expect(
       pillOf(300, {style: {borderLeftWidth: 4, borderRightWidth: 16}}),
     ).toMatchObject({width: 40});
+    // A logical edge wins over the physical one it falls on.
+    expect(
+      pillOf(308, {
+        style: {borderLeftWidth: 0, borderRightWidth: 0, borderStartWidth: 28},
+      }),
+    ).toMatchObject({width: 40});
   });
 
   it('follows the font scale when the width stays the same', () => {

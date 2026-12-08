@@ -1,4 +1,4 @@
-import {defaultPadding, paddingOf} from './padding';
+import {defaultPadding, horizontalInset, paddingOf} from './padding';
 
 describe('paddingOf', () => {
   it('is zero without a style', () => {
@@ -105,5 +105,47 @@ describe('defaultPadding', () => {
     expect(paddingOf([defaultPadding(defaults, container), container])).toEqual(
       {vertical: 0, horizontal: 0},
     );
+  });
+});
+
+describe('horizontalInset', () => {
+  it('is zero without a style', () => {
+    expect(horizontalInset(undefined)).toBe(0);
+  });
+
+  it('adds the padding and the borders of both sides', () => {
+    expect(horizontalInset({padding: 10, borderWidth: 2})).toBe(24);
+    expect(
+      horizontalInset({
+        paddingHorizontal: 8,
+        paddingLeft: 4,
+        borderLeftWidth: 1,
+        borderRightWidth: 3,
+      }),
+    ).toBe(16);
+  });
+
+  it('lets a logical edge win over the physical edge it falls on', () => {
+    // Left to right the start is the left edge, right to left the right
+    // edge. Either way the 28 points replace a 0.
+    expect(
+      horizontalInset({
+        borderLeftWidth: 0,
+        borderRightWidth: 0,
+        borderStartWidth: 28,
+      }),
+    ).toBe(28);
+  });
+
+  it('takes the larger reading when the direction decides', () => {
+    // Left to right: 6 at the start, 10 on the right. Right to left the
+    // start replaces the 10, and the left keeps its 0.
+    expect(
+      horizontalInset({paddingStart: 6, paddingRight: 10, paddingLeft: 0}),
+    ).toBe(16);
+  });
+
+  it('counts an edge that is not in points as none', () => {
+    expect(horizontalInset({paddingHorizontal: '10%'})).toBe(0);
   });
 });

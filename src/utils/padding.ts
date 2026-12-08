@@ -79,3 +79,42 @@ export function paddingOf(style: StyleProp<ViewStyle>): Padding {
     ),
   };
 }
+
+// The most two sides can take: a logical edge wins over the physical edge it
+// falls on, and which one that is depends on the direction of the view.
+const widest = (
+  start: ViewStyle['padding'],
+  end: ViewStyle['padding'],
+  left: ViewStyle['padding'],
+  right: ViewStyle['padding'],
+): number =>
+  Math.max(
+    points(start ?? left) + points(end ?? right),
+    points(start ?? right) + points(end ?? left),
+  );
+
+/**
+ * The most the padding and the borders of a style take from the width of a
+ * view, for fitting something inside it. Where the style mixes logical and
+ * physical edges, the larger of the two readings is returned: what is fitted
+ * is then too small rather than too large.
+ */
+export function horizontalInset(style: StyleProp<ViewStyle>): number {
+  const flat = StyleSheet.flatten(style) ?? {};
+  const padding = flat.paddingHorizontal ?? flat.padding;
+
+  return (
+    widest(
+      flat.paddingStart,
+      flat.paddingEnd,
+      flat.paddingLeft ?? padding,
+      flat.paddingRight ?? padding,
+    ) +
+    widest(
+      flat.borderStartWidth,
+      flat.borderEndWidth,
+      flat.borderLeftWidth ?? flat.borderWidth,
+      flat.borderRightWidth ?? flat.borderWidth,
+    )
+  );
+}
