@@ -1,6 +1,6 @@
-import React, {type ReactElement, useMemo} from 'react';
+import React, {type ComponentProps, type ReactElement, useMemo} from 'react';
 import {Text, TextInput, Platform, StyleSheet} from 'react-native';
-import type {StyleProp, TextProps} from 'react-native';
+import type {StyleProp} from 'react-native';
 import {type CpkTheme, isEmptyObject} from '../../../utils/theme';
 import {light} from '../../../utils/colors';
 import {type TextStyle} from 'react-native';
@@ -45,11 +45,11 @@ const createBaseText = (
 type TextComponentType = ReturnType<typeof createBaseText>;
 
 /**
- * The props of every `Typography` component: those of React Native's `Text`.
- * The component sets the size, the line height, the weight and the color;
- * `style` is applied after them.
+ * The props of every `Typography` component: those of React Native's `Text`,
+ * `ref` included. The component sets the size, the line height, the weight
+ * and the color; `style` is applied after them.
  */
-export type TypographyProps = TextProps;
+export type TypographyProps = ComponentProps<typeof Text>;
 
 const PLATFORM_FONT_WEIGHTS = {
   normal: 'normal',

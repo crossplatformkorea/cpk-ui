@@ -1,4 +1,8 @@
-import type {ComponentProps} from 'react';
+import {createRef, type ComponentProps, type ComponentRef} from 'react';
+import type {Text} from 'react-native';
+import {render} from '@testing-library/react-native';
+
+import {createComponent} from '../test/testUtils';
 
 import {
   type Button,
@@ -10,7 +14,7 @@ import {
   Select,
   type SwitchToggle,
   Tabs,
-  type Typography,
+  Typography,
   type ButtonProps,
   type CpkProviderProps,
   type CustomPressableProps,
@@ -53,6 +57,16 @@ describe('public types', () => {
     const hr: HrProps = {testID: 'divider'};
 
     expect(<Hr {...hr} />).toBeTruthy();
+  });
+
+  it('takes a ref on a Typography component, as Text does', () => {
+    const text = createRef<ComponentRef<typeof Text>>();
+
+    render(
+      createComponent(<Typography.Body1 ref={text}>Body</Typography.Body1>),
+    );
+
+    expect(text.current).not.toBeNull();
   });
 
   it('keeps the value type of a generic component', () => {
