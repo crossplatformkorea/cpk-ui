@@ -16,6 +16,7 @@ export default function ActivityPeriod() {
   return (
     <View style={{gap: 16}}>
       <SegmentedControl
+        accessibilityLabel="Activity period"
         onValueChange={setPeriod}
         selectedValue={period}
         values={periods}

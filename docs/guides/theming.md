@@ -179,14 +179,14 @@ Text uses the platform font unless you pass a font to the provider; see
 These are not tokens you can override yet, but they are consistent, so your own
 components can match them.
 
-| What                               | Value                               |
-| ---------------------------------- | ----------------------------------- |
-| Touch target of every control      | at least 44 points                  |
-| Corner radius of surfaces          | 8 (cards, menus), 16 (bottom sheet) |
-| Corner radius of buttons           | 4 by default, `borderRadius` prop   |
-| Pills (`Badge`, `Chip`)            | half their height                   |
-| Horizontal padding inside surfaces | 16                                  |
-| Gap between an icon and its text   | 6 to 12                             |
+| What                               | Value                                                                               |
+| ---------------------------------- | ----------------------------------------------------------------------------------- |
+| Touch target of a control          | 44 points on each side with room around it; see [Accessibility](./accessibility.md) |
+| Corner radius of surfaces          | 8 (cards, menus), 16 (bottom sheet)                                                 |
+| Corner radius of buttons           | 4 by default, `borderRadius` prop                                                   |
+| Pills (`Badge`, `Chip`)            | half their height                                                                   |
+| Horizontal padding inside surfaces | 16                                                                                  |
+| Gap between an icon and its text   | 6 to 12                                                                             |
 
 ## Responsive flags
 

@@ -7,9 +7,13 @@ import React, {
   type ReactNode,
 } from 'react';
 import type {StyleProp, ViewStyle} from 'react-native';
-import {Animated, TouchableOpacity, View} from 'react-native';
+import {Animated, Platform, Pressable, View} from 'react-native';
 import {styled} from 'kstyled';
+import {useReduceMotion} from '../../../hooks/useReduceMotion';
 import {useTheme} from '../../../providers/ThemeProvider';
+import {pressOnSpace} from '../../../utils/keyboard';
+import {touchTargetSlop, TouchTargetOverhang} from '../../../utils/touchTarget';
+import {DISABLED_OPACITY} from '../../../utils/disabled';
 
 // Metro cache workaround: Using explicit pattern until cache is cleared
 const AnimatedView = Animated.createAnimatedComponent(View);
@@ -21,9 +25,15 @@ type Styles = {
    * distance the thumb travels is worked out from its `width` and `padding`.
    */
   container?: ViewStyle;
-  /** The view around `onElement`. */
+  /**
+   * The view around `onElement`. It covers the track and holds the element
+   * at the start, centered vertically.
+   */
   onElementContainer?: StyleProp<ViewStyle>;
-  /** The view around `offElement`. */
+  /**
+   * The view around `offElement`. It covers the track and holds the element
+   * at the end, centered vertically.
+   */
   offElementContainer?: StyleProp<ViewStyle>;
   /**
    * The thumb. It replaces the geometry `size` gives rather than adding to
@@ -50,6 +60,7 @@ export type SwitchToggleProps = {
   /**
    * Size of the track: `small` is 40 by 24, `medium` 56 by 30 and `large` 80
    * by 40. A number is used as the height, and the width is 1.87 times it.
+   * A track under 44 points takes presses on a 44 point area around it.
    */
   size?: SwitchToggleSizeType;
   /** Whether the switch is on. Keep it in state and flip it in `onPress`. */
@@ -64,19 +75,19 @@ export type SwitchToggleProps = {
   styles?: Styles;
   /**
    * How long the thumb takes to slide and the colors to change, in
-   * milliseconds.
+   * milliseconds. When the system asks for reduced motion they change at
+   * once.
    */
   duration?: number;
   /**
-   * Content inside the track while the switch is on, such as an icon. It
-   * takes its place in the row before the thumb, so give
-   * `styles.onElementContainer` an absolute position to leave the thumb where
-   * it is.
+   * Content inside the track while the switch is on, such as an icon. It is
+   * laid over the track at the start, the side the thumb has left, and takes
+   * no space from the thumb. Move it with `styles.onElementContainer`.
    */
   onElement?: ReactNode;
   /**
-   * Content inside the track while the switch is off. It is laid out like
-   * `onElement`, inside `styles.offElementContainer`.
+   * Content inside the track while the switch is off. It is laid over the
+   * track at the end. Move it with `styles.offElementContainer`.
    */
   offElement?: ReactNode;
   /**
@@ -84,6 +95,11 @@ export type SwitchToggleProps = {
    * `isOn` itself, so flip your state here.
    */
   onPress?: () => void;
+  /**
+   * Dims the switch and stops it from being pressed. Assistive technology
+   * reads it as disabled.
+   */
+  disabled?: boolean;
   /**
    * Names the switch for assistive technology. The switch has no text of its
    * own, so pass the words of the label beside it.
@@ -136,6 +152,22 @@ const largeCircle: ViewStyle = {
   borderRadius: 16,
 };
 
+// The elements cover the track instead of sitting in its row, so the thumb
+// keeps the whole travel whatever their width.
+const elementContainer: ViewStyle = {
+  position: 'absolute',
+  top: 0,
+  bottom: 0,
+  left: 0,
+  right: 0,
+  justifyContent: 'center',
+};
+
+const PRESSED_OPACITY = 0.8;
+
+const points = (side: ViewStyle['width']): number | undefined =>
+  typeof side === 'number' ? side : undefined;
+
 function SwitchToggleContainer({
   testID,
   isOn,
@@ -146,9 +178,11 @@ function SwitchToggleContainer({
   size = 'medium',
   offElement,
   onPress,
+  disabled = false,
   accessibilityLabel,
 }: SwitchToggleProps): ReactElement {
   const {theme} = useTheme();
+  const reduceMotion = useReduceMotion();
 
   // Memoize size-based configurations
   const sizeConfig = useMemo(() => {
@@ -246,6 +280,13 @@ function SwitchToggleContainer({
 
   // Memoize animation function
   const runAnimation = useCallback(() => {
+    if (reduceMotion) {
+      // No slide and no fade: the switch shows its new state at once.
+      animXValue.setValue(isOn ? 1 : 0);
+
+      return;
+    }
+
     const option = {
       fromValue: isOn ? 0 : 1,
       toValue: isOn ? 1 : 0,
@@ -254,7 +295,7 @@ function SwitchToggleContainer({
     };
 
     Animated.timing(animXValue, option).start();
-  }, [animXValue, isOn, duration]);
+  }, [animXValue, isOn, duration, reduceMotion]);
 
   useEffect(() => {
     runAnimation();
@@ -298,18 +339,25 @@ function SwitchToggleContainer({
   const OnElement = useMemo(
     () => (
       <Animated.View
-        style={[{opacity: animXValue}, switchStyles.onElementContainer]}
+        style={[
+          elementContainer,
+          {alignItems: 'flex-start', paddingLeft: padding.paddingLeft},
+          {opacity: animXValue},
+          switchStyles.onElementContainer,
+        ]}
       >
         {onElement}
       </Animated.View>
     ),
-    [animXValue, switchStyles.onElementContainer, onElement],
+    [animXValue, padding, switchStyles.onElementContainer, onElement],
   );
 
   const OffElement = useMemo(
     () => (
       <Animated.View
         style={[
+          elementContainer,
+          {alignItems: 'flex-end', paddingRight: padding.paddingRight},
           {
             opacity: animXValue.interpolate({
               inputRange: [0, 1],
@@ -322,7 +370,7 @@ function SwitchToggleContainer({
         {offElement}
       </Animated.View>
     ),
-    [animXValue, switchStyles.offElementContainer, offElement],
+    [animXValue, padding, switchStyles.offElementContainer, offElement],
   );
 
   // Memoize container styles
@@ -342,26 +390,37 @@ function SwitchToggleContainer({
           ],
         }),
       },
+      disabled && {opacity: DISABLED_OPACITY},
     ],
-    [switchStyles, padding, animXValue],
+    [switchStyles, padding, animXValue, disabled],
   );
 
+  // The press target is the track. A track under 44 points gets the rest
+  // from the slop on native and from the overhanging child on the web.
+  const trackSize = {
+    width: points(switchStyles.container.width),
+    height: points(switchStyles.container.height),
+  };
+
   return (
-    <TouchableOpacity
+    <Pressable
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="switch"
-      accessibilityState={{checked: isOn}}
+      accessibilityState={{checked: isOn, disabled}}
       aria-checked={isOn}
-      activeOpacity={0.8}
+      disabled={disabled}
+      hitSlop={touchTargetSlop(trackSize)}
       onPress={onPress}
-      style={style}
+      style={({pressed}) => [style, pressed && {opacity: PRESSED_OPACITY}]}
       testID={testID}
+      {...pressOnSpace(Platform.OS === 'web', disabled ? undefined : onPress)}
     >
+      <TouchTargetOverhang {...trackSize} />
       <AnimatedContainer style={containerStyles}>
         {isOn ? OnElement : OffElement}
         {CircleButton}
       </AnimatedContainer>
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 

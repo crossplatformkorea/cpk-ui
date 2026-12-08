@@ -1,8 +1,9 @@
 import * as React from 'react';
 import {type ReactElement} from 'react';
-import {StyleSheet, View} from 'react-native';
+import {Platform, StyleSheet, View, type ViewStyle} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
 import {act, fireEvent, render, waitFor} from '@testing-library/react-native';
+import type {ReactTestInstance} from 'react-test-renderer';
 
 import {createComponent, createTestProps} from '../../../../test/testUtils';
 import RadioButton from './RadioButton';
@@ -353,5 +354,404 @@ describe('[RadioButton]', () => {
         disabled: true,
       });
     });
+  });
+
+  it('dims slightly while it is pressed', () => {
+    testingLib = render(
+      createComponent(
+        <RadioButton label="Option 1" onPress={jest.fn()} testID="radio" />,
+      ),
+    );
+
+    const opacity = (): unknown =>
+      StyleSheet.flatten(testingLib.getByTestId('radio').props.style)?.opacity;
+
+    expect(opacity()).toBeUndefined();
+
+    fireEvent(testingLib.getByTestId('radio'), 'responderGrant', {
+      nativeEvent: {pageX: 0, pageY: 0, timestamp: 0},
+      persist: jest.fn(),
+    });
+
+    expect(opacity()).toBe(0.9);
+  });
+
+  describe('keyboard', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it('selects on Space on the web', () => {
+      jest.replaceProperty(Platform, 'OS', 'web');
+      const onPress = jest.fn();
+      const preventDefault = jest.fn();
+
+      testingLib = render(
+        createComponent(
+          <RadioButton label="Option 1" onPress={onPress} testID="radio-key" />,
+        ),
+      );
+      fireEvent(testingLib.getByTestId('radio-key'), 'keyDown', {
+        key: ' ',
+        preventDefault,
+      });
+
+      expect(onPress).toHaveBeenCalledTimes(1);
+      // Space would otherwise scroll the page.
+      expect(preventDefault).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores Space while disabled, and adds no key handler on native', () => {
+      const radio = (
+        <RadioButton label="Option 1" onPress={jest.fn()} testID="radio-key" />
+      );
+
+      testingLib = render(createComponent(radio));
+      expect(
+        testingLib.getByTestId('radio-key').props.onKeyDown,
+      ).toBeUndefined();
+
+      jest.replaceProperty(Platform, 'OS', 'web');
+      testingLib.rerender(
+        createComponent(React.cloneElement(radio, {disabled: true})),
+      );
+      expect(
+        testingLib.getByTestId('radio-key').props.onKeyDown,
+      ).toBeUndefined();
+    });
+  });
+
+  describe('touch target', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it.each([
+      ['small', 8],
+      ['medium', 6],
+      ['large', 4],
+    ] as const)('extends a %s radio button to 44 points tall', (size, slop) => {
+      testingLib = render(
+        createComponent(
+          <RadioButton label="Option 1" size={size} testID="radio-target" />,
+        ),
+      );
+
+      expect(testingLib.getByTestId('radio-target').props.hitSlop).toEqual({
+        top: slop,
+        bottom: slop,
+        left: 0,
+        right: 0,
+      });
+    });
+
+    const layout = (width: number): void => {
+      fireEvent(testingLib.getByTestId('radio-target'), 'layout', {
+        nativeEvent: {layout: {x: 0, y: 0, width, height: 32}},
+      });
+    };
+
+    const slop = (): unknown =>
+      testingLib.getByTestId('radio-target').props.hitSlop;
+
+    it('extends a radio button without a label to 44 points wide as well', () => {
+      testingLib = render(
+        createComponent(
+          <RadioButton accessibilityLabel="Option 1" testID="radio-target" />,
+        ),
+      );
+      // The circle and its 6 point margins.
+      layout(32);
+
+      expect(slop()).toEqual({top: 6, bottom: 6, left: 6, right: 6});
+    });
+
+    it('extends the row it measured, whatever margins the circle has', () => {
+      testingLib = render(
+        createComponent(
+          <RadioButton
+            accessibilityLabel="Option 1"
+            styles={{circleWrapper: {marginLeft: 0, marginRight: 0}}}
+            testID="radio-target"
+          />,
+        ),
+      );
+      layout(20);
+
+      expect(slop()).toEqual({top: 6, bottom: 6, left: 12, right: 12});
+    });
+
+    describe('with an element and no label', () => {
+      beforeEach(() => {
+        testingLib = render(
+          createComponent(
+            <RadioButton
+              accessibilityLabel="Option 1"
+              endElement={<View />}
+              testID="radio-target"
+            />,
+          ),
+        );
+      });
+
+      it('leaves the width alone until the row is measured', () => {
+        expect(slop()).toEqual({top: 6, bottom: 6, left: 0, right: 0});
+      });
+
+      it('extends a measured row under 44 points wide', () => {
+        // The circle, its margins and the 8 points before the element.
+        layout(40);
+
+        expect(slop()).toEqual({top: 6, bottom: 6, left: 2, right: 2});
+        expect(
+          StyleSheet.flatten(
+            testingLib.getByTestId('touch-target-overhang', {
+              includeHiddenElements: true,
+            }).props.style,
+          ),
+        ).toMatchObject({top: -6, bottom: -6, start: -2, end: -2});
+      });
+
+      it('leaves a measured row that is wide enough alone', () => {
+        layout(40);
+        layout(96);
+
+        expect(slop()).toEqual({top: 6, bottom: 6, left: 0, right: 0});
+      });
+    });
+
+    it('measures nothing with a label', () => {
+      testingLib = render(
+        createComponent(
+          <RadioButton
+            endElement={<View />}
+            label="Option 1"
+            testID="with-label"
+          />,
+        ),
+      );
+
+      expect(
+        testingLib.getByTestId('with-label').props.onLayout,
+      ).toBeUndefined();
+    });
+
+    it('counts the padding the row really has, not the default', () => {
+      const slopWith = (container: ViewStyle, label: string): unknown =>
+        render(
+          createComponent(
+            <RadioButton
+              label={label}
+              styles={{container}}
+              testID="radio-target"
+            />,
+          ),
+        ).getByTestId('radio-target').props.hitSlop;
+
+      // A 20 point row.
+      expect(slopWith({paddingTop: 0, paddingBottom: 0}, 'Option 1')).toEqual({
+        top: 12,
+        bottom: 12,
+        left: 0,
+        right: 0,
+      });
+      // 20 points and 12 above and below: tall enough.
+      expect(
+        slopWith({paddingTop: 12, paddingBottom: 12}, 'Option 1'),
+      ).toBeUndefined();
+    });
+
+    /** The style of the row that holds the label: its first host parent. */
+    const rowStyleOf = (label: string): ViewStyle => {
+      let node = testingLib.getByText(label).parent;
+
+      while (node && typeof node.type !== 'string') {
+        node = node.parent;
+      }
+
+      return StyleSheet.flatten<ViewStyle>(node?.props.style) ?? {};
+    };
+
+    it('lets `padding` in `styles.container` replace the default padding', () => {
+      testingLib = render(
+        createComponent(
+          <RadioButton
+            label="Option 1"
+            styles={{container: {padding: 0}}}
+            testID="radio-target"
+          />,
+        ),
+      );
+
+      const rowStyle = rowStyleOf('Option 1');
+
+      // React Native lets an edge win over `padding`, so a default
+      // `paddingTop` would keep the row 32 points tall.
+      expect(rowStyle).toMatchObject({flexDirection: 'row', padding: 0});
+      expect(rowStyle.paddingTop).toBeUndefined();
+      expect(rowStyle.paddingRight).toBeUndefined();
+      // A 20 point row.
+      expect(testingLib.getByTestId('radio-target').props.hitSlop).toEqual({
+        top: 12,
+        bottom: 12,
+        left: 0,
+        right: 0,
+      });
+    });
+
+    it('pads the side of a label or an element by default', () => {
+      testingLib = render(
+        createComponent(
+          <RadioButton
+            label="Option 1"
+            startElement={<View />}
+            testID="radio-target"
+          />,
+        ),
+      );
+
+      expect(rowStyleOf('Option 1')).toMatchObject({
+        paddingTop: 6,
+        paddingBottom: 6,
+        paddingLeft: 8,
+        paddingRight: 8,
+      });
+    });
+
+    it('adds no slop to a circle that is tall enough', () => {
+      testingLib = render(
+        createComponent(
+          <RadioButton label="Option 1" size={32} testID="radio-target" />,
+        ),
+      );
+
+      expect(
+        testingLib.getByTestId('radio-target').props.hitSlop,
+      ).toBeUndefined();
+    });
+
+    it('overhangs the radio button by the same amount on the web', () => {
+      jest.replaceProperty(Platform, 'OS', 'web');
+
+      testingLib = render(
+        createComponent(<RadioButton label="Option 1" testID="radio-target" />),
+      );
+
+      expect(
+        StyleSheet.flatten(
+          testingLib.getByTestId('touch-target-overhang', {
+            includeHiddenElements: true,
+          }).props.style,
+        ),
+      ).toMatchObject({top: -6, bottom: -6, start: -0, end: -0});
+    });
+  });
+});
+
+describe('[RadioGroup] options', () => {
+  it('keeps the test ID and the label of each option over `radioType`', () => {
+    testingLib = render(
+      createComponent(
+        <RadioGroup<string>
+          data={data}
+          labels={data}
+          radioType={{
+            accessibilityLabel: 'Every option',
+            endElement: <View testID="end-element" />,
+            testID: 'every-option',
+          }}
+          selectedValue={data[0]}
+        />,
+      ),
+    );
+
+    expect(testingLib.queryByTestId('every-option')).toBeNull();
+    expect(testingLib.queryByLabelText('Every option')).toBeNull();
+    data.forEach((label, i) => {
+      expect(
+        testingLib.getByTestId(`radio-${i}`).props.accessibilityLabel,
+      ).toBe(label);
+    });
+    // The rest of `radioType` still reaches every option.
+    expect(testingLib.getAllByTestId('end-element')).toHaveLength(data.length);
+  });
+});
+
+describe('[RadioGroup] touch target', () => {
+  const group = (): ReactElement =>
+    createComponent(
+      <RadioGroup<string>
+        data={data}
+        labels={data}
+        selectedValue={data[0]}
+        style={{marginTop: 24}}
+        title="Kind"
+      />,
+    );
+
+  // The view that holds the title and the options.
+  const outer = (): ReactTestInstance => {
+    let node = testingLib.getByTestId('radio-group-content').parent;
+
+    while (node && typeof node.type !== 'string') {
+      node = node.parent;
+    }
+
+    if (!node) throw new Error('The options have no host parent');
+
+    return node;
+  };
+
+  it('extends each option and leaves the views around them alone', () => {
+    testingLib = render(group());
+
+    data.forEach((_, i) => {
+      expect(testingLib.getByTestId(`radio-${i}`).props.hitSlop).toEqual({
+        top: 6,
+        bottom: 6,
+        left: 0,
+        right: 0,
+      });
+    });
+    // Slop on a view that is not pressable would take touches beside the
+    // options and do nothing with them.
+    expect(
+      testingLib.getByTestId('radio-group-content').props.hitSlop,
+    ).toBeUndefined();
+    expect(outer().props.hitSlop).toBeUndefined();
+  });
+});
+
+describe('[RadioGroup] accessibility', () => {
+  it('is a radio group named by its title', () => {
+    testingLib = render(
+      createComponent(
+        <RadioGroup<string>
+          data={data}
+          labels={data}
+          selectedValue={data[0]}
+          title="Kind"
+        />,
+      ),
+    );
+
+    const group = testingLib.getByTestId('radio-group-content');
+
+    expect(group.props.accessibilityRole).toBe('radiogroup');
+    expect(group.props.accessibilityLabel).toBe('Kind');
+  });
+
+  it('takes its name from `accessibilityLabel` when given', () => {
+    testingLib = render(
+      createComponent(
+        <RadioGroup<string>
+          accessibilityLabel="Kind of companion"
+          data={data}
+          labels={data}
+          selectedValue={data[0]}
+          title="Kind"
+        />,
+      ),
+    );
+
+    expect(
+      testingLib.getByTestId('radio-group-content').props.accessibilityLabel,
+    ).toBe('Kind of companion');
   });
 });

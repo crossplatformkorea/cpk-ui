@@ -103,7 +103,7 @@ function CalendarWeekRowContainer({
     <View
       accessibilityRole="none"
       style={[ROW, geometry.row, chrome.styles.weekRow]}
-      testID={`calendar-week-${row.days[0].key}`}
+      testID={`${chrome.testID}-week-${row.days[0].key}`}
     >
       {showWeekNumbers ? (
         <View

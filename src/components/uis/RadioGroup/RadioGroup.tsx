@@ -32,7 +32,10 @@ export type RadioButtonType =
   'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'light';
 
 export type RadioGroupProps<T> = {
-  /** Text above the options, drawn in the heading style. */
+  /**
+   * Text above the options, drawn in the heading style. It also names the
+   * group for assistive technology unless `accessibilityLabel` is set.
+   */
   title?: string;
   /** The values to choose from. Each one becomes an option, in this order. */
   data: T[];
@@ -70,12 +73,18 @@ export type RadioGroupProps<T> = {
   labels?: string[];
   /**
    * Further props for every option, such as `startElement`, `endElement` or
-   * `selectionAnimation`. The group sets `label`, `labelPosition`, `onPress`,
-   * `selected`, `style` and `styles` itself and ignores them here.
+   * `selectionAnimation`. The group sets `testID`, `label`,
+   * `accessibilityLabel`, `labelPosition`, `onPress`, `selected`, `style` and
+   * `styles` itself and ignores them here.
    */
   radioType?: Omit<RadioButtonProps, 'type' | 'size' | 'disabled'>;
   /** The side of the circle each label is on. The default is `right`. */
   labelPosition?: 'left' | 'right';
+  /**
+   * Names the group for assistive technology. Without it the name is the
+   * `title`. Pass it when the group has no title.
+   */
+  accessibilityLabel?: string;
 };
 
 const Container = styled.View`
@@ -101,6 +110,7 @@ function RadioGroupContainer<T>({
   labels,
   labelPosition,
   radioType,
+  accessibilityLabel,
 }: Omit<RadioGroupProps<T>, 'selected'>): ReactElement {
   // Memoize title spacer to avoid re-creating View
   const titleSpacer = useMemo(
@@ -116,9 +126,12 @@ function RadioGroupContainer<T>({
 
         return (
           <RadioButton
+            {...radioType}
             key={`radio-${i}`}
             testID={`radio-${i}`}
-            {...radioType}
+            // The name of an option is its own label, never one shared
+            // through `radioType`.
+            accessibilityLabel={undefined}
             label={labels?.[i] || ''}
             labelPosition={labelPosition}
             onPress={handlePress}
@@ -152,7 +165,12 @@ function RadioGroupContainer<T>({
         <Typography.Heading3 style={styles?.title}>{title}</Typography.Heading3>
       ) : null}
       {titleSpacer}
-      <Content style={styles?.container} testID="radio-group-content">
+      <Content
+        accessibilityLabel={accessibilityLabel ?? title}
+        accessibilityRole="radiogroup"
+        style={styles?.container}
+        testID="radio-group-content"
+      >
         {radioButtons}
       </Content>
     </Container>

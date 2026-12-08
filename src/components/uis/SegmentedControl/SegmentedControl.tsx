@@ -1,11 +1,23 @@
-import React, {useCallback, useMemo, type ReactElement} from 'react';
-import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
-import {TouchableOpacity} from 'react-native';
-import {styled, css} from 'kstyled';
+import React, {useCallback, useMemo, useState, type ReactElement} from 'react';
+import type {
+  LayoutChangeEvent,
+  StyleProp,
+  TextStyle,
+  ViewStyle,
+} from 'react-native';
+import {StyleSheet, TouchableOpacity, View} from 'react-native';
+import {css} from 'kstyled';
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {Typography} from '../Typography/Typography';
 import type {CpkTheme} from '../../../utils/theme';
+import {isRTL} from '../../../utils/direction';
+import {
+  MIN_TOUCH_TARGET,
+  touchTargetSlop,
+  TouchTargetOverhang,
+} from '../../../utils/touchTarget';
+import {DISABLED_OPACITY} from '../../../utils/disabled';
 
 export type SegmentedControlSizeType = 'small' | 'medium' | 'large' | number;
 export type SegmentedControlColorType =
@@ -20,10 +32,15 @@ export type SegmentedControlItem<T extends string | number = string | number> =
     value: T;
     /**
      * What the segment shows. A string is also the name assistive technology
-     * reads. An element is drawn as given, without the text styles, and the
-     * component gives the segment no name of its own.
+     * reads. An element is drawn as given, without the text styles, and gives
+     * the segment no name, so set `accessibilityLabel` with it.
      */
     text: string | ReactElement;
+    /**
+     * Names the segment for assistive technology. Without it the name is the
+     * `text` when that is a string. Set it whenever `text` is an element.
+     */
+    accessibilityLabel?: string;
   };
 
 type Styles = {
@@ -46,7 +63,11 @@ export type SegmentedControlProps<T extends string | number = string | number> =
      * `segment-1` and so on.
      */
     testID?: string;
-    /** The segments, in order. They share the width of the control equally. */
+    /**
+     * The segments, in order. They share the width of the control equally.
+     * Keep each one at least 44 points wide where you can: only the first
+     * and the last segment can take presses outside the row.
+     */
     values: SegmentedControlItem<T>[];
     /**
      * The `value` of the selected segment. Keep it in state and update it in
@@ -67,11 +88,16 @@ export type SegmentedControlProps<T extends string | number = string | number> =
      */
     size?: SegmentedControlSizeType;
     /**
-     * Stops every segment from being pressed. The control looks the same, and
-     * the selected segment stays highlighted.
+     * Stops every segment from being pressed and dims the control. The
+     * selected segment stays highlighted.
      */
     disabled?: boolean;
-    /** Style of the outer view. */
+    /**
+     * Says what is being chosen, for assistive technology. With it the outer
+     * view is a `group` that has this name. The segments stay buttons.
+     */
+    accessibilityLabel?: string;
+    /** Style of the outer view. An `opacity` here replaces the disabled one. */
     style?: StyleProp<ViewStyle>;
     /**
      * Styles for each part: `container`, `segment`, `selectedSegment`, `text`
@@ -85,9 +111,12 @@ export type SegmentedControlProps<T extends string | number = string | number> =
     borderRadius?: number;
   };
 
-const Container = styled.View`
-  overflow: hidden;
-`;
+type SegmentSize = {
+  /** The measured width of the segment, in points. */
+  width: number;
+  /** The measured height of the segment, in points. */
+  height: number;
+};
 
 // Calculate styles based on theme and props
 const calculateStyles = ({
@@ -108,11 +137,9 @@ const calculateStyles = ({
       ? `${size * 0.4}px ${size * 0.8}px`
       : size === 'large'
         ? '12px 16px'
-        : size === 'medium'
-          ? '8px 12px'
-          : size === 'small'
-            ? '6px 8px'
-            : '8px 12px';
+        : size === 'small'
+          ? '6px 8px'
+          : '8px 12px';
 
   return {
     wrapper: [
@@ -170,11 +197,30 @@ function SegmentedControlContainer<
   color = 'primary',
   size = 'medium',
   disabled = false,
+  accessibilityLabel,
   style,
   styles,
   borderRadius = 8,
 }: SegmentedControlProps<T>): ReactElement {
   const {theme} = useTheme();
+  // `styles.segment` and `styles.selectedSegment` can give segments different
+  // sizes, so each one is measured, by its place in the row.
+  const [sizes, setSizes] = useState<Readonly<Record<number, SegmentSize>>>({});
+
+  const handleSegmentLayout = useCallback(
+    (index: number, event: LayoutChangeEvent) => {
+      const {width, height} = event.nativeEvent.layout;
+
+      // The same object for an equal size, so that React does not render
+      // again.
+      setSizes((known) =>
+        known[index]?.width === width && known[index]?.height === height
+          ? known
+          : {...known, [index]: {width, height}},
+      );
+    },
+    [],
+  );
 
   // Memoize styles calculation
   const compositeStyles = useMemo(
@@ -202,18 +248,36 @@ function SegmentedControlContainer<
   // Memoize segments rendering
   const segments = useMemo(() => {
     const cornerRadius = Math.max(borderRadius - 1, 0);
+    // `hitSlop` names physical sides, and the start is on the right in a
+    // right-to-left layout.
+    const rtl = isRTL();
 
     return values.map((item, index) => {
       const isSelected = selectedValue === item.value;
       const isFirst = index === 0;
       const isLast = index === values.length - 1;
+      const size = sizes[index];
+      // What a segment under 44 points tall takes above and below itself.
+      const vertical = touchTargetSlop({height: size?.height})?.top ?? 0;
+      // A segment under 44 points wide is extended away from its neighbors
+      // only: the first one before the row, the last one after it. Beside a
+      // neighbor it would take that segment's touches.
+      const missingWidth = Math.max(
+        0,
+        MIN_TOUCH_TARGET - (size?.width ?? MIN_TOUCH_TARGET),
+      );
+      const outside = isFirst && isLast ? missingWidth / 2 : missingWidth;
+      const before = isFirst ? outside : 0;
+      const after = isLast ? outside : 0;
+      const overhang = <TouchTargetOverhang height={size?.height} />;
 
       return (
         <TouchableOpacity
           key={`segment-${index}`}
           testID={`segment-${index}`}
           accessibilityLabel={
-            typeof item.text === 'string' ? item.text : undefined
+            item.accessibilityLabel ??
+            (typeof item.text === 'string' ? item.text : undefined)
           }
           accessibilityRole="button"
           accessibilityState={{selected: isSelected}}
@@ -221,6 +285,17 @@ function SegmentedControlContainer<
           aria-pressed={isSelected}
           activeOpacity={0.7}
           disabled={disabled}
+          hitSlop={
+            vertical || before || after
+              ? {
+                  top: vertical,
+                  bottom: vertical,
+                  left: rtl ? after : before,
+                  right: rtl ? before : after,
+                }
+              : undefined
+          }
+          onLayout={(event) => handleSegmentLayout(index, event)}
           onPress={() => handlePress(item.value)}
           style={[
             compositeStyles.segment,
@@ -235,6 +310,19 @@ function SegmentedControlContainer<
             },
           ]}
         >
+          {before || after ? (
+            // The overhang is inside the widened view, so that it reaches
+            // above and below the whole of it.
+            <View
+              aria-hidden
+              style={[baseStyles.edgeTarget, {start: -before, end: -after}]}
+              testID="segment-edge-target"
+            >
+              {overhang}
+            </View>
+          ) : (
+            overhang
+          )}
           {typeof item.text === 'string' ? (
             <Typography.Body2
               style={[
@@ -255,19 +343,45 @@ function SegmentedControlContainer<
     selectedValue,
     disabled,
     handlePress,
+    handleSegmentLayout,
+    sizes,
     compositeStyles,
     borderRadius,
     theme.bg.disabled,
   ]);
 
+  // Neither view clips its overflow, which would cut the web touch target
+  // off. On iOS and Android the row bounds the touches of its segments: slop
+  // on these views would lift that, but it would also take touches beside
+  // the segments and do nothing with them.
   return (
-    <Container style={style} testID={testID}>
-      <Container style={[compositeStyles.wrapper, compositeStyles.container]}>
+    <View
+      style={[disabled && baseStyles.disabled, style]}
+      testID={testID}
+      // A label needs a role to be valid on the web.
+      {...(accessibilityLabel
+        ? {accessibilityLabel, role: 'group' as const}
+        : null)}
+    >
+      <View style={[compositeStyles.wrapper, compositeStyles.container]}>
         {segments}
-      </Container>
-    </Container>
+      </View>
+    </View>
   );
 }
+
+const baseStyles = StyleSheet.create({
+  disabled: {
+    opacity: DISABLED_OPACITY,
+  },
+  // As tall as the segment and wider than it. A touch on it is a touch on
+  // the segment.
+  edgeTarget: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+  },
+});
 
 // Export memoized component for better performance
 // `memo` would fix the type parameter; the cast keeps the component generic.

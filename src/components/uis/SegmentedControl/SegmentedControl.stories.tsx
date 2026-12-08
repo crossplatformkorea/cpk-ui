@@ -41,11 +41,11 @@ const meta = {
           'A row of segments for choosing one, with every choice visible, usually to switch the view or the mode of what is below it. Keep `selectedValue` in state and update it in `onValueChange`. The segments share the width equally, so use two to four with short labels. For an answer in a form use RadioGroup, for a longer list Select, and for the sections of a screen Tabs.',
       },
       accessibility: [
-        '- Each segment is a pressable with the `button` role. Its name is its `text` when that is a string. With an element as `text` the component sets no name, so put readable text inside the element.',
-        '- The selected segment is reported as selected, and as pressed on the web. A disabled control reports every segment as disabled.',
-        '- The control itself has no role and no name. Say what is being chosen in text next to it.',
+        '- Each segment is a pressable with the `button` role. Its name is the `accessibilityLabel` of its item, or its `text` when that is a string. An element as `text` gives no name, so set `accessibilityLabel` on that item.',
+        '- The selected segment is reported as selected, and as pressed on the web. A disabled control is dimmed and reports every segment as disabled.',
+        '- With `accessibilityLabel` the outer view is a `group` with that name, which says what is being chosen. Without it the control has no role and no name.',
         '- On the web every enabled segment is a tab stop, and Enter or Space presses it. The arrow keys do not move between segments.',
-        '- A segment is as tall as one line of text plus its padding, with no extra hit area: about 38 points at `medium`, 34 at `small` and 46 at `large`.',
+        '- A segment is as tall as one line of text plus its padding: about 38 points at `medium`, 34 at `small` and 46 at `large`. Each segment is measured. A segment under 44 points tall takes presses above and below itself, past the border of the row, so that its target is 44 points tall. In a control too narrow for 44 point segments, the first segment also takes presses before the row and the last one after it, up to 44 points wide. A segment between two others is not widened, because both sides belong to its neighbors. A parent that clips its overflow cuts these parts off.',
         '- Nothing is animated: the highlight moves at once.',
       ].join('\n'),
     },
@@ -229,7 +229,7 @@ export const Sizes: Story = {
   render: () => (
     <StoryCanvas>
       <StoryHeader
-        description="Preset sizes preserve the same interaction model while adapting touch target and text scale."
+        description="Sizes change the padding of the segments, and with it their height. The text size stays the same."
         title="Size scale"
       />
       <StoryGrid>
@@ -284,8 +284,8 @@ export const SemanticColors: Story = {
 };
 
 /**
- * A control that cannot be changed for now. The selected segment stays
- * highlighted, so the current value is still readable.
+ * A control that cannot be changed for now. It is dimmed, and the selected
+ * segment stays highlighted, so the current value is still readable.
  */
 export const Disabled: Story = {
   args: {

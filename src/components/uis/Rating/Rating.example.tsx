@@ -13,6 +13,7 @@ export default function OrderReview() {
     <View style={{gap: 8}}>
       <Typography.Body2>How was your order?</Typography.Body2>
       <Rating
+        accessibilityLabel="Order rating"
         initialRating={FIRST_SCORE}
         onRatingUpdate={setScore}
         size="large"

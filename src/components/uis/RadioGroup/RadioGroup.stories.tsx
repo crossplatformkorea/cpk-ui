@@ -17,9 +17,10 @@ const meta = {
       accessibility: [
         '- Each option is a pressable with the `radio` role. Its name is its entry in `labels`; an option without a label has no name.',
         '- Each option reports whether it is checked and whether it is disabled.',
-        '- The group itself has no role and no name. The `title` is ordinary text above the options and is not tied to them, so a screen reader reads it only when the user moves through it.',
-        '- On the web every enabled option is a tab stop and the Enter key selects it. The arrow keys do not move between options.',
-        '- An option has 6 points of padding above and below and no extra hit area, so at the `medium` size it is about 34 points tall.',
+        '- The view around the options has the `radiogroup` role. Its name is the `accessibilityLabel`, or the `title`. A group with neither has no name, so pass an `accessibilityLabel` when there is no title.',
+        '- On the web every enabled option is a tab stop, and the Enter and Space keys select it. The arrow keys do not move between options.',
+        '- An option is about 34 points tall at the `medium` size, and it takes presses above and below itself so that its target is 44 points tall.',
+        '- That target reaches into the space around the option, past the edge of the group as well. A parent that clips its overflow cuts that part off.',
         '- A newly selected circle confirms with a short pop. It stays still when the system asks for reduced motion.',
       ].join('\n'),
     },

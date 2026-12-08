@@ -54,6 +54,11 @@ export type CalendarWeekdayRowProps = {
     weekday: CalendarWeekday;
     label: string;
   }) => ReactNode;
+  /**
+   * The `testID` of the calendar. The row is `-weekday-row` after it and the
+   * labels `-weekday-0` to `-weekday-6`.
+   */
+  testID: string;
 };
 
 /**
@@ -69,6 +74,7 @@ function CalendarWeekdayRowContainer({
   maxFontSizeMultiplier,
   showWeekNumbers,
   renderWeekdayLabel,
+  testID,
 }: CalendarWeekdayRowProps): ReactElement {
   return (
     <View
@@ -79,7 +85,7 @@ function CalendarWeekdayRowContainer({
       aria-hidden
       importantForAccessibility="no-hide-descendants"
       style={[ROW, {height: metrics.weekdayRowHeight}, styles.weekdayRow]}
-      testID="calendar-weekday-row"
+      testID={`${testID}-weekday-row`}
     >
       {showWeekNumbers ? (
         <View style={[WEEK_NUMBER_SPACER, {width: metrics.weekNumberWidth}]} />
@@ -92,7 +98,7 @@ function CalendarWeekdayRowContainer({
           <View
             key={`calendar-weekday-${index}`}
             style={LABEL_CELL}
-            testID={`calendar-weekday-${index}`}
+            testID={`${testID}-weekday-${index}`}
           >
             {renderWeekdayLabel ? (
               renderWeekdayLabel({weekday: weekday as CalendarWeekday, label})

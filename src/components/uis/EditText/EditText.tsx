@@ -4,12 +4,14 @@ import type {
   MutableRefObject,
   ReactNode,
   RefAttributes,
+  RefCallback,
   RefObject,
 } from 'react';
 import React, {
   forwardRef,
   isValidElement,
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -23,6 +25,7 @@ import type {
   ViewStyle,
 } from 'react-native';
 import {
+  AccessibilityInfo,
   Platform,
   Text,
   TextInput,
@@ -36,6 +39,7 @@ import {cloneElemWithDefaultColors} from '../../../utils/guards';
 import {useTheme} from '../../../providers/ThemeProvider';
 import {Typography} from '../Typography/Typography';
 import {getFontFamilies} from '../Typography/fontFamilies';
+import {getTextInputAccessibilityProps} from '../../../utils/accessibility';
 import {isWeb} from '../../../utils/platform';
 import {useHoverState} from '../../../hooks/useHoverState';
 
@@ -126,15 +130,26 @@ export function editTextSelectionColors({
  */
 type TextInputInstance = ComponentRef<typeof TextInput>;
 
+export type EditTextLabels = {
+  /** Read when the field is `required`. "Required" by default. */
+  required?: string;
+  /** Read while the field has an `error`. "Invalid" by default. */
+  invalid?: string;
+};
+
 export type EditTextProps = {
   /**
    * Identifies the native input in tests. The outer view always has
-   * `edit-text` and the view around the input `container`.
+   * `edit-text` and the bordered view around the input `container-touch`.
+   * With `direction="row"` the view around the label and the field has
+   * `label-and-field`.
    */
   testID?: TextInputProps['testID'];
   /**
-   * Has no effect. Pass `ref` to the component to reach the native input, for
-   * example to call `focus()`.
+   * A ref object that receives the native input, for example to call
+   * `focus()`. A `ref` on the component receives the same input, and both can
+   * be set at once. A callback `ref` may return a cleanup function, which is
+   * called when the input goes away or the ref changes.
    */
   inputRef?:
     | MutableRefObject<TextInputInstance | undefined>
@@ -160,35 +175,42 @@ export type EditTextProps = {
   /**
    * An element before the text, inside the field, such as a search icon. A
    * text or icon element takes the color of the field's current state unless
-   * its own style sets one. Only an element is rendered; a function is not
-   * called.
+   * its own style sets one. Pass a function to draw the element yourself from
+   * that color and the field's status.
    */
   startElement?: ReactElement | CustomRenderType;
   /**
    * An element after the text, inside the field, such as a button that clears
-   * it or shows a password. It is colored like `startElement`.
+   * it or shows a password. It is colored like `startElement`, and a function
+   * gets the same color and status.
    */
   endElement?: ReactElement | CustomRenderType;
   /**
-   * Shows a red asterisk after the label. It is a visual mark only: it needs
-   * a `label` to appear, and validation stays with the application.
+   * Shows a red asterisk after the label, which needs a `label` to appear,
+   * and tells assistive technology that the field is required: "Required" in
+   * the accessibility hint on native and `aria-required` on the web.
+   * Validation stays with the application.
    */
   required?: boolean;
   /**
-   * Shown above the field. A string is also the name assistive technology
-   * reads. Pass a function to draw the label yourself from the field's
-   * status, and then give `accessibilityLabel` as well.
+   * Shown above the field, or before it with `direction="row"`. A string is
+   * also the name assistive technology reads. Pass a function to draw the
+   * label yourself from the field's status, and then give
+   * `accessibilityLabel` as well.
    */
   label?: string | RenderType;
   /**
    * A message below the field. While it is set, the label, the border and the
-   * text take the error color. Pass a function to draw the message yourself
-   * from the field's status.
+   * text take the error color, and the input is reported as invalid:
+   * "Invalid" in the accessibility hint on native and `aria-invalid` on the
+   * web. A string is announced when it appears.
+   * Pass a function to draw the message yourself from the field's status.
    */
   error?: string | RenderType;
   /**
-   * How the inside of the field is laid out. `row` adds padding before the
-   * text. The label stays above the field in both.
+   * Where the label sits. `column` puts it above the field. `row` puts it
+   * before the field, on the same line, and the field takes the rest of the
+   * width. The error and the counter stay below in both.
    */
   direction?: 'row' | 'column';
   /**
@@ -252,12 +274,19 @@ export type EditTextProps = {
    * `label` when that is a string, and otherwise the `placeholder`.
    */
   accessibilityLabel?: string;
+  /**
+   * The words assistive technology reads for a required and for an invalid
+   * field on iOS and Android, where they are part of the hint. They are
+   * English unless you pass them in the language of the screen.
+   */
+  labels?: EditTextLabels;
 
   /**
    * Any other `TextInput` prop, such as `keyboardType` or `returnKeyType`.
-   * These are applied last, so a `style`, `testID` or `accessibilityLabel`
-   * given here replaces the component's own, and a `selectionColor` turns off
-   * the caret and selection colors the component sets.
+   * These are applied last, so a `style`, `testID`, `accessibilityLabel` or
+   * `accessibilityHint` given here replaces the component's own, and a
+   * `selectionColor` turns off the caret and selection colors the component
+   * sets.
    */
   textInputProps?: Omit<
     TextInputProps,
@@ -283,9 +312,13 @@ export type EditTextProps = {
    * Replaces the color the field takes in each state. One color at a time
    * paints the label, the border, the text and the start and end elements:
    * `disabled` wins over `error`, then `focused`, `hovered` and `placeholder`.
+   * At rest the typed text takes `basic` instead of `placeholder`.
    */
   colors?: {
-    /** Not read by the component. The resting color is `placeholder`. */
+    /**
+     * The typed text at rest: not focused, not hovered and without an error.
+     * Defaults to the theme's text color.
+     */
     basic?: string;
     /** While `editable` is `false`. Defaults to the theme's disabled text color. */
     disabled?: string;
@@ -299,12 +332,19 @@ export type EditTextProps = {
     /** On the web, while the pointer is over the field. */
     hovered?: string;
     /**
-     * At rest: not focused, not hovered and without an error. This is not the
-     * color of the placeholder text, which is `placeholderColor`.
+     * The label, the border and the start and end elements at rest: not
+     * focused, not hovered and without an error. The typed text takes `basic`
+     * then. This is not the color of the placeholder text, which is
+     * `placeholderColor`.
      */
     placeholder?: string;
   };
 };
+
+const LIVE_REGION: ViewStyle = {flex: 1};
+// An empty view placed like this adds nothing to the height of the field and
+// is skipped by a `gap` on its parent.
+const OUT_OF_FLOW: ViewStyle = {position: 'absolute'};
 
 // Annotated so the emitted declaration uses the local `TextInputInstance`
 // alias instead of React Native 0.88's private TextInput type path.
@@ -314,6 +354,7 @@ const EditTextContainer: ForwardRefExoticComponent<
   (
     {
       testID,
+      inputRef,
       textInputProps,
       style,
       styles,
@@ -343,6 +384,7 @@ const EditTextContainer: ForwardRefExoticComponent<
       colors = {},
       required = false,
       accessibilityLabel,
+      labels,
     }: EditTextProps,
     ref,
   ): ReactElement => {
@@ -396,9 +438,48 @@ const EditTextContainer: ForwardRefExoticComponent<
       }
     }, [size]);
     const [focused, setFocused] = useState(false);
-    const defaultInputRef = useRef<TextInputInstance>(null);
-    const inputRef =
-      (ref as RefObject<TextInputInstance | null>) || defaultInputRef;
+    // The component always holds the input itself, so a press inside the
+    // border can focus it whatever kind of ref the caller passes.
+    const ownInputRef = useRef<TextInputInstance | null>(null);
+    const setInputRef = useCallback(
+      (instance: TextInputInstance | null): (() => void) => {
+        const hold = (value: TextInputInstance | null): void => {
+          ownInputRef.current = value;
+
+          if (inputRef) {
+            const target: {current: TextInputInstance | null | undefined} =
+              inputRef;
+
+            target.current = value;
+          }
+        };
+        // From React 19 a callback ref may return a cleanup, which is then
+        // called on detach in place of the callback with `null`.
+        let cleanup: ReturnType<RefCallback<TextInputInstance>>;
+
+        hold(instance);
+
+        if (typeof ref === 'function') {
+          cleanup = ref(instance);
+        } else if (ref) {
+          ref.current = instance;
+        }
+
+        // React calls this on detach and before it attaches a changed ref.
+        return (): void => {
+          hold(null);
+
+          if (typeof cleanup === 'function') {
+            cleanup();
+          } else if (typeof ref === 'function') {
+            ref(null);
+          } else if (ref) {
+            ref.current = null;
+          }
+        };
+      },
+      [inputRef, ref],
+    );
     const {hovered, hoverProps} = useHoverState();
 
     // Memoize default container style
@@ -409,18 +490,25 @@ const EditTextContainer: ForwardRefExoticComponent<
       [direction],
     );
 
+    // One order decides both the status and the color: disabled, error,
+    // focused, hovered, then at rest.
+    const status: EditTextStatus = useMemo(() => {
+      if (!editable) return 'disabled';
+      if (error) return 'error';
+      if (focused) return 'focused';
+      if (hovered) return 'hovered';
+      return 'basic';
+    }, [editable, error, focused, hovered]);
+
     // Memoize default color calculation
     const defaultColor = useMemo(() => {
-      if (!editable) return colors.disabled || theme.text.disabled;
-      if (error) return colors.error || theme.text.validation;
-      if (focused) return colors.focused || theme.text.basic;
-      if (hovered) return colors.hovered || theme.text.basic;
+      if (status === 'disabled') return colors.disabled || theme.text.disabled;
+      if (status === 'error') return colors.error || theme.text.validation;
+      if (status === 'focused') return colors.focused || theme.text.basic;
+      if (status === 'hovered') return colors.hovered || theme.text.basic;
       return colors.placeholder || theme.text.placeholder;
     }, [
-      editable,
-      error,
-      focused,
-      hovered,
+      status,
       colors.disabled,
       colors.error,
       colors.focused,
@@ -447,14 +535,30 @@ const EditTextContainer: ForwardRefExoticComponent<
       ],
     );
 
-    // Memoize status calculation
-    const status: EditTextStatus = useMemo(() => {
-      if (!editable) return 'disabled';
-      if (error) return 'error';
-      if (hovered) return 'hovered';
-      if (focused) return 'focused';
-      return 'basic';
-    }, [editable, error, hovered, focused]);
+    // Typed text at rest is content, not a hint, so it does not take the
+    // placeholder gray the label and the border rest in.
+    const inputColor =
+      status === 'basic' ? colors.basic || theme.text.basic : defaultColor;
+
+    const invalid = Boolean(error);
+    // Required and invalid have no accessibility state in React Native, so
+    // native reads them from the hint. The web has attributes for both.
+    const {accessibilityHint} = getTextInputAccessibilityProps(
+      '',
+      undefined,
+      required,
+      invalid,
+      labels,
+    );
+
+    // iOS has no live regions, so the message is announced when it appears.
+    const announcedError = typeof error === 'string' ? error : '';
+
+    useEffect(() => {
+      if (Platform.OS === 'ios' && announcedError) {
+        AccessibilityInfo.announceForAccessibility(announcedError);
+      }
+    }, [announcedError]);
 
     // Memoize render label function
     const renderLabel = useCallback((): ReactElement | null => {
@@ -464,7 +568,9 @@ const EditTextContainer: ForwardRefExoticComponent<
             style={[
               css`
                 margin-bottom: ${
-                  decoration === 'boxed' ? sizeConfig.labelMargin : 0
+                  decoration === 'boxed' && direction !== 'row'
+                    ? sizeConfig.labelMargin
+                    : 0
                 }px;
 
                 flex-direction: row;
@@ -511,6 +617,7 @@ const EditTextContainer: ForwardRefExoticComponent<
     }, [
       decoration,
       defaultColor,
+      direction,
       editable,
       focused,
       label,
@@ -528,7 +635,7 @@ const EditTextContainer: ForwardRefExoticComponent<
         return (
           <TouchableWithoutFeedback
             accessible={false}
-            onPress={() => inputRef.current?.focus()}
+            onPress={() => ownInputRef.current?.focus()}
             testID="container-touch"
           >
             <View
@@ -556,9 +663,10 @@ const EditTextContainer: ForwardRefExoticComponent<
                   : css`
                       border-bottom-width: 1px;
                     `,
+                // Beside the label, the field takes the rest of the row.
+                direction === 'row' && {flex: 1},
                 styles?.container,
               ]}
-              testID="container"
             >
               {children}
             </View>
@@ -570,7 +678,6 @@ const EditTextContainer: ForwardRefExoticComponent<
         defaultColor,
         defaultContainerStyle,
         direction,
-        inputRef,
         labelPlaceholderColor,
         sizeConfig,
         styles?.container,
@@ -638,8 +745,9 @@ const EditTextContainer: ForwardRefExoticComponent<
                     margin-right: 4px;
                   `,
                 })
-              : startElement}
+              : startElement?.({color: defaultColor, status})}
             <TextInput
+              accessibilityHint={accessibilityHint}
               accessibilityLabel={
                 accessibilityLabel ??
                 (typeof label === 'string' ? label : placeholder)
@@ -647,6 +755,10 @@ const EditTextContainer: ForwardRefExoticComponent<
               // react-native-web renders `editable={false}` as read-only,
               // which still counts as an active field.
               {...(isWeb() && !editable ? {'aria-disabled': true} : null)}
+              // The web has no hint. It has these two attributes instead.
+              {...(isWeb()
+                ? {'aria-invalid': invalid, 'aria-required': required}
+                : null)}
               autoCapitalize={autoCapitalize}
               autoComplete={autoComplete}
               editable={editable}
@@ -666,12 +778,12 @@ const EditTextContainer: ForwardRefExoticComponent<
               onSubmitEditing={onSubmitEditing}
               placeholder={placeholder}
               placeholderTextColor={placeholderColor || theme.text.placeholder}
-              ref={inputRef}
+              ref={setInputRef}
               secureTextEntry={secureTextEntry}
               {...selectionColors}
               style={[
                 {
-                  color: defaultColor,
+                  color: inputColor,
                   flex: 1,
                   fontFamily: getFontFamilies(false)?.normal,
                   fontSize: inputMetrics.fontSize,
@@ -679,7 +791,7 @@ const EditTextContainer: ForwardRefExoticComponent<
                   lineHeight: inputMetrics.lineHeight,
                   overflow: 'visible',
                   paddingBottom: inputMetrics.paddingBottom,
-                  paddingLeft: direction === 'row' ? sizeConfig.padding : 0,
+                  paddingLeft: 0,
                   paddingRight: 0,
                   paddingTop: inputMetrics.paddingTop,
                   textAlignVertical: multiline ? 'top' : 'center',
@@ -703,11 +815,12 @@ const EditTextContainer: ForwardRefExoticComponent<
                     margin-right: ${decoration === 'boxed' ? '-8px' : '-4px'};
                   `,
                 })
-              : endElement}
+              : endElement?.({color: defaultColor, status})}
           </>
         </View>
       );
     }, [
+      accessibilityHint,
       accessibilityLabel,
       autoCapitalize,
       autoComplete,
@@ -716,8 +829,9 @@ const EditTextContainer: ForwardRefExoticComponent<
       direction,
       editable,
       endElement,
+      inputColor,
       inputMetrics,
-      inputRef,
+      invalid,
       label,
       maxLength,
       multiline,
@@ -729,10 +843,13 @@ const EditTextContainer: ForwardRefExoticComponent<
       onSubmitEditing,
       placeholder,
       placeholderColor,
+      required,
       secureTextEntry,
       selectionColors,
+      setInputRef,
       sizeConfig,
       startElement,
+      status,
       styles?.input,
       styles?.inputContainer,
       testID,
@@ -762,6 +879,14 @@ const EditTextContainer: ForwardRefExoticComponent<
         )
       ) : null;
     }, [error, sizeConfig, status, styles?.error, theme.text.validation]);
+
+    const hasStringError = typeof error === 'string' && error !== '';
+    const field = (
+      <>
+        {renderLabel()}
+        {renderContainer(renderInput())}
+      </>
+    );
 
     // Memoize render counter function
     const renderCounter = useCallback((): ReactElement | null => {
@@ -800,23 +925,50 @@ const EditTextContainer: ForwardRefExoticComponent<
         ]}
         testID="edit-text"
       >
-        {renderLabel()}
-        {renderContainer(renderInput())}
-        {renderError() || renderCounter() ? (
+        {direction === 'row' ? (
           <View
-            style={css`
-              margin-top: 6px;
-
-              flex-direction: ${
-                !renderError() && renderCounter() ? 'row-reverse' : 'row'
-              };
-              gap: 4px;
-            `}
+            style={{
+              alignItems: 'center',
+              flexDirection: 'row',
+              gap: sizeConfig.padding,
+            }}
+            testID="label-and-field"
           >
-            {renderError()}
-            {renderCounter()}
+            {field}
           </View>
-        ) : null}
+        ) : (
+          field
+        )}
+        <View
+          style={
+            renderError() || renderCounter()
+              ? css`
+                  margin-top: 6px;
+
+                  flex-direction: ${
+                    !renderError() && renderCounter() ? 'row-reverse' : 'row'
+                  };
+                  gap: 4px;
+                `
+              : OUT_OF_FLOW
+          }
+        >
+          {/*
+            The live region is there before the message, because a region
+            that arrives together with its text is not reliably announced.
+            While it is empty it takes no part in the layout. It has no
+            style of its own to draw, so it is kept from being flattened away.
+          */}
+          <View
+            accessibilityLiveRegion="polite"
+            collapsable={false}
+            style={hasStringError ? LIVE_REGION : OUT_OF_FLOW}
+          >
+            {hasStringError ? renderError() : null}
+          </View>
+          {hasStringError ? null : renderError()}
+          {renderCounter()}
+        </View>
       </View>
     );
   },
