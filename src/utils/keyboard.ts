@@ -15,3 +15,35 @@ export type KeyEventLike = {
 export function keyOf(event: KeyEventLike): string | undefined {
   return event.key ?? event.nativeEvent?.key;
 }
+
+/**
+ * Props that let the Space key press a control on the web.
+ *
+ * react-native-web presses an element on Enter, but on Space only when its
+ * role is `button`. A checkbox, a radio, a switch and a menu item are pressed
+ * with Space too, so they spread these props. Native gets none: its
+ * accessibility services press the control themselves.
+ *
+ * Spread them on a `Pressable`. A `TouchableOpacity` or `TouchableHighlight`
+ * of react-native-web replaces `onKeyDown` with its own handler, and the
+ * Space key would do nothing.
+ *
+ * @param isWeb Whether the app runs on the web.
+ * @param onPress What a press does. Nothing is added without it.
+ */
+export function pressOnSpace(
+  isWeb: boolean,
+  onPress: (() => void) | undefined,
+): {onKeyDown?: (event: KeyEventLike) => void} {
+  if (!isWeb || !onPress) return {};
+
+  return {
+    onKeyDown: (event) => {
+      if (keyOf(event) !== ' ') return;
+
+      // Space scrolls the page unless the control takes it.
+      event.preventDefault?.();
+      onPress();
+    },
+  };
+}

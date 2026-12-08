@@ -25,7 +25,7 @@ import {
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {isRTLAt, physicalLeft} from '../../../utils/direction';
-import {keyOf, type KeyEventLike} from '../../../utils/keyboard';
+import {keyOf, pressOnSpace, type KeyEventLike} from '../../../utils/keyboard';
 import {useReduceMotion} from '../../uis/Calendar/useCalendarState';
 import {Typography} from '../../uis/Typography/Typography';
 import {MARGIN, placeMenu, type Rect, type Size} from './utils';
@@ -318,8 +318,15 @@ export function Menu({
                 testID={item.testID ?? `${testID}-item-${index}`}
                 {...(Platform.OS === 'web'
                   ? {
-                      onKeyDown: (event: KeyEventLike) =>
-                        onKeyDown(index, event),
+                      onKeyDown: (event: KeyEventLike) => {
+                        // react-native-web presses a menu item on Enter, and
+                        // on Space only a button.
+                        pressOnSpace(
+                          true,
+                          item.disabled ? undefined : () => choose(item),
+                        ).onKeyDown?.(event);
+                        onKeyDown(index, event);
+                      },
                     }
                   : null)}
               >

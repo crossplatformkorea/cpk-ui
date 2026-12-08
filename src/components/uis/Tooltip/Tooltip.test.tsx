@@ -206,16 +206,18 @@ describe('[Tooltip]', () => {
       expect(bubble()).toBeNull();
     });
 
-    it('describes the element while it is visible', () => {
+    // Tooltip.web.test.tsx checks, in a DOM, which element points at it.
+    it('gives the bubble an id to be described by, and the tooltip role', () => {
       render(Component());
-      expect(anchor().props['aria-describedby']).toBeUndefined();
 
       act(() => {
         anchor().props.onFocus();
       });
 
-      expect(anchor().props['aria-describedby']).toBe(bubble()?.props.nativeID);
+      expect(bubble()?.props.nativeID).toBeTruthy();
       expect(bubble()?.props.role).toBe('tooltip');
+      // The wrapper is not what a screen reader focuses.
+      expect(anchor().props['aria-describedby']).toBeUndefined();
     });
   });
 

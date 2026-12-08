@@ -22,17 +22,11 @@ type Styles = {
 
 export type LoadingIndicatorSizeType = 'small' | 'medium' | 'large' | number;
 
-export interface LoadingIndicatorProps extends BaseComponentProps {
-  /**
-   * Identifies the wrapping view in tests. The spinner and the image derive
-   * theirs from it: `<testID>-activity-indicator` and `<testID>-image`.
-   */
-  testID?: string;
-  /**
-   * Accepted for consistency with other components. It does not change the
-   * indicator.
-   */
-  disabled?: boolean;
+// The indicator takes no input, so there is nothing for `disabled` to stop.
+export interface LoadingIndicatorProps extends Omit<
+  BaseComponentProps,
+  'disabled'
+> {
   /**
    * What is loading, for assistive technology: "Loading messages". The
    * default is the English word "Loading". It is not applied to a
@@ -143,7 +137,7 @@ function LoadingIndicator({
           accessibilityLabel={accessibilityLabel}
           source={imageSource}
           style={imageStyle}
-          testID={`${testID}-image`}
+          testID={testID ? `${testID}-image` : undefined}
         />
       );
     }
@@ -154,7 +148,7 @@ function LoadingIndicator({
         color={activityIndicatorColor}
         size={activityIndicatorSize}
         style={styles?.activityIndicator}
-        testID={`${testID}-activity-indicator`}
+        testID={testID ? `${testID}-activity-indicator` : undefined}
       />
     );
   }, [

@@ -26,7 +26,8 @@ export type LineChartDatum = {
   key: string;
   /**
    * The amount the point stands for. The vertical scale always includes
-   * zero. A value that is not finite is drawn at zero.
+   * zero. A value that is not finite counts as zero: it is drawn at zero,
+   * and `formatValue` receives zero for it.
    */
   value: number;
   /**
@@ -87,7 +88,7 @@ export type LineChartProps = {
   /**
    * Turns a value into the text of the tooltip and of what a screen reader
    * reads, for example to add a currency or a unit. Without it the plain
-   * number is used.
+   * number is used. It never receives a value that is not finite.
    */
   formatValue?: (value: number) => string;
   /**
@@ -111,6 +112,7 @@ export type LineChartProps = {
   /**
    * Names the chart for assistive technology. Without it the name is every
    * label with its formatted value, or `emptyLabel` when there is no data.
+   * With `onSelect` the name is read before the point buttons.
    */
   accessibilityLabel?: string;
   /**
@@ -122,6 +124,7 @@ export type LineChartProps = {
   styles?: LineChartStyles;
   /**
    * Identifies the chart in tests. The parts derive theirs from it:
+   * `line-chart-drawing` for the view that holds the drawing,
    * `line-chart-tooltip`, `line-chart-empty`, and `line-chart-point-0` for
    * the pressable area of the first point.
    */
@@ -212,16 +215,22 @@ export function LineChart({
     const innerWidth = Math.max(1, frame.width - HORIZONTAL_INSET * 2);
     const innerHeight = Math.max(1, frame.height - TOP_INSET - BOTTOM_INSET);
 
-    return data.map<ChartPoint>((datum, index) => ({
-      ...datum,
-      index,
-      x:
-        HORIZONTAL_INSET +
-        (data.length === 1
-          ? innerWidth / 2
-          : (innerWidth * index) / (data.length - 1)),
-      y: TOP_INSET + ((top - safeNumber(datum.value)) / range) * innerHeight,
-    }));
+    return data.map<ChartPoint>((datum, index) => {
+      // The same sanitized value is drawn, shown in the tooltip and read.
+      const value = safeNumber(datum.value);
+
+      return {
+        ...datum,
+        value,
+        index,
+        x:
+          HORIZONTAL_INSET +
+          (data.length === 1
+            ? innerWidth / 2
+            : (innerWidth * index) / (data.length - 1)),
+        y: TOP_INSET + ((top - value) / range) * innerHeight,
+      };
+    });
   }, [data, frame.height, frame.width]);
   const selectedPoint = points.find((point) => point.key === selectedKey);
   const tooltipText = selectedPoint ? formatValue(selectedPoint.value) : '';
@@ -246,11 +255,16 @@ export function LineChart({
   const interactive = onSelect !== undefined;
   const summary =
     accessibilityLabel ??
-    (data.length === 0
+    (points.length === 0
       ? emptyLabel
-      : data
-          .map((datum) => `${datum.label}: ${formatValue(datum.value)}`)
+      : points
+          .map((point) => `${point.label}: ${formatValue(point.value)}`)
           .join(', '));
+  // The web reads the name of a group. iOS never reads a view that is not an
+  // accessibility element, and the container cannot be one without hiding
+  // the point buttons inside it. So on iOS and Android the drawing is an
+  // image that carries the name, in front of the buttons and beside them.
+  const namedDrawing = interactive && Platform.OS !== 'web';
   const onLayout = ({nativeEvent}: LayoutChangeEvent): void => {
     const {height, width} = nativeEvent.layout;
     if (height > 0 && width > 0) setFrame({height, width});
@@ -258,7 +272,7 @@ export function LineChart({
 
   return (
     <View
-      accessibilityLabel={summary}
+      accessibilityLabel={namedDrawing ? undefined : summary}
       accessible={!interactive}
       onLayout={onLayout}
       role={interactive ? 'group' : 'img'}
@@ -270,7 +284,13 @@ export function LineChart({
       ]}
       testID={testID}
     >
-      <View style={[StyleSheet.absoluteFill, styles?.chart]}>
+      <View
+        {...(namedDrawing
+          ? {accessible: true, accessibilityLabel: summary, role: 'img'}
+          : null)}
+        style={[StyleSheet.absoluteFill, styles?.chart]}
+        testID={`${testID}-drawing`}
+      >
         <Svg height="100%" width="100%">
           {showGrid
             ? [0, 1, 2, 3].map((index) => {

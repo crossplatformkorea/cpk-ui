@@ -44,7 +44,14 @@ export type TooltipProps = {
   testID?: string;
   /** What the tooltip says. Keep it to a few words. */
   text: string;
-  /** The element the tooltip describes. */
+  /**
+   * The element the tooltip describes. On the web, while the tooltip shows,
+   * the element inside that has keyboard focus, or else the first one that
+   * can take it, points at the tooltip with `aria-describedby`. A disabled
+   * control, a hidden field and an element with `tabIndex={-1}` are passed
+   * over, and the description moves when focus moves to another element
+   * inside.
+   */
   children: ReactNode;
   /**
    * Whether the tooltip appears above or below the element. It stays on that
@@ -72,6 +79,51 @@ export type TooltipProps = {
 
 const GAP = 6;
 
+/** What the tooltip needs of a DOM element. The project has no DOM types. */
+type DomElement = {
+  getAttribute?: (name: string) => string | null;
+  querySelector?: (selector: string) => DomElement | null;
+  removeAttribute?: (name: string) => void;
+  setAttribute?: (name: string, value: string) => void;
+};
+
+// A disabled control, a hidden field and an element taken out of the tab
+// order match the list below and still cannot take keyboard focus.
+const NOT_FOCUSABLE =
+  ':not(:disabled):not([type="hidden"]):not([tabindex="-1"])';
+const FOCUSABLE = [
+  'button',
+  'a[href]',
+  'input',
+  'select',
+  'textarea',
+  '[tabindex]',
+]
+  .map((selector) => selector + NOT_FOCUSABLE)
+  .join(', ');
+const DESCRIBED_BY = 'aria-describedby';
+
+/**
+ * The element a screen reader reads the tooltip with: the one inside the
+ * wrapper that has focus, or the first that can take it, or the wrapper.
+ */
+function describedElement(wrapper: object | null): DomElement | null {
+  const element: DomElement | null = wrapper;
+
+  return (
+    element?.querySelector?.(':focus') ??
+    element?.querySelector?.(FOCUSABLE) ??
+    element
+  );
+}
+
+/** The ids `aria-describedby` lists on the element now. */
+function descriptionIds(element: DomElement): string[] {
+  return (element.getAttribute?.(DESCRIBED_BY) ?? '')
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
 export function Tooltip({
   testID = 'tooltip',
   text,
@@ -87,6 +139,8 @@ export function Tooltip({
   const {width: windowWidth} = useWindowDimensions();
   const id = useId();
   const anchorRef = useRef<ComponentRef<typeof View>>(null);
+  // The element that points at the bubble with `aria-describedby`.
+  const described = useRef<DomElement | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [visible, setVisible] = useState(false);
   const [anchor, setAnchor] = useState({x: 0, width: 0});
@@ -121,13 +175,71 @@ export function Tooltip({
 
   useEffect(() => cancel, []);
 
+  // Takes this tooltip out of the element's description. The attribute is
+  // read now, not when the tooltip appeared: the element may have changed
+  // its own description since, and every other id stays.
+  const undescribe = (): void => {
+    const element = described.current;
+
+    described.current = null;
+
+    if (!element) {
+      return;
+    }
+
+    const others = descriptionIds(element).filter((other) => other !== id);
+
+    if (others.length > 0) {
+      element.setAttribute?.(DESCRIBED_BY, others.join(' '));
+    } else {
+      element.removeAttribute?.(DESCRIBED_BY);
+    }
+  };
+
+  // Points the element that has focus, or else the first that can take it,
+  // at the bubble, and no other element.
+  const describe = (): void => {
+    const element = describedElement(anchorRef.current);
+
+    if (!element || element === described.current) {
+      return;
+    }
+
+    undescribe();
+    element.setAttribute?.(
+      DESCRIBED_BY,
+      [...descriptionIds(element), id].join(' '),
+    );
+    described.current = element;
+  };
+
+  // On the web the tooltip describes the element that takes focus. The
+  // wrapper is not that element, and a component inside need not pass an
+  // `aria-describedby` prop on, so the attribute is set on the element.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !visible) {
+      return;
+    }
+
+    describe();
+
+    return undescribe;
+  }, [id, visible]);
+
   const interaction =
     Platform.OS === 'web'
       ? {
           onPointerEnter: () => after(hoverDelay, show),
           onPointerLeave: hide,
           // Focus events bubble from the element inside.
-          onFocus: show,
+          onFocus: () => {
+            show();
+            // The pointer may be showing the tooltip already, for the first
+            // element inside. The description follows the focus.
+            if (visible) {
+              describe();
+            }
+          },
           onBlur: hide,
           onKeyDown: (event: KeyEventLike) => {
             if (keyOf(event) === 'Escape') {
@@ -145,7 +257,6 @@ export function Tooltip({
 
   return (
     <View
-      aria-describedby={visible ? id : undefined}
       collapsable={false}
       onLayout={(event) => setAnchorHeight(event.nativeEvent.layout.height)}
       ref={anchorRef}

@@ -7,8 +7,14 @@ describe('getTheme', () => {
     expect(getTheme(undefined)).toBe(light);
   });
 
-  it('falls back to the light theme for an empty one, as outside a provider', () => {
-    expect(getTheme({} as CpkTheme)).toBe(light);
+  it('falls back to the light theme for an empty one', () => {
+    expect(getTheme({})).toBe(light);
+  });
+
+  it('falls back to the light theme for the one kstyled supplies outside a provider', () => {
+    expect(
+      getTheme({colors: {}, space: {}, radii: {}, fontSizes: {}, fonts: {}}),
+    ).toBe(light);
   });
 
   it('returns the theme it is given', () => {

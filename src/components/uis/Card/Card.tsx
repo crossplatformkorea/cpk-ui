@@ -21,9 +21,14 @@ export type CardProps = {
   /** Identifies the surface in tests. */
   testID?: string;
   /**
-   * Names a pressable card for assistive technology. Leave it out and the
-   * card is announced by the text inside it. A card without `onPress`
-   * ignores it.
+   * Names the card for assistive technology. A pressable card without it is
+   * announced by the text inside it. A card without `onPress` becomes one
+   * labeled group with it. On iOS a screen reader then reads the label in
+   * place of the content and cannot reach a control inside. Android reads
+   * the label for the card and still reaches a control inside. On the web
+   * the label names the group and the content stays readable. So word the
+   * label to stand for the content, and label a passive card only when it
+   * holds no controls.
    */
   accessibilityLabel?: string;
   /** What the card holds. */
@@ -124,7 +129,14 @@ export default function Card({
   }
 
   return (
-    <Container testID={testID} style={containerStyle}>
+    <Container
+      testID={testID}
+      style={containerStyle}
+      // A label needs a role to be valid on the web.
+      {...(accessibilityLabel
+        ? {accessible: true, accessibilityLabel, role: 'group' as const}
+        : null)}
+    >
       <View style={styles?.content}>{children}</View>
     </Container>
   );

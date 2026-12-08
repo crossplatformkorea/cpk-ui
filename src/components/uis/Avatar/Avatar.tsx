@@ -15,6 +15,7 @@ import type {
 import {Image, Pressable, StyleSheet, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
+import {TouchTargetOverhang} from '../../../utils/touchTarget';
 import {Icon} from '../Icon/Icon';
 import {Typography} from '../Typography/Typography';
 import {getInitials} from './utils';
@@ -33,8 +34,10 @@ type Styles = {
 
 export type AvatarProps = {
   /**
-   * Identifies the avatar in tests. The image and the initials derive
-   * theirs from it: `avatar-image` and `avatar-initials`.
+   * Identifies the avatar in tests. The other parts derive theirs from it:
+   * `avatar-image` and `avatar-initials`. On the web an avatar with
+   * `onPress` puts it on the button, and the frame under the button is
+   * `avatar-frame`.
    */
   testID?: string;
   /**
@@ -58,7 +61,10 @@ export type AvatarProps = {
   /**
    * Called when the user presses the avatar. With it the avatar is
    * announced as a button, so say in `accessibilityLabel` what pressing
-   * does.
+   * does. It dims while it is pressed, and an avatar under 44 points takes
+   * touches on 44 points where the view around it leaves that much room. The
+   * target follows a numeric `width` or `height` in `style` or
+   * `styles.container`.
    */
   onPress?: () => void;
   /** Style of the frame. `styles.container` is applied after it. */
@@ -84,13 +90,15 @@ export function Avatar({
   const {theme} = useTheme();
   // Keyed by source, so a new image gets a fresh attempt.
   const [failedSource, setFailedSource] = useState<ImageSourcePropType>();
+  // The web draws the pressed look on the frame under its button.
+  const [pressed, setPressed] = useState(false);
 
   const dimension = typeof size === 'number' ? size : SIZES[size];
   const label = accessibilityLabel ?? name;
   const initials = getInitials(name);
   const showImage = !!source && failedSource !== source;
 
-  const containerStyle = [
+  const containerStyle: StyleProp<ViewStyle> = [
     baseStyles.container,
     {
       width: dimension,
@@ -139,16 +147,52 @@ export function Avatar({
   );
 
   if (onPress) {
-    return (
-      <Pressable
-        accessibilityLabel={label}
-        accessibilityRole="button"
-        onPress={onPress}
-        style={containerStyle}
-        testID={testID}
+    const frame = StyleSheet.flatten(containerStyle);
+    const borderRadius = frame?.borderRadius;
+    // The size that is drawn: `style` and `styles.container` can replace the
+    // preset. A side given in another unit keeps the preset.
+    const drawnWidth =
+      typeof frame?.width === 'number' ? frame.width : dimension;
+    const drawnHeight =
+      typeof frame?.height === 'number' ? frame.height : dimension;
+    // The frame cannot clip here: the touch target reaches past its edge, on
+    // every platform, so that a parent that wraps the avatar tightly does
+    // not cut the target down to the drawn circle.
+    const clipped = (
+      <View
+        style={[StyleSheet.absoluteFill, baseStyles.container, {borderRadius}]}
       >
         {content}
-      </Pressable>
+      </View>
+    );
+
+    return (
+      <View
+        style={[
+          containerStyle,
+          baseStyles.unclipped,
+          pressed && baseStyles.pressed,
+        ]}
+        testID={`${testID}-frame`}
+      >
+        {/* A labeled button lies over what it shows instead of holding it.
+            Initials inside it would be visible text that is not part of its
+            name, which WCAG 2.5.3 (Label in Name) does not allow. */}
+        {label ? clipped : null}
+        <Pressable
+          accessibilityLabel={label}
+          accessibilityRole="button"
+          onPress={onPress}
+          onPressIn={() => setPressed(true)}
+          onPressOut={() => setPressed(false)}
+          style={[StyleSheet.absoluteFill, {borderRadius}]}
+          testID={testID}
+        >
+          {/* Without a label the button is named by what it shows. */}
+          {label ? null : clipped}
+          <TouchTargetOverhang height={drawnHeight} width={drawnWidth} />
+        </Pressable>
+      </View>
     );
   }
 
@@ -172,6 +216,8 @@ const baseStyles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
+  unclipped: {overflow: 'visible'},
+  pressed: {opacity: 0.6},
 });
 
 export default Avatar;

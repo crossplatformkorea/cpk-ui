@@ -38,7 +38,9 @@ export type ButtonProps = {
   type?: ButtonType;
   /**
    * The theme color of the fill of a solid button, of the border and the
-   * label of an outlined one, and of the label of a text one.
+   * label of an outlined one, and of the label of a text one. `light` is too
+   * pale to write with, so the label of an outlined or text `light` button
+   * takes the text color of the fill.
    */
   color?: ButtonColorType;
   /**
@@ -119,7 +121,8 @@ export type ButtonProps = {
   >;
   /**
    * How far outside its edges the button still takes a touch, 8 points on
-   * every side by default. Pass `0` when buttons sit close together.
+   * every side by default. Pass `0` or `null` for none, when buttons sit
+   * close together.
    */
   hitSlop?: null | Insets | number | undefined;
   /**
@@ -155,8 +158,8 @@ type Styles = {
    */
   disabled?: StyleProp<ViewStyle>;
   /**
-   * Accepted for the label of a disabled button, but the button does not
-   * apply it. Set the label's style with `text`.
+   * Added to a string label, after `text`, when the button is disabled or
+   * has no `onPress`. It is not added by `loading` alone.
    */
   disabledText?: StyleProp<TextStyle>;
   /**
@@ -236,9 +239,12 @@ const calculateStyles = ({
         : onSurfaceColor(theme, color)
       : backgroundColor;
 
+  // The `light` fill is too pale to write with on the page in either theme,
+  // and has no `role` color to stand in, so its label keeps the text color
+  // of the fill.
   const textColor = isDisabled
     ? theme.button.disabled.text
-    : type === 'solid'
+    : type === 'solid' || color === 'light'
       ? theme.button[color].text
       : onSurfaceColor(theme, color);
 
@@ -278,6 +284,7 @@ const calculateStyles = ({
       `,
       wraps && wrapStyles.text,
       styles?.text,
+      disabled && styles?.disabledText,
     ],
     hovered: hovered
       ? [
@@ -548,7 +555,8 @@ export function Button({
           disabled: innerDisabled || loading,
         }}
         disabled={innerDisabled || loading}
-        hitSlop={hitSlop ?? undefined}
+        // Without a value the pressable falls back to its own default slop.
+        hitSlop={hitSlop ?? 0}
         onPress={handlePress}
         style={buttonStyles}
         testID={testID}

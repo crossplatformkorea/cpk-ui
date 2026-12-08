@@ -55,7 +55,7 @@ const meta = {
         '- The button has the `button` role. Its name is the `accessibilityLabel`, or the `text` when that is a string. When `text` is an element, supply an `accessibilityLabel`.',
         '- It reports itself as disabled when `disabled` is set, when there is no `onPress`, and while `loading` is on. While `loading` is on it also reports itself as busy, and it keeps its name although the label is hidden.',
         '- On the web it takes focus with Tab and is pressed with Enter or Space. A disabled or loading button leaves the tab order.',
-        '- At the default text size a `medium` button is about 46 points tall, a `small` or `text` button 38 and a `large` one 54. On iOS and Android `hitSlop` extends the touch area 8 points past every edge; the web has no hit slop, so give a small button room there.',
+        '- At the default text size a `medium` button is about 46 points tall, a `small` or `text` button 38 and a `large` one 54. On iOS and Android `hitSlop` extends the touch area 8 points past every edge, as far as the bounds of the parent view reach; the web has no hit slop, so give a small button room there.',
         '- Press feedback is a change of opacity on iOS and the web and a ripple on Android. The button has no animation of its own to reduce.',
       ].join('\n'),
     },
@@ -170,19 +170,19 @@ export const WrappingLabel: Story = {
           <Button
             onPress={action('single-line')}
             testID="single-line-label-button"
-            text="Request to join the shared household ledger"
+            text="Request an invitation to the shared workspace"
           />
           <Button
             numberOfLines={0}
             onPress={action('wrapping')}
             testID="wrapping-label-button"
-            text="Request to join the shared household ledger"
+            text="Request an invitation to the shared workspace"
           />
           <Button
             numberOfLines={2}
             onPress={action('two-lines')}
             testID="two-line-label-button"
-            text="Send a request to every member of the shared household ledger at once"
+            text="Send an invitation to every member of the shared workspace at once"
             type="outlined"
           />
         </StoryStack>
@@ -345,9 +345,9 @@ export const VisualMatrix: Story = {
 
 export const RoundedPressFeedback: Story = {
   args: {
-    text: 'Create ledger',
+    text: 'Create project',
     borderRadius: 28,
-    onPress: action('create-ledger'),
+    onPress: action('create-project'),
   },
   parameters: {
     docs: {
