@@ -28,7 +28,8 @@ const meta = {
       },
       accessibility: [
         '- The indicator is one element for assistive technology, with the `progressbar` role, named by `accessibilityLabel`. There is no fallback, so pass one.',
-        '- It reports `currentIndex + 1` as its value, in a range from 0 to `count`. Update `currentIndex` when the pager settles on a page.',
+        '- It reports the page as its value: a whole number from 1 to `count`, the page nearest to `currentIndex`. A screen reader reads the text from `formatAccessibilityValue`, "2 / 5" by default, not a percentage. Pass a function that returns a translated sentence, such as "Page 2 of 5".',
+        '- Update `currentIndex` as the pager moves from page to page. On the web no event says that a scroll has ended, so derive it from the scroll position.',
         '- It takes no touches: the dots cannot be pressed, and a touch on them reaches what is behind. The pager is what changes the page.',
         '- When the system asks for reduced motion, or with `reducedMotion`, the pill moves to `currentIndex` in one step and does not follow the swipe.',
       ].join('\n'),
@@ -123,8 +124,9 @@ function Pager({reducedMotion = false}: {reducedMotion?: boolean}) {
 }
 
 /**
- * Update `progress` in the pager's scroll worklet and `currentIndex` when the
- * scroll ends.
+ * Update `progress` in the pager's scroll worklet, and set `currentIndex` to
+ * the nearest page from the same worklet. That also works on the web, which
+ * sends no event when a scroll ends.
  */
 export const Usage: Story = {render: () => <OnboardingPager />};
 

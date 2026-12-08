@@ -68,6 +68,15 @@ describe('[utils] accessibility', () => {
     ).toBe('Required');
   });
 
+  it('says required and invalid in the words it is given', () => {
+    expect(
+      getTextInputAccessibilityProps('Email', undefined, true, true, {
+        required: 'Obligatoire',
+        invalid: 'Non valide',
+      }).accessibilityHint,
+    ).toBe('Obligatoire. Non valide');
+  });
+
   it('describes expandable sections with a matching hint', () => {
     expect(getExpandableAccessibilityProps('Details', false)).toEqual({
       accessibilityRole: 'button',

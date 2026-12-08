@@ -161,4 +161,144 @@ describe('[Avatar]', () => {
       expect(onPress).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('pressable', () => {
+    const onPress = jest.fn();
+    const frameStyle = (): Record<string, unknown> =>
+      StyleSheet.flatten(screen.getByTestId('avatar-frame').props.style);
+    const overhangStyle = (): Record<string, unknown> | undefined => {
+      const overhang = screen.queryByTestId('touch-target-overhang', {
+        includeHiddenElements: true,
+      });
+
+      return overhang ? StyleSheet.flatten(overhang.props.style) : undefined;
+    };
+
+    beforeEach(() => onPress.mockClear());
+
+    it('lays a button over a frame that does not clip, on every platform', () => {
+      render(Component({name: 'Ada Lovelace', onPress, shape: 'rounded'}));
+      fireEvent.press(screen.getByTestId('avatar'));
+
+      expect(onPress).toHaveBeenCalledTimes(1);
+      expect(frameStyle()).toMatchObject({
+        width: 40,
+        height: 40,
+        borderRadius: 10,
+        backgroundColor: light.bg.paper,
+        // The touch target reaches past the edge of the frame.
+        overflow: 'visible',
+      });
+      expect(
+        screen.getByTestId('avatar-initials', {includeHiddenElements: true}),
+      ).toHaveTextContent('AL');
+    });
+
+    it('dims while it is pressed', () => {
+      render(Component({name: 'Ada Lovelace', onPress}));
+
+      expect(frameStyle().opacity).toBeUndefined();
+
+      fireEvent(screen.getByTestId('avatar'), 'pressIn');
+      expect(frameStyle().opacity).toBe(0.6);
+
+      fireEvent(screen.getByTestId('avatar'), 'pressOut');
+      expect(frameStyle().opacity).toBeUndefined();
+    });
+
+    it.each([
+      ['small', -6],
+      ['medium', -2],
+    ] as const)('takes touches on 44 points at %s', (size, edge) => {
+      render(Component({name: 'Ada Lovelace', onPress, size}));
+
+      // An overhang inside the button, which a tight parent cannot cut off
+      // the way it cuts off a hit slop.
+      expect(overhangStyle()).toMatchObject({
+        top: edge,
+        bottom: edge,
+        start: edge,
+        end: edge,
+      });
+    });
+
+    it('adds nothing to an avatar that is large enough', () => {
+      render(Component({name: 'Ada Lovelace', onPress, size: 'large'}));
+
+      expect(overhangStyle()).toBeUndefined();
+    });
+
+    it('measures the target from a width and height set in style', () => {
+      render(
+        Component({
+          name: 'Ada Lovelace',
+          onPress,
+          size: 'large',
+          style: {width: 32, height: 32},
+        }),
+      );
+
+      // Drawn 32 by 32, whatever the preset says.
+      expect(frameStyle()).toMatchObject({width: 32, height: 32});
+      expect(overhangStyle()).toMatchObject({
+        top: -6,
+        bottom: -6,
+        start: -6,
+        end: -6,
+      });
+    });
+
+    it('measures each side by itself, and styles.container last', () => {
+      render(
+        Component({
+          name: 'Ada Lovelace',
+          onPress,
+          size: 'small',
+          style: {width: 20},
+          styles: {container: {width: 60}},
+        }),
+      );
+
+      // 60 wide is enough; the preset's 32 points of height is not.
+      expect(overhangStyle()).toMatchObject({
+        top: -6,
+        bottom: -6,
+        start: -0,
+        end: -0,
+      });
+    });
+
+    it.each([
+      [
+        {width: '100%', height: 48},
+        {top: -0, bottom: -0, start: -6, end: -6},
+      ],
+      [
+        {width: 48, height: '100%'},
+        {top: -6, bottom: -6, start: -0, end: -0},
+      ],
+    ] as const)(
+      'keeps the preset for a side that style gives as a percentage: %p',
+      (style, edges) => {
+        render(
+          Component({name: 'Ada Lovelace', onPress, size: 'small', style}),
+        );
+
+        expect(overhangStyle()).toMatchObject(edges);
+      },
+    );
+
+    it('adds nothing to a small preset that style makes large enough', () => {
+      render(
+        Component({
+          name: 'Ada Lovelace',
+          onPress,
+          size: 'small',
+          style: {width: 48, height: 48},
+        }),
+      );
+
+      expect(overhangStyle()).toBeUndefined();
+    });
+  });
 });

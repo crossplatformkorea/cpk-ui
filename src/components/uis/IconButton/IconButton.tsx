@@ -1,11 +1,12 @@
-import React, {useCallback, useMemo, type ReactElement} from 'react';
+import React, {useCallback, useMemo, useState, type ReactElement} from 'react';
 import type {
   GestureResponderEvent,
+  LayoutChangeEvent,
   StyleProp,
   TouchableHighlightProps,
   ViewStyle,
 } from 'react-native';
-import {Platform, TouchableHighlight, View} from 'react-native';
+import {Platform, StyleSheet, TouchableHighlight, View} from 'react-native';
 import {css} from 'kstyled';
 
 import type {IconName} from '../Icon/Icon';
@@ -16,6 +17,11 @@ import {useTheme} from '../../../providers/ThemeProvider';
 import * as Haptics from 'expo-haptics';
 import {useHoverState} from '../../../hooks/useHoverState';
 import {CustomPressable} from '../CustomPressable/CustomPressable';
+import {
+  MIN_TOUCH_TARGET,
+  touchTargetSlop,
+  TouchTargetOverhang,
+} from '../../../utils/touchTarget';
 
 type Styles = {
   /** The round surface with the fill, the border and the padding. */
@@ -23,8 +29,8 @@ type Styles = {
   /** The default icon. It does not reach an `iconElement`. */
   icon?: StyleProp<ViewStyle>;
   /**
-   * Added to the surface while `disabled` is on. It is not added by
-   * `loading` alone.
+   * Added to the surface while `disabled` is on, after the disabled fill and
+   * border of a solid or outlined button. It is not added by `loading` alone.
    */
   disabled?: StyleProp<ViewStyle>;
   /**
@@ -57,38 +63,47 @@ const ButtonStyles = ({
 }) => {
   const isDisabled = disabled || loading;
 
-  let backgroundColor = 'transparent';
-  let borderColor = 'transparent';
-  let iconColor = theme.text.basic;
+  const backgroundColor =
+    type === 'solid'
+      ? isDisabled
+        ? theme.button.disabled.bg
+        : theme.button[color].bg
+      : type === 'outlined'
+        ? theme.bg.basic
+        : 'transparent';
 
-  if (type === 'solid') {
-    backgroundColor = isDisabled
-      ? theme.button.disabled.bg
-      : theme.button[color].bg;
-    borderColor = backgroundColor;
-  }
+  const borderColor =
+    type === 'outlined'
+      ? isDisabled
+        ? theme.bg.disabled
+        : onSurfaceColor(theme, color)
+      : backgroundColor;
 
-  if (type === 'outlined') {
-    backgroundColor = isDisabled ? theme.bg.disabled : theme.bg.basic;
-    borderColor = isDisabled ? theme.bg.disabled : onSurfaceColor(theme, color);
-  }
-
-  if (type === 'solid' || color === 'light') {
-    iconColor = theme.button[color].text;
-  }
+  // The `light` fill is too pale to draw with on the page in either theme,
+  // so its icon keeps the text color of the fill.
+  const iconColor = isDisabled
+    ? theme.button.disabled.text
+    : type === 'solid' || color === 'light'
+      ? theme.button[color].text
+      : onSurfaceColor(theme, color);
 
   return {
     backgroundColor,
     borderColor,
     borderWidth: type === 'outlined' ? 1 : 0,
     iconColor,
+    // A text button has no surface to gray.
     disabledBackgroundColor:
-      type === 'solid' && !loading ? theme.button.disabled.bg : theme.bg.basic,
+      type === 'text' ? 'transparent' : theme.button.disabled.bg,
     disabledBorderColor: theme.bg.disabled,
-    disabledTextColor: theme.button.disabled.text,
   };
 };
 
+// The space between the icon and the edge of the button, on every side: the
+// `padding` of the container style below, unless `styles.container` sets one.
+const DEFAULT_PADDING = 12;
+// How far the Android pressable reaches above and below without a hit slop.
+const ANDROID_DEFAULT_REACH = 4;
 export type IconButtonProps = {
   /**
    * Identifies the pressable in tests. The view inside it is
@@ -102,19 +117,25 @@ export type IconButtonProps = {
    */
   type?: ButtonType;
   /**
-   * The theme color of the fill of a solid button and of the border of an
-   * outlined one. The icon of an outlined or text button stays in the basic
-   * text color, except with `light`.
+   * The theme color of the fill of a solid button, of the border and the
+   * icon of an outlined one, and of the icon of a text one. A fill too pale
+   * to see on the page, such as the light theme's success green, gives way
+   * to the `role` color of the same name there. With `light` the icon of an
+   * outlined or text button takes the text color of that fill.
    */
   color?: ButtonColorType;
   /**
    * The size of the icon: `small` 16, `medium` 24, `large` 32, or a number
-   * of points. The padding around it stays at 12 points on every side.
+   * of points. The padding around it stays at 12 points on every side,
+   * unless `styles.container` sets a `padding`. A button under 44 points
+   * across takes touches on 44 points where the views around it leave that
+   * much room.
    */
   size?: ButtonSizeType | number;
   /**
-   * Stops presses. A solid button turns the disabled gray and an outlined
-   * one grays its border; the icon keeps its color.
+   * Stops presses and draws the icon in the disabled text color. A solid
+   * button turns the disabled gray, an outlined one grays its fill and its
+   * border, and a text button stays transparent.
    */
   disabled?: boolean;
   /**
@@ -132,7 +153,8 @@ export type IconButtonProps = {
   /**
    * An element to show instead of `icon`, for an image or a custom glyph.
    * The button does not color or size it, and it needs an
-   * `accessibilityLabel`.
+   * `accessibilityLabel`. The touch target is measured from the surface the
+   * element draws, not from `size`.
    */
   iconElement?: ReactElement;
   /**
@@ -152,7 +174,10 @@ export type IconButtonProps = {
   /**
    * Props passed to the pressable. On iOS and the web they are applied last,
    * so they can replace the label, the test id or the `underlayColor`. On
-   * Android the button's own values win.
+   * Android the button's own values win. A `hitSlop` given here, anything
+   * but `undefined`, replaces the button's own touch target on every
+   * platform: the button then reaches no further than that slop. As with
+   * any `hitSlop`, a parent view that wraps the button tightly cuts it off.
    */
   touchableHighlightProps?: Omit<TouchableHighlightProps, 'onPress' | 'style'>;
   /**
@@ -188,6 +213,23 @@ export function IconButton({
 }: IconButtonProps): ReactElement {
   const {hovered, hoverProps} = useHoverState();
   const {theme} = useTheme();
+  // What a custom element draws is known only once it is laid out.
+  const [measured, setMeasured] = useState<{width: number; height: number}>();
+  const customIcon = !!iconElement;
+
+  // The default icon has a known size, and a later element must not start
+  // from the size of an earlier one.
+  if (!customIcon && measured) setMeasured(undefined);
+
+  const onSurfaceLayout = useCallback((event: LayoutChangeEvent): void => {
+    const {width, height} = event.nativeEvent.layout;
+
+    setMeasured((previous) =>
+      previous?.width === width && previous.height === height
+        ? previous
+        : {width, height},
+    );
+  }, []);
 
   // Memoize button styles
   const buttonStylesConfig = useMemo(
@@ -325,7 +367,6 @@ export function IconButton({
   const innerContainerStyles = useMemo(
     () => [
       css`
-        padding: 4px;
         border-radius: ${borderRadiusStr};
         flex-direction: row;
         justify-content: center;
@@ -338,31 +379,79 @@ export function IconButton({
     [borderRadiusStr, compositeStyles, hovered, disabled],
   );
 
+  const padding = StyleSheet.flatten(compositeStyles.container)?.padding;
+  const border = buttonStylesConfig.borderWidth * 2;
+  // The size of the surface with the default icon, and with a custom
+  // element until its first layout.
+  const side =
+    iconSize +
+    (typeof padding === 'number' ? padding : DEFAULT_PADDING) * 2 +
+    border;
+  const surface = (customIcon ? measured : undefined) ?? {
+    width: side,
+    height: side,
+  };
+  // A hit slop from the caller replaces the whole target: nothing of the
+  // button's own may reach further than it.
+  const callerSlop = touchableHighlightProps?.hitSlop;
+  const targetSlop =
+    callerSlop === undefined ? touchTargetSlop(surface) : undefined;
+  const onLayout = customIcon ? onSurfaceLayout : undefined;
+
   if (Platform.OS === 'android') {
+    // The pressable clips its ripple, so nothing inside it can overhang it,
+    // and a hit slop stops at the bounds of the parent. This view is the
+    // parent: it is as large as the target and overflows the outer view by
+    // the same amount, so the slop has room where the caller's layout has
+    // none.
+    const vertical = targetSlop?.top ?? 0;
+    const horizontal = targetSlop?.left ?? 0;
+
     return (
       <View style={containerStyles}>
-        <CustomPressable
-          {...touchableHighlightProps}
-          accessibilityLabel={accessibilityLabel ?? icon}
-          accessibilityRole="button"
-          accessibilityState={{
-            ...touchableHighlightProps?.accessibilityState,
-            busy: loading,
-            disabled: !!disabled || loading,
+        <View
+          style={{
+            marginVertical: -vertical,
+            marginHorizontal: -horizontal,
+            paddingVertical: vertical,
+            paddingHorizontal: horizontal,
           }}
-          disabled={disabled || loading}
-          onPress={handlePress}
-          style={{borderRadius: 99}}
-          testID={testID}
+          testID="touch-target"
         >
-          <View
-            collapsable={false}
-            style={innerContainerStyles}
-            testID={loading ? 'loading-view' : 'button-container'}
+          <CustomPressable
+            {...touchableHighlightProps}
+            accessibilityLabel={accessibilityLabel ?? icon}
+            accessibilityRole="button"
+            accessibilityState={{
+              ...touchableHighlightProps?.accessibilityState,
+              busy: loading,
+              disabled: !!disabled || loading,
+            }}
+            disabled={disabled || loading}
+            // The pressable's default reach already brings the named sizes to
+            // 44 points. Only a smaller button needs a slop of its own.
+            hitSlop={
+              callerSlop !== undefined
+                ? callerSlop
+                : Math.min(surface.width, surface.height) <
+                    MIN_TOUCH_TARGET - ANDROID_DEFAULT_REACH * 2
+                  ? targetSlop
+                  : undefined
+            }
+            onPress={handlePress}
+            style={{borderRadius: 99}}
+            testID={testID}
           >
-            {loading ? LoadingView : IconView}
-          </View>
-        </CustomPressable>
+            <View
+              collapsable={false}
+              onLayout={onLayout}
+              style={innerContainerStyles}
+              testID={loading ? 'loading-view' : 'button-container'}
+            >
+              {loading ? LoadingView : IconView}
+            </View>
+          </CustomPressable>
+        </View>
       </View>
     );
   }
@@ -384,6 +473,9 @@ export function IconButton({
         testID={testID}
         underlayColor={theme.role.underlay}
         {...touchableHighlightProps}
+        // After the caller's props: a `hitSlop` of undefined there keeps the
+        // button's own.
+        hitSlop={callerSlop === undefined ? targetSlop : callerSlop}
         accessibilityState={{
           ...touchableHighlightProps?.accessibilityState,
           busy: loading,
@@ -392,10 +484,18 @@ export function IconButton({
         {...hoverProps}
       >
         <View
+          onLayout={onLayout}
           style={innerContainerStyles}
           testID={loading ? 'loading-view' : 'button-container'}
         >
           {loading ? LoadingView : IconView}
+          {/* It starts inside the border, so it is measured from there. */}
+          {callerSlop === undefined ? (
+            <TouchTargetOverhang
+              height={surface.height - border}
+              width={surface.width - border}
+            />
+          ) : null}
         </View>
       </TouchableHighlight>
     </View>

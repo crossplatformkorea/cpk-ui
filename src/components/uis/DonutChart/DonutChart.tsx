@@ -17,10 +17,11 @@ export type DonutChartDatum = {
   /** Fill color of the segment, as any color string SVG accepts. */
   color: string;
   /**
-   * The name of the segment. The chart neither draws nor reads it: use it
-   * for your legend and when you write `accessibilityLabel`.
+   * The name of the segment, for your own legend and for the sentence you
+   * write in `accessibilityLabel`. It is optional: the chart neither draws
+   * nor reads it.
    */
-  label: string;
+  label?: string;
 };
 
 export type DonutChartProps = {
@@ -38,8 +39,9 @@ export type DonutChartProps = {
    */
   children?: ReactNode;
   /**
-   * Color of the ring behind the segments when `trackColor` is not given.
-   * Prefer `trackColor`, which wins when both are set.
+   * Color of the full ring drawn when there is nothing to draw: `data` is
+   * empty or no value is above zero. Without it the empty ring takes
+   * `trackColor`.
    */
   emptyColor?: string;
   /**
@@ -69,7 +71,8 @@ export type DonutChartProps = {
   testID?: string;
   /**
    * Color of the full ring drawn behind the segments. It shows in the gaps
-   * and when there is nothing to draw. Without it the ring is transparent.
+   * between them, and when there is nothing to draw unless `emptyColor` is
+   * given. Without it the ring is transparent.
    */
   trackColor?: string;
 };
@@ -147,14 +150,14 @@ export function DonutChart({
   accessibilityLabel,
   children,
   data,
-  emptyColor = 'transparent',
+  emptyColor,
   gapDegrees = 3,
   innerRadiusRatio = 0.72,
   size = DEFAULT_SIZE,
   startAngle = 0,
   style,
   testID = 'donut-chart',
-  trackColor = emptyColor,
+  trackColor = 'transparent',
 }: DonutChartProps): ReactElement {
   const safeSize = Number.isFinite(size) ? Math.max(1, size) : DEFAULT_SIZE;
   const safeRatio = Number.isFinite(innerRadiusRatio) ? innerRadiusRatio : 0.72;
@@ -183,7 +186,7 @@ export function DonutChart({
           cy={center}
           fill="none"
           r={(outerRadius + innerRadius) / 2}
-          stroke={trackColor}
+          stroke={arcs.length === 0 ? (emptyColor ?? trackColor) : trackColor}
           strokeWidth={outerRadius - innerRadius}
           testID={`${testID}-track`}
         />

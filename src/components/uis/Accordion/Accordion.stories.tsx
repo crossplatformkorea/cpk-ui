@@ -11,8 +11,8 @@ const ACCORDION_DOCS =
   'A stack of titled sections that open and close one by one, so a long page shows its outline first. Any number of sections can be open at once. Use it for content the reader needs only part of, such as frequently asked questions or grouped settings; for views the user switches between, where exactly one is on screen, use Tabs instead. Sections start closed: open some with `defaultExpandedIndexes`, or own the state with `expandedIndexes` and `onExpandedChange`. Avoid opening every section when the content is long.';
 
 const ACCORDION_ACCESSIBILITY = [
-  '- Each title row is a button. Its name is the section `title` when that is a string. A title of any other type is named "Accordion section", so give such a section its own header with `renderHeader`.',
-  '- The title row reports whether its section is expanded or collapsed. Its hint, "Double tap to expand" or "Double tap to collapse", is in English and cannot be changed.',
+  '- Each title row is a button. Its name is the section `title` when that is a string. A title of any other type is named by `labels.section`, "Accordion section" by default, so pass a name that fits or give such a section its own header with `renderHeader`.',
+  '- The title row reports whether its section is expanded or collapsed. Its hint is `labels.expandHint` while closed and `labels.collapseHint` while open: "Double tap to expand" and "Double tap to collapse" by default. The defaults are English; pass translations in `labels`.',
   '- On the web the title rows are in the tab order, and Enter or Space opens and closes the focused section.',
   '- The body of a closed section is not rendered and is hidden from assistive technology.',
   '- A header drawn by `renderHeader` gets none of this. Give your control the button role, a name and the expanded state, and call `toggle` from it.',

@@ -350,10 +350,11 @@ describe('[AlertDialog]', () => {
       fireEvent.press(screen.getByText('Decision'));
       fireEvent.press(screen.getByText('Read this first'));
       expect(onClose).not.toHaveBeenCalled();
-      fireEvent.press(
+      fireEvent(
         screen.getByTestId('alert-dialog-backdrop', {
           includeHiddenElements: true,
         }),
+        'responderRelease',
       );
       expect(onClose).toHaveBeenCalledTimes(1);
     });
@@ -378,10 +379,11 @@ describe('[AlertDialog]', () => {
         expect(testingLib.getByText('Nickname field')).toBeTruthy();
       });
 
-      fireEvent.press(
+      fireEvent(
         testingLib.getByTestId('alert-dialog-backdrop', {
           includeHiddenElements: true,
         }),
+        'responderRelease',
       );
       expect(onClose).not.toHaveBeenCalled();
       expect(testingLib.getByText('Set nickname')).toBeTruthy();
@@ -400,10 +402,11 @@ describe('[AlertDialog]', () => {
         expect(testingLib.getByText('Title')).toBeTruthy();
       });
 
-      fireEvent.press(
+      fireEvent(
         testingLib.getByTestId('alert-dialog-backdrop', {
           includeHiddenElements: true,
         }),
+        'responderRelease',
       );
       expect(onClose).toHaveBeenCalledTimes(1);
     });

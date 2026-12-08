@@ -103,11 +103,13 @@ const colors: {
 };
 
 type ThemeColors = {
+  /** Surfaces: the page, a raised panel, a disabled control. */
   bg: {
     basic: string;
     paper: string;
     disabled: string;
   };
+  /** Colors with a meaning: primary, danger, a link, the border. */
   role: {
     primary: string;
     secondary: string;
@@ -121,6 +123,7 @@ type ThemeColors = {
     underlay: string;
     underlayContrast: string;
   };
+  /** Text: body, labels, placeholders, disabled and validation messages. */
   text: {
     basic: string;
     label: string;
@@ -129,6 +132,7 @@ type ThemeColors = {
     validation: string;
     contrast: string;
   };
+  /** The fill of each button color and the text color drawn on it. */
   button: {
     primary: {bg: string; text: string};
     secondary: {bg: string; text: string};

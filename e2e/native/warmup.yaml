@@ -1,0 +1,23 @@
+# Opens the on-device Storybook once and closes what a fresh emulator or
+# simulator puts in the way: the system dialog of a launcher that is slow to
+# start, and what Expo Go shows over a project the first time it runs. After
+# this the interaction flow starts from a clear screen.
+appId: ${APP_ID}
+---
+- retry:
+    maxRetries: 3
+    commands:
+      - tapOn:
+          text: 'Wait'
+          optional: true
+      - openLink: ${BASE}?STORYBOOK_STORY_ID=actions-button--basic
+      - tapOn:
+          text: 'Continue'
+          optional: true
+      - tapOn:
+          text: 'Got it'
+          optional: true
+      - extendedWaitUntil:
+          visible: 'Create release'
+          timeout: 120000
+- takeScreenshot: warmup

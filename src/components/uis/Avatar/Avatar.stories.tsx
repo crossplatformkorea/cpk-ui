@@ -29,9 +29,10 @@ const meta = {
         '- Without `onPress` an avatar that has a `name` or an `accessibilityLabel` has the `image` role and that name; the label wins over the name. An avatar with neither is hidden from assistive technology as decoration.',
         '- The picture and the initials are not announced on their own: the name of the avatar stands for both.',
         '- With `onPress` the avatar has the `button` role and the same name. Give it an `accessibilityLabel` that says what pressing does, such as "Open your profile".',
+        '- On the web a pressable avatar with a name lays its button over the picture or the initials instead of around them, so the visible initials are not text of a button whose name does not contain them. Without a `name` and a label the button is named by the `fallback` it shows.',
         '- On the web a pressable avatar takes focus with Tab and is pressed with Enter or Space.',
-        '- A pressable avatar is as large as its `size` and adds no hit slop: `small` is 32 points and `medium` 40, under the 44 point touch target. Use `large` or leave space around a smaller one.',
-        '- The avatar has no animation and no pressed style of its own.',
+        '- A pressable avatar under 44 points takes touches on 44 points without being drawn larger: `small` (32 points) reaches 6 points past each edge and `medium` (40 points) reaches 2. A numeric `width` or `height` in `style` or `styles.container` replaces the preset here too, so the target is measured from the size that is drawn. The target reaches into the space around the avatar, also where a parent view wraps it tightly. A parent that clips its overflow cuts that part off.',
+        '- The avatar has no animation. A pressable avatar dims to 60% opacity while it is pressed.',
       ].join('\n'),
     },
   },
@@ -131,6 +132,21 @@ export const Pressable: Story = {
         source={photo}
       />
       <StoryText>Pressable avatars are announced as buttons.</StoryText>
+    </StoryRow>
+  ),
+};
+
+/**
+ * A pressable avatar without an image. On the web the initials are drawn
+ * under the button, not inside it, so the button is named by `name` alone.
+ * Leave room around a `small` or `medium` one: its touch target is 44 points.
+ */
+export const PressableInitials: Story = {
+  render: () => (
+    <StoryRow>
+      <Avatar name="Ada Lovelace" onPress={() => {}} size="small" />
+      <Avatar name="Grace Hopper" onPress={() => {}} />
+      <Avatar name="Alan Turing" onPress={() => {}} size="large" />
     </StoryRow>
   ),
 };

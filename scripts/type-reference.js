@@ -1,8 +1,8 @@
 /**
  * Type reference
  *
- * Reads the public components and the object types exported beside them with
- * the TypeScript checker: every prop and field with its type and its JSDoc
+ * Reads the public components, the provider and the object types exported
+ * beside them with the TypeScript checker: every prop and field with its type and its JSDoc
  * comment. scripts/check-prop-docs.js fails on a missing comment, and the
  * documentation site prints the same data as the tables under "Types".
  *
@@ -93,7 +93,10 @@ function typeReference(repositoryRoot) {
   const propsOf = (type) => {
     const [signature] = [
       ...type.getCallSignatures(),
-      ...type.getConstructSignatures(),
+      // A class is a component when its instances render.
+      ...type
+        .getConstructSignatures()
+        .filter((construct) => construct.getReturnType().getProperty('render')),
     ];
     const [parameter] = signature ? signature.getParameters() : [];
 
@@ -129,12 +132,15 @@ function typeReference(repositoryRoot) {
     .map((statement) => statement.moduleSpecifier)
     .filter((specifier) => specifier && ts.isStringLiteral(specifier))
     .map((specifier) => specifier.text)
-    .filter((modulePath) => modulePath.startsWith('./components/'));
+    .filter(
+      (modulePath) =>
+        modulePath.startsWith('./components/') || modulePath === './providers',
+    );
 
   for (const modulePath of modules) {
-    const file = program.getSourceFile(
-      path.resolve(sourceRoot, `${modulePath}.tsx`),
-    );
+    const file =
+      program.getSourceFile(path.resolve(sourceRoot, `${modulePath}.tsx`)) ??
+      program.getSourceFile(path.resolve(sourceRoot, modulePath, 'index.tsx'));
     const moduleSymbol = file && checker.getSymbolAtLocation(file);
 
     if (!moduleSymbol) {

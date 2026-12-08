@@ -55,6 +55,7 @@ export function AccordionItem<T, K>({
   renderHeader,
   renderItem,
   styles,
+  labels,
 }: Props<T, K>): ReactElement {
   const {theme} = useTheme();
   const reducedMotion = useReducedMotion();
@@ -157,11 +158,15 @@ export function AccordionItem<T, K>({
           aria-expanded={expanded}
           accessibilityRole="button"
           accessibilityLabel={
-            typeof data.title === 'string' ? data.title : 'Accordion section'
+            typeof data.title === 'string'
+              ? data.title
+              : (labels?.section ?? 'Accordion section')
           }
           accessibilityState={{expanded}}
           accessibilityHint={
-            expanded ? 'Double tap to collapse' : 'Double tap to expand'
+            expanded
+              ? (labels?.collapseHint ?? 'Double tap to collapse')
+              : (labels?.expandHint ?? 'Double tap to expand')
           }
           onPress={toggle}
           style={[
