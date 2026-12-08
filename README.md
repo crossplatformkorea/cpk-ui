@@ -39,7 +39,8 @@ npx expo install cpk-ui kstyled @expo/vector-icons react-native-gesture-handler 
 [`examples/consumer`](https://github.com/crossplatformkorea/cpk-ui/tree/main/examples/consumer)
 is a complete Expo app set up this way; every pull request installs the packed
 package into it on each supported Expo SDK. Copy it to start from a working
-setup.
+setup, and add the package itself, which the test installs from its own
+build: `npx expo install cpk-ui`.
 
 Wrap the app once and use a component:
 

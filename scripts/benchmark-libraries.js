@@ -131,8 +131,9 @@ function selectedImplementations() {
     );
   }
 
-  // The baseline first: every bundle size is a difference from it.
-  return [BASELINE, ...names.filter((name) => name !== BASELINE)];
+  // The baseline first: every bundle size is a difference from it. A name
+  // given twice is built and measured once.
+  return [...new Set([BASELINE, ...names])];
 }
 
 function pass(label, started) {
