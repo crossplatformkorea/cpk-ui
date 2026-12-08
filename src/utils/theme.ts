@@ -1,4 +1,4 @@
-import {Colors, light} from './colors';
+import {type Colors, light} from './colors';
 import {contrastRatio} from './contrast';
 
 // Internal base theme type for cpk-ui components
@@ -19,16 +19,27 @@ type RecursivePartial<T> = {
 
 export type CpkThemeParams = RecursivePartial<CpkThemeBase>;
 
+/**
+ * The color tokens an application changes for one theme. Every group and
+ * every token is optional; one left out keeps its default.
+ */
 export type ThemeObjParams = {
-  bg: Partial<Colors['bg']>;
-  role: Partial<Colors['role']>;
-  text: Partial<Colors['text']>;
-  button: Partial<Colors['button']>;
+  /** Surfaces. */
+  bg?: Partial<Colors['bg']>;
+  /** Colors with a meaning: primary, danger, the border. */
+  role?: Partial<Colors['role']>;
+  /** Text. */
+  text?: Partial<Colors['text']>;
+  /** The fill and the text color of each button color. */
+  button?: {
+    [Name in keyof Colors['button']]?: Partial<Colors['button'][Name]>;
+  };
 };
 
+/** The tokens `customTheme` changes, for the light and for the dark theme. */
 export interface ThemeParam {
-  light?: Partial<ThemeObjParams & any>;
-  dark?: Partial<ThemeObjParams & any>;
+  light?: ThemeObjParams;
+  dark?: ThemeObjParams;
 }
 
 export const isEmptyObject = (param: object): boolean =>

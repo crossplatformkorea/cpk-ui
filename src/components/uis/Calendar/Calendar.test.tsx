@@ -140,7 +140,10 @@ describe('[Calendar] render', () => {
         />,
       ),
     );
-    const tree = findNode(screen.toJSON(), (node) => node.props?.testID === 'calendar');
+    const tree = findNode(
+      screen.toJSON(),
+      (node) => node.props?.testID === 'calendar',
+    );
     expect(
       tree?.children?.some(
         (node) =>
@@ -148,7 +151,9 @@ describe('[Calendar] render', () => {
           node.props?.testID === 'calendar-weekday-row',
       ),
     ).toBe(true);
-    expect(screen.getByTestId('calendar-weekday-row', {includeHiddenElements: true})).toHaveStyle({
+    expect(
+      screen.getByTestId('calendar-weekday-row', {includeHiddenElements: true}),
+    ).toHaveStyle({
       height: 40,
       marginBottom: 12,
     });
@@ -781,8 +786,7 @@ describe('[Calendar] localization and accessibility', () => {
 
       if (element.props && 'style' in element.props) {
         const flattened = StyleSheet.flatten(element.props.style as never) as
-          | Record<string, unknown>
-          | undefined;
+          Record<string, unknown> | undefined;
 
         if (flattened) {
           inspectedStyles += 1;

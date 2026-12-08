@@ -5,8 +5,8 @@
  */
 import React from 'react';
 import type {StyleProp, ViewStyle} from 'react-native';
-import {TouchableOpacity, View} from 'react-native';
-import {styled, css} from 'kstyled';
+import {View} from 'react-native';
+import {styled} from 'kstyled';
 
 import {useTheme} from '../../../providers/ThemeProvider';
 

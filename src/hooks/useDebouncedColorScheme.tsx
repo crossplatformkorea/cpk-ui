@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useColorScheme } from "react-native";
+import {useEffect, useState} from 'react';
+import {useColorScheme} from 'react-native';
 
 function useDebounce<T>(value: T, delay?: number): T {
   const [debouncedValue, setDebouncedValue] = useState<T>(value);
@@ -21,9 +21,9 @@ function useDebounce<T>(value: T, delay?: number): T {
  * Therefore, to prevent this, we use useDebounce to delay the return of the color value until after a certain amount of time has passed.
  */
 export function useDebouncedColorScheme(
-  delay: number = 300
-): "light" | "dark" | null | undefined {
+  delay: number = 300,
+): 'light' | 'dark' | null | undefined {
   const colorScheme = useColorScheme();
 
-  return useDebounce<"light" | "dark" | null | undefined>(colorScheme, delay);
+  return useDebounce<'light' | 'dark' | null | undefined>(colorScheme, delay);
 }

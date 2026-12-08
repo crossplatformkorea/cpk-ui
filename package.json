@@ -8,7 +8,7 @@
     "predeploy": "bun run build",
     "postinstall": "node bin/greeting.js",
     "pack:dry": "bun run build && npm pack --dry-run ./lib",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "lint:ci": "commitlint --from HEAD~0 --to HEAD --verbose",
     "start": "expo start",
     "android": "expo start --android",

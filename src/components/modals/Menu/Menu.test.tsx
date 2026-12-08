@@ -18,7 +18,7 @@ import {placeMenu} from './utils';
 
 // The methods React Native's Jest setup puts on host components. Since
 // React Native 0.88 the setup lives in @react-native/jest-preset.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+
 const mockNativeMethodsModule = require('@react-native/jest-preset/jest/MockNativeMethods');
 const MockNativeMethods: Record<'measureInWindow' | 'focus', jest.Mock> =
   mockNativeMethodsModule.default ?? mockNativeMethodsModule;

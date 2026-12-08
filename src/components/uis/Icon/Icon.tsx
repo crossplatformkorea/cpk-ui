@@ -3805,11 +3805,7 @@ const glyphMap = iconList.reduce<Record<IconName, number>>(
 );
 
 // Create the base icon component once at module level
-const BaseIconComponent: FC<IconProps> = createIconSet(
-  glyphMap,
-  'cpk',
-  require('./cpk.ttf'),
-) as any;
+const BaseIconComponent = createIconSet(glyphMap, 'cpk', require('./cpk.ttf'));
 
 const StyledIcon = styled(BaseIconComponent)<IconProps>`
   color: ${({theme, color}) => color || theme?.text?.basic || '#000'};

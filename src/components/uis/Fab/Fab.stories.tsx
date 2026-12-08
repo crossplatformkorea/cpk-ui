@@ -1,6 +1,6 @@
 import React, {type ReactElement, useState} from 'react';
 import {View, Text} from 'react-native';
-import {styled, css} from 'kstyled';
+import {styled} from 'kstyled';
 import type {Meta, StoryObj} from '@storybook/react';
 import {action} from 'storybook/actions';
 import {withThemeProvider} from '../../../../.storybook/decorators';

@@ -8,7 +8,7 @@ import {Tooltip, type TooltipProps} from './Tooltip';
 import {tooltipOffset} from './utils';
 
 // The methods React Native's Jest setup puts on host components.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+
 const mockNativeMethodsModule = require('@react-native/jest-preset/jest/MockNativeMethods');
 const MockNativeMethods: Record<'measureInWindow', jest.Mock> =
   mockNativeMethodsModule.default ?? mockNativeMethodsModule;
@@ -159,7 +159,9 @@ describe('[Tooltip]', () => {
 
       anchor().props.onPointerEnter();
       advance(100);
-      act(() => anchor().props.onPointerLeave());
+      act(() => {
+        anchor().props.onPointerLeave();
+      });
       advance(1000);
 
       expect(bubble()).toBeNull();
@@ -170,7 +172,9 @@ describe('[Tooltip]', () => {
       anchor().props.onPointerEnter();
       advance(300);
 
-      act(() => anchor().props.onPointerLeave());
+      act(() => {
+        anchor().props.onPointerLeave();
+      });
 
       expect(bubble()).toBeNull();
     });
@@ -178,18 +182,26 @@ describe('[Tooltip]', () => {
     it('appears at once on keyboard focus and hides on blur', () => {
       render(Component());
 
-      act(() => anchor().props.onFocus());
+      act(() => {
+        anchor().props.onFocus();
+      });
       expect(bubble()).not.toBeNull();
 
-      act(() => anchor().props.onBlur());
+      act(() => {
+        anchor().props.onBlur();
+      });
       expect(bubble()).toBeNull();
     });
 
     it('hides on Escape', () => {
       render(Component());
-      act(() => anchor().props.onFocus());
+      act(() => {
+        anchor().props.onFocus();
+      });
 
-      act(() => anchor().props.onKeyDown({key: 'Escape'}));
+      act(() => {
+        anchor().props.onKeyDown({key: 'Escape'});
+      });
 
       expect(bubble()).toBeNull();
     });
@@ -198,7 +210,9 @@ describe('[Tooltip]', () => {
       render(Component());
       expect(anchor().props['aria-describedby']).toBeUndefined();
 
-      act(() => anchor().props.onFocus());
+      act(() => {
+        anchor().props.onFocus();
+      });
 
       expect(anchor().props['aria-describedby']).toBe(bubble()?.props.nativeID);
       expect(bubble()?.props.role).toBe('tooltip');

@@ -8,14 +8,14 @@ export type ComponentSize = 'small' | 'medium' | 'large';
 /**
  * Common variant types for styled components
  */
-export type ComponentVariant = 
-  | 'primary' 
-  | 'secondary' 
-  | 'success' 
-  | 'danger' 
-  | 'warning' 
-  | 'info' 
-  | 'light' 
+export type ComponentVariant =
+  | 'primary'
+  | 'secondary'
+  | 'success'
+  | 'danger'
+  | 'warning'
+  | 'info'
+  | 'light'
   | 'dark';
 
 /**

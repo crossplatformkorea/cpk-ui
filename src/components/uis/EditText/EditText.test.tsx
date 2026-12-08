@@ -2,7 +2,7 @@
 jest.mock('react-native/Libraries/Utilities/Platform', () => {
   const platform = {
     OS: 'web',
-    select: (obj) => obj.web || obj.default,
+    select: (obj: {web?: unknown; default?: unknown}) => obj.web || obj.default,
   };
 
   return {...platform, default: platform};
@@ -236,7 +236,10 @@ describe('[EditText]', () => {
         ),
       );
 
-      expect(view.getByTestId('container-touch')).toHaveProp('accessible', false);
+      expect(view.getByTestId('container-touch')).toHaveProp(
+        'accessible',
+        false,
+      );
       expect(view.getByLabelText('Email address')).toBe(
         view.getByTestId('email-input'),
       );
@@ -390,9 +393,7 @@ describe('[EditText]', () => {
 
     it('focuses the input when touching its container', () => {
       const inputRef = createRef<ComponentRef<typeof TextInput>>();
-      testingLib = render(
-        createComponent(<EditText ref={inputRef} />),
-      );
+      testingLib = render(createComponent(<EditText ref={inputRef} />));
       if (!inputRef.current) throw new Error('Input ref was not attached');
       const focus = jest.spyOn(inputRef.current, 'focus');
       fireEvent.press(testingLib.getByTestId('container-touch'));

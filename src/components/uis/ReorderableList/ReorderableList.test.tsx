@@ -1,4 +1,5 @@
 import React, {type ReactNode} from 'react';
+import type * as ReactNativeModule from 'react-native';
 import {Platform, View, type ViewProps} from 'react-native';
 import {SortableItem} from 'react-native-drax';
 import {fireEvent, render} from '@testing-library/react-native';
@@ -12,7 +13,7 @@ const mockStaleRows: unknown[] = [];
 
 jest.mock('react-native-drax', () => {
   const {View: MockView} =
-    jest.requireActual<typeof import('react-native')>('react-native');
+    jest.requireActual<typeof ReactNativeModule>('react-native');
   return {
     DraxProvider: MockView,
     DraxHandle: MockView,
@@ -24,8 +25,7 @@ jest.mock('react-native-drax', () => {
   };
 });
 jest.mock('@shopify/flash-list', () => {
-  const {View} =
-    jest.requireActual<typeof import('react-native')>('react-native');
+  const {View} = jest.requireActual<typeof ReactNativeModule>('react-native');
   return {
     FlashList: jest.fn(
       ({

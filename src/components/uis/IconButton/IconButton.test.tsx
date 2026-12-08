@@ -1,7 +1,8 @@
 jest.mock('react-native/Libraries/Utilities/Platform', () => {
   const platform = {
     OS: 'web',
-    select: (options: Record<string, unknown>) => options.web ?? options.default,
+    select: (options: Record<string, unknown>) =>
+      options.web ?? options.default,
   };
 
   return {...platform, default: platform};

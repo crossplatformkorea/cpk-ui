@@ -1,5 +1,5 @@
 import 'kstyled';
-import {CpkThemeBase} from '../utils/theme';
+import {type CpkThemeBase} from '../utils/theme';
 
 declare module 'kstyled' {
   // Module augmentation needs the interface form, members or not.

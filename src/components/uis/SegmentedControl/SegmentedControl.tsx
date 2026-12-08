@@ -11,19 +11,20 @@ export type SegmentedControlSizeType = 'small' | 'medium' | 'large' | number;
 export type SegmentedControlColorType =
   'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'light';
 
-export type SegmentedControlItem = {
-  /**
-   * What `onValueChange` reports when this segment is pressed, and what
-   * `selectedValue` is compared with.
-   */
-  value: string | number;
-  /**
-   * What the segment shows. A string is also the name assistive technology
-   * reads. An element is drawn as given, without the text styles, and the
-   * component gives the segment no name of its own.
-   */
-  text: string | ReactElement;
-};
+export type SegmentedControlItem<T extends string | number = string | number> =
+  {
+    /**
+     * What `onValueChange` reports when this segment is pressed, and what
+     * `selectedValue` is compared with.
+     */
+    value: T;
+    /**
+     * What the segment shows. A string is also the name assistive technology
+     * reads. An element is drawn as given, without the text styles, and the
+     * component gives the segment no name of its own.
+     */
+    text: string | ReactElement;
+  };
 
 type Styles = {
   /** The bordered row that holds the segments. */
@@ -38,50 +39,51 @@ type Styles = {
   selectedText?: StyleProp<TextStyle>;
 };
 
-export type SegmentedControlProps = {
-  /**
-   * Identifies the outer view in tests. The segments are always `segment-0`,
-   * `segment-1` and so on.
-   */
-  testID?: string;
-  /** The segments, in order. They share the width of the control equally. */
-  values: SegmentedControlItem[];
-  /**
-   * The `value` of the selected segment. Keep it in state and update it in
-   * `onValueChange`. When it matches no segment, none is highlighted.
-   */
-  selectedValue: string | number;
-  /**
-   * Called with the `value` of the segment the user pressed, including when
-   * it is already selected.
-   */
-  onValueChange?: (value: string | number) => void;
-  /** The theme color that fills the selected segment. */
-  color?: SegmentedControlColorType;
-  /**
-   * Padding of each segment, vertical by horizontal: `small` is 6 by 8,
-   * `medium` 8 by 12 and `large` 12 by 16. A number gives 0.4 and 0.8 times
-   * itself. The text size stays the same.
-   */
-  size?: SegmentedControlSizeType;
-  /**
-   * Stops every segment from being pressed. The control looks the same, and
-   * the selected segment stays highlighted.
-   */
-  disabled?: boolean;
-  /** Style of the outer view. */
-  style?: StyleProp<ViewStyle>;
-  /**
-   * Styles for each part: `container`, `segment`, `selectedSegment`, `text`
-   * and `selectedText`.
-   */
-  styles?: Styles;
-  /**
-   * Corner radius of the control. The first and last segments round their
-   * outer corners to match.
-   */
-  borderRadius?: number;
-};
+export type SegmentedControlProps<T extends string | number = string | number> =
+  {
+    /**
+     * Identifies the outer view in tests. The segments are always `segment-0`,
+     * `segment-1` and so on.
+     */
+    testID?: string;
+    /** The segments, in order. They share the width of the control equally. */
+    values: SegmentedControlItem<T>[];
+    /**
+     * The `value` of the selected segment. Keep it in state and update it in
+     * `onValueChange`. When it matches no segment, none is highlighted.
+     */
+    selectedValue: T;
+    /**
+     * Called with the `value` of the segment the user pressed, including when
+     * it is already selected.
+     */
+    onValueChange?: (value: T) => void;
+    /** The theme color that fills the selected segment. */
+    color?: SegmentedControlColorType;
+    /**
+     * Padding of each segment, vertical by horizontal: `small` is 6 by 8,
+     * `medium` 8 by 12 and `large` 12 by 16. A number gives 0.4 and 0.8 times
+     * itself. The text size stays the same.
+     */
+    size?: SegmentedControlSizeType;
+    /**
+     * Stops every segment from being pressed. The control looks the same, and
+     * the selected segment stays highlighted.
+     */
+    disabled?: boolean;
+    /** Style of the outer view. */
+    style?: StyleProp<ViewStyle>;
+    /**
+     * Styles for each part: `container`, `segment`, `selectedSegment`, `text`
+     * and `selectedText`.
+     */
+    styles?: Styles;
+    /**
+     * Corner radius of the control. The first and last segments round their
+     * outer corners to match.
+     */
+    borderRadius?: number;
+  };
 
 const Container = styled.View`
   overflow: hidden;
@@ -158,7 +160,9 @@ const calculateStyles = ({
   };
 };
 
-function SegmentedControlContainer({
+function SegmentedControlContainer<
+  T extends string | number = string | number,
+>({
   testID,
   values,
   selectedValue,
@@ -169,7 +173,7 @@ function SegmentedControlContainer({
   style,
   styles,
   borderRadius = 8,
-}: SegmentedControlProps): ReactElement {
+}: SegmentedControlProps<T>): ReactElement {
   const {theme} = useTheme();
 
   // Memoize styles calculation
@@ -187,7 +191,7 @@ function SegmentedControlContainer({
 
   // Memoize segment press handler
   const handlePress = useCallback(
-    (value: string | number) => {
+    (value: T) => {
       if (!disabled) {
         onValueChange?.(value);
       }
@@ -199,7 +203,7 @@ function SegmentedControlContainer({
   const segments = useMemo(() => {
     const cornerRadius = Math.max(borderRadius - 1, 0);
 
-    return values.map((item: SegmentedControlItem, index: number) => {
+    return values.map((item, index) => {
       const isSelected = selectedValue === item.value;
       const isFirst = index === 0;
       const isLast = index === values.length - 1;
@@ -266,6 +270,9 @@ function SegmentedControlContainer({
 }
 
 // Export memoized component for better performance
-export const SegmentedControl = React.memo(SegmentedControlContainer);
+// `memo` would fix the type parameter; the cast keeps the component generic.
+export const SegmentedControl = React.memo(
+  SegmentedControlContainer,
+) as typeof SegmentedControlContainer;
 
 export default SegmentedControl;

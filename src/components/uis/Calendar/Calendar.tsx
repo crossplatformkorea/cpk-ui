@@ -930,11 +930,7 @@ function CalendarContainer(
         <View style={TWO_UP_ROW}>
           {monthKeys.map((monthKey) => (
             <View key={monthKey} style={COLUMN}>
-              {renderGrid(
-                monthKey,
-                `calendar-page-${monthKey}`,
-                isVisibleSlot,
-              )}
+              {renderGrid(monthKey, `calendar-page-${monthKey}`, isVisibleSlot)}
             </View>
           ))}
         </View>

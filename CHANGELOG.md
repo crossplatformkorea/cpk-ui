@@ -26,6 +26,13 @@ All notable changes to cpk-ui are documented here.
 
 ### Changed
 
+- `customTheme` is type-checked. `ThemeParam` was typed loosely enough to
+  accept any object, so a misspelled group or token (`rol`, `role.brand`)
+  compiled and was silently ignored. It is now a compile error; valid themes
+  are unaffected.
+- `SegmentedControl` keeps the type of its values, as `Select` and `Tabs` do:
+  `onValueChange` reports the union of your `value`s instead of
+  `string | number`.
 - The providers no longer re-render every component that reads them when
   they render themselves. The theme, `media`, `changeThemeType`, and
   `useCPK().snackbar` and `.alertDialog` keep their identity until what they
@@ -71,6 +78,11 @@ All notable changes to cpk-ui are documented here.
   `TextInput` is a function component in React Native 0.88.
 
 ### Added
+
+- Every component exports the type of its props as `<Name>Props`. New:
+  `CustomPressableProps`, `ErrorBoundaryProps`, `HrProps`, `RadioButtonProps`,
+  `RadioGroupProps`, `SwitchToggleProps` and `TypographyProps`, with
+  `RadioButtonStyles` and `RadioButtonSizeType`.
 
 - `ButtonProps`: the props of `Button`, which were exported under the bare
   name `Props`. That name still works and is deprecated.

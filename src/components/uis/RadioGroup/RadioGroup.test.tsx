@@ -8,7 +8,10 @@ import {createComponent, createTestProps} from '../../../../test/testUtils';
 import RadioButton from './RadioButton';
 import {type RadioButtonType, RadioGroup} from './RadioGroup';
 
-let props: any;
+let props: {
+  selectedValue: string;
+  selectValue: (value: string) => void;
+};
 let component: ReactElement;
 let testingLib: RenderAPI;
 
@@ -43,8 +46,6 @@ describe('[RadioButton] render', () => {
 
   describe('label', () => {
     it('should render `labels`', async () => {
-      props = createTestProps();
-
       component = createComponent(
         <View>
           <View style={{flexDirection: 'row', marginTop: 24}}>
@@ -65,8 +66,6 @@ describe('[RadioButton] render', () => {
     });
 
     it('should render `labels` with left position', async () => {
-      props = createTestProps();
-
       component = createComponent(
         <View>
           <View style={{flexDirection: 'row', marginTop: 24}}>

@@ -13,7 +13,6 @@ import {Icon} from '../Icon/Icon';
 import {Avatar} from './Avatar';
 import ReviewerList from './Avatar.example';
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const photo = require('../../../../assets/icon.png');
 
 const meta = {

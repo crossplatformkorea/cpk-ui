@@ -4,8 +4,12 @@ import {useReducedMotion} from 'react-native-reanimated';
 import type {RenderAPI} from '@testing-library/react-native';
 import {fireEvent, render} from '@testing-library/react-native';
 
-import {createComponent, createTestProps, renderedContent} from '../../../../test/testUtils';
-import {Accordion} from './Accordion';
+import {
+  createComponent,
+  createTestProps,
+  renderedContent,
+} from '../../../../test/testUtils';
+import {Accordion, type AccordionProps} from './Accordion';
 
 jest.mock('react-native-reanimated', () => ({
   ...jest.requireActual('react-native-reanimated/mock'),
@@ -80,7 +84,9 @@ describe('[Accordion] controlled custom header', () => {
       ),
     );
     expect(screen.queryByText('Edit')).toBeNull();
-    expect(screen.queryByText('Edit', {includeHiddenElements: true})).toBeNull();
+    expect(
+      screen.queryByText('Edit', {includeHiddenElements: true}),
+    ).toBeNull();
   });
   it('disables motion for the system preference and explicit opt-out', () => {
     jest.mocked(useReducedMotion).mockReturnValue(true);
@@ -99,11 +105,11 @@ describe('[Accordion] controlled custom header', () => {
   });
 });
 
-let props: any;
+let props: AccordionProps & ReturnType<typeof createTestProps>;
 let component: ReactElement;
 let testingLib: RenderAPI;
 
-const data: any[] = [
+const data: AccordionProps['data'] = [
   {
     title: 'title1',
     items: ['body1', 'body2', 'body3'],
@@ -122,8 +128,8 @@ describe('[Accordion] render test', () => {
   it('should render without crashing', () => {
     props = createTestProps({
       data: data,
-      renderTitle: (title) => <Text>{title}</Text>,
-      renderItem: (item) => <Text>{item}</Text>,
+      renderTitle: (title: string) => <Text>{title}</Text>,
+      renderItem: (item: string) => <Text>{item}</Text>,
     });
 
     component = createComponent(<Accordion {...props} />);
@@ -138,8 +144,8 @@ describe('[Accordion] render test', () => {
     props = createTestProps({
       collapseOnStart: true,
       data: data,
-      renderTitle: (title) => <Text>{title}</Text>,
-      renderItem: (item) => <Text>{item}</Text>,
+      renderTitle: (title: string) => <Text>{title}</Text>,
+      renderItem: (item: string) => <Text>{item}</Text>,
     });
 
     component = createComponent(<Accordion {...props} />);
@@ -154,8 +160,8 @@ describe('[Accordion] render test', () => {
     props = createTestProps({
       expandAllOnStart: true,
       data: data,
-      renderTitle: (title) => <Text>{title}</Text>,
-      renderItem: (item) => <Text>{item}</Text>,
+      renderTitle: (title: string) => <Text>{title}</Text>,
+      renderItem: (item: string) => <Text>{item}</Text>,
     });
 
     component = createComponent(<Accordion {...props} />);
@@ -170,8 +176,8 @@ describe('[Accordion] render test', () => {
     props = createTestProps({
       defaultExpandedIndexes: [0],
       data: data,
-      renderTitle: (title) => <Text>{title}</Text>,
-      renderItem: (item) => <Text>{item}</Text>,
+      renderTitle: (title: string) => <Text>{title}</Text>,
+      renderItem: (item: string) => <Text>{item}</Text>,
     });
 
     component = createComponent(<Accordion {...props} />);
@@ -186,8 +192,8 @@ describe('[Accordion] render test', () => {
     props = createTestProps({
       defaultExpandedIndexes: [0, 2],
       data: data,
-      renderTitle: (title) => <Text>{title}</Text>,
-      renderItem: (item) => <Text>{item}</Text>,
+      renderTitle: (title: string) => <Text>{title}</Text>,
+      renderItem: (item: string) => <Text>{item}</Text>,
     });
 
     component = createComponent(<Accordion {...props} />);
@@ -203,8 +209,8 @@ describe('[Accordion] render test', () => {
       defaultExpandedIndexes: [0],
       expandAllOnStart: true,
       data: data,
-      renderTitle: (title) => <Text>{title}</Text>,
-      renderItem: (item) => <Text>{item}</Text>,
+      renderTitle: (title: string) => <Text>{title}</Text>,
+      renderItem: (item: string) => <Text>{item}</Text>,
     });
 
     component = createComponent(<Accordion {...props} />);
@@ -220,8 +226,8 @@ describe('[Accordion] render test', () => {
       expandAllOnStart: false,
       collapseOnStart: false,
       data: data,
-      renderTitle: (title) => <Text>{title}</Text>,
-      renderItem: (item) => <Text>{item}</Text>,
+      renderTitle: (title: string) => <Text>{title}</Text>,
+      renderItem: (item: string) => <Text>{item}</Text>,
     });
 
     component = createComponent(<Accordion {...props} />);
@@ -236,8 +242,8 @@ describe('[Accordion] render test', () => {
     props = createTestProps({
       shouldAnimate: true,
       data: data,
-      renderTitle: (title) => <Text>{title}</Text>,
-      renderItem: (item) => <Text>{item}</Text>,
+      renderTitle: (title: string) => <Text>{title}</Text>,
+      renderItem: (item: string) => <Text>{item}</Text>,
     });
 
     component = createComponent(<Accordion {...props} />);
@@ -253,8 +259,8 @@ describe('[Accordion] render test', () => {
     props = createTestProps({
       animDuration: 500,
       data: data,
-      renderTitle: (title) => <Text>{title}</Text>,
-      renderItem: (item) => <Text>{item}</Text>,
+      renderTitle: (title: string) => <Text>{title}</Text>,
+      renderItem: (item: string) => <Text>{item}</Text>,
     });
 
     component = createComponent(<Accordion {...props} />);
@@ -270,8 +276,8 @@ describe('[Accordion] event test', () => {
   beforeEach(() => {
     props = createTestProps({
       data: data,
-      renderTitle: (title) => <Text>{title}</Text>,
-      renderItem: (item) => <Text>{item}</Text>,
+      renderTitle: (title: string) => <Text>{title}</Text>,
+      renderItem: (item: string) => <Text>{item}</Text>,
     });
 
     component = createComponent(<Accordion {...props} />);
@@ -319,8 +325,8 @@ describe('[Accordion] sizes', () => {
     props = createTestProps({
       data: data,
       size: 'small',
-      renderTitle: (title) => <Text>{title}</Text>,
-      renderItem: (item) => <Text>{item}</Text>,
+      renderTitle: (title: string) => <Text>{title}</Text>,
+      renderItem: (item: string) => <Text>{item}</Text>,
     });
 
     component = createComponent(<Accordion {...props} />);
@@ -334,8 +340,8 @@ describe('[Accordion] sizes', () => {
     props = createTestProps({
       data: data,
       size: 'medium',
-      renderTitle: (title) => <Text>{title}</Text>,
-      renderItem: (item) => <Text>{item}</Text>,
+      renderTitle: (title: string) => <Text>{title}</Text>,
+      renderItem: (item: string) => <Text>{item}</Text>,
     });
 
     component = createComponent(<Accordion {...props} />);
@@ -349,8 +355,8 @@ describe('[Accordion] sizes', () => {
     props = createTestProps({
       data: data,
       size: 'large',
-      renderTitle: (title) => <Text>{title}</Text>,
-      renderItem: (item) => <Text>{item}</Text>,
+      renderTitle: (title: string) => <Text>{title}</Text>,
+      renderItem: (item: string) => <Text>{item}</Text>,
     });
 
     component = createComponent(<Accordion {...props} />);
@@ -364,8 +370,8 @@ describe('[Accordion] sizes', () => {
     props = createTestProps({
       data: data,
       size: 20,
-      renderTitle: (title) => <Text>{title}</Text>,
-      renderItem: (item) => <Text>{item}</Text>,
+      renderTitle: (title: string) => <Text>{title}</Text>,
+      renderItem: (item: string) => <Text>{item}</Text>,
     });
 
     component = createComponent(<Accordion {...props} />);

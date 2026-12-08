@@ -6,11 +6,7 @@ import type {CalendarFormatters} from './types';
  * cached instance is ~1us, so every instance is created once per (locale, shape).
  */
 type Shape =
-  | 'monthTitle'
-  | 'weekdayNarrow'
-  | 'dayNumber'
-  | 'dayFull'
-  | 'rangeDay';
+  'monthTitle' | 'weekdayNarrow' | 'dayNumber' | 'dayFull' | 'rangeDay';
 
 const OPTIONS: Readonly<Record<Shape, Intl.DateTimeFormatOptions>> = {
   monthTitle: {year: 'numeric', month: 'long'},

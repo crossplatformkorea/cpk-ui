@@ -513,7 +513,9 @@ export function Button({
     (e: GestureResponderEvent) => {
       onPress?.(e);
       if (hapticFeedback) {
-        Haptics.impactAsync(hapticFeedback);
+        // Feedback only: a device without a haptic engine rejects, and the
+        // press has already been handled.
+        Haptics.impactAsync(hapticFeedback).catch(() => undefined);
       }
     },
     [onPress, hapticFeedback],

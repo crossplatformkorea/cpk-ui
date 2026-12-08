@@ -1,4 +1,4 @@
-import React, {useCallback, useMemo, type ReactElement} from 'react';
+import React, {useMemo, type ReactElement} from 'react';
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
 import {View} from 'react-native';
 import {styled} from 'kstyled';
@@ -31,7 +31,7 @@ type Styles = {
 export type RadioButtonType =
   'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'light';
 
-type Props<T> = {
+export type RadioGroupProps<T> = {
   /** Text above the options, drawn in the heading style. */
   title?: string;
   /** The values to choose from. Each one becomes an option, in this order. */
@@ -101,7 +101,7 @@ function RadioGroupContainer<T>({
   labels,
   labelPosition,
   radioType,
-}: Omit<Props<T>, 'selected'>): ReactElement {
+}: Omit<RadioGroupProps<T>, 'selected'>): ReactElement {
   // Memoize title spacer to avoid re-creating View
   const titleSpacer = useMemo(
     () => (title ? <View style={{height: 8}} /> : null),
@@ -165,3 +165,4 @@ export const RadioGroup = React.memo(
 ) as typeof RadioGroupContainer;
 
 export const RadioButton = RadioButtonComp;
+export type {RadioButtonProps, RadioButtonSizeType, RadioButtonStyles};

@@ -11,7 +11,7 @@ import {css} from 'kstyled';
 import type {IconName} from '../Icon/Icon';
 import {Icon} from '../Icon/Icon';
 import {LoadingIndicator} from '../LoadingIndicator/LoadingIndicator';
-import {CpkTheme, getTheme, onSurfaceColor} from '../../../utils/theme';
+import {type CpkTheme, onSurfaceColor} from '../../../utils/theme';
 import {useTheme} from '../../../providers/ThemeProvider';
 import * as Haptics from 'expo-haptics';
 import {useHoverState} from '../../../hooks/useHoverState';
@@ -263,7 +263,9 @@ export function IconButton({
     (e: GestureResponderEvent) => {
       onPress?.(e);
       if (hapticFeedback) {
-        Haptics.impactAsync(hapticFeedback);
+        // Feedback only: a device without a haptic engine rejects, and the
+        // press has already been handled.
+        Haptics.impactAsync(hapticFeedback).catch(() => undefined);
       }
     },
     [onPress, hapticFeedback],

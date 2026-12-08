@@ -11,7 +11,7 @@ import {ThemeProvider as KStyledThemeProvider} from 'kstyled';
 import type {DefaultTheme} from 'kstyled';
 
 import type {CpkTheme, ThemeParam} from '../utils/theme';
-import {dark, light} from '../utils/colors';
+import {dark, light, type Colors} from '../utils/colors';
 import {useDebouncedColorScheme} from '../hooks/useDebouncedColorScheme';
 import createCtx from '../utils/createCtx';
 
@@ -56,7 +56,7 @@ export type ThemeProps = {
   responsiveDesignMode?: ResponsiveDesignMode;
 };
 
-const genTheme = (type: ThemeType, themeParam: ThemeParam): any => {
+const genTheme = (type: ThemeType, themeParam: ThemeParam): Colors => {
   const theme = type === 'light' ? light : dark;
   const customTheme = themeParam?.[type] || {};
 

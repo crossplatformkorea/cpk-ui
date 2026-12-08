@@ -5,10 +5,15 @@ import type {RenderAPI} from '@testing-library/react-native';
 import {fireEvent, render, waitFor} from '@testing-library/react-native';
 
 import {createComponent, createTestProps} from '../../../../test/testUtils';
-import {type SegmentedControlColorType, SegmentedControl} from './SegmentedControl';
-import {Typography} from '../Typography/Typography';
+import {
+  type SegmentedControlColorType,
+  SegmentedControl,
+} from './SegmentedControl';
 
-let props: any;
+let props: {
+  selectedValue: string | number;
+  onValueChange: (value: string | number) => void;
+};
 let component: ReactElement;
 let testingLib: RenderAPI;
 
@@ -94,20 +99,16 @@ describe('[SegmentedControl] render', () => {
   it('exposes pressed and disabled states to web accessibility APIs', () => {
     testingLib = render(
       createComponent(
-        <SegmentedControl
-          disabled
-          selectedValue="day"
-          values={values}
-        />,
+        <SegmentedControl disabled selectedValue="day" values={values} />,
       ),
     );
 
-    expect(testingLib.getByTestId('segment-0').props.accessibilityState).toEqual(
-      expect.objectContaining({disabled: true, selected: true}),
-    );
-    expect(testingLib.getByTestId('segment-1').props.accessibilityState).toEqual(
-      expect.objectContaining({disabled: true, selected: false}),
-    );
+    expect(
+      testingLib.getByTestId('segment-0').props.accessibilityState,
+    ).toEqual(expect.objectContaining({disabled: true, selected: true}));
+    expect(
+      testingLib.getByTestId('segment-1').props.accessibilityState,
+    ).toEqual(expect.objectContaining({disabled: true, selected: false}));
   });
 });
 
@@ -149,11 +150,7 @@ describe('[SegmentedControl] colors', () => {
 describe('[SegmentedControl] sizes', () => {
   it('should render with small size', async () => {
     component = createComponent(
-      <SegmentedControl
-        values={values}
-        selectedValue="day"
-        size="small"
-      />,
+      <SegmentedControl values={values} selectedValue="day" size="small" />,
     );
 
     testingLib = render(component);
@@ -164,11 +161,7 @@ describe('[SegmentedControl] sizes', () => {
 
   it('should render with medium size', async () => {
     component = createComponent(
-      <SegmentedControl
-        values={values}
-        selectedValue="day"
-        size="medium"
-      />,
+      <SegmentedControl values={values} selectedValue="day" size="medium" />,
     );
 
     testingLib = render(component);
@@ -179,11 +172,7 @@ describe('[SegmentedControl] sizes', () => {
 
   it('should render with large size', async () => {
     component = createComponent(
-      <SegmentedControl
-        values={values}
-        selectedValue="day"
-        size="large"
-      />,
+      <SegmentedControl values={values} selectedValue="day" size="large" />,
     );
 
     testingLib = render(component);
@@ -194,11 +183,7 @@ describe('[SegmentedControl] sizes', () => {
 
   it('should render with custom numeric size', async () => {
     component = createComponent(
-      <SegmentedControl
-        values={values}
-        selectedValue="day"
-        size={28}
-      />,
+      <SegmentedControl values={values} selectedValue="day" size={28} />,
     );
 
     testingLib = render(component);
@@ -215,10 +200,7 @@ describe('[SegmentedControl] with different data lengths', () => {
       {value: 'second', text: 'Second'},
     ];
     component = createComponent(
-      <SegmentedControl
-        values={twoSegments}
-        selectedValue="first"
-      />,
+      <SegmentedControl values={twoSegments} selectedValue="first" />,
     );
 
     testingLib = render(component);
@@ -237,10 +219,7 @@ describe('[SegmentedControl] with different data lengths', () => {
       {value: 4, text: 'Four'},
     ];
     component = createComponent(
-      <SegmentedControl
-        values={fourSegments}
-        selectedValue={1}
-      />,
+      <SegmentedControl values={fourSegments} selectedValue={1} />,
     );
 
     testingLib = render(component);
@@ -274,15 +253,26 @@ describe('[SegmentedControl] custom borderRadius', () => {
 describe('[SegmentedControl] with ReactElement text', () => {
   it('should render with React elements as text', async () => {
     const valuesWithElements = [
-      {value: 'grid', text: <View><Text>Grid</Text></View>},
-      {value: 'list', text: <View><Text>List</Text></View>},
+      {
+        value: 'grid',
+        text: (
+          <View>
+            <Text>Grid</Text>
+          </View>
+        ),
+      },
+      {
+        value: 'list',
+        text: (
+          <View>
+            <Text>List</Text>
+          </View>
+        ),
+      },
     ];
 
     component = createComponent(
-      <SegmentedControl
-        values={valuesWithElements}
-        selectedValue="grid"
-      />,
+      <SegmentedControl values={valuesWithElements} selectedValue="grid" />,
     );
 
     testingLib = render(component);

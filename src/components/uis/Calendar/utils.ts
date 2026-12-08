@@ -209,8 +209,6 @@ const LANGUAGE_REGION: Readonly<Record<string, string>> = {
   zh: 'CN',
 };
 
-type MaximizableLocale = {maximize: () => {region?: string}};
-
 export const regionOf = (locale: string): string => {
   const normalized = locale.replace(/_/g, '-');
   const parts = normalized.split('-');
@@ -221,13 +219,10 @@ export const regionOf = (locale: string): string => {
     }
   }
 
-  const intl = Intl as unknown as {
-    Locale?: new (tag: string) => MaximizableLocale;
-  };
-
-  if (typeof intl.Locale === 'function') {
+  // Hermes without the Intl.Locale build flag has no such constructor.
+  if (typeof Intl.Locale === 'function') {
     try {
-      const region = new intl.Locale(normalized).maximize().region;
+      const region = new Intl.Locale(normalized).maximize().region;
 
       if (region) {
         return region.toUpperCase();

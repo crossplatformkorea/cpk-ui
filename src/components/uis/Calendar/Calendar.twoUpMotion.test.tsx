@@ -1,4 +1,5 @@
 import React, {type ReactElement, type ReactNode} from 'react';
+import type * as ReactModule from 'react';
 import {fireEvent, render, within} from '@testing-library/react-native';
 import {StyleSheet} from 'react-native';
 import {createComponent} from '../../../../test/testUtils';
@@ -9,7 +10,7 @@ const mockPlayed: ReactElement[] = [];
 // Records which rendered copy of a date plays its feedback.
 jest.mock('../SelectionFeedback/SelectionFeedback', () => {
   const {forwardRef, useImperativeHandle} =
-    jest.requireActual<typeof import('react')>('react');
+    jest.requireActual<typeof ReactModule>('react');
   return {
     SELECTION_FEEDBACK_PEAK_SCALE: 1.12,
     SelectionFeedback: forwardRef<{play: () => void}, {children: ReactNode}>(

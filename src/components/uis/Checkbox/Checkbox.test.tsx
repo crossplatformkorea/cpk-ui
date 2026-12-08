@@ -66,7 +66,7 @@ describe('[Checkbox]', () => {
   });
 
   describe('colors', () => {
-    const colors = [
+    const colors: CheckboxColor[] = [
       'primary',
       'secondary',
       'success',
@@ -80,7 +80,7 @@ describe('[Checkbox]', () => {
         createComponent(
           <View>
             {colors.map((color) => (
-              <Checkbox key={color} checked={true} color={color as any} />
+              <Checkbox key={color} checked={true} color={color} />
             ))}
           </View>,
         ),
@@ -258,7 +258,7 @@ describe('[Checkbox]', () => {
 
       const json = testingLib.getByRole('checkbox');
       expect(json).toBeTruthy();
-      expect((json as any).props.accessibilityRole).toBe('checkbox');
+      expect(json.props.accessibilityRole).toBe('checkbox');
     });
 
     it('should use text as default accessibilityLabel', () => {
@@ -269,7 +269,7 @@ describe('[Checkbox]', () => {
       );
 
       const json = testingLib.getByRole('checkbox');
-      expect((json as any).props.accessibilityLabel).toBe('Accept terms');
+      expect(json.props.accessibilityLabel).toBe('Accept terms');
     });
 
     it('should use custom accessibilityLabel when provided', () => {
@@ -281,9 +281,7 @@ describe('[Checkbox]', () => {
       );
 
       const json = testingLib.getByRole('checkbox');
-      expect((json as any).props.accessibilityLabel).toBe(
-        'Accept terms and conditions',
-      );
+      expect(json.props.accessibilityLabel).toBe('Accept terms and conditions');
     });
 
     it('should have accessibilityState with checked=true when checked', () => {
@@ -295,7 +293,7 @@ describe('[Checkbox]', () => {
       );
 
       const json = testingLib.getByRole('checkbox');
-      expect((json as any).props.accessibilityState).toEqual({
+      expect(json.props.accessibilityState).toEqual({
         checked: true,
         disabled: false,
       });
@@ -310,7 +308,7 @@ describe('[Checkbox]', () => {
       );
 
       const json = testingLib.getByRole('checkbox');
-      expect((json as any).props.accessibilityState).toEqual({
+      expect(json.props.accessibilityState).toEqual({
         checked: false,
         disabled: false,
       });
@@ -325,7 +323,7 @@ describe('[Checkbox]', () => {
       );
 
       const json = testingLib.getByRole('checkbox');
-      expect((json as any).props.accessibilityState).toEqual({
+      expect(json.props.accessibilityState).toEqual({
         checked: false,
         disabled: true,
       });
@@ -339,7 +337,7 @@ describe('[Checkbox]', () => {
       );
 
       const json = testingLib.getByRole('checkbox');
-      expect((json as any).props.accessibilityLabel).toBeUndefined();
+      expect(json.props.accessibilityLabel).toBeUndefined();
     });
   });
 });

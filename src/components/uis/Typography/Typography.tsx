@@ -1,6 +1,7 @@
-import React, {ReactElement, ReactNode, useMemo} from 'react';
-import {StyleProp, Text, TextInput, Platform, StyleSheet} from 'react-native';
-import {CpkTheme, isEmptyObject} from '../../../utils/theme';
+import React, {type ReactElement, useMemo} from 'react';
+import {Text, TextInput, Platform, StyleSheet} from 'react-native';
+import type {StyleProp, TextProps} from 'react-native';
+import {type CpkTheme, isEmptyObject} from '../../../utils/theme';
 import {light} from '../../../utils/colors';
 import {type TextStyle} from 'react-native';
 import {styled, css} from 'kstyled';
@@ -19,8 +20,11 @@ const createBaseText = (
   isHeading: boolean,
 ) => styled(Text)<{theme?: CpkTheme; $fontWeight?: 'normal' | 'bold' | 'thin'}>`
   font-family: ${({$fontWeight}) => {
-    const {normal, thin = normal, bold = normal} =
-      getFontFamilies(isHeading) ?? {};
+    const {
+      normal,
+      thin = normal,
+      bold = normal,
+    } = getFontFamilies(isHeading) ?? {};
     switch ($fontWeight) {
       case 'bold':
         return bold;
@@ -39,6 +43,13 @@ const createBaseText = (
 `;
 
 type TextComponentType = ReturnType<typeof createBaseText>;
+
+/**
+ * The props of every `Typography` component: those of React Native's `Text`.
+ * The component sets the size, the line height, the weight and the color;
+ * `style` is applied after them.
+ */
+export type TypographyProps = TextProps;
 
 const PLATFORM_FONT_WEIGHTS = {
   normal: 'normal',
@@ -59,14 +70,7 @@ const createTextComponent = ({
   fontWeight?: 'normal' | 'bold' | 'thin';
   isHeading: boolean;
 }) =>
-  React.memo(({
-    style,
-    children,
-    ...props
-  }: {
-    style?: StyleProp<TextStyle>;
-    children?: ReactNode;
-  }) => {
+  React.memo(({style, children, ...props}: TypographyProps) => {
     const fontFamilies = getFontFamilies(isHeading);
     const isCustomFont =
       Platform?.OS === 'android' &&
@@ -78,19 +82,24 @@ const createTextComponent = ({
     // A font file carries its weight in its family name. The platform font
     // has no such name, so it needs the weight as a style.
     const platformFontWeight =
-      fontFamilies || !fontWeight ? undefined : PLATFORM_FONT_WEIGHTS[fontWeight];
+      fontFamilies || !fontWeight
+        ? undefined
+        : PLATFORM_FONT_WEIGHTS[fontWeight];
 
     // Memoize style calculation
-    const textStyle = useMemo(() => [
-      css`
-        font-size: ${fontSize}px;
-        line-height: ${lineHeight}px;
-      `,
-      platformFontWeight
-        ? {includeFontPadding: false, fontWeight: platformFontWeight}
-        : {includeFontPadding: false},
-      style,
-    ], [style, platformFontWeight]);
+    const textStyle = useMemo(
+      () => [
+        css`
+          font-size: ${fontSize}px;
+          line-height: ${lineHeight}px;
+        `,
+        platformFontWeight
+          ? {includeFontPadding: false, fontWeight: platformFontWeight}
+          : {includeFontPadding: false},
+        style,
+      ],
+      [style, platformFontWeight],
+    );
 
     return (
       <BaseText
@@ -104,10 +113,18 @@ const createTextComponent = ({
         {children}
       </BaseText>
     );
-  }) as unknown as TextComponentType;
+  });
 
-const StandardHeadingBaseText = createBaseText((theme) => theme.text.basic, 'gray', true);
-const StandardBodyBaseText = createBaseText((theme) => theme.text.basic, 'gray', false);
+const StandardHeadingBaseText = createBaseText(
+  (theme) => theme.text.basic,
+  'gray',
+  true,
+);
+const StandardBodyBaseText = createBaseText(
+  (theme) => theme.text.basic,
+  'gray',
+  false,
+);
 const InvertedHeadingBaseText = createBaseText(
   (theme) => theme.text.contrast,
   light.text.contrast,
@@ -309,7 +326,11 @@ export const setFontFamily = (fontFamilies: FontFamilyConfig): void => {
   configureFontFamilies(fontFamilies);
 
   // Memoize font family getter function
-  const getFontFamily = (fontWeight: TextStyle['fontWeight'], userFontFamily: string | undefined, isHeading: boolean): string | undefined => {
+  const getFontFamily = (
+    fontWeight: TextStyle['fontWeight'],
+    userFontFamily: string | undefined,
+    isHeading: boolean,
+  ): string | undefined => {
     // If user explicitly set fontFamily, use it (override)
     if (userFontFamily) {
       return userFontFamily;
