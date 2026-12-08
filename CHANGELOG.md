@@ -339,6 +339,11 @@ All notable changes to cpk-ui are documented here.
 - README shows the `GestureHandlerRootView` that Gesture Handler 3 requires
   above `Calendar`, `PinchZoom` and `ReorderableList`, and notes that Expo
   SDK 58 apps install `@expo/vector-icons` themselves.
+- [A benchmark](./docs/BENCHMARK.md) builds the same three screens with
+  cpk-ui and with React Native Paper, React Native Elements, Tamagui and
+  gluestack-ui v1, and reports bundle size, mount time and update time, with
+  the cases where cpk-ui is larger or slower. `bun run benchmark` reproduces
+  it.
 - Every component page on the [documentation site](https://ui.crossplatformkorea.com)
   now has the import, a complete usage example that is type-checked and
   rendered in the tests, a note above each variant, the accessibility notes,

@@ -102,6 +102,12 @@ a commonly imported module cannot slip in unnoticed. That is how the
 provider's snackbar was found to load all of Reanimated for one
 reduced-motion check, which cost 750 kB in every app.
 
+## Compared with other libraries
+
+[The benchmark](./BENCHMARK.md) builds the same three screens with cpk-ui and
+with four other React Native component libraries, and measures bundle size,
+mount time and update time for each. `bun run benchmark` reproduces it.
+
 ## Package Baseline
 
 The 0.7.0 release dry-run is approximately:

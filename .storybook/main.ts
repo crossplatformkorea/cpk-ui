@@ -33,6 +33,7 @@ const config: StorybookConfig = {
         [
           'Accessibility',
           'Performance',
+          'Benchmark',
           'ReorderableList',
           'AlertDialog custom slots',
           'Migrating from 0.9 to 1.0',

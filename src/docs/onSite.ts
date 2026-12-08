@@ -13,6 +13,7 @@ export const SITE_PAGES: Record<string, string> = {
   'docs/guides/responsive.md': 'Customization/Responsive layout',
   'docs/guides/accessibility.md': 'Guides/Accessibility',
   'docs/PERFORMANCE.md': 'Guides/Performance',
+  'docs/BENCHMARK.md': 'Guides/Benchmark',
   'docs/guides/reorderable-list.md': 'Guides/ReorderableList',
   'docs/guides/alert-dialog.md': 'Guides/AlertDialog custom slots',
   'docs/guides/migrating-to-1.0.md': 'Guides/Migrating from 0.9 to 1.0',

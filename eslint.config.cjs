@@ -37,8 +37,8 @@ module.exports = [
       'dist/**/*',
       'build/**/*',
       'coverage/**/*',
-      // A separate app with its own dependencies; the consumer smoke test
-      // typechecks it against the packed package.
+      // Separate apps with their own dependencies; the consumer smoke test
+      // and the benchmark typecheck them against the packed package.
       'examples/**/*.ts',
       'examples/**/*.tsx',
     ],

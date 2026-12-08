@@ -221,6 +221,7 @@ and every prop, and these guides:
 - [Supported versions](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/SUPPORT.md)
 - [Versioning](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/VERSIONING.md)
 - [Performance](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/PERFORMANCE.md), with the bundle measurements
+- [Benchmark](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/BENCHMARK.md), against other component libraries
 - [Changelog](https://github.com/crossplatformkorea/cpk-ui/blob/main/CHANGELOG.md)
 - Release notes: [0.8.0](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/releases/0.8.0.md), [0.7 engineering notes](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/blog/2026-07-11-cpk-ui-0.7.0.md)
 - [Roadmap to 1.0.0](https://github.com/crossplatformkorea/cpk-ui/issues/47)
