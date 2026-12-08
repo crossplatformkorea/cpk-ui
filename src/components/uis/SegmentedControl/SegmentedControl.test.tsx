@@ -405,6 +405,66 @@ describe('[SegmentedControl] names', () => {
   });
 });
 
+describe('[SegmentedControl] in a parent that does not stretch it', () => {
+  const layout = (index: number, width: number): void => {
+    fireEvent(testingLib.getByTestId(`segment-${index}`), 'layout', {
+      nativeEvent: {layout: {x: 0, y: 0, width, height: 38}},
+    });
+  };
+
+  const segmentStyle = (index: number): ReturnType<typeof StyleSheet.flatten> =>
+    StyleSheet.flatten(testingLib.getByTestId(`segment-${index}`).props.style);
+
+  beforeEach(() => {
+    testingLib = render(
+      createComponent(
+        <SegmentedControl
+          onValueChange={jest.fn()}
+          selectedValue="day"
+          values={values}
+        />,
+      ),
+    );
+  });
+
+  it('shares the width equally while the segments have room', () => {
+    // A third of a 351 point row.
+    values.forEach((_, index) => layout(index, 117));
+
+    values.forEach((_, index) => {
+      expect(segmentStyle(index)).toMatchObject({flex: 1});
+      expect(segmentStyle(index)).not.toHaveProperty('flexBasis');
+    });
+  });
+
+  it('sizes the segments by their labels once one has no room for its label', () => {
+    // 12 points of padding on each side, the divider, and nothing between.
+    layout(0, 25.33);
+
+    values.forEach((_, index) => {
+      expect(segmentStyle(index)).toMatchObject({
+        flex: 0,
+        flexBasis: 'auto',
+        flexGrow: 1,
+        flexShrink: 1,
+      });
+    });
+  });
+
+  it('stays sized by the labels after the segments have grown', () => {
+    layout(0, 25.33);
+    values.forEach((_, index) => layout(index, 60));
+
+    expect(segmentStyle(0)).toMatchObject({flexBasis: 'auto'});
+  });
+
+  it('keeps a label on one line', () => {
+    values.forEach((item) => {
+      expect(testingLib.getByText(item.text).props.numberOfLines).toBe(1);
+    });
+  });
+});
+
 describe('[SegmentedControl] touch target', () => {
   afterEach(() => jest.restoreAllMocks());
 

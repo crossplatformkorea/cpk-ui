@@ -161,6 +161,17 @@ describe('[Calendar] switching to week mode', () => {
     expect(dayKeys(lib)[0]).toBe('2026-07-26');
   });
 
+  it('keeps that day in view when the week start changes', () => {
+    const props = {mode: 'week', defaultMonth: '2026-08-01'} as const;
+    const lib = render(make(props));
+
+    lib.rerender(make({...props, weekStart: 1}));
+
+    // Monday July 27 to Sunday August 2.
+    expect(dayKeys(lib)[0]).toBe('2026-07-27');
+    expect(dayKeys(lib)).toContain('2026-08-01');
+  });
+
   it('steps from the week it shows', () => {
     const onMonthChange = jest.fn();
     const lib = render(

@@ -275,17 +275,22 @@ function CalendarContainer(
     const anchor = defaultMonth ?? selectedKey ?? todayNoon;
 
     // A month key names no day. It is kept whole, so that week mode can pick
-    // the week to show from the selection. An anchor that names a day keeps
-    // it in the view the calendar opens in, which `mode` sets as well as
-    // `defaultMode`.
-    return typeof anchor === 'string' && isMonthKey(anchor)
-      ? anchor
-      : normalizePageKey(
-          anchor,
-          mode,
-          weekStartProp ?? resolveWeekStart(localeProp ?? resolveLocale()),
-          monthsToShow,
-        );
+    // the week to show from the selection.
+    if (typeof anchor === 'string' && isMonthKey(anchor)) return anchor;
+
+    // In the week view, which `mode` sets as well as `defaultMode`, the day
+    // itself is kept. The week is cut from it when the page is drawn, so the
+    // day stays in view when `weekStart` changes.
+    if (mode === 'week') {
+      return typeof anchor === 'string' ? anchor : toDayKey(anchor);
+    }
+
+    return normalizePageKey(
+      anchor,
+      mode,
+      weekStartProp ?? resolveWeekStart(localeProp ?? resolveLocale()),
+      monthsToShow,
+    );
   });
 
   const pageInput =

@@ -85,12 +85,14 @@ All notable changes to cpk-ui are documented here.
   `outlined` and `solid` take the disabled fill, and the icon is gray.
 - `Calendar`: the first page is the one of `month`, else of `defaultMonth`,
   else the month of `value` or `defaultValue`, else the month of today. So a
-  controlled `value` with neither `month` nor `defaultMonth` opens on its
-  own month, and a later change of `value` does not turn the page. `minDate`
-  and `maxDate` stop swiping, the keys and the ref methods, not only the
-  header buttons. Switching to week mode shows the week of the selected day
-  when the month grid shows that day, else the week of today when the grid
-  shows it, else the week of the 1st. Week mode shows one week whatever
+  controlled `value` with neither `month` nor `defaultMonth` opens on its own
+  month, and a later change of `value` does not turn the page. `minDate` and
+  `maxDate` stop swiping, the keys and the ref methods, not only the header
+  buttons. Switching to week mode shows the week of the anchor when `month` or
+  `defaultMonth` names a day. When it names only a month, it shows the week of
+  the selected day if the weeks of that month's grid include it, also where
+  `showOutsideDays={false}` hides it, else the week of today if they include
+  it, else the week of the 1st. Week mode shows one week whatever
   `monthsToShow` is. On the web the arrow keys move focus.
 - `DonutChart`: `trackColor` is the ring behind the segments and `emptyColor`
   the ring when there is no data. `emptyColor` no longer colors the track
@@ -267,6 +269,14 @@ All notable changes to cpk-ui are documented here.
 
 ### Fixed
 
+- `Checkbox` in a row, or in a parent that does not stretch it, keeps the
+  width of its box and text on iOS and Android. It had no width there: its
+  text was not drawn and the next element was drawn over it. Long text now
+  wraps beside the box instead of running past the edge of the parent.
+- `SegmentedControl` in a parent that does not stretch it, such as one that
+  centers it, has segments as wide as their labels on iOS and Android. The
+  labels were not drawn there. A label too long for its segment ends in an
+  ellipsis instead of breaking inside a word.
 - `getTheme()` without an argument threw instead of returning the light
   theme: it inspected the missing theme before checking for it.
 - A disabled `ReorderableList` can be scrolled from the keyboard on the web:

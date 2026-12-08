@@ -167,7 +167,8 @@ function CheckboxContainer({
   const containerStyles = useMemo(
     () => [
       css`
-        flex: 1;
+        flex-grow: 1;
+        flex-shrink: 1;
 
         flex-direction: ${direction === 'left' ? 'row-reverse' : 'row'};
         column-gap: 2px;
@@ -233,6 +234,7 @@ function CheckboxContainer({
   const textStyles = useMemo(
     () => [
       css`
+        flex-shrink: 1;
         font-size: ${textFontSize}px;
       `,
       styles?.text,

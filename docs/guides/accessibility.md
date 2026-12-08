@@ -101,12 +101,13 @@ TalkBack.
   `accessibilityLabel` when the design has no visible label.
 - **Words in the user's language.** `Calendar` and `TimePicker` take a
   `locale` for dates and times, and `TimePicker` names its fields in that
-  language too, in English where the device has no names for it. The other
-  words a component says by itself are English until you pass them: `labels`
-  on `Accordion`, `Calendar`, `EditText`, `Fab` and `Rating`,
-  `closeAccessibilityLabel` on `AlertDialog`, `BottomSheet` and `Chip`, and
-  `formatAccessibilityValue` on `PageIndicator`. `labels` on `TimePicker`
-  replaces the names it found.
+  language too. Where the JavaScript engine does not know the locale it uses
+  the language of the device, and on an engine without `Intl.DisplayNames` the
+  names are English. The other words a component says by itself are English
+  until you pass them: `labels` on `Accordion`, `Calendar`, `EditText`, `Fab`
+  and `Rating`, `closeAccessibilityLabel` on `AlertDialog`, `BottomSheet` and
+  `Chip`, and `formatAccessibilityValue` on `PageIndicator`. `labels` on
+  `TimePicker` replaces the names it found.
 - **Text for a chart.** A chart is a drawing. Give `DonutChart` and
   `LineChart` an `accessibilityLabel` that says what the data shows.
 - **Meaning that is not color alone.** `success` and `danger` are colors. Add
