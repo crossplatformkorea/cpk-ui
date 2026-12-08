@@ -1,5 +1,5 @@
 import React, {type FC} from 'react';
-import type {StyleProp, ViewStyle} from 'react-native';
+import type {StyleProp, TextStyle} from 'react-native';
 import {styled} from 'kstyled';
 import createIconSet from '@expo/vector-icons/createIconSet';
 
@@ -3792,8 +3792,19 @@ export type IconProps = {
   size?: IconSizeType;
   /** Color of the glyph. It defaults to the theme's basic text color. */
   color?: string;
-  /** Style of the glyph, for a margin or a position. */
-  style?: StyleProp<ViewStyle>;
+  /**
+   * Style of the glyph, for a margin or a position. The glyph is text, so
+   * it takes text styles too.
+   */
+  style?: StyleProp<TextStyle>;
+  /**
+   * Names the icon for assistive technology and makes it an image. Give one
+   * when the icon alone carries a meaning, such as a status. Leave it out
+   * for an icon beside a text that says the same.
+   */
+  accessibilityLabel?: string;
+  /** Identifies the glyph in tests. */
+  testID?: string;
 };
 
 const glyphMap = iconList.reduce<Record<IconName, number>>(
@@ -3812,7 +3823,11 @@ const StyledIcon = styled(BaseIconComponent)<IconProps>`
 `;
 
 // Wrapper component to handle size presets
-export const Icon: FC<IconProps> = ({size = 'medium', ...props}) => {
+export const Icon: FC<IconProps> = ({
+  size = 'medium',
+  accessibilityLabel,
+  ...props
+}) => {
   const iconSize =
     typeof size === 'number'
       ? size
@@ -3822,7 +3837,20 @@ export const Icon: FC<IconProps> = ({size = 'medium', ...props}) => {
           ? 32
           : 24;
 
-  return <StyledIcon {...props} size={iconSize} />;
+  return (
+    <StyledIcon
+      {...props}
+      // A named glyph is an image. Without a name it stays as it is.
+      {...(accessibilityLabel
+        ? {
+            accessible: true,
+            accessibilityLabel,
+            accessibilityRole: 'image' as const,
+          }
+        : null)}
+      size={iconSize}
+    />
+  );
 };
 
 // Export the icon component

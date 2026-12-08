@@ -28,7 +28,7 @@ const meta = {
         '- The panel has the `menu` role and is named by `accessibilityLabel`. There is no fallback, so pass one.',
         '- Each action has the `menuitem` role and is named by its `text`. A disabled action is reported as disabled and cannot be chosen.',
         '- Each action is at least 44 points tall.',
-        '- On the web, focus moves to the first enabled action when the menu opens. The up and down arrow keys move between enabled actions and wrap at the ends, Home and End go to the first and the last, and Enter chooses the focused action.',
+        '- On the web, focus moves to the first enabled action when the menu opens. The up and down arrow keys move between enabled actions and wrap at the ends, Home and End go to the first and the last, and Enter or Space chooses the focused action.',
         '- On the web, Tab stays inside the menu while it is open, and focus returns to the element that had it when the menu closes.',
         '- It is dismissed by choosing an action, a press outside, the Android back button, Escape on the web and the VoiceOver escape gesture. The area outside is not exposed to assistive technology.',
         '- The panel is marked with `accessibilityViewIsModal`, so VoiceOver leaves out the screen behind it.',

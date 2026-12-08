@@ -62,7 +62,7 @@ function FabInteractiveStory(props: Partial<FabProps>): ReactElement {
 }
 
 const FAB_DOCS =
-  'A round button that floats over the bottom corner of a screen and, when pressed, spreads a short column of related actions above it. Keep `isActive` in state and flip it in `onPressFab`; the component does not open itself. Each action is an icon, so keep the list to a few that are recognized without a label. For a single icon command in the flow of the page, use IconButton; for a longer list of named commands, use Menu.';
+  'A round button that floats over the bottom corner of a screen and, when pressed, spreads a short column of related actions above it. Keep `isActive` in state and flip it in `onPressFab`; the component does not open itself. Each action shows an icon alone, so keep the list to a few that are recognized by sight, and give each an `accessibilityLabel` for the people who cannot see it. For a single icon command in the flow of the page, use IconButton; for a longer list of named commands, use Menu.';
 
 const meta = {
   title: 'Actions/Fab',
@@ -74,12 +74,13 @@ const meta = {
         component: FAB_DOCS,
       },
       accessibility: [
-        '- The main button has the `button` role and reports whether the actions are expanded. Its name is "Open actions" while closed and "Close actions" while open, in English; pass `accessibilityLabel` in `iconButtonProps` to replace both.',
-        '- Each action is a `button` named by its icon name, such as "MagnifyingGlass". There is no label per action, and an `accessibilityLabel` in `iconButtonProps` names every action and the main button alike, so choose icons whose names say what they do.',
+        '- The main button has the `button` role and reports whether the actions are expanded. Its name is "Open actions" while closed and "Close actions" while open. Pass `labels` to translate or replace the two names.',
+        '- Each action is a `button`. An entry of `icons` that is an object is named by its `accessibilityLabel`; a plain icon name is announced as that name, such as "MagnifyingGlass", so give each action a label that says what it does.',
+        '- An `accessibilityLabel` in `iconButtonProps` names the main button and every action without a label of its own alike. `labels` and the label of an entry come before it.',
         '- While the actions are closed they are disabled, take no touches and are hidden from assistive technology.',
-        '- On the web the main button takes focus with Tab and is toggled with Enter or Space. The open actions come before the main button in the focus order, so Shift+Tab reaches them after opening.',
-        '- Each button is the icon plus 12 points of padding on every side: 48 points across at the default `medium` size.',
-        '- The rotation and the slide run for `animationDuration` whatever the reduced-motion setting of the device is. Pass `0` to move them at once.',
+        '- On the web the main button takes focus with Tab and is toggled with Enter or Space. The open actions follow it in the focus order and in the reading order, nearest first.',
+        '- Each button is the icon plus 12 points of padding on every side: 48 points across at the default `medium` size. A `small` button is 40 points across and takes touches on 44 points.',
+        '- The rotation and the slide run for `animationDuration`. When the device asks for reduced motion the actions appear and disappear without them.',
       ].join('\n'),
     },
   },
@@ -103,7 +104,8 @@ type Story = StoryObj<typeof meta>;
 
 /**
  * A floating button that offers three ways to start a note. The open state
- * lives in the screen, and choosing an action closes the list.
+ * lives in the screen, and choosing an action closes the list. Each action
+ * has an `accessibilityLabel`, and `labels` names the main button.
  */
 export const Usage: Story = {
   render: () => (

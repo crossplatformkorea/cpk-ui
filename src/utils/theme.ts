@@ -3,9 +3,13 @@ import {contrastRatio} from './contrast';
 
 // Internal base theme type for cpk-ui components
 export type CpkThemeBase = Colors & {
+  /** Whether the window is at least as tall as it is wide. */
   isPortrait?: boolean;
+  /** The desktop size class of the window; see the responsive layout guide. */
   isDesktop?: boolean;
+  /** The tablet size class of the window. */
   isTablet?: boolean;
+  /** The phone size class of the window. */
   isMobile?: boolean;
 };
 
@@ -38,18 +42,22 @@ export type ThemeObjParams = {
 
 /** The tokens `customTheme` changes, for the light and for the dark theme. */
 export interface ThemeParam {
+  /** Tokens to change in the light theme. */
   light?: ThemeObjParams;
+  /** Tokens to change in the dark theme. */
   dark?: ThemeObjParams;
 }
 
 export const isEmptyObject = (param: object): boolean =>
   Object.keys(param).length === 0 && param.constructor === Object;
 
-export const getTheme = (theme?: CpkTheme): CpkThemeBase => {
-  return (
-    theme === undefined || isEmptyObject(theme) ? light : theme
-  ) as CpkThemeBase;
-};
+/**
+ * The theme a styled component draws with: the one its provider supplies, or
+ * the light theme when there is no provider above it. Without a provider
+ * kstyled passes its own default theme, which has none of these tokens.
+ */
+export const getTheme = (theme?: object): CpkThemeBase =>
+  theme && 'role' in theme ? (theme as CpkThemeBase) : light;
 
 type ButtonColorName = keyof Colors['button'];
 

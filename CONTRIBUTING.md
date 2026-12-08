@@ -76,6 +76,12 @@
    bun run e2e:android
    ```
 
+   `bash scripts/native-e2e.sh android` (or `ios`) does the whole run on a
+   booted emulator or simulator: it starts the on-device Storybook in Expo Go
+   and runs the flow. The `Native end-to-end` workflow runs it on both
+   platforms for every commit on main and for pull requests that change the
+   flow.
+
 8. Every pull request is checked for visual changes on the web. The
    `Visual regression` workflow builds the Storybook of the pull request and
    of its base on the same runner, screenshots every story of both in the

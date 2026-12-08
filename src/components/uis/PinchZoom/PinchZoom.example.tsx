@@ -13,6 +13,7 @@ export default function FloorPlan() {
     <View style={{gap: 12}}>
       <View style={{height: 240, overflow: 'hidden'}}>
         <PinchZoom
+          accessibilityLabel="Floor plan of Hall A, rows 1 to 24, seats 1 to 40"
           onScaleChanged={setScale}
           ref={zoom}
           style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}

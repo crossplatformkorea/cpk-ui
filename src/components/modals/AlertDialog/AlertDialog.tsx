@@ -15,7 +15,6 @@ import {
   Modal,
   Platform,
   StyleSheet,
-  TouchableWithoutFeedback,
   View,
 } from 'react-native';
 import {styled, css} from 'kstyled';
@@ -100,9 +99,15 @@ export type AlertDialogOptions = {
   /**
    * The heading. A string is also the name assistive technology reads for
    * the dialog; with an element, or without a title, that name is
-   * "Alert dialog".
+   * `accessibilityLabel`.
    */
   title?: string | ReactElement;
+  /**
+   * Names the dialog for assistive technology when `title` is not a string.
+   * Default "Alert dialog". Pass a translated string in an application that
+   * is not in English.
+   */
+  accessibilityLabel?: string;
   /**
    * The message below the title. A string is set in the body text style; an
    * element is rendered as it is.
@@ -125,9 +130,14 @@ export type AlertDialogOptions = {
   actions?: ReactElement[];
   /**
    * Shows the X button at the end of the title row. Default `true`. Its
-   * accessible name is the fixed English text "Close dialog".
+   * accessible name is `closeAccessibilityLabel`.
    */
   showCloseButton?: boolean;
+  /**
+   * Names the X button for assistive technology. Default "Close dialog".
+   * Pass a translated string in an application that is not in English.
+   */
+  closeAccessibilityLabel?: string;
   /**
    * Scales the title, the body text, the close icon, the padding and the
    * spacing together. The title is 14, 16 or 18 points for `small`, `medium`
@@ -150,7 +160,8 @@ export type AlertDialogOptions = {
   /**
    * Returns the buttons in place of `actions`; they are laid out the same
    * way. It receives `close`, so a button can close the dialog from its
-   * `onPress`.
+   * `onPress`. Called as a function while the dialog renders, so it cannot
+   * use hooks itself.
    */
   renderActions?: (context: AlertDialogRenderContext) => ReactElement[] | null;
 };
@@ -162,8 +173,9 @@ export type AlertDialogRenderContext = {
 
 export type AlertDialogProps = {
   /**
-   * Style of the empty view that holds the modal in the tree. It does not
-   * style the dialog; use `styles.container` for that.
+   * Style of the layer that fills the window behind the dialog: it dims the
+   * screen and centers the dialog. Set `alignItems` or a padding to move the
+   * dialog, and use `styles.container` for the dialog itself.
    */
   style?: StyleProp<ViewStyle>;
   /**
@@ -183,18 +195,38 @@ export type AlertDialogProps = {
 export type AlertDialogContext = {
   /**
    * Shows the dialog with these options. The options are kept as passed: to
-   * change what an open dialog shows, call `open()` again.
+   * change what an open dialog shows, call `open()` again. A call with
+   * nothing to show, no title, body, actions or render slot, does nothing.
+   * An empty `actions` array is no actions.
    */
-  open(alertDialogOptions?: AlertDialogOptions): void;
+  open(alertDialogOptions: AlertDialogOptions): void;
   /** Hides the dialog. */
   close(): void;
 };
 
+// The area outside takes the touch that starts on it, and nothing else.
+const claimTouch = (): boolean => true;
+
+// The type asks for options, but a JavaScript caller may pass none. An empty
+// list of actions draws nothing, so it is not content.
+const hasContent = (options: AlertDialogOptions | undefined): boolean =>
+  !!options &&
+  [
+    options.title,
+    options.body,
+    options.actions?.length,
+    options.renderHeader,
+    options.renderBody,
+    options.renderActions,
+  ].some(Boolean);
+
 function AlertDialogImpl(
   {
+    accessibilityLabel: accessibilityLabelProp,
     actions: actionsProp,
     backdropOpacity: backdropOpacityProp,
     body: bodyProp,
+    closeAccessibilityLabel: closeAccessibilityLabelProp,
     closeOnTouchOutside: closeOnTouchOutsideProp,
     onClose,
     renderHeader: renderHeaderProp,
@@ -218,9 +250,11 @@ function AlertDialogImpl(
   const visible = isControlled ? visibleProp : uncontrolledVisible;
   const options = isControlled
     ? {
+        accessibilityLabel: accessibilityLabelProp,
         actions: actionsProp,
         backdropOpacity: backdropOpacityProp,
         body: bodyProp,
+        closeAccessibilityLabel: closeAccessibilityLabelProp,
         renderHeader: renderHeaderProp,
         renderBody: renderBodyProp,
         renderActions: renderActionsProp,
@@ -246,12 +280,11 @@ function AlertDialogImpl(
   }, [isControlled, onClose]);
 
   const handleOpen = useCallback(
-    (alertDialogOptions?: AlertDialogOptions) => {
-      if (isControlled) return;
+    (alertDialogOptions: AlertDialogOptions) => {
+      // An empty card over a dimmed screen says nothing and asks nothing.
+      if (isControlled || !hasContent(alertDialogOptions)) return;
+      setOpenedOptions(alertDialogOptions);
       setUncontrolledVisible(true);
-      if (alertDialogOptions) {
-        setOpenedOptions(alertDialogOptions);
-      }
     },
     [isControlled],
   );
@@ -266,7 +299,9 @@ function AlertDialogImpl(
   );
 
   const {
+    accessibilityLabel = 'Alert dialog',
     backdropOpacity = 0.2,
+    closeAccessibilityLabel = 'Close dialog',
     title,
     body,
     renderHeader,
@@ -432,7 +467,7 @@ function AlertDialogImpl(
     () =>
       showCloseButton ? (
         <Button
-          accessibilityLabel="Close dialog"
+          accessibilityLabel={closeAccessibilityLabel}
           onPress={handleCloseButtonPress}
           borderRadius={24}
           text={
@@ -447,6 +482,7 @@ function AlertDialogImpl(
       ) : null,
     [
       showCloseButton,
+      closeAccessibilityLabel,
       handleCloseButtonPress,
       sizeConfig.iconSize,
       theme.text.basic,
@@ -459,22 +495,32 @@ function AlertDialogImpl(
     () => (
       <Container
         testID="alert-dialog-overlay"
-        style={css`
-          background-color: ${backdropColor};
-        `}
+        style={[
+          css`
+            background-color: ${backdropColor};
+          `,
+          style,
+        ]}
       >
-        <TouchableWithoutFeedback onPress={handleBackdropPress}>
-          <View
-            style={StyleSheet.absoluteFill}
-            testID="alert-dialog-backdrop"
-          />
-        </TouchableWithoutFeedback>
+        <View
+          // A target for the pointer only, with nothing to read and nothing
+          // to focus. A pressable is a tab stop on the web, and as the first
+          // one in the modal it took the focus when the dialog opened.
+          accessible={false}
+          aria-hidden
+          collapsable={false}
+          importantForAccessibility="no"
+          onResponderRelease={handleBackdropPress}
+          onStartShouldSetResponder={claimTouch}
+          style={StyleSheet.absoluteFill}
+          testID="alert-dialog-backdrop"
+        />
 
         <AlertDialogContainer
           $size={size}
           accessibilityRole="alert"
           accessibilityLabel={
-            typeof title === 'string' ? title : 'Alert dialog'
+            typeof title === 'string' ? title : accessibilityLabel
           }
           accessibilityViewIsModal
           aria-modal
@@ -503,9 +549,11 @@ function AlertDialogImpl(
     ),
     [
       backdropColor,
+      style,
       handleBackdropPress,
       handleClose,
       title,
+      accessibilityLabel,
       size,
       containerStyles,
       styles?.titleContainer,
@@ -522,7 +570,7 @@ function AlertDialogImpl(
 
   return (
     // https://github.com/facebook/react-native/issues/48526#issuecomment-2579478884
-    <View style={style}>
+    <View>
       <Modal
         animationType="fade"
         onRequestClose={handleClose}

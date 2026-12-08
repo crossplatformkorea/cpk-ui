@@ -2,7 +2,7 @@ import '@testing-library/jest-native/extend-expect';
 
 import React from 'react';
 import {Platform, StyleSheet} from 'react-native';
-import {Circle} from 'react-native-svg';
+import {Circle, Text as SvgText} from 'react-native-svg';
 import {fireEvent, render} from '@testing-library/react-native';
 
 import {createComponent} from '../../../../test/testUtils';
@@ -60,6 +60,129 @@ describe('[LineChart]', () => {
       'accessibilityRole',
       'button',
     );
+  });
+
+  it('names the drawing in front of the point buttons on native', () => {
+    const screen = render(
+      createComponent(
+        <LineChart
+          accessibilityLabel="Monthly trend"
+          data={data}
+          onSelect={jest.fn()}
+        />,
+      ),
+    );
+
+    // A view that is not an accessibility element is never read on iOS, so
+    // the name moves from the container to the drawing.
+    expect(screen.getByTestId('line-chart').props.accessibilityLabel).toBe(
+      undefined,
+    );
+    const drawing = screen.getByTestId('line-chart-drawing');
+    expect(drawing).toHaveProp('accessible', true);
+    expect(drawing).toHaveProp('accessibilityLabel', 'Monthly trend');
+    expect(drawing).toHaveProp('role', 'img');
+    // The buttons are siblings of the image, after it.
+    const [first, ...rest] = screen.getByTestId('line-chart').children;
+    expect(first).toBe(drawing.parent ?? drawing);
+    expect(rest).toHaveLength(data.length);
+  });
+
+  it('summarises the series on the drawing when an interactive chart has no label', () => {
+    const screen = render(
+      createComponent(<LineChart data={data} onSelect={jest.fn()} />),
+    );
+
+    expect(screen.getByTestId('line-chart-drawing')).toHaveProp(
+      'accessibilityLabel',
+      'Jan: 10, Feb: 20, Mar: 15',
+    );
+  });
+
+  it('keeps the name on the group on the web', () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+
+    const screen = render(
+      createComponent(
+        <LineChart
+          accessibilityLabel="Monthly trend"
+          data={data}
+          onSelect={jest.fn()}
+        />,
+      ),
+    );
+
+    expect(screen.getByTestId('line-chart')).toHaveProp(
+      'accessibilityLabel',
+      'Monthly trend',
+    );
+    expect(screen.getByTestId('line-chart')).toHaveProp('role', 'group');
+    const drawing = screen.getByTestId('line-chart-drawing');
+    expect(drawing.props.accessible).toBeUndefined();
+    expect(drawing.props.accessibilityLabel).toBeUndefined();
+
+    jest.restoreAllMocks();
+  });
+
+  it('leaves the drawing of a read-only chart unnamed', () => {
+    const screen = render(
+      createComponent(
+        <LineChart accessibilityLabel="Monthly trend" data={data} />,
+      ),
+    );
+
+    const drawing = screen.getByTestId('line-chart-drawing');
+    expect(drawing.props.accessible).toBeUndefined();
+    expect(drawing.props.accessibilityLabel).toBeUndefined();
+  });
+
+  it('formats a non-finite value as the zero it is drawn at', () => {
+    const formatValue = jest.fn((value: number) => `${value} visits`);
+    const broken = [
+      {key: 'jan', label: 'Jan', value: 10},
+      {key: 'feb', label: 'Feb', value: Number.NaN},
+      {key: 'mar', label: 'Mar', value: Number.POSITIVE_INFINITY},
+    ];
+    const screen = render(
+      createComponent(
+        <LineChart
+          data={broken}
+          formatValue={formatValue}
+          onSelect={jest.fn()}
+          selectedKey="feb"
+        />,
+      ),
+    );
+
+    // The tooltip, the summary and the point buttons all read zero.
+    expect(
+      screen
+        .UNSAFE_getAllByType(SvgText)
+        .map((text): unknown => text.props.children),
+    ).toContain('0 visits');
+    expect(screen.getByTestId('line-chart-drawing')).toHaveProp(
+      'accessibilityLabel',
+      'Jan: 10 visits, Feb: 0 visits, Mar: 0 visits',
+    );
+    expect(screen.getByTestId('line-chart-point-2')).toHaveProp(
+      'accessibilityLabel',
+      'Mar: 0 visits',
+    );
+    expect(formatValue).toHaveBeenCalled();
+    for (const [value] of formatValue.mock.calls) {
+      expect(Number.isFinite(value)).toBe(true);
+    }
+  });
+
+  it('hands the original datum to onSelect', () => {
+    const onSelect = jest.fn();
+    const broken = [{key: 'jan', label: 'Jan', value: Number.NaN}];
+    const screen = render(
+      createComponent(<LineChart data={broken} onSelect={onSelect} />),
+    );
+
+    fireEvent.press(screen.getByTestId('line-chart-point-0'));
+    expect(onSelect).toHaveBeenCalledWith(broken[0], 0);
   });
 
   it('gives each point the touch area nearest to it', () => {

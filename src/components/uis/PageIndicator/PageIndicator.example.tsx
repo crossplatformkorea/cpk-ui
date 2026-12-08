@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {View} from 'react-native';
 import Animated, {
+  runOnJS,
   useAnimatedScrollHandler,
   useSharedValue,
 } from 'react-native-reanimated';
@@ -15,20 +16,21 @@ export default function OnboardingPager() {
   const progress = useSharedValue(0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const onScroll = useAnimatedScrollHandler((event) => {
-    progress.set(event.contentOffset.x / PAGE_WIDTH);
+    const position = event.contentOffset.x / PAGE_WIDTH;
+
+    progress.set(position);
+    // The nearest page. The web sends no event when a scroll ends.
+    runOnJS(setCurrentIndex)(Math.round(position));
   });
 
   return (
     <View style={{alignItems: 'center', gap: 16}}>
       <Animated.ScrollView
         horizontal
-        onMomentumScrollEnd={(event) =>
-          setCurrentIndex(
-            Math.round(event.nativeEvent.contentOffset.x / PAGE_WIDTH),
-          )
-        }
         onScroll={onScroll}
         pagingEnabled
+        // The web reports a scroll while it moves only with a throttle set.
+        scrollEventThrottle={16}
         showsHorizontalScrollIndicator={false}
         style={{width: PAGE_WIDTH}}
         // On the web, lets the keyboard reach the pages to scroll them.

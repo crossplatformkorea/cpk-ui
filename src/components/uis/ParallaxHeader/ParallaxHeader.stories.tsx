@@ -7,7 +7,11 @@ import type {Meta, StoryObj} from '@storybook/react';
 import {withThemeProvider} from '../../../../.storybook/decorators';
 import {StoryText} from '../../../../.storybook/story-ui';
 import {useTheme} from '../../../providers/ThemeProvider';
-import {ParallaxHeader, useParallaxHeader} from './ParallaxHeader';
+import {
+  ParallaxHeader,
+  useParallaxHeader,
+  type ParallaxHeaderProps,
+} from './ParallaxHeader';
 import ReadingList from './ParallaxHeader.example';
 
 const STORY_OFFSET: SharedValue<number> = {
@@ -20,17 +24,18 @@ const STORY_OFFSET: SharedValue<number> = {
 };
 
 function ParallaxExample({
+  backgroundColor,
   collapsedHeight,
   expandedHeight,
-}: {
-  collapsedHeight: number;
-  expandedHeight: number;
-}): ReactElement {
+  style,
+  styles: partStyles,
+  testID,
+}: Omit<ParallaxHeaderProps, 'scrollOffset'>): ReactElement {
   const {theme} = useTheme();
   const {onScroll, scrollOffset} = useParallaxHeader();
   // The header sits on the primary color, so its text takes the matching
   // foreground instead of the page text color.
-  const headerBg = theme.button.primary.bg;
+  const headerBg = backgroundColor ?? theme.button.primary.bg;
   const headerText = theme.button.primary.text;
   return (
     <View style={[styles.frame, {backgroundColor: theme.bg.paper}]}>
@@ -54,18 +59,21 @@ function ParallaxExample({
         backgroundColor={headerBg}
         collapsedContent={
           <View style={styles.compactTitle}>
-            <StoryText color={headerText}>Shared ledger</StoryText>
+            <StoryText color={headerText}>Team projects</StoryText>
           </View>
         }
         collapsedHeight={collapsedHeight}
         expandedContent={
           <View style={styles.largeTitle}>
-            <StoryText color={headerText}>Shared ledger</StoryText>
+            <StoryText color={headerText}>Team projects</StoryText>
             <StoryText color={headerText}>August activity</StoryText>
           </View>
         }
         expandedHeight={expandedHeight}
         scrollOffset={scrollOffset}
+        style={style}
+        styles={partStyles}
+        testID={testID}
       >
         <View style={styles.navigation}>
           <StoryText color={headerText}>Menu</StoryText>
@@ -93,10 +101,10 @@ const meta = {
       },
       accessibility: [
         '- The header sets no role, name or heading level on any of its parts. A screen reader finds what you render in `children`, `expandedContent` and `collapsedContent`, so mark your title as a heading yourself.',
-        '- `expandedContent` and `collapsedContent` are both mounted the whole time and are only faded with opacity. The header does not hide the faded one from assistive technology; when both hold the same title, hide one of them yourself.',
+        '- `expandedContent` and `collapsedContent` are both mounted the whole time and are faded with opacity. Only one of them is exposed to assistive technology at a time: the expanded content until the collapse is 70% done, where neither is visible, and the collapsed content from there. A title in both is read once.',
         '- `expandedContent` and `collapsedContent` take no touches. Put every control that must be pressed or focused in `children`, which stay at the top at every scroll position.',
         '- The row for `children` is as tall as `collapsedHeight`; keep it at 44 points or more when it holds buttons.',
-        '- When the device asks for reduced motion, the two contents do not cross-fade and the expanded content does not drift: they swap at the moment the header is fully collapsed. The header still follows the scroll position.',
+        '- When the device asks for reduced motion, the two contents do not cross-fade and the expanded content does not drift: they swap at the moment the header is fully collapsed, on screen and for assistive technology alike. The header still follows the scroll position.',
         '- The header does not scroll the list or move focus.',
       ].join('\n'),
     },
@@ -117,6 +125,22 @@ export const Usage: Story = {
       <ReadingList />
     </View>
   ),
+};
+
+/**
+ * The header over a list of rows, drawn from the controls. Change
+ * `expandedHeight`, `collapsedHeight` and `backgroundColor`, then scroll the
+ * rows. The story supplies the contents and the scroll offset itself.
+ */
+export const Playground: Story = {
+  argTypes: {
+    // The story takes the offset from its own list; see ParallaxExample.
+    scrollOffset: {control: false},
+    children: {control: false},
+    collapsedContent: {control: false},
+    expandedContent: {control: false},
+  },
+  render: (args) => <ParallaxExample {...args} />,
 };
 
 /**

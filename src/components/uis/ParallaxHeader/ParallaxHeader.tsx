@@ -1,11 +1,6 @@
-import React, {
-  useEffect,
-  useState,
-  type ReactElement,
-  type ReactNode,
-} from 'react';
+import React, {useState, type ReactElement, type ReactNode} from 'react';
 import {
-  AccessibilityInfo,
+  Platform,
   StyleSheet,
   View,
   type StyleProp,
@@ -14,6 +9,8 @@ import {
 import Animated, {
   Extrapolation,
   interpolate,
+  runOnJS,
+  useAnimatedReaction,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useDerivedValue,
@@ -22,6 +19,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
+import {useReduceMotion} from '../../../hooks/useReduceMotion';
 import {useTheme} from '../../../providers/ThemeProvider';
 
 export type ParallaxHeaderStyles = {
@@ -60,11 +58,14 @@ export type ParallaxHeaderProps = {
   /**
    * Shown below the navigation row while the header is expanded, such as a
    * large title. It fades out as the header collapses and takes no touches.
+   * Once it has faded out it is hidden from assistive technology.
    */
   expandedContent?: ReactNode;
   /**
    * Shown in the collapsed header, such as a small title. It fades in over
-   * the last third of the collapse and takes no touches.
+   * the last third of the collapse and takes no touches. Until then it is
+   * hidden from assistive technology, so a title in both contents is read
+   * once.
    */
   collapsedContent?: ReactNode;
   /**
@@ -112,35 +113,32 @@ export function useParallaxHeader(): ParallaxHeaderController {
   return {onScroll, scrollOffset};
 }
 
-function useReducedMotionPreference(): boolean {
-  const [reduced, setReduced] = useState(false);
+/**
+ * The share of the collapse at which the two contents trade places for
+ * assistive technology. The expanded content has faded out at 0.72 and the
+ * collapsed content starts to fade in at 0.68, so neither is visible here.
+ */
+const CONTENT_SWAP_PROGRESS = 0.7;
 
-  useEffect(() => {
-    let mounted = true;
-    const update = (next: boolean): void => {
-      if (mounted) setReduced(next);
-    };
-
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then(update)
-      .catch(() => undefined);
-    const subscription = AccessibilityInfo.addEventListener(
-      'reduceMotionChanged',
-      update,
-    );
-
-    return () => {
-      mounted = false;
-      subscription.remove();
-    };
-  }, []);
-
-  return reduced;
+/** Props that take a faded-out layer away from assistive technology. */
+function hiddenWhen(hidden: boolean): {
+  accessibilityElementsHidden: boolean;
+  'aria-hidden': boolean;
+  importantForAccessibility: 'auto' | 'no-hide-descendants';
+} {
+  return {
+    // iOS, the web, then Android.
+    accessibilityElementsHidden: hidden,
+    'aria-hidden': hidden,
+    importantForAccessibility: hidden ? 'no-hide-descendants' : 'auto',
+  };
 }
 
 /**
  * A list-agnostic collapsing header. Its layout height is fixed; scroll only
- * drives compositor-friendly transforms and opacity on the UI thread.
+ * drives compositor-friendly transforms and opacity on the UI thread. React
+ * renders once when the two contents trade places for assistive technology,
+ * not on every scroll frame.
  */
 export function ParallaxHeader({
   scrollOffset,
@@ -155,7 +153,7 @@ export function ParallaxHeader({
   testID = 'parallax-header',
 }: ParallaxHeaderProps): ReactElement {
   const {theme} = useTheme();
-  const reduceMotion = useReducedMotionPreference();
+  const reduceMotion = useReduceMotion();
   const compactHeight = Math.max(collapsedHeight, 0);
   const fullHeight = Math.max(expandedHeight, compactHeight);
   const collapseDistance = fullHeight - compactHeight;
@@ -163,6 +161,20 @@ export function ParallaxHeader({
     if (collapseDistance === 0) return 1;
     return Math.min(Math.max(scrollOffset.get() / collapseDistance, 0), 1);
   });
+  // Which content is on screen, for assistive technology. With reduced
+  // motion the contents swap when the header is fully collapsed; otherwise
+  // they cross-fade and trade places where neither is visible.
+  const swapProgress = reduceMotion ? 1 : CONTENT_SWAP_PROGRESS;
+  const [collapsedShown, setCollapsedShown] = useState(collapseDistance === 0);
+  useAnimatedReaction(
+    () => progress.get() >= swapProgress,
+    (shown, previous) => {
+      if (shown !== previous) runOnJS(setCollapsedShown)(shown);
+    },
+    // Only the web needs the array. On native, Reanimated derives the
+    // dependencies from the worklet and warns about an array.
+    Platform.OS === 'web' ? [progress, swapProgress] : undefined,
+  );
 
   const surfaceStyle = useAnimatedStyle(() => ({
     transform: [
@@ -227,6 +239,7 @@ export function ParallaxHeader({
         testID={`${testID}-surface`}
       >
         <Animated.View
+          {...hiddenWhen(collapsedShown)}
           style={[
             componentStyles.expandedContent,
             {paddingTop: compactHeight},
@@ -239,6 +252,7 @@ export function ParallaxHeader({
         </Animated.View>
       </Animated.View>
       <Animated.View
+        {...hiddenWhen(!collapsedShown)}
         pointerEvents="none"
         style={[
           componentStyles.collapsedContent,

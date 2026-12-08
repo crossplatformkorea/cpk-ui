@@ -221,6 +221,20 @@ describe('[BottomSheet]', () => {
       expect(handle.onMoveShouldSetResponder(drag(200))).toBe(false);
       expect(closeArea().props.accessible).toBe(false);
     });
+
+    it('leaves no button outside when it is not dismissible', () => {
+      render(Component({dismissible: false}));
+
+      expect(closeArea().props).toMatchObject({
+        accessible: false,
+        'aria-hidden': true,
+        importantForAccessibility: 'no',
+      });
+      expect(closeArea().props.accessibilityRole).toBeUndefined();
+      expect(closeArea().props.accessibilityLabel).toBeUndefined();
+      expect(closeArea().props.onPress).toBeUndefined();
+      expect(screen.queryByRole('button', {name: 'Close'})).toBeNull();
+    });
   });
 
   describe('appearance', () => {

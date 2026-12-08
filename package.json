@@ -102,6 +102,7 @@
     "@types/react-test-renderer": "^18.0.7",
     "@typescript-eslint/eslint-plugin": "^8.57.1",
     "@typescript-eslint/parser": "^8.57.1",
+    "axe-core": "4.14.1",
     "babel-loader": "^9.2.1",
     "babel-plugin-kstyled": "0.4.1",
     "babel-plugin-react-docgen-typescript": "^1.5.1",

@@ -61,14 +61,22 @@ export function getRadioAccessibilityProps(
  * `accessibilityRole: 'text'` would make screen readers announce it as static
  * text. React Native's `accessibilityState` has no required or invalid state,
  * so both are announced through the hint after the placeholder.
+ *
+ * @param words What to say for required and for invalid, in the language of
+ * the screen. English when left out.
  */
 export function getTextInputAccessibilityProps(
   label: string,
   placeholder?: string,
   required?: boolean,
   invalid?: boolean,
+  words: {required?: string; invalid?: string} = {},
 ): AccessibilityProps {
-  const hint = [placeholder, required && 'Required', invalid && 'Invalid']
+  const hint = [
+    placeholder,
+    required && (words.required ?? 'Required'),
+    invalid && (words.invalid ?? 'Invalid'),
+  ]
     .filter((part): part is string => Boolean(part))
     .join('. ');
 

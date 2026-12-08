@@ -15,25 +15,10 @@ import manifest from '../lib/package.json';
 import publicApi from '../scripts/public-api.json';
 import * as library from '../src';
 import {pageLink} from '../src/docs/onSite';
-
-type Field = {
-  name: string;
-  type: string;
-  optional: boolean;
-  description: string;
-};
-
-type PageTypes = {
-  props: Record<string, Field[]>;
-  styleParts: Record<string, Field[]>;
-  types: Record<string, Field[]>;
-};
+import {FieldTable, typesIn, type PageTypes} from './reference';
 
 /** The printed source of every `*.example.tsx`; see scripts/example-source.js. */
 declare const __CPK_EXAMPLE_SOURCES__: Record<string, string>;
-/** By component directory; see scripts/type-reference.js. */
-declare const __CPK_TYPE_REFERENCE__: Record<string, PageTypes>;
-
 const USAGE = 'Usage';
 const PERFORMANCE_GUIDE = pageLink('Guides/Performance');
 
@@ -56,11 +41,9 @@ function exampleSource(storyFile: unknown): string | undefined {
 }
 
 function pageTypes(storyFile: unknown): PageTypes | undefined {
-  if (typeof storyFile !== 'string') return undefined;
-
-  return __CPK_TYPE_REFERENCE__[
-    storyFile.replace(/^\.\//, '').replace(/\/[^/]+$/, '')
-  ];
+  return typeof storyFile === 'string'
+    ? typesIn(storyFile.replace(/^\.\//, '').replace(/\/[^/]+$/, ''))
+    : undefined;
 }
 
 /** Whether a story file documents a component of the package itself. */
@@ -72,49 +55,6 @@ function isPublicComponent(component: unknown): boolean {
       (typeof exported === 'object' &&
         exported !== null &&
         Object.values(exported).includes(component)),
-  );
-}
-
-/** A comment as the table prints it: `code` between backticks. */
-function Comment({children}: {children: string}): ReactElement {
-  return (
-    <>
-      {children
-        .split('`')
-        .map((part, index) =>
-          index % 2 === 1 ? <code key={index}>{part}</code> : part,
-        )}
-    </>
-  );
-}
-
-function FieldTable({fields}: {fields: Field[]}): ReactElement {
-  return (
-    <table className="cpk-fields sb-unstyled">
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Type</th>
-          <th>Description</th>
-        </tr>
-      </thead>
-      <tbody>
-        {fields.map((field) => (
-          <tr key={field.name}>
-            <td>
-              <code>{field.name}</code>
-              {field.optional ? null : <span title="Required">*</span>}
-            </td>
-            <td>
-              <code>{field.type}</code>
-            </td>
-            <td>
-              <Comment>{field.description}</Comment>
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
   );
 }
 
@@ -143,9 +83,10 @@ export function ComponentPage(): ReactElement {
   const isPublic = isPublicComponent(component);
   const typeNames = Object.keys(types ?? {});
   const accessibility: unknown = parameters?.docs?.accessibility;
-  // A page of stories that document no component, such as the color tokens,
-  // has no props: all of its stories are examples.
-  const examples = component ? rest : [first, ...rest].filter(Boolean);
+  // A page of stories that document nothing of the package, such as the
+  // color tokens, has no props: all of its stories are examples.
+  const documents = Boolean(component) && (isPublic || Boolean(types));
+  const examples = documents ? rest : [first, ...rest].filter(Boolean);
 
   return (
     <>
@@ -191,7 +132,7 @@ export function ComponentPage(): ReactElement {
           <Markdown>{accessibility}</Markdown>
         </>
       ) : null}
-      {component && first ? (
+      {documents && first ? (
         <>
           {/* A story file may render a demo of its own, as the one for the
               alert dialog does. Its controls are then the demo's, and the

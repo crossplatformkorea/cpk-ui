@@ -9,9 +9,9 @@ export interface ErrorBoundaryProps {
    */
   children: ReactNode;
   /**
-   * Shown in place of `children` after an error. Without it, a plain panel
-   * shows "Something went wrong" and the message of the error. It does not
-   * receive the error: read that in `onError`.
+   * Shown in place of `children` after an error. Left out, a plain panel
+   * shows "Something went wrong" and the message of the error; `null` shows
+   * nothing. It does not receive the error: read that in `onError`.
    */
   fallback?: ReactNode;
   /**
@@ -52,12 +52,20 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, State> {
 
   render() {
     if (this.state.hasError) {
-      if (this.props.fallback) {
+      // `null` is an answer too: show nothing in place of the content.
+      if (this.props.fallback !== undefined) {
         return this.props.fallback;
       }
 
       return (
-        <View style={[defaultErrorStyle.container, this.props.style]}>
+        <View
+          // One element that is announced when it replaces the content: the
+          // alert role does that on the web, the live region on Android.
+          accessible
+          accessibilityLiveRegion="assertive"
+          accessibilityRole="alert"
+          style={[defaultErrorStyle.container, this.props.style]}
+        >
           <Text style={defaultErrorStyle.title}>Something went wrong</Text>
           <Text style={defaultErrorStyle.message}>
             {this.state.error?.message || 'An unexpected error occurred'}
