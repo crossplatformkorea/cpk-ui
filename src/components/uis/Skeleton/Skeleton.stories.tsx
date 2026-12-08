@@ -11,6 +11,7 @@ import {
 } from '../../../../.storybook/story-ui';
 
 import {Skeleton} from './Skeleton';
+import ArticlePreview from './Skeleton.example';
 
 const meta = {
   title: 'Feedback/Skeleton',
@@ -20,8 +21,13 @@ const meta = {
     docs: {
       description: {
         component:
-          'A placeholder in the shape of content that is still loading. Compose several to mirror the layout that will appear. Skeletons are hidden from assistive technology: give the region that is loading `role="status"`, a label and a busy state instead. The pulse stops when the system asks to reduce motion.',
+          'A placeholder in the shape of content that is still loading. Compose several to mirror the layout that will appear, so the screen does not jump when the content arrives. Skeletons are hidden from assistive technology: give the region that is loading `role="status"`, a label and a busy state instead. The pulse stops when the system asks to reduce motion. Choose it when you know the layout that is coming, such as a list, a card or an article. Choose LoadingIndicator for a short wait with nothing to preview, and ProgressBar when the work can report how far along it is.',
       },
+      accessibility: [
+        '- A skeleton is hidden from assistive technology on every platform (`aria-hidden`, `accessibilityElementsHidden`, `importantForAccessibility="no-hide-descendants"`). It has no role and no name.',
+        '- The loading state is yours to report. Give the view around the skeletons `role="status"`, an `accessibilityLabel` such as "Loading article", and a busy state (`accessibilityState={{busy: true}}`, `aria-busy`), as the usage example does.',
+        '- The pulse stops when the system asks for reduced motion, and with `animated={false}`. The placeholder then stays at full opacity.',
+      ].join('\n'),
     },
   },
   args: {
@@ -42,8 +48,25 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/**
+ * Show skeletons in the layout of the content while it loads, then swap in
+ * the content. The view around them reports the loading state.
+ */
+export const Usage: Story = {
+  render: () => (
+    <View style={{maxWidth: 360}}>
+      <ArticlePreview />
+    </View>
+  ),
+};
+
+/** One placeholder. Change a control to see it respond. */
 export const Playground: Story = {};
 
+/**
+ * The three shapes and a placeholder that does not pulse. Use `rounded` for
+ * text and cards, `rectangle` for images and `circle` for avatars.
+ */
 export const Shapes: Story = {
   render: () => (
     <StoryCanvas>
@@ -61,6 +84,11 @@ export const Shapes: Story = {
   ),
 };
 
+/**
+ * Rows of an avatar and two lines of text, as a loading list would show
+ * them. The view around the rows has `role="status"`, a label and a busy
+ * state, because the skeletons themselves are hidden from screen readers.
+ */
 export const ListItem: Story = {
   render: () => (
     <StoryCanvas>

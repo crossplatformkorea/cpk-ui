@@ -11,21 +11,47 @@ import {styled, css} from 'kstyled';
 import {useTheme} from '../../../providers/ThemeProvider';
 
 type Styles = {
+  /** The surface with the fill, the corners, the padding and the shadow. */
   container?: StyleProp<ViewStyle>;
+  /** The view directly around `children`, inside the padding. */
   content?: StyleProp<ViewStyle>;
 };
 
 export type CardProps = {
+  /** Identifies the surface in tests. */
   testID?: string;
+  /**
+   * Names a pressable card for assistive technology. Leave it out and the
+   * card is announced by the text inside it. A card without `onPress`
+   * ignores it.
+   */
   accessibilityLabel?: string;
+  /** What the card holds. */
   children?: React.ReactNode;
+  /**
+   * How far the card appears to float above the page. It sets the Android
+   * elevation and the size of the shadow elsewhere; `0` makes the card flat.
+   */
   elevation?: number;
+  /** Corner radius of the surface, in points. */
   borderRadius?: number;
+  /** Space between the edge of the card and its content, in points. */
   padding?: number;
+  /** Space around the card, in points. */
   margin?: number;
+  /** Fill of the surface. It defaults to the theme's paper color. */
   backgroundColor?: string;
+  /**
+   * Style of the surface, applied after the props above, so it can replace
+   * any of them. `styles.container` is applied after it.
+   */
   style?: StyleProp<ViewStyle>;
+  /** Styles for each part: `container` and `content`. */
   styles?: Styles;
+  /**
+   * Called when the user presses the card. With it the whole card becomes
+   * one button that dims while it is pressed.
+   */
   onPress?: () => void;
 };
 

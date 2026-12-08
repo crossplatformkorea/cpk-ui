@@ -14,18 +14,54 @@ type DotStyle = Pick<
 >;
 
 export interface PageIndicatorProps {
-  /** Zero-based, continuous pager position. Drive it from a UI scroll worklet. */
+  /**
+   * Zero-based, continuous pager position: 0.5 is halfway between the first
+   * and the second page. Drive it from a UI scroll worklet, and the pill
+   * follows the finger. A value before the first page or after the last is
+   * held at that page.
+   */
   progress: SharedValue<number>;
+  /** How many pages there are. Each gets a dot; with 0 nothing is rendered. */
   count: number;
-  /** Settled page, used for accessibility and reduced-motion positioning. */
+  /**
+   * The zero-based page the pager has settled on. Assistive technology reads
+   * it as the value, and the pill sits on it under reduced motion.
+   */
   currentIndex: number;
+  /** Names the indicator for assistive technology: "Onboarding page". */
   accessibilityLabel?: string;
+  /**
+   * `true` moves the pill to `currentIndex` in one step, without following
+   * `progress`. `false` follows `progress` even when the system asks for
+   * reduced motion. Leave it out to follow the system setting.
+   */
   reducedMotion?: boolean;
+  /**
+   * Style of the view around the dots. The dots sit at its start edge; center
+   * them with `alignSelf: 'center'`.
+   */
   style?: StyleProp<ViewStyle>;
-  styles?: {activeDot?: DotStyle; inactiveDot?: DotStyle};
+  /**
+   * Colors and border for each part: `activeDot` and `inactiveDot`. Their
+   * size and spacing are fixed.
+   */
+  styles?: {
+    /** The pill on the current page. It is the theme's primary color. */
+    activeDot?: DotStyle;
+    /** The dot of every page, under the pill. */
+    inactiveDot?: DotStyle;
+  };
+  /**
+   * Identifies the indicator in tests. The pill derives its own from it:
+   * `page-indicator-active`.
+   */
   testID?: string;
 }
 
+/**
+ * The pill's horizontal offset in points for a pager position: 28 points for
+ * each page, held between the first page and the last. It is a worklet.
+ */
 export function pageIndicatorOffset(progress: number, count: number): number {
   'worklet';
   const bounded = Number.isFinite(progress) ? progress : 0;

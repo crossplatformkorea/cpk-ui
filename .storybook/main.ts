@@ -11,6 +11,9 @@ const root = path.resolve(__dirname, '..');
 const {exampleSources} = require('../scripts/example-source.js') as {
   exampleSources: (root: string) => Record<string, string>;
 };
+const {pageTypeReference} = require('../scripts/type-reference.js') as {
+  pageTypeReference: (root: string) => Record<string, unknown>;
+};
 
 const config: StorybookConfig = {
   stories: [
@@ -88,6 +91,9 @@ const config: StorybookConfig = {
           () => JSON.stringify(exampleSources(root)),
           {contextDependencies: [path.join(root, 'src', 'components')]},
         ),
+        // The tables under "Types" on a component page. Read once: the
+        // development server shows a changed type after a restart.
+        __CPK_TYPE_REFERENCE__: JSON.stringify(pageTypeReference(root)),
       }),
       // @storybook/addon-react-native-web compiles project code with
       // @react-native/babel-preset, whose async transform calls a global

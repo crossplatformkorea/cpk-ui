@@ -12,6 +12,7 @@ import {
 } from '../../../../.storybook/story-ui';
 
 import {Rating} from './Rating';
+import OrderReview from './Rating.example';
 
 function InteractiveRating() {
   const [score, setScore] = useState(3.5);
@@ -32,8 +33,16 @@ const meta = {
     docs: {
       description: {
         component:
-          'A selectable score input with whole or half steps, horizontal or vertical layout, and a disabled read-only state.',
+          'Five stars the user presses to give a score up to 5, in half or whole steps. The component keeps the score itself: `initialRating` sets the first value and `onRatingUpdate` reports every change, so copy the score to your state there. With `disabled` it shows a score that cannot be changed. For a number on a wider or continuous range, use Slider.',
       },
+      accessibility: [
+        '- Each step is a pressable with the `button` role, named "Rate 3.5 out of 5" with its own score. With half ratings there are ten of them, two per star; otherwise five.',
+        '- The names are fixed English text. No prop replaces them and the rating as a whole has no role and no name, so say what is being rated in text next to it.',
+        '- The step that equals the current score is reported as selected, and as pressed on the web. Every step reports whether it is disabled.',
+        '- On the web every enabled step is a tab stop, and Enter or Space presses it.',
+        '- A step is as tall as the icon and, with half ratings, half as wide: 12 by 24 points at the `medium` size, with no extra hit area. Use a larger `size`, or whole steps, where the stars are the main control.',
+        '- Nothing is animated.',
+      ].join('\n'),
     },
   },
   args: {
@@ -56,12 +65,32 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/**
+ * A review form. `onRatingUpdate` copies the score into your state, which the
+ * line below the stars reads.
+ */
+export const Usage: Story = {
+  render: () => <OrderReview />,
+};
+
+/**
+ * Change a control to see the stars respond. `initialRating` only sets the
+ * first score, so changing it after the story has rendered has no effect.
+ */
 export const Playground: Story = {};
 
+/**
+ * Press a star, or half of one, to change the score. The text below reads the
+ * value that `onRatingUpdate` reported.
+ */
 export const Interactive: Story = {
   render: () => <InteractiveRating />,
 };
 
+/**
+ * The preset sizes and a numeric one, then whole steps only, the alternative
+ * icon and a disabled rating that shows a score without accepting presses.
+ */
 export const Variants: Story = {
   render: () => (
     <StoryCanvas>

@@ -18,22 +18,26 @@ import {useHoverState} from '../../../hooks/useHoverState';
 import {CustomPressable} from '../CustomPressable/CustomPressable';
 
 type Styles = {
+  /** The round surface with the fill, the border and the padding. */
   container?: StyleProp<ViewStyle>;
+  /** The default icon. It does not reach an `iconElement`. */
   icon?: StyleProp<ViewStyle>;
+  /**
+   * Added to the surface while `disabled` is on. It is not added by
+   * `loading` alone.
+   */
   disabled?: StyleProp<ViewStyle>;
+  /**
+   * Added to the surface while a pointer is over an enabled button on the
+   * web, on top of the default shadow.
+   */
   hovered?: StyleProp<ViewStyle>;
 };
 
 type ButtonType = 'text' | 'solid' | 'outlined';
 
 type ButtonColorType =
-  | 'primary'
-  | 'secondary'
-  | 'success'
-  | 'danger'
-  | 'warning'
-  | 'info'
-  | 'light';
+  'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'light';
 
 type ButtonSizeType = 'small' | 'medium' | 'large' | number;
 
@@ -66,9 +70,7 @@ const ButtonStyles = ({
 
   if (type === 'outlined') {
     backgroundColor = isDisabled ? theme.bg.disabled : theme.bg.basic;
-    borderColor = isDisabled
-      ? theme.bg.disabled
-      : onSurfaceColor(theme, color);
+    borderColor = isDisabled ? theme.bg.disabled : onSurfaceColor(theme, color);
   }
 
   if (type === 'solid' || color === 'light') {
@@ -88,21 +90,81 @@ const ButtonStyles = ({
 };
 
 export type IconButtonProps = {
+  /**
+   * Identifies the pressable in tests. The view inside it is
+   * `button-container`, or `loading-view` while `loading` is on.
+   */
   testID?: string;
+  /**
+   * How much the button stands out. `solid` fills the circle with `color`,
+   * `outlined` draws a border around a page-colored circle, and `text` shows
+   * the icon alone.
+   */
   type?: ButtonType;
+  /**
+   * The theme color of the fill of a solid button and of the border of an
+   * outlined one. The icon of an outlined or text button stays in the basic
+   * text color, except with `light`.
+   */
   color?: ButtonColorType;
+  /**
+   * The size of the icon: `small` 16, `medium` 24, `large` 32, or a number
+   * of points. The padding around it stays at 12 points on every side.
+   */
   size?: ButtonSizeType | number;
+  /**
+   * Stops presses. A solid button turns the disabled gray and an outlined
+   * one grays its border; the icon keeps its color.
+   */
   disabled?: boolean;
+  /**
+   * Replaces the icon with a spinner of the same size and stops presses
+   * until it is false again.
+   */
   loading?: boolean;
+  /** Shown instead of the default spinner while `loading` is on. */
   loadingElement?: ReactElement;
+  /**
+   * The icon to show, by its name in the icon set. It also names the button
+   * for assistive technology when there is no `accessibilityLabel`.
+   */
   icon?: IconName;
+  /**
+   * An element to show instead of `icon`, for an image or a custom glyph.
+   * The button does not color or size it, and it needs an
+   * `accessibilityLabel`.
+   */
   iconElement?: ReactElement;
+  /**
+   * Style of the view around the button: its margin, alignment and
+   * position. Padding and colors belong to `styles.container`.
+   */
   style?: StyleProp<Omit<ViewStyle, 'borderRadius' | 'padding'>>;
+  /** Styles for each part: `container`, `icon`, `disabled` and `hovered`. */
   styles?: Styles;
+  /** Called when the user presses the button. */
   onPress?: TouchableHighlightProps['onPress'];
+  /**
+   * Opacity of the button while it is pressed, on iOS and the web. Android
+   * shows a ripple instead and ignores it.
+   */
   activeOpacity?: number;
+  /**
+   * Props passed to the pressable. On iOS and the web they are applied last,
+   * so they can replace the label, the test id or the `underlayColor`. On
+   * Android the button's own values win.
+   */
   touchableHighlightProps?: Omit<TouchableHighlightProps, 'onPress' | 'style'>;
+  /**
+   * Plays an impact of this strength on every press, after `onPress` runs.
+   * Without it the button is silent.
+   */
   hapticFeedback?: Haptics.ImpactFeedbackStyle;
+  /**
+   * What the button does, for assistive technology: "Search", not
+   * "MagnifyingGlass". Without it the button is announced by the name of
+   * `icon`.
+   */
   accessibilityLabel?: string;
 };
 

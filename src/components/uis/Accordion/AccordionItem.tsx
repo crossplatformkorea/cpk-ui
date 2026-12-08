@@ -13,7 +13,19 @@ import {Icon} from '../Icon/Icon';
 import {Typography} from '../Typography/Typography';
 import type {AccordionBaseProps} from './Accordion';
 
-export type AccordionItemDataType<T, K> = {title: T; items: K[]};
+export type AccordionItemDataType<T, K> = {
+  /**
+   * The heading of the section. A string is drawn as it is and names the
+   * title row for assistive technology; any other value needs `renderTitle`
+   * or `renderHeader`.
+   */
+  title: T;
+  /**
+   * The rows shown below the title while the section is open. A string is
+   * drawn as text; any other value needs `renderItem`.
+   */
+  items: K[];
+};
 
 type Props<T, K> = Omit<
   AccordionBaseProps<T, K>,

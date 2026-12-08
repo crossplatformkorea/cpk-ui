@@ -64,18 +64,31 @@ const BADGE_TEXT = css`
 `;
 
 export type CalendarDayProps = {
+  /** The day this cell shows. */
   day: CalendarDayModel;
   /** Precomputed by the grid builder. A cell never formats a date itself. */
   dayLabel: string;
+  /**
+   * The full spoken date, with the today label and the marker hint already
+   * appended.
+   */
   accessibilityLabel: string;
+  /** Fills the pill and reports the cell as selected. */
   isSelected: boolean;
+  /** Draws the ring around the number while the day is not selected. */
   isToday: boolean;
+  /**
+   * Dims the number and reports the cell as disabled. A press calls
+   * `chrome.onDisabledPress` in place of `chrome.onPress`.
+   */
   isDisabled: boolean;
   /** Roving tab index: exactly one cell per page is tabbable. */
   isTabbable: boolean;
   /** Inert spacer for an out of month day when `showOutsideDays` is false. */
   isHidden: boolean;
+  /** The decorations of this day, when `markers` has an entry for it. */
   marker?: CalendarMarker;
+  /** Colors, sizes, labels and callbacks shared by every cell of the page. */
   chrome: CalendarChrome;
 };
 

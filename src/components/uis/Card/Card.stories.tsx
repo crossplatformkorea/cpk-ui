@@ -1,5 +1,6 @@
 import React from 'react';
 import {action} from 'storybook/actions';
+import {View} from 'react-native';
 import type {Meta, StoryObj} from '@storybook/react';
 
 import {withThemeProvider} from '../../../../.storybook/decorators';
@@ -12,6 +13,7 @@ import {
 } from '../../../../.storybook/story-ui';
 
 import {Card} from './Card';
+import OrderCard from './Card.example';
 
 const meta = {
   title: 'Display/Card',
@@ -21,8 +23,17 @@ const meta = {
     docs: {
       description: {
         component:
-          'A bounded surface for related content. Cards can remain passive or expose a press action with an explicit accessibility label.',
+          'A raised surface that groups the content of one subject: an order, a person, a setting with its explanation. It draws the fill, the corners, the padding and a shadow sized by `elevation`, and leaves the layout of its content to you. Pass `onPress` to make the whole card one button that opens the subject. For a line between sections of the same surface, use Hr.',
       },
+      accessibility: [
+        '- Without `onPress` the card is a plain view with no role, and assistive technology reads its content in order. It ignores `accessibilityLabel` in that case.',
+        '- With `onPress` the whole card is one `button`. Its name is the `accessibilityLabel`, or the text inside the card when there is none. Leaving the label out keeps the spoken name the same as the visible text.',
+        '- A pressable card is one button from edge to edge, so keep other buttons out of it.',
+        '- On the web a pressable card takes focus with Tab and is pressed with Enter or Space.',
+        '- The card reports no state. It cannot be disabled: leave `onPress` out to make it passive.',
+        '- The card sets no minimum size. Its height comes from its content and `padding`.',
+        '- Press feedback is a brief fade to 80% opacity. Nothing moves.',
+      ].join('\n'),
     },
   },
   args: {
@@ -41,12 +52,29 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/**
+ * A card that groups the facts of one order with the action on it. The
+ * button inside takes the presses, so the card itself stays passive.
+ */
+export const Usage: Story = {
+  render: () => (
+    <View style={{maxWidth: 360}}>
+      <OrderCard />
+    </View>
+  ),
+};
+
+/** Change a control to see the card respond. */
 export const Playground: Story = {
   args: {
     children: <StoryText>Project activity is up to date.</StoryText>,
   },
 };
 
+/**
+ * Three levels of `elevation`. Use `0` for a card that sits flat on a tinted
+ * page, and a higher level for one that floats above other content.
+ */
 export const ElevationScale: Story = {
   render: () => (
     <StoryCanvas>
@@ -66,6 +94,10 @@ export const ElevationScale: Story = {
   ),
 };
 
+/**
+ * A card with `onPress` is one button. Use it when the whole card opens its
+ * subject and has no other control inside.
+ */
 export const Interactive: Story = {
   render: () => (
     // No accessibilityLabel: the name comes from the visible text, so voice

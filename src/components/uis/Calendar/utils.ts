@@ -406,29 +406,52 @@ export function buildWeekGrid(
  * and the parallel label arrays never have to be re-sliced during a render.
  */
 export type CalendarGridRow = Readonly<{
+  /** The 0 based index of the row in its page. */
   weekIndex: number;
+  /**
+   * The week number of the first day of the row, or 0 when week numbers are
+   * off.
+   */
   weekNumber: number;
+  /** The seven days of the row, in column order. */
   days: readonly CalendarDayModel[];
+  /** The formatted day number of each day, in the same order. */
   dayLabels: readonly string[];
+  /** The full spoken date of each day, in the same order. */
   a11yLabels: readonly string[];
 }>;
 
 export type CalendarGrid = Readonly<{
+  /** Every day of the page, row after row. */
   days: readonly CalendarDayModel[];
+  /** The same days grouped in weeks. */
   rows: readonly CalendarGridRow[];
+  /** The number of weeks: 1 in week mode, 4 to 6 in month mode. */
   rowCount: number;
+  /**
+   * The key of the first rendered day, including days of the previous month.
+   */
   firstKey: CalendarDateKey;
+  /** The key of the last rendered day, including days of the next month. */
   lastKey: CalendarDateKey;
 }>;
 
 export type CalendarGridRequest = {
+  /** The page to build: a month key, or a day key in week mode. */
   pageKey: CalendarPageKey;
+  /** Builds a whole month or a single week. */
   mode: CalendarViewMode;
+  /** The weekday of the first column: 0 is Sunday. */
   weekStart: WeekStart;
+  /** Builds six rows for every month. */
   fixedWeeks: boolean;
+  /** Computes the week number of every day. */
   showWeekNumbers: boolean;
+  /** The BCP-47 tag handed to the formatters. */
   locale: string;
+  /** The functions that write the day numbers and the spoken dates. */
   formatters: CalendarFormatters;
+  /** Identifies `formatters` in the cache key. */
   formattersId: string;
 };
 

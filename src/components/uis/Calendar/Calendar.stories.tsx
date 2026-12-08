@@ -14,6 +14,7 @@ import {
 } from '../../../../.storybook/story-ui';
 import {ThemeProvider, type ThemeType} from '../../../providers/ThemeProvider';
 import {Calendar} from './Calendar';
+import BookingDatePicker from './Calendar.example';
 import type {
   CalendarDateKey,
   CalendarMarkerMap,
@@ -53,8 +54,21 @@ const meta = {
     docs: {
       description: {
         component:
-          'A month and week grid for picking a single day. Selection and the visible page are both controlled, decorations arrive as a map keyed by `yyyy-MM-dd` so a cell never scans a list, and all localized text comes from `Intl` so the library ships no date dependency. Memoize `markers`, `styles` and `labels` in the caller: identity stability is what keeps a selection change down to two cell renders.',
+          'A month grid, or a single week row, for choosing one day and for showing what happens on each day. It sits inline on the screen: it has no field and no popup of its own, so put it in a BottomSheet when the date belongs to a form, and use TimePicker for the time of day. It selects one day, not a range. The selection and the visible page can each be controlled or left to the calendar, decorations arrive as a map keyed by `yyyy-MM-dd`, and all localized text comes from `Intl`, so the library ships no date dependency. Memoize `markers`, `styles` and `labels` in the caller: stable identities are what keep a selection change down to two cell renders.',
       },
+      accessibility: [
+        '- Each day is a button named by its full date with the weekday, written by `Intl` in the `locale` (or by `formatters.dayAccessibilityLabel`). The name of today ends with `labels.today`, and a marker adds its `accessibilityHint`. Dots and badges are not announced, so the hint has to say what they stand for.',
+        '- A day reports `selected` and `disabled` in its accessibility state. On the web the selected day has `aria-pressed` and a disabled day `aria-disabled`.',
+        '- A disabled day still takes a press, so that `onDisabledDayPress` can say why it is not available. It is never selected, by press or by keyboard.',
+        '- The calendar is named by `accessibilityLabel`, or by the title of the page. The default title is a header and a polite live region, and every page change is announced with `labels.pageAnnouncement`.',
+        '- The previous and next buttons are named by `labels` (`previousMonth`, `nextMonth`, `previousWeek`, `nextWeek`) and are disabled at `minDate` and `maxDate`.',
+        '- The row of weekday initials is hidden from assistive technology, because every day names its weekday. An empty cell left by `showOutsideDays={false}` is hidden too, and a week number is named `labels.weekNumber` and its number.',
+        '- One day per page is in the tab order: the day the keys last moved to, else the selected day, else today, else the first day of the month. The arrow keys move it by a day or a week, Home and End go to the start and the end of the week, Page Up and Page Down move a month (a week in week mode) and a year with Shift, and Enter or Space selects it. Moving past the edge turns the page. The keys work on the web and, from React Native 0.88, with a hardware keyboard. They move the tab stop; the calendar does not call `focus()` on the day.',
+        '- A day is as tall as its row and one seventh of the calendar wide: 50 points tall at `regular`, 64 at `expanded` and 40 at `compact`. The previous and next arrows are about 28 points at `regular`, smaller than a 44 point target.',
+        '- Text follows the system font size up to `maxFontSizeMultiplier` and the rows grow with it. Above a font scale of 1.3 the badge captions are hidden, and above 1.5 a day shows one dot.',
+        '- With reduced motion on, the switch between month and week has no transition, the selection pop does not play, and on iOS and Android a swipe settles without the spring.',
+        '- `labels` are English unless you pass localized ones. With `renderHeader` the default title, its header role and its live region are not drawn, so the custom header needs its own.',
+      ].join('\n'),
     },
   },
   args: {
@@ -158,6 +172,19 @@ function ThemedSpecimen({
   );
 }
 
+/**
+ * A check-in date kept in state. `minDate` dims the days before today and
+ * stops them from being chosen.
+ */
+export const Usage: Story = {
+  render: () => <BookingDatePicker />,
+};
+
+/**
+ * Change a control to see the calendar respond. The selection is uncontrolled
+ * here: `defaultValue` sets the first day and the calendar keeps it from then
+ * on.
+ */
 export const Basic: Story = {
   render: (args) => (
     <StoryCanvas>
@@ -172,6 +199,10 @@ export const Basic: Story = {
   ),
 };
 
+/**
+ * `value` and `month` both live in the state of the application, so a store,
+ * a link or another control can move the selection and the page.
+ */
 export const Controlled: Story = {
   args: {},
   render: (args) => (
@@ -187,6 +218,10 @@ export const Controlled: Story = {
   ),
 };
 
+/**
+ * Dots and a short caption under the days that have something on them. Each
+ * marker also carries an `accessibilityHint`, because dots are not announced.
+ */
 export const WithMarkers: Story = {
   args: {},
   render: (args) => (
@@ -206,6 +241,10 @@ export const WithMarkers: Story = {
   ),
 };
 
+/**
+ * One week row that pages seven days at a time, for a screen where the
+ * content below the calendar needs the room.
+ */
 export const WeekMode: Story = {
   args: {},
   render: (args) => {
@@ -232,6 +271,10 @@ export const WeekMode: Story = {
   },
 };
 
+/**
+ * Days before `minDate`, after `maxDate` and in `disabledDates` are dimmed and
+ * cannot be selected. The arrows are disabled at the two boundaries.
+ */
 export const DisabledRanges: Story = {
   args: {},
   render: (args) => {
@@ -260,6 +303,10 @@ export const DisabledRanges: Story = {
   },
 };
 
+/**
+ * The same calendar under the light and the dark theme. Every color comes
+ * from a theme token unless `colors` replaces it.
+ */
 export const Themes: Story = {
   args: {},
   render: () => (
@@ -276,6 +323,10 @@ export const Themes: Story = {
   ),
 };
 
+/**
+ * `locale` sets the month title, the weekday initials, the digits and the
+ * spoken day labels, here in English, Korean, Japanese and Arabic.
+ */
 export const Localized: Story = {
   args: {},
   render: () => (
@@ -315,6 +366,10 @@ export const Localized: Story = {
   ),
 };
 
+/**
+ * The first column follows the region of the locale unless `weekStart` sets
+ * it. Week numbers follow ISO 8601 when the week starts on Monday.
+ */
 export const WeekStart: Story = {
   args: {},
   render: () => (
@@ -357,6 +412,10 @@ export const WeekStart: Story = {
   ),
 };
 
+/**
+ * The three size presets. `size` sets the height of a row; the seven columns
+ * always share the available width.
+ */
 export const Sizes: Story = {
   args: {},
   render: () => (
@@ -386,6 +445,10 @@ export const Sizes: Story = {
   ),
 };
 
+/**
+ * Two months side by side with `monthsToShow={2}` in a wide frame, and one
+ * expanded month in a narrower one.
+ */
 export const TabletLayout: Story = {
   args: {},
   render: () => (
@@ -421,6 +484,10 @@ export const TabletLayout: Story = {
   ),
 };
 
+/**
+ * `renderDay` draws the content of every cell from the precomputed state of
+ * the day, for a design that the style parts cannot reach.
+ */
 export const CustomRenderDay: Story = {
   args: {},
   render: (args) => (
@@ -476,6 +543,10 @@ export const SelectionMotion: Story = {
   args: {selectionAnimation: true},
 };
 
+/**
+ * `selectionAnimation` at the edge of a month, where the same date is also
+ * mounted on the neighboring page. Only the visible copy plays the pop.
+ */
 export const BoundarySelectionMotion: Story = {
   args: {
     selectionAnimation: true,
@@ -494,6 +565,10 @@ export const BoundarySelectionMotion: Story = {
   ),
 };
 
+/**
+ * With two months side by side, a date at the boundary shows in both grids.
+ * Only the copy inside its own month plays the pop.
+ */
 export const TwoMonthBoundaryMotion: Story = {
   args: {
     selectionAnimation: true,
@@ -512,6 +587,10 @@ export const TwoMonthBoundaryMotion: Story = {
   ),
 };
 
+/**
+ * Tall cells in a narrow calendar. The selection circle shrinks to the width
+ * of the column, so the pop is not clipped.
+ */
 export const NarrowSelectionMotion: Story = {
   args: {selectionAnimation: true, size: 96, paging: 'none'},
   render: (args) => (

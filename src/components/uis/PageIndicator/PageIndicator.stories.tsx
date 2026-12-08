@@ -14,6 +14,7 @@ import type {Meta, StoryObj} from '@storybook/react';
 import {withThemeProvider} from '../../../../.storybook/decorators';
 import {Typography} from '../Typography/Typography';
 import {PageIndicator} from './PageIndicator';
+import OnboardingPager from './PageIndicator.example';
 
 const meta = {
   title: 'Feedback/PageIndicator',
@@ -23,8 +24,14 @@ const meta = {
     docs: {
       description: {
         component:
-          'Connect a continuous UI-thread page position, not an index updated after scrolling. Swipe, reverse mid-drag and test reduced motion.',
+          'Dots that show which page of a horizontal pager is on screen, with a pill that slides between them as the pager moves. Pass the pager position as a Reanimated shared value in `progress`, updated from a scroll worklet, so the pill follows the finger and turns back when a swipe is reversed; an index that changes only after the scroll ends would make it jump. Pass the settled page in `currentIndex`. The dots are not buttons. Use it for a few pages the user swipes through, such as onboarding or an image carousel; for sections the user picks by name, use Tabs or SegmentedControl.',
       },
+      accessibility: [
+        '- The indicator is one element for assistive technology, with the `progressbar` role, named by `accessibilityLabel`. There is no fallback, so pass one.',
+        '- It reports `currentIndex + 1` as its value, in a range from 0 to `count`. Update `currentIndex` when the pager settles on a page.',
+        '- It takes no touches: the dots cannot be pressed, and a touch on them reaches what is behind. The pager is what changes the page.',
+        '- When the system asks for reduced motion, or with `reducedMotion`, the pill moves to `currentIndex` in one step and does not follow the swipe.',
+      ].join('\n'),
     },
   },
 } satisfies Meta<typeof PageIndicator>;
@@ -53,7 +60,8 @@ function isWebScrollNode(node: unknown): node is WebScrollNode {
 function Pager({reducedMotion = false}: {reducedMotion?: boolean}) {
   const progress = useSharedValue(0);
   const [currentIndex, setCurrentIndex] = useState(0);
-  const scrollRef = useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
+  const scrollRef =
+    useRef<React.ComponentRef<typeof Animated.ScrollView>>(null);
   useEffect(() => {
     if (Platform.OS !== 'web') return;
     const node: unknown = scrollRef.current?.getScrollableNode();
@@ -61,7 +69,9 @@ function Pager({reducedMotion = false}: {reducedMotion?: boolean}) {
     // Unlike inactivity, scrollend waits for both scrolling and the user's
     // gesture to finish. A paused finger must not commit a new page.
     const onScrollEnd = (): void => {
-      setCurrentIndex(Math.max(0, Math.min(2, Math.round(node.scrollLeft / 280))));
+      setCurrentIndex(
+        Math.max(0, Math.min(2, Math.round(node.scrollLeft / 280))),
+      );
     };
     node.addEventListener('scrollend', onScrollEnd);
     return () => node.removeEventListener('scrollend', onScrollEnd);
@@ -112,5 +122,20 @@ function Pager({reducedMotion = false}: {reducedMotion?: boolean}) {
   );
 }
 
+/**
+ * Update `progress` in the pager's scroll worklet and `currentIndex` when the
+ * scroll ends.
+ */
+export const Usage: Story = {render: () => <OnboardingPager />};
+
+/**
+ * Swipe the pages, and reverse a swipe halfway: the pill follows the position
+ * of the pager, not the page it will land on.
+ */
 export const Continuous: Story = {render: () => <Pager />};
+
+/**
+ * With `reducedMotion` the pill waits for the pager to settle and then moves
+ * to the new page in one step. The system setting does the same by default.
+ */
 export const ReducedMotion: Story = {render: () => <Pager reducedMotion />};

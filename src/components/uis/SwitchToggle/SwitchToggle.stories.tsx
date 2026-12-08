@@ -1,6 +1,8 @@
 import React, {useEffect, useState, type ComponentProps} from 'react';
+import {View} from 'react-native';
 import type {Meta, StoryObj} from '@storybook/react';
 import {SwitchToggle} from './SwitchToggle';
+import NotificationSetting from './SwitchToggle.example';
 import {withThemeProvider} from '../../../../.storybook/decorators';
 import {
   StoryCanvas,
@@ -59,8 +61,16 @@ const meta = {
     docs: {
       description: {
         component:
-          'A binary setting control with animated on and off states. Apply changes immediately on press; use Checkbox instead when users should submit several selections together.',
+          'An on and off switch for a setting that takes effect the moment it changes. Keep `isOn` in state and flip it in `onPress`. The switch has no text of its own: put a label beside it and pass the same words as `accessibilityLabel`. Use Checkbox instead when the choice is saved with the rest of a form, or when several options are chosen together.',
       },
+      accessibility: [
+        '- The pressable has the `switch` role and reports whether it is on.',
+        '- Its name comes only from `accessibilityLabel`. The component draws no text, so a switch without one has no name; pass the words of the label beside it.',
+        '- There is no disabled state. A switch that cannot change has to be handled by the application.',
+        '- The press target is the track, with no extra hit area: 56 by 30 points at `medium`, 40 by 24 at `small` and 80 by 40 at `large`. Add padding through `style` to reach 44 points.',
+        '- On the web the switch is a tab stop and the Enter key presses it.',
+        '- The thumb slides and the colors change over `duration`, 300 milliseconds by default. The animation does not follow the reduced-motion setting of the system.',
+      ].join('\n'),
     },
   },
   args: {
@@ -72,11 +82,6 @@ const meta = {
     size: {
       control: 'radio',
       options: ['small', 'medium', 'large', 24, 30, 36, 42],
-      description:
-        'Switch size: "small" (24px), "medium" (30px), "large" (36px), or custom number with proportional scaling',
-    },
-    isOn: {
-      description: 'Whether the switch is in the on position',
     },
   },
   decorators: [withThemeProvider],
@@ -86,11 +91,28 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/**
+ * A settings row. The label is separate text, the switch repeats it as its
+ * accessible name, and pressing flips the value in your state.
+ */
+export const Usage: Story = {
+  render: () => (
+    <View style={{maxWidth: 360}}>
+      <NotificationSetting />
+    </View>
+  ),
+};
+
+/** Change a control to see the switch respond. Press it to toggle it. */
 export const Basic: Story = {
   args: {},
   render: (args) => <InteractiveSwitch {...args} />,
 };
 
+/**
+ * The three preset sizes and a numeric one, some on and some off. Press each
+ * to see the thumb slide and the track change color.
+ */
 export const SizesAndStates: Story = {
   args: {},
   render: () => (

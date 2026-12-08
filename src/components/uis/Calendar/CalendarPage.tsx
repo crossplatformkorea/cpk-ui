@@ -20,9 +20,13 @@ const GRID = css`
 const COLLAPSE_FADE_END = 0.6;
 
 type CollapsingRowProps = {
+  /** The 0 based index of this row in the page. */
   weekIndex: number;
+  /** 0 for the full month, 1 for a single week. */
   collapse: CalendarCollapseProgress;
+  /** The index of the row that stays visible when the month collapses. */
   activeRow: CalendarCollapseProgress;
+  /** The week row to fade. */
   children: ReactNode;
 };
 
@@ -53,20 +57,37 @@ function CollapsingRow({
 }
 
 export type CalendarPageProps = {
+  /** The rows and days of this page, with their labels already formatted. */
   grid: CalendarGrid;
+  /** The decorations of every marked day, keyed by `yyyy-MM-dd`. */
   markers: CalendarMarkerMap;
+  /** Colors, sizes, labels and callbacks shared by every cell of the page. */
   chrome: CalendarChrome;
+  /** The selected day, or `null` when nothing is selected. */
   selectedKey: CalendarDateKey | null;
+  /** The day drawn as today. */
   todayKey: CalendarDateKey;
+  /** The one day of the page that is in the tab order. */
   tabbableKey: CalendarDateKey | null;
+  /** Answers whether a day cannot be selected. */
   isDisabled: CalendarDisabledResolver;
+  /** Bumped whenever min/max/disabledDates/predicate identity changes. */
   disabledVersion: number;
+  /**
+   * Draws the days of the neighboring months; without it they are empty cells.
+   */
   showOutsideDays: boolean;
+  /** Draws the leading week number column. */
   showWeekNumbers: boolean;
+  /** 0 for the full month, 1 for a single week. */
   collapse: CalendarCollapseProgress;
+  /** The index of the row that stays visible when the month collapses. */
   activeRow: CalendarCollapseProgress;
   /** Disables the collapse wrappers entirely when the page can never collapse. */
   collapsible: boolean;
+  /**
+   * Identifies the page in tests: `calendar-page-` followed by its page key.
+   */
   testID?: string;
 };
 
@@ -125,8 +146,11 @@ export const CalendarPage = React.memo(CalendarPageContainer);
 
 /** One mounted pager slot. `offset` is -1 (previous), 0 (current) or 1 (next). */
 export type CalendarPagerSlot = {
+  /** The page key of the slot. Used as the React key. */
   key: string;
+  /** Where the slot sits relative to the visible page: -1, 0 or 1. */
   offset: number;
+  /** The rendered page. */
   node: ReactNode;
 };
 
@@ -135,15 +159,29 @@ export type CalendarPagerSlot = {
  * (scroll snap). Declared here so neither implementation has to import the other.
  */
 export type CalendarPagerProps = {
+  /**
+   * The mounted pages: the visible one, and its two neighbors when swiping is
+   * on.
+   */
   slots: readonly CalendarPagerSlot[];
+  /** The number of week rows in the visible page. */
   rowCount: number;
+  /** The height of one week row, in points. */
   rowHeight: number;
+  /** 0 for the full month, 1 for a single week. The pager height follows it. */
   collapse: CalendarCollapseProgress;
+  /** The index of the row that stays visible when the month collapses. */
   activeRow: CalendarCollapseProgress;
+  /** Lets a horizontal drag turn the page. */
   swipeEnabled: boolean;
+  /**
+   * Settles a page turn at once, without the spring. Read by the native pager
+   * only.
+   */
   reduceMotion: boolean;
   /** `delta` is +1 for the next page, -1 for the previous one. */
   onCommit: (delta: number) => void;
+  /** Identifies the pager in tests. */
   testID?: string;
 };
 

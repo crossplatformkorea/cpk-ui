@@ -18,33 +18,91 @@ import {useTheme} from '../../../providers/ThemeProvider';
 import {Icon} from '../Icon/Icon';
 
 export interface ReorderableListItem<T> {
+  /** The entry of `data` this row shows. */
   item: T;
+  /** The position of the row in the list, counted from 0. */
   index: number;
-  /** Place this handle inside the row; other row actions remain independent. */
+  /**
+   * The handle to place inside the row. A drag starts only from it, so the
+   * other controls of the row keep working. It is `null` while the list is
+   * `disabled`.
+   */
   dragHandle: ReactElement | null;
 }
 
 export interface ReorderableListProps<T> {
+  /**
+   * The items, in the order the list shows them. The list does not keep an
+   * order of its own: give back the list that `onReorder` reports.
+   */
   data: T[];
-  /** Use a stable item identity; index-only keys cannot survive reordering. */
+  /**
+   * A stable identity for an item, such as its id in your data. Do not build
+   * it from the index: the key has to stay with the item when it moves.
+   */
   keyExtractor: (item: T, index: number) => string;
+  /**
+   * The name of an item for assistive technology. A screen reader reads it
+   * on the handle of the row, so use what the row shows as its title.
+   */
   getItemLabel: (item: T) => string;
+  /** Draws one row. Place the `dragHandle` it receives inside the row. */
   renderItem: (info: ReorderableListItem<T>) => ReactElement;
-  /** Controlled order: update data immediately, then persist/rollback upstream. */
+  /**
+   * Called with the whole list in its new order when a drag ends in another
+   * place, and when an item is moved one place from the keyboard or a screen
+   * reader. Set it as `data` at once; save it afterwards, and set the earlier
+   * order again if saving fails.
+   */
   onReorder: (data: T[]) => void;
+  /**
+   * Removes the handles and stops reordering. The rows stay on screen and
+   * the list still scrolls.
+   */
   disabled?: boolean;
+  /**
+   * Anything outside `data` that the rows depend on, such as the id of the
+   * selected row. The visible rows are drawn again when it changes.
+   */
   extraData?: unknown;
+  /**
+   * Read by a screen reader after the name of a handle, to say how to move
+   * the item. The default is an English sentence; pass a translation.
+   */
   accessibilityHint?: string;
+  /**
+   * Identifies the list in tests. Each handle derives its own from it and the
+   * key of its item: `reorderable-list-handle-42`.
+   */
   testID?: string;
+  /** Styles for each part: `container`, `content`, `item` and `handle`. */
   styles?: {
+    /**
+     * The view around the list. It fills its parent, so the parent needs a
+     * bounded height.
+     */
     container?: StyleProp<ViewStyle>;
+    /** The scrolling content, for padding around all the rows. */
     content?: ViewStyle;
+    /** The view the list wraps around each row. */
     item?: StyleProp<ViewStyle>;
+    /** The touch area of a handle, 48 points wide and at least 48 tall. */
     handle?: StyleProp<ViewStyle>;
   };
+  /**
+   * Draws the inside of a handle in place of the six-dot icon. The touch
+   * area around it, and what it reports to assistive technology, stay.
+   */
   renderHandle?: (info: {item: T; index: number}) => ReactElement;
+  /**
+   * Called with `true` when a drag starts and `false` when it ends, for
+   * example to hide a floating button during the drag. A move from the
+   * keyboard or a screen reader does not call it.
+   */
   onDragStateChange?: (dragging: boolean) => void;
+  /** Called when the list is scrolled near its end. Load the next page here. */
   onEndReached?: () => void;
+  /** Shown in place of the rows while `data` is empty. */
   ListEmptyComponent?: ReactElement;
 }
 

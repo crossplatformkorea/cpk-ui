@@ -206,6 +206,15 @@ All notable changes to cpk-ui are documented here.
 - README shows the `GestureHandlerRootView` that Gesture Handler 3 requires
   above `Calendar`, `PinchZoom` and `ReorderableList`, and notes that Expo
   SDK 58 apps install `@expo/vector-icons` themselves.
+- Every component page on the [documentation site](https://ui.crossplatformkorea.com)
+  now has the import, a complete usage example that is type-checked and
+  rendered in the tests, a note above each variant, the accessibility notes,
+  the props, the parts of `styles` and the types exported with the component.
+- Every prop, and every field of an exported object type, has a comment. An
+  editor shows it on hover, and a check fails when one is missing.
+- New guides: Installation, Usage, Customizing a component and Accessibility.
+- The site is drawn in black, white and gray, in a light and a dark theme
+  that follow the system setting and the Theme switch.
 
 ## 0.9.4 - 2026-12-03
 

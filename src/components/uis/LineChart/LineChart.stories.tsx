@@ -1,4 +1,5 @@
 import React from 'react';
+import {View} from 'react-native';
 import {action} from 'storybook/actions';
 import type {Meta, StoryObj} from '@storybook/react';
 
@@ -9,6 +10,7 @@ import {
   StorySection,
 } from '../../../../.storybook/story-ui';
 import {LineChart} from './LineChart';
+import WeeklyVisits from './LineChart.example';
 
 const data = [
   {key: 'may', label: 'May', value: 12000},
@@ -29,8 +31,17 @@ const meta = {
     docs: {
       description: {
         component:
-          'Responsive native and web line chart with semantic theming, accessible point targets, selection, and an in-chart value tooltip.',
+          'One series of values joined by a line, with a label under each point. Use it to show how a number changes over a few steps in time, such as visits per day; to show how a total splits into parts use DonutChart. The chart fills the width of its parent and takes its colors from the theme. Pass `onSelect` to let the user press a point, and keep the pressed key in state as `selectedKey` to show its value in a box above the point. Without `onSelect` the chart is a single image. It draws one series and no numbers on the vertical axis, so the exact values come from the selection and from `formatValue`.',
       },
+      accessibility: [
+        '- Without `onSelect` the chart is one image. Its name is `accessibilityLabel`, or, when that is not given, every label with its formatted value, such as "Mon: 320 visits, Tue: 410 visits".',
+        '- With `onSelect` each point is a button, named by the `accessibilityLabel` of its datum or, without one, by its label and formatted value. The outer view then has the `group` role and the name of the chart, but is not an accessibility element itself, so a screen reader on iOS and Android moves through the buttons.',
+        '- The button of the selected point reports the selected state. On the web it reports `aria-pressed` instead.',
+        '- On the web the point buttons are in the tab order from left to right, and Enter or Space selects the focused point.',
+        '- The pressable area of a point is as tall as the chart and reaches halfway to the neighboring points, so it narrows as points are added. Seven points on a chart 320 points wide get 43 to 47 points each.',
+        '- An empty chart is named by `emptyLabel`, which is English by default. Pass a translation, and pass `formatValue` so that values are read with their unit.',
+        '- The selection shows as a larger filled point and a tooltip, not by color alone. The chart does not animate.',
+      ].join('\n'),
     },
   },
 } satisfies Meta<typeof LineChart>;
@@ -39,6 +50,23 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/**
+ * Visits for each day of a week. Pressing a point stores its key in state,
+ * and the chart shows the value of that day.
+ */
+export const Usage: Story = {
+  args: {data},
+  render: () => (
+    <View style={{maxWidth: 480}}>
+      <WeeklyVisits />
+    </View>
+  ),
+};
+
+/**
+ * Eight months with the last one selected and `formatValue` adding a
+ * currency. Each point is a button, because `onSelect` is given.
+ */
 export const Trend: Story = {
   args: {
     data,
@@ -59,6 +87,10 @@ export const Trend: Story = {
   ),
 };
 
+/**
+ * No data in the `compact` height. The chart keeps its frame and shows
+ * `emptyLabel`, so the layout does not jump when the data arrives.
+ */
 export const Empty: Story = {
   args: {data: [], emptyLabel: 'No trend yet', variant: 'compact'},
   render: (args) => (

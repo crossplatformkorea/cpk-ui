@@ -10,6 +10,7 @@ import {
   StoryText,
 } from '../../../../.storybook/story-ui';
 import {LoadingIndicator} from './LoadingIndicator';
+import InboxRefresh from './LoadingIndicator.example';
 
 const meta = {
   title: 'Feedback/LoadingIndicator',
@@ -18,22 +19,21 @@ const meta = {
     docs: {
       description: {
         component:
-          'Indicates indeterminate progress with a native activity indicator where available and a matching web treatment. Use it only when completion cannot be expressed as a determinate value.',
+          'A spinner that says work of unknown length is under way. It draws the platform activity indicator, or an image or element of your own in its place. Choose it for a short wait with nothing to preview: a refresh, a button action, the first load of a small region. Choose ProgressBar when the work can report how far along it is, and Skeleton when you know the shape of the content that is coming.',
       },
+      accessibility: [
+        '- The spinner is the platform activity indicator, named by `accessibilityLabel`. The default name is the English word "Loading": pass a translated one, and say what is loading.',
+        '- On the web the spinner has the `progressbar` role and no current value.',
+        '- An `imgSource` image takes the same `accessibilityLabel`.',
+        '- A `customElement` gets no name or role from the component. Give it its own.',
+        '- The component only draws the indicator. Mark the region that is loading as busy yourself (`accessibilityState={{busy: true}}`, `aria-busy`), as the usage example does.',
+      ].join('\n'),
     },
   },
   argTypes: {
     size: {
       control: 'radio',
       options: ['small', 'medium', 'large', 20, 30, 40, 50],
-      description:
-        'Indicator size: "small" (30px), "medium" (40px), "large" (50px), or custom number in pixels',
-    },
-    color: {
-      description: 'Custom color for the loading indicator',
-    },
-    customElement: {
-      description: 'Custom loading element to replace the default spinner',
     },
   },
   decorators: [withThemeProvider],
@@ -43,12 +43,25 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/**
+ * Render the indicator while the work runs and the result when it is done.
+ * Name what is loading with `accessibilityLabel`.
+ */
+export const Usage: Story = {
+  render: () => <InboxRefresh />,
+};
+
+/** The spinner on its own. Change a control to see it respond. */
 export const Basic: Story = {
   args: {
     size: 'medium',
   },
 };
 
+/**
+ * The named sizes, a size in points, and a `customElement` in place of the
+ * spinner. Use a custom element when the product has its own loading mark.
+ */
 export const SizesAndContent: Story = {
   render: () => (
     <StoryCanvas>

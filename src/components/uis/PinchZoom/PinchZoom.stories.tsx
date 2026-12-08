@@ -18,6 +18,7 @@ import {
   StorySection,
 } from '../../../../.storybook/story-ui';
 import {PinchZoom} from './PinchZoom';
+import FloorPlan from './PinchZoom.example';
 
 const meta = {
   title: 'Media/PinchZoom',
@@ -26,8 +27,14 @@ const meta = {
     docs: {
       description: {
         component:
-          'Adds UI-thread pinch, pan, and boundary correction to visual content. Wrap transformed content outside PinchZoom rather than passing a transform style, which would conflict with the gesture transform.',
+          'Lets the user pinch its children larger and drag the enlarged content with one finger. Use it for content with more detail than fits the frame, such as a photo, a map image or a diagram; it zooms any view, not only images. Give it a parent with a fixed size and `overflow: hidden`, because the content grows past its own bounds. At its starting scale it leaves one-finger swipes to the parent, so it can sit inside a pager or a scroll view. The gestures run on the UI thread, and the callbacks report the scale and position once a gesture ends. Do not pass a `transform` in `style`: it replaces the zoom transform. Wrap the component in a view for a transform of your own.',
       },
+      accessibility: [
+        '- The zoomed view has no role and no name of its own. The children keep theirs, so label an image inside it as you would anywhere else.',
+        '- Zoom and pan answer touch gestures only. The component defines no accessibility actions and no keys, so someone who cannot pinch needs another way: add buttons that call `setValues` on the ref, as the usage example does.',
+        '- At the starting scale a one-finger swipe is left to the parent, so a pager or a scroll view around the component keeps working. One-finger drags move the content only while it is zoomed in.',
+        '- The spring that settles the content after a gesture follows the reduced-motion setting of the device: with it on, the content goes to its place at once.',
+      ].join('\n'),
     },
   },
   argTypes: {
@@ -116,6 +123,22 @@ function ArtifactPreview({
   );
 }
 
+/**
+ * A plan that can be pinched larger, with buttons that zoom and reset
+ * through the ref for people who cannot pinch.
+ */
+export const Usage: Story = {
+  render: () => (
+    <View style={{maxWidth: 480}}>
+      <FloorPlan />
+    </View>
+  ),
+};
+
+/**
+ * An image in a clipped frame, the most common use. Pinch to zoom, then drag
+ * with one finger; the image stops at the edges of the frame.
+ */
 export const WithImage: Story = {
   args: {
     ...interactionArgs,
@@ -139,6 +162,10 @@ export const WithImage: Story = {
   ),
 };
 
+/**
+ * The children are plain views and text, not an image. Any content can be
+ * zoomed, and its own layout does not change.
+ */
 export const WithColorBox: Story = {
   args: {
     ...interactionArgs,
@@ -157,6 +184,11 @@ export const WithColorBox: Story = {
   ),
 };
 
+/**
+ * `fixOverflowAfterRelease` is off: nothing springs the content to a
+ * resting place when the fingers lift. Use it when the screen around it
+ * positions the content itself through the ref.
+ */
 export const WithoutBoundarySnap: Story = {
   args: {
     ...interactionArgs,
@@ -180,6 +212,10 @@ export const WithoutBoundarySnap: Story = {
   ),
 };
 
+/**
+ * A border and a radius passed in `style`. Any style except `transform` is
+ * safe there, and the border zooms with the content.
+ */
 export const WithCustomStyle: Story = {
   args: {
     ...interactionArgs,
@@ -235,6 +271,11 @@ function PagingPreview(): React.ReactElement {
   );
 }
 
+/**
+ * Three zoomable pages in a horizontal pager. At the starting scale a swipe
+ * turns the page; `onInteractionStart` and `onScaleChanged` lock the pager
+ * while a page is zoomed.
+ */
 export const NativePaging: Story = {
   render: () => (
     <StoryCanvas>

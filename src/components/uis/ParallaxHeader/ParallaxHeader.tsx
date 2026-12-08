@@ -25,35 +25,77 @@ import Animated, {
 import {useTheme} from '../../../providers/ThemeProvider';
 
 export type ParallaxHeaderStyles = {
+  /** The view pinned to the top that holds and clips every other part. */
   container?: StyleProp<ViewStyle>;
+  /** The colored background that slides up as the list scrolls. */
   surface?: StyleProp<ViewStyle>;
+  /** The view around `expandedContent`, below the navigation row. */
   expandedContent?: StyleProp<ViewStyle>;
+  /** The view around `collapsedContent`, as tall as `collapsedHeight`. */
   collapsedContent?: StyleProp<ViewStyle>;
+  /** The row at the top that holds `children`, as tall as `collapsedHeight`. */
   navigation?: StyleProp<ViewStyle>;
 };
 
 export type ParallaxHeaderProps = {
-  /** Scroll offset from an Animated ScrollView, FlatList, or FlashList. */
+  /**
+   * How far the list is scrolled, in points. Take it from
+   * `useParallaxHeader()` and pass that hook's `onScroll` to an animated
+   * ScrollView, FlatList or FlashList.
+   */
   scrollOffset: SharedValue<number>;
-  /** Full header height at scroll position zero. */
+  /**
+   * Height of the header, in points, while the list is at its top. The
+   * header lies over the list, so give the list content the same top padding.
+   * A value below `collapsedHeight` is raised to it.
+   */
   expandedHeight: number;
-  /** Sticky header height after the collapse distance is consumed. */
+  /**
+   * Height, in points, of the part that stays on screen. The header reaches
+   * it once the list has scrolled by `expandedHeight - collapsedHeight`.
+   */
   collapsedHeight: number;
-  /** Defaults to the active cpk-ui basic surface token. */
+  /** Color of the header. Without it the header takes the theme's `bg.basic`. */
   backgroundColor?: string;
-  /** Presentation shown below the persistent navigation while expanded. */
+  /**
+   * Shown below the navigation row while the header is expanded, such as a
+   * large title. It fades out as the header collapses and takes no touches.
+   */
   expandedContent?: ReactNode;
-  /** Presentation cross-faded into the compact header. */
+  /**
+   * Shown in the collapsed header, such as a small title. It fades in over
+   * the last third of the collapse and takes no touches.
+   */
   collapsedContent?: ReactNode;
-  /** Interactive controls that stay mounted and fixed at the top. */
+  /**
+   * Controls that stay at the top the whole time, such as a back button.
+   * Only they can be pressed.
+   */
   children?: ReactNode;
+  /**
+   * Styles for each part: `container`, `surface`, `expandedContent`,
+   * `collapsedContent` and `navigation`.
+   */
   styles?: ParallaxHeaderStyles;
+  /** Style of the outer view. It is applied after `styles.container`. */
   style?: StyleProp<ViewStyle>;
+  /**
+   * Identifies the header in tests. The parts derive theirs from it:
+   * `parallax-header-surface`, `-expanded`, `-collapsed` and `-navigation`.
+   */
   testID?: string;
 };
 
 export type ParallaxHeaderController = {
+  /**
+   * The scroll position of the list in points, never below zero. Pass it to
+   * `ParallaxHeader`.
+   */
   scrollOffset: SharedValue<number>;
+  /**
+   * Keeps `scrollOffset` up to date. Pass it as `onScroll` to an animated
+   * ScrollView, FlatList or FlashList.
+   */
   onScroll: ScrollHandlerProcessed;
 };
 

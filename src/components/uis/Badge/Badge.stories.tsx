@@ -11,6 +11,7 @@ import {
 import {Avatar} from '../Avatar/Avatar';
 import {Icon} from '../Icon/Icon';
 import {Badge} from './Badge';
+import InboxStatus from './Badge.example';
 
 const meta = {
   title: 'Display/Badge',
@@ -20,8 +21,15 @@ const meta = {
     docs: {
       description: {
         component:
-          'A count or short status. Use it on its own in a row, or wrap an element to pin the badge to its top trailing corner. Without `text` it is a dot. Give `accessibilityLabel` the meaning ("3 unread messages"), not just the number.',
+          'A count or a short status in a small pill. Use it on its own in a row, or wrap an element to pin the badge to its top trailing corner. Without `text` it is a dot, a count of zero hides it, and a number above `max` reads as `99+`. Give `accessibilityLabel` the meaning ("3 unread messages"), not just the number. A badge only informs: for a label the user can press, use Chip.',
       },
+      accessibility: [
+        '- A badge with text is one element whose name is the `accessibilityLabel`, or the text it shows when there is none, so a count above `max` is read as "99+". Its role is `text` on iOS and Android and `image` on the web.',
+        '- A dot has no text. With an `accessibilityLabel` it is announced by that label; without one it is hidden from assistive technology, so a dot that carries meaning needs a label.',
+        '- A count of zero renders nothing unless `showZero` is set, so nothing is announced.',
+        '- A pinned badge comes after its `children` in reading order and is announced on its own. It does not change the name of the element it is pinned to.',
+        '- The badge takes no focus and no presses, and it has no animation.',
+      ].join('\n'),
     },
   },
   args: {
@@ -53,8 +61,21 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/**
+ * A count pinned to an icon. The count lives in your state: the badge hides
+ * itself at zero, and its label says what the number counts.
+ */
+export const Usage: Story = {
+  render: () => <InboxStatus />,
+};
+
+/** Change a control to see the badge respond. */
 export const Playground: Story = {};
 
+/**
+ * The seven colors, the outlined type for a quieter status, and counts at
+ * both sizes down to the dot.
+ */
 export const Variants: Story = {
   render: () => (
     <StoryCanvas>
@@ -91,6 +112,10 @@ export const Variants: Story = {
   ),
 };
 
+/**
+ * Badges pinned to an icon and to an avatar: a count, a count above `max`, a
+ * status dot, and a zero that stays hidden.
+ */
 export const Pinned: Story = {
   render: () => (
     <StoryCanvas>

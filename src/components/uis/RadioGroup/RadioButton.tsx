@@ -21,27 +21,71 @@ import {SelectionFeedback} from '../SelectionFeedback/SelectionFeedback';
 export type RadioButtonSizeType = 'small' | 'medium' | 'large' | number;
 
 export type RadioButtonStyles = {
+  /**
+   * The row inside the pressable that holds the start element, the circle,
+   * the label and the end element.
+   */
   container?: StyleProp<ViewStyle>;
+  /** The label text. */
   label?: StyleProp<TextStyle>;
+  /** The ring of the circle. */
   circleWrapper?: StyleProp<ViewStyle>;
+  /** The dot inside the ring. It is visible only while selected. */
   circle?: StyleProp<ViewStyle>;
 };
 
 export type RadioButtonProps = {
+  /**
+   * Identifies the pressable in tests. The dot inside it has `circle-`
+   * followed by this value.
+   */
   testID?: string;
+  /**
+   * Called when the user presses the circle or its label. The component does
+   * not change `selected` itself, so update your state here.
+   */
   onPress?: () => void;
+  /**
+   * The text beside the circle; pressing it presses the radio button. It is
+   * also the name assistive technology reads.
+   */
   label?: string;
+  /** The side of the circle the label is on. */
   labelPosition?: 'left' | 'right';
+  /** Style of the pressable around the circle and the label. */
   style?: StyleProp<ViewStyle>;
+  /**
+   * Styles for each part: `container`, `label`, `circleWrapper` and
+   * `circle`.
+   */
   styles?: RadioButtonStyles;
+  /**
+   * The theme color of the ring, the dot and the label while selected.
+   * `light` uses the theme's primary color.
+   */
   type?: RadioButtonType;
+  /**
+   * Diameter of the circle: `small` is 16, `medium` 20 and `large` 24. A
+   * number is used as the diameter, and the label is drawn at 0.7 times it.
+   */
   size?: RadioButtonSizeType;
+  /** Stops presses and draws the circle in the theme's disabled color. */
   disabled?: boolean;
+  /**
+   * Whether this is the chosen option. Keep the choice in state and set this
+   * on the one radio button that matches it.
+   */
   selected?: boolean;
   /** Confirm a newly selected mark; honours the native reduced-motion setting. */
   selectionAnimation?: boolean;
+  /** An element after the circle and the label, inside the pressable. */
   endElement?: ReactElement;
+  /** An element before the circle and the label, inside the pressable. */
   startElement?: ReactElement;
+  /**
+   * Names the radio button for assistive technology. Without it the name is
+   * the `label`.
+   */
   accessibilityLabel?: string;
 };
 
@@ -79,12 +123,12 @@ export default function RadioButton({
       css`
         padding-top: 6;
         padding-bottom: 6;
-        padding-left: ${startElement || (label && labelPosition === 'left')
-          ? 8
-          : 0};
-        padding-right: ${endElement || (label && labelPosition === 'right')
-          ? 8
-          : 0};
+        padding-left: ${
+          startElement || (label && labelPosition === 'left') ? 8 : 0
+        };
+        padding-right: ${
+          endElement || (label && labelPosition === 'right') ? 8 : 0
+        };
 
         flex-direction: row;
         align-items: center;

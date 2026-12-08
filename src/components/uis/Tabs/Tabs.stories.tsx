@@ -11,6 +11,7 @@ import {
 
 import {Icon} from '../Icon/Icon';
 import {Tabs, type TabsProps} from './Tabs';
+import ArticleSections from './Tabs.example';
 
 const sections = [
   {value: 'overview', text: 'Overview'},
@@ -26,8 +27,17 @@ const meta = {
     docs: {
       description: {
         component:
-          'A row of tabs that switches between views of the same context. Tabs is the tab bar only: keep `selectedValue` in state and render the matching view below it. Use `scrollable` when the tabs may not fit. On the web the arrow keys, Home and End move between tabs.',
+          'A row of tabs that switches between views of the same context. Tabs is the tab bar only: keep `selectedValue` in state and render the matching view below it. Use `scrollable` when the tabs may not fit. On the web the arrow keys, Home and End move between tabs. To choose between a few values of one setting without changing the view, use SegmentedControl instead.',
       },
+      accessibility: [
+        '- The bar has the `tablist` role and is named by `accessibilityLabel`; give it one.',
+        '- Each tab has the `tab` role and is named by its `text`, so an icon in `startElement` is not announced. A tab reports whether it is selected and whether it is disabled.',
+        '- On the web only the selected tab is in the tab order. The Left and Right arrow keys move to the previous and the next enabled tab and wrap around, and Home and End go to the first and the last. The tab the keys reach is selected and focused at once. The arrows swap in a right-to-left layout.',
+        '- A tab is at least 44 points tall.',
+        '- A scrollable bar scrolls to keep the selected tab in view.',
+        '- The indicator slides to the selected tab in 200 ms. With reduced motion on it moves without a transition, and a scrollable bar jumps to the tab.',
+        '- Tabs renders no panel and sets no `aria-controls`. Render the view for `selectedValue` below the bar yourself.',
+      ].join('\n'),
     },
   },
   args: {
@@ -63,12 +73,30 @@ function StatefulTabs(props: Omit<TabsProps, 'selectedValue'>) {
   );
 }
 
+/**
+ * The selected tab lives in your state. Tabs draws the bar only, so the
+ * screen renders the view for the selected value below it.
+ */
+export const Usage: Story = {
+  render: () => (
+    <View style={{maxWidth: 420}}>
+      <ArticleSections />
+    </View>
+  ),
+};
+
+/** Change a control to see the bar respond. */
 export const Playground: Story = {
   render: ({selectedValue: _selectedValue, ...args}) => (
     <StatefulTabs {...args} />
   ),
 };
 
+/**
+ * Fixed tabs share the width, for a few short labels. Scrollable tabs take the
+ * width of their text and scroll sideways, for many. The last bar has icons,
+ * a disabled tab and a color.
+ */
 export const Layouts: Story = {
   render: () => (
     <StoryCanvas>

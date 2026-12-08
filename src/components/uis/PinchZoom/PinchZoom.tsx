@@ -25,38 +25,87 @@ import Animated, {
 
 export type PinchZoomProps = PropsWithChildren<{
   /**
-   * Custom view style.
-   * @warning Passing `transform` in style will disable pinch-zoom functionality.
-   * Use a wrapper View for custom transforms instead.
+   * Style of the view that is zoomed and moved. Do not put a `transform` in
+   * it: that replaces the zoom transform, so pinching stops working. Wrap
+   * the component in a view for a transform of your own.
    */
   style?: StyleProp<ViewStyle>;
-  /** Callback fired when a settled zoom scale changes. */
+  /**
+   * Called with the scale the content settles at when a pinch or a drag
+   * ends, and when `setValues` is called. It is not called while the fingers
+   * move. 1 is the original size.
+   */
   onScaleChanged?(value: number): void;
-  /** Callback fired when a settled content position changes. */
+  /**
+   * Called with the offset the content settles at, in points from its
+   * centered position, when a pinch or a drag ends, and when `setValues`
+   * sets a position.
+   */
   onTranslateChanged?(valueXY: {x: number; y: number}): void;
-  /** Callback fired when a pinch or pan starts. */
+  /**
+   * Called when a pinch starts, and when a one-finger drag starts on zoomed
+   * content. Use it to stop a parent pager or scroll view from scrolling.
+   */
   onInteractionStart?(): void;
-  /** Callback fired when a pinch or pan settles. */
+  /**
+   * Called when a pinch or a drag ends, after `onScaleChanged` and
+   * `onTranslateChanged`.
+   */
   onInteractionEnd?(): void;
-  /** Callback fired after the release correction completes. */
+  /**
+   * Called right after `onInteractionEnd`, when the fingers lift. It does
+   * not wait for the content to spring back into place.
+   */
   onRelease?(): void;
-  /** Allow unrestricted overflow on a specific axis. */
+  /**
+   * Lets the content move past the edge of its frame on the given axis, so
+   * empty space can show beside it. Without it the content stops at the
+   * edges of the frame.
+   */
   allowEmpty?: {x?: boolean; y?: boolean};
-  /** Auto-snap content to the viewport bounds after release. @default true */
+  /**
+   * Springs the content to its resting scale and position when a gesture
+   * ends. The position is already held inside the frame while the fingers
+   * move, so turning this off changes little: content that returns to
+   * `minScale` then keeps its offset instead of moving back to the center.
+   */
   fixOverflowAfterRelease?: boolean;
-  /** Smallest allowed scale. @default 1 */
+  /**
+   * The smallest scale a pinch can reach, and the scale the content starts
+   * at. Values below 0.1 are raised to 0.1.
+   */
   minScale?: number;
-  /** Largest allowed scale. @default 4 */
+  /**
+   * The largest scale a pinch can reach. A value below `minScale` is raised
+   * to it.
+   */
   maxScale?: number;
-  /** Test ID for component testing. */
+  /**
+   * Identifies the zoomed view in tests. The gestures derive theirs from it:
+   * `pinch-zoom-container-pinch` and `pinch-zoom-container-pan`.
+   */
   testID?: string;
 }>;
 
 export interface PinchZoomRef {
+  /**
+   * The live scale and position as Reanimated shared values. Read them in
+   * an animated style to move something else with the content, such as a
+   * zoom indicator.
+   */
   animatedValue: {
+    /** The current scale. 1 is the original size. */
     scale: SharedValue<number>;
+    /** The current offset from the centered position, in points. */
     translate: {x: SharedValue<number>; y: SharedValue<number>};
   };
+  /**
+   * Sets the scale, the position or both at once, without animation. Use it
+   * for a reset button or for zoom buttons. The scale is kept between
+   * `minScale` and `maxScale`; the position is taken as given.
+   * `onScaleChanged` is called, and `onTranslateChanged` when a position is
+   * given.
+   */
   setValues(_: {scale?: number; translate?: {x: number; y: number}}): void;
 }
 

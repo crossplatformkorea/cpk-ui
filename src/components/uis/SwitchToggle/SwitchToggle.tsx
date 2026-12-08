@@ -15,29 +15,79 @@ import {useTheme} from '../../../providers/ThemeProvider';
 const AnimatedView = Animated.createAnimatedComponent(View);
 
 type Styles = {
+  /**
+   * The track. It replaces the geometry `size` gives rather than adding to
+   * it, so include `width`, `height`, `borderRadius` and `padding`. The
+   * distance the thumb travels is worked out from its `width` and `padding`.
+   */
   container?: ViewStyle;
+  /** The view around `onElement`. */
   onElementContainer?: StyleProp<ViewStyle>;
+  /** The view around `offElement`. */
   offElementContainer?: StyleProp<ViewStyle>;
+  /**
+   * The thumb. It replaces the geometry `size` gives rather than adding to
+   * it, so include `width`, `height` and `borderRadius`.
+   */
   circle?: ViewStyle;
+  /** Extra style for the thumb, applied on top of `circle`. */
   button?: StyleProp<ViewStyle>;
+  /** Color of the thumb while off. Defaults to the theme's text color. */
   circleColorOff?: string;
+  /** Color of the thumb while on. Defaults to the theme's contrast text color. */
   circleColorOn?: string;
+  /** Color of the track while on. Defaults to the theme's primary color. */
   backgroundColorOn?: string;
+  /** Color of the track while off. Defaults to the theme's disabled background. */
   backgroundColorOff?: string;
 };
 
 export type SwitchToggleSizeType = 'small' | 'medium' | 'large' | number;
 
 type Props = {
+  /** Identifies the pressable in tests. */
   testID?: string;
+  /**
+   * Size of the track: `small` is 40 by 24, `medium` 56 by 30 and `large` 80
+   * by 40. A number is used as the height, and the width is 1.87 times it.
+   */
   size?: SwitchToggleSizeType;
+  /** Whether the switch is on. Keep it in state and flip it in `onPress`. */
   isOn: boolean;
+  /** Style of the pressable around the track. */
   style?: StyleProp<ViewStyle>;
+  /**
+   * Styles and colors for each part: `container`, `onElementContainer`,
+   * `offElementContainer`, `circle`, `button`, `circleColorOff`,
+   * `circleColorOn`, `backgroundColorOn` and `backgroundColorOff`.
+   */
   styles?: Styles;
+  /**
+   * How long the thumb takes to slide and the colors to change, in
+   * milliseconds.
+   */
   duration?: number;
+  /**
+   * Content inside the track while the switch is on, such as an icon. It
+   * takes its place in the row before the thumb, so give
+   * `styles.onElementContainer` an absolute position to leave the thumb where
+   * it is.
+   */
   onElement?: ReactNode;
+  /**
+   * Content inside the track while the switch is off. It is laid out like
+   * `onElement`, inside `styles.offElementContainer`.
+   */
   offElement?: ReactNode;
+  /**
+   * Called when the user presses the switch. The component does not change
+   * `isOn` itself, so flip your state here.
+   */
   onPress?: () => void;
+  /**
+   * Names the switch for assistive technology. The switch has no text of its
+   * own, so pass the words of the label beside it.
+   */
   accessibilityLabel?: string;
 };
 
@@ -121,15 +171,15 @@ export function SwitchToggle({
       size === 'large'
         ? largeContainer
         : size === 'small'
-        ? smallContainer
-        : mediumContainer;
+          ? smallContainer
+          : mediumContainer;
 
     const circleConfig =
       size === 'large'
         ? largeCircle
         : size === 'small'
-        ? smallCircle
-        : mediumCircle;
+          ? smallCircle
+          : mediumCircle;
 
     return {containerConfig, circleConfig};
   }, [size]);
@@ -242,16 +292,18 @@ export function SwitchToggle({
         ]}
       />
     ),
-    [switchStyles, animXValue, positions]
+    [switchStyles, animXValue, positions],
   );
 
   const OnElement = useMemo(
     () => (
-      <Animated.View style={[{opacity: animXValue}, switchStyles.onElementContainer]}>
+      <Animated.View
+        style={[{opacity: animXValue}, switchStyles.onElementContainer]}
+      >
         {onElement}
       </Animated.View>
     ),
-    [animXValue, switchStyles.onElementContainer, onElement]
+    [animXValue, switchStyles.onElementContainer, onElement],
   );
 
   const OffElement = useMemo(
@@ -270,7 +322,7 @@ export function SwitchToggle({
         {offElement}
       </Animated.View>
     ),
-    [animXValue, switchStyles.offElementContainer, offElement]
+    [animXValue, switchStyles.offElementContainer, offElement],
   );
 
   // Memoize container styles
@@ -291,7 +343,7 @@ export function SwitchToggle({
         }),
       },
     ],
-    [switchStyles, padding, animXValue]
+    [switchStyles, padding, animXValue],
   );
 
   return (

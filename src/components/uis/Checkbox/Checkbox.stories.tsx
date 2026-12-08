@@ -6,6 +6,7 @@ import type {Meta, StoryObj} from '@storybook/react';
 import {withThemeProvider} from '../../../../.storybook/decorators';
 import {Checkbox, CheckboxColor} from './Checkbox';
 import {Typography} from '../Typography/Typography';
+import EmailPreferences from './Checkbox.example';
 
 const colors: CheckboxColor[] = [
   'primary',
@@ -38,36 +39,32 @@ const meta = {
     docs: {
       description: {
         component:
-          'A multi-select control for independent choices. Make the label part of the press target, keep checked state controlled by the parent, and use disabled only when the choice cannot currently change.',
+          'A box the user checks or clears, with its text. Each checkbox is an independent yes or no, so use a list of them when several options can be chosen at once. Keep `checked` in state and flip it in `onPress`. For one choice out of several, use RadioGroup; for a setting that takes effect the moment it changes, use SwitchToggle.',
       },
+      accessibility: [
+        '- The pressable has the `checkbox` role. Its name is the `accessibilityLabel`, or the `text` when that is a string. With an element as `text`, or no text, give it an `accessibilityLabel`.',
+        '- It reports whether it is checked and whether it is disabled. A disabled checkbox does not respond to presses.',
+        '- The box and its text are one press target. It has 6 points of padding above and below the box and no extra hit area, so at the `medium` size it is about 34 points tall; add padding through `style` to make it taller.',
+        '- On the web it is in the tab order unless it is disabled, and the Enter key presses it.',
+        '- The check mark fades and scales in with a spring. The animation does not follow the reduced-motion setting of the system.',
+      ].join('\n'),
     },
   },
   argTypes: {
     color: {
       control: 'select',
       options: colors,
-      description: 'Color variant of the checkbox',
     },
     size: {
       control: 'radio',
       options: ['small', 'medium', 'large', 16, 20, 24, 32],
-      description:
-        'Checkbox size: "small" (16px), "medium" (20px), "large" (24px), or custom number in pixels',
     },
     checked: {
       type: 'boolean',
-      description: 'Whether the checkbox is checked',
-    },
-    disabled: {
-      description: 'Disables checkbox interaction',
     },
     direction: {
       control: 'radio',
       options: ['left', 'right'],
-      description: 'Position of the text relative to the checkbox',
-    },
-    text: {
-      description: 'Text or custom element to display next to the checkbox',
     },
   },
   args: {
@@ -80,6 +77,15 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/**
+ * A list of independent choices. The checked topics live in your state, and
+ * each `onPress` adds or removes one.
+ */
+export const Usage: Story = {
+  render: () => <EmailPreferences />,
+};
+
+/** Change a control to see the checkbox respond. Press it to toggle it. */
 export const Basic: Story = {
   render: (args) => <InteractiveCheckbox {...args} />,
   args: {
@@ -92,6 +98,10 @@ export const Basic: Story = {
   },
 };
 
+/**
+ * The text before the box, with `direction="left"`. Use it when the boxes
+ * should line up along the far edge of a row.
+ */
 export const WithLeftText: Story = {
   render: (args) => <InteractiveCheckbox {...args} />,
   args: {
@@ -104,6 +114,10 @@ export const WithLeftText: Story = {
   },
 };
 
+/**
+ * An element as the text, here in bold. An element gives the checkbox no
+ * name, so an application passes `accessibilityLabel` with it.
+ */
 export const WithCustomElement: Story = {
   render: (args) => <InteractiveCheckbox {...args} />,
   args: {

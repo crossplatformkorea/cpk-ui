@@ -12,21 +12,66 @@ import type {ButtonSizeType} from '../Button/Button';
 import {IconButton} from '../IconButton/IconButton';
 
 type Styles = {
+  /** The view around the main button, the one that rotates. */
   Fab?: StyleProp<ViewStyle>;
+  /** The view around each action, the one that slides up. */
   FabItem?: StyleProp<ViewStyle>;
 };
 
 export type FabProps = {
+  /**
+   * Whether the actions are spread out above the main button. Keep it in
+   * state and flip it in `onPressFab`. While it is false the actions sit
+   * behind the main button, disabled and hidden from assistive technology.
+   */
   isActive?: boolean;
+  /**
+   * The actions, one button per icon, listed upward from the main button.
+   * Leave it empty for a floating button with a single action.
+   */
   icons?: IconName[];
+  /**
+   * How long the main button takes to rotate and the actions to slide, in
+   * milliseconds. `0` moves them at once.
+   */
   animationDuration?: number;
+  /**
+   * Called when the user presses the main button. The component does not
+   * open itself: change `isActive` here.
+   */
   onPressFab: () => void;
+  /**
+   * Called with the icon name of the action the user pressed. The actions
+   * stay open until `isActive` is false again.
+   */
   onPressItem?: (item?: IconName) => void;
+  /**
+   * The icon size of the main button and of every action: `small` 16,
+   * `medium` 24, `large` 32, or a number of points.
+   */
   buttonSize?: ButtonSizeType | number;
+  /**
+   * The icon of the main button. It turns 45 degrees while the actions are
+   * open, so the default `Plus` becomes a close mark.
+   */
   fabIcon?: IconName;
+  /**
+   * The space between two actions when they are open, in points. It is 12
+   * by default, and 60 on the web.
+   */
   gap?: number;
+  /**
+   * Style of the outer view. By default it floats 10 points from the bottom
+   * right corner of its parent, above the other content.
+   */
   style?: StyleProp<ViewStyle>;
+  /** Styles for each part: `Fab` and `FabItem`. */
   styles?: Styles;
+  /**
+   * Props passed to the main button and to every action, such as `type`,
+   * `color` or `styles`. An `accessibilityLabel` given here names all of
+   * them alike, and a `testID` applies to the main button only.
+   */
   iconButtonProps?: Omit<
     React.ComponentProps<typeof IconButton>,
     'icon' | 'onPress' | 'size'

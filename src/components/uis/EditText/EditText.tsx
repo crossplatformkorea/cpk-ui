@@ -40,23 +40,29 @@ import {isWeb} from '../../../utils/platform';
 import {useHoverState} from '../../../hooks/useHoverState';
 
 export type EditTextStyles = {
+  /**
+   * The underlined or boxed view around the input and its start and end
+   * elements. The outer view takes `style` instead.
+   */
   container?: StyleProp<ViewStyle>;
+  /** The row above the field with the label and the required mark. */
   labelContainer?: StyleProp<ViewStyle>;
+  /** The label text. It applies only when `label` is a string. */
   label?: StyleProp<TextStyle>;
+  /** The row that holds `startElement`, the input and `endElement`. */
   inputContainer?: StyleProp<TextStyle>;
+  /** The native text input: its font, color and padding. */
   input?: StyleProp<TextStyle>;
+  /** The error text below the field. It applies only when `error` is a string. */
   error?: StyleProp<TextStyle>;
+  /** The character counter below the field. */
   counter?: StyleProp<TextStyle>;
 };
 
 export type EditTextSizeType = 'small' | 'medium' | 'large' | number;
 
 export type EditTextStatus =
-  | 'disabled'
-  | 'error'
-  | 'focused'
-  | 'hovered'
-  | 'basic';
+  'disabled' | 'error' | 'focused' | 'hovered' | 'basic';
 
 type RenderType = (stats: EditTextStatus) => ReactElement;
 
@@ -121,40 +127,138 @@ export function editTextSelectionColors({
 type TextInputInstance = ComponentRef<typeof TextInput>;
 
 export type EditTextProps = {
+  /**
+   * Identifies the native input in tests. The outer view always has
+   * `edit-text` and the view around the input `container`.
+   */
   testID?: TextInputProps['testID'];
+  /**
+   * Has no effect. Pass `ref` to the component to reach the native input, for
+   * example to call `focus()`.
+   */
   inputRef?:
     | MutableRefObject<TextInputInstance | undefined>
     | RefObject<TextInputInstance | null>;
+  /**
+   * Style of the outer view, which holds the label, the field and the row
+   * with the error and the counter. It is as wide as its parent by default.
+   */
   style?: StyleProp<ViewStyle>;
+  /**
+   * Styles for each part: `container`, `labelContainer`, `label`,
+   * `inputContainer`, `input`, `error` and `counter`.
+   */
   styles?: EditTextStyles;
+  /**
+   * Text size of the input and the label: `small` is 14, `medium` 16 and
+   * `large` 18. A number is used as the font size. The padding, the required
+   * mark, the error and the counter scale with it.
+   */
   size?: EditTextSizeType;
 
   // Component
+  /**
+   * An element before the text, inside the field, such as a search icon. A
+   * text or icon element takes the color of the field's current state unless
+   * its own style sets one. Only an element is rendered; a function is not
+   * called.
+   */
   startElement?: ReactElement | CustomRenderType;
+  /**
+   * An element after the text, inside the field, such as a button that clears
+   * it or shows a password. It is colored like `startElement`.
+   */
   endElement?: ReactElement | CustomRenderType;
+  /**
+   * Shows a red asterisk after the label. It is a visual mark only: it needs
+   * a `label` to appear, and validation stays with the application.
+   */
   required?: boolean;
+  /**
+   * Shown above the field. A string is also the name assistive technology
+   * reads. Pass a function to draw the label yourself from the field's
+   * status, and then give `accessibilityLabel` as well.
+   */
   label?: string | RenderType;
+  /**
+   * A message below the field. While it is set, the label, the border and the
+   * text take the error color. Pass a function to draw the message yourself
+   * from the field's status.
+   */
   error?: string | RenderType;
+  /**
+   * How the inside of the field is laid out. `row` adds padding before the
+   * text. The label stays above the field in both.
+   */
   direction?: 'row' | 'column';
+  /**
+   * `underline` draws a line under the input. `boxed` draws a rounded border
+   * around it and adds space between the label and the field.
+   */
   decoration?: 'underline' | 'boxed';
+  /**
+   * The text in the field. Keep it in state and update it in `onChangeText`;
+   * without it the field is held empty.
+   */
   value?: TextInputProps['value'];
+  /** Lets the text wrap onto further lines and aligns it to the top. */
   multiline?: TextInputProps['multiline'];
+  /**
+   * Called with the native event on every edit. `onChangeText` is the shorter
+   * way to get the text.
+   */
   onChange?: TextInputProps['onChange'];
+  /** Called with the new text on every edit. */
   onChangeText?: TextInputProps['onChangeText'];
+  /**
+   * Shown in the field while it is empty. It also names the field for
+   * assistive technology when there is no string `label` and no
+   * `accessibilityLabel`.
+   */
   placeholder?: TextInputProps['placeholder'];
+  /** Color of the placeholder. Defaults to the theme's placeholder color. */
   placeholderColor?: TextInputProps['placeholderTextColor'];
+  /** Called when the input gains focus. */
   onFocus?: TextInputProps['onFocus'] | undefined;
+  /** Called when the input loses focus. */
   onBlur?: TextInputProps['onBlur'] | undefined;
+  /**
+   * `false` stops the user from typing and draws the field in the disabled
+   * color. On the web the input and a string label are also marked disabled.
+   */
   editable?: TextInputProps['editable'];
+  /** Tells the system what the field holds, so it can offer to fill it in. */
   autoComplete?: TextInputProps['autoComplete'];
+  /**
+   * Which letters the keyboard capitalizes on its own. The default is `none`,
+   * not React Native's `sentences`.
+   */
   autoCapitalize?: TextInputProps['autoCapitalize'];
+  /** Hides the characters as they are typed, for a password. */
   secureTextEntry?: TextInputProps['secureTextEntry'];
+  /** Called when the user presses the return key of the keyboard. */
   onSubmitEditing?: TextInputProps['onSubmitEditing'];
+  /** How many lines tall a `multiline` field is. */
   numberOfLines?: TextInputProps['numberOfLines'];
+  /**
+   * The most characters the field accepts. It also shows a counter below the
+   * field, such as `12/120`.
+   */
   maxLength?: TextInputProps['maxLength'];
+  /** Hides the counter that `maxLength` adds. The limit still applies. */
   hideCounter?: boolean;
+  /**
+   * Names the field for assistive technology. Without it the name is the
+   * `label` when that is a string, and otherwise the `placeholder`.
+   */
   accessibilityLabel?: string;
 
+  /**
+   * Any other `TextInput` prop, such as `keyboardType` or `returnKeyType`.
+   * These are applied last, so a `style`, `testID` or `accessibilityLabel`
+   * given here replaces the component's own, and a `selectionColor` turns off
+   * the caret and selection colors the component sets.
+   */
   textInputProps?: Omit<
     TextInputProps,
     | 'value'
@@ -175,12 +279,29 @@ export type EditTextProps = {
     | 'maxLength'
   >;
 
+  /**
+   * Replaces the color the field takes in each state. One color at a time
+   * paints the label, the border, the text and the start and end elements:
+   * `disabled` wins over `error`, then `focused`, `hovered` and `placeholder`.
+   */
   colors?: {
+    /** Not read by the component. The resting color is `placeholder`. */
     basic?: string;
+    /** While `editable` is `false`. Defaults to the theme's disabled text color. */
     disabled?: string;
+    /**
+     * While `error` is set. The error message itself keeps the theme's
+     * validation color; restyle it with `styles.error`.
+     */
     error?: string;
+    /** While the input has focus. The caret and selection handles use it too. */
     focused?: string;
+    /** On the web, while the pointer is over the field. */
     hovered?: string;
+    /**
+     * At rest: not focused, not hovered and without an error. This is not the
+     * color of the placeholder text, which is `placeholderColor`.
+     */
     placeholder?: string;
   };
 };
@@ -345,9 +466,9 @@ export const EditText: ForwardRefExoticComponent<
           <View
             style={[
               css`
-                margin-bottom: ${decoration === 'boxed'
-                  ? sizeConfig.labelMargin
-                  : 0}px;
+                margin-bottom: ${
+                  decoration === 'boxed' ? sizeConfig.labelMargin : 0
+                }px;
 
                 flex-direction: row;
                 align-items: center;
@@ -419,12 +540,14 @@ export const EditText: ForwardRefExoticComponent<
                 css`
                   flex-direction: ${direction};
                   align-items: ${direction === 'row' ? 'center' : 'flex-start'};
-                  justify-content: ${direction === 'row'
-                    ? 'flex-start'
-                    : 'space-between'};
-                  border-color: ${labelPlaceholderColor
-                    ? labelPlaceholderColor.color
-                    : defaultColor};
+                  justify-content: ${
+                    direction === 'row' ? 'flex-start' : 'space-between'
+                  };
+                  border-color: ${
+                    labelPlaceholderColor
+                      ? labelPlaceholderColor.color
+                      : defaultColor
+                  };
                 `,
                 decoration === 'boxed'
                   ? css`
@@ -494,9 +617,11 @@ export const EditText: ForwardRefExoticComponent<
                   align-self: stretch;
                 `,
             css`
-              padding: ${decoration === 'boxed'
-                ? `${sizeConfig.padding * 0.4}px 0`
-                : `${sizeConfig.padding * 0.2}px 0`};
+              padding: ${
+                decoration === 'boxed'
+                  ? `${sizeConfig.padding * 0.4}px 0`
+                  : `${sizeConfig.padding * 0.2}px 0`
+              };
 
               flex-direction: row;
               align-items: center;
@@ -685,9 +810,9 @@ export const EditText: ForwardRefExoticComponent<
             style={css`
               margin-top: 6px;
 
-              flex-direction: ${!renderError() && renderCounter()
-                ? 'row-reverse'
-                : 'row'};
+              flex-direction: ${
+                !renderError() && renderCounter() ? 'row-reverse' : 'row'
+              };
               gap: 4px;
             `}
           >

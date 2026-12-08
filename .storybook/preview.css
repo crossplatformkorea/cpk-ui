@@ -124,6 +124,53 @@ body {
   border-radius: 12px !important;
 }
 
+/* The tables of fields under "Parts of styles" and "Types". */
+
+.cpk-fields {
+  border-collapse: collapse;
+  color: var(--cpk-ink);
+  font-family: var(--cpk-font);
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 16px 0 32px;
+  width: 100%;
+}
+
+.cpk-fields th,
+.cpk-fields td {
+  border-bottom: 1px solid var(--cpk-mist);
+  padding: 10px 16px 10px 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+.cpk-fields th {
+  color: var(--cpk-label);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cpk-fields td:first-child {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cpk-fields td:nth-child(2) {
+  color: var(--cpk-label);
+  max-width: 320px;
+  overflow-wrap: anywhere;
+}
+
+.cpk-fields code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+}
+
+.cpk-fields td:first-child span {
+  color: var(--cpk-label);
+  margin-left: 2px;
+}
+
 /* Introduction */
 
 .cpk-hero {

@@ -20,39 +20,111 @@ import Svg, {
 import {useTheme} from '../../../providers/ThemeProvider';
 
 export type LineChartDatum = {
+  /**
+   * A unique id for the point. `selectedKey` refers to it.
+   */
   key: string;
+  /**
+   * The amount the point stands for. The vertical scale always includes
+   * zero. A value that is not finite is drawn at zero.
+   */
   value: number;
+  /**
+   * Drawn below the point on the horizontal axis, such as a day or a month.
+   * It is also read with the value by a screen reader.
+   */
   label: string;
+  /**
+   * Names the point for a screen reader in place of the label and the
+   * formatted value. It is used only when the points can be pressed, that
+   * is, when `onSelect` is given.
+   */
   accessibilityLabel?: string;
 };
 
 export type LineChartPalette = {
+  /** The line, and the outline of every point. */
   line: string;
+  /** The fill of a point that is not selected. */
   point: string;
+  /** The fill of the selected point. */
   selectedPoint: string;
+  /** The dashed horizontal grid lines. */
   grid: string;
+  /** The labels below the points, and the text of the empty chart. */
   label: string;
+  /** The box that shows the value of the selected point. */
   tooltipBackground: string;
+  /** The value inside that box. */
   tooltipText: string;
 };
 
 export type LineChartStyles = {
+  /** The outer view. `style` is applied after it. */
   container?: StyleProp<ViewStyle>;
+  /** The view that fills the container and holds the drawing. */
   chart?: StyleProp<ViewStyle>;
 };
 
 export type LineChartProps = {
+  /**
+   * The points from left to right, spread evenly over the width. An empty
+   * list shows `emptyLabel`.
+   */
   data: readonly LineChartDatum[];
+  /**
+   * The `key` of the point to highlight. That point is drawn larger and its
+   * formatted value shows in a box above it. Leave it undefined for no
+   * selection.
+   */
   selectedKey?: string;
+  /**
+   * Makes every point pressable and is called with the pressed point and
+   * its position. The chart keeps no selection of its own: set `selectedKey`
+   * from it. Without it the chart is one image that cannot be pressed.
+   */
   onSelect?: (datum: LineChartDatum, index: number) => void;
+  /**
+   * Turns a value into the text of the tooltip and of what a screen reader
+   * reads, for example to add a currency or a unit. Without it the plain
+   * number is used.
+   */
   formatValue?: (value: number) => string;
+  /**
+   * Colors for the parts you name: `line`, `point`, `selectedPoint`, `grid`,
+   * `label`, `tooltipBackground` and `tooltipText`. The others keep the
+   * colors of the theme.
+   */
   palette?: Partial<LineChartPalette>;
+  /**
+   * The default height: 220 points for `regular`, 160 for `compact`. A
+   * height in `style` replaces it.
+   */
   variant?: 'compact' | 'regular';
+  /** Set it to false to hide the four dashed horizontal lines. */
   showGrid?: boolean;
+  /**
+   * Shown in the middle of the chart, and read by a screen reader, while
+   * `data` is empty. The default is the English "No data".
+   */
   emptyLabel?: string;
+  /**
+   * Names the chart for assistive technology. Without it the name is every
+   * label with its formatted value, or `emptyLabel` when there is no data.
+   */
   accessibilityLabel?: string;
+  /**
+   * Style of the outer view, applied after `styles.container`. The chart
+   * stretches to the width of its parent and redraws to the size it gets.
+   */
   style?: StyleProp<ViewStyle>;
+  /** Styles for each part: `container` and `chart`. */
   styles?: LineChartStyles;
+  /**
+   * Identifies the chart in tests. The parts derive theirs from it:
+   * `line-chart-tooltip`, `line-chart-empty`, and `line-chart-point-0` for
+   * the pressable area of the first point.
+   */
   testID?: string;
 };
 
