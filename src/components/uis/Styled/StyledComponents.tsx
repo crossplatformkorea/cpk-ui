@@ -1,4 +1,4 @@
-import {Animated} from 'react-native';
+import {Animated, View} from 'react-native';
 import {styled, type StyledComponent} from 'kstyled';
 import {getTheme, onSurfaceColor} from '../../../utils/theme';
 import {Typography} from '../Typography/Typography';
@@ -6,12 +6,18 @@ import {Typography} from '../Typography/Typography';
 export type ButtonType =
   'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'light';
 
-// CheckboxWrapperOutlined Component
-export const CheckboxWrapperOutlined = styled.View<{
+type CheckboxWrapperProps = {
   $type: ButtonType;
   $disabled?: boolean;
   $checked?: boolean;
-}>`
+};
+
+// Annotated, here and below, so the emitted declaration names the base
+// component: `styled.View` alone is declared over `any`.
+export const CheckboxWrapperOutlined: StyledComponent<
+  typeof View,
+  CheckboxWrapperProps
+> = styled(View)<CheckboxWrapperProps>`
   border-width: 1px;
   border-color: ${({theme, $type, $disabled}) => {
     const resolvedTheme = getTheme(theme);
@@ -25,13 +31,17 @@ export const CheckboxWrapperOutlined = styled.View<{
   }};
 `;
 
-// RadioButtonWrapper Component
-export const RadioButtonWrapper = styled.View<{
+type RadioButtonWrapperProps = {
   $type: ButtonType;
   $selected?: boolean;
   $disabled?: boolean;
   $size?: 'small' | 'medium' | 'large' | number;
-}>`
+};
+
+export const RadioButtonWrapper: StyledComponent<
+  typeof View,
+  RadioButtonWrapperProps
+> = styled(View)<RadioButtonWrapperProps>`
   width: ${({$size = 'medium'}) => {
     if (typeof $size === 'number') return $size;
     return $size === 'small' ? 16 : $size === 'large' ? 24 : 20;
@@ -70,8 +80,8 @@ type RadioWrapperProps = {
   $selected?: boolean;
 };
 
-// Annotated so the emitted declaration names `Animated.View` instead of
-// React Native 0.88's private `ReactNativeElement` path.
+// `Animated.View` by name, not React Native 0.88's private
+// `ReactNativeElement` path.
 export const RadioWrapper: StyledComponent<
   typeof Animated.View,
   RadioWrapperProps
