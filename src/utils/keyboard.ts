@@ -24,6 +24,10 @@ export function keyOf(event: KeyEventLike): string | undefined {
  * with Space too, so they spread these props. Native gets none: its
  * accessibility services press the control themselves.
  *
+ * Spread them on a `Pressable`. A `TouchableOpacity` or `TouchableHighlight`
+ * of react-native-web replaces `onKeyDown` with its own handler, and the
+ * Space key would do nothing.
+ *
  * @param isWeb Whether the app runs on the web.
  * @param onPress What a press does. Nothing is added without it.
  */

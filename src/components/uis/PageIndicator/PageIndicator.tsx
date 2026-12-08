@@ -25,11 +25,18 @@ export interface PageIndicatorProps {
   count: number;
   /**
    * The zero-based page the pager has settled on. Assistive technology reads
-   * it as the value, and the pill sits on it under reduced motion.
+   * the nearest whole page, counted from 1, as the value, and the pill sits
+   * on it under reduced motion.
    */
   currentIndex: number;
   /** Names the indicator for assistive technology: "Onboarding page". */
   accessibilityLabel?: string;
+  /**
+   * Words the value for assistive technology from the page, counted from 1,
+   * and the number of pages. The default reads "2 / 5". Pass a translated
+   * sentence, such as "Page 2 of 5".
+   */
+  formatAccessibilityValue?: (page: number, count: number) => string;
   /**
    * `true` moves the pill to `currentIndex` in one step, without following
    * `progress`. `false` follows `progress` even when the system asks for
@@ -68,12 +75,16 @@ export function pageIndicatorOffset(progress: number, count: number): number {
   return Math.max(0, Math.min(Math.max(0, count - 1), bounded)) * 28;
 }
 
+const defaultAccessibilityValue = (page: number, count: number): string =>
+  `${page} / ${count}`;
+
 /** One pill follows the pager itself, with no second timing animation. */
 export function PageIndicator({
   progress,
   count,
   currentIndex,
   accessibilityLabel,
+  formatAccessibilityValue = defaultAccessibilityValue,
   reducedMotion,
   style,
   styles,
@@ -84,6 +95,10 @@ export function PageIndicator({
   const reduce = reducedMotion ?? systemReducedMotion;
   const pageCount = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
   const selected = pageIndicatorOffset(currentIndex, pageCount) / 28;
+  // A whole page from 1 to the count. `selected` is already held in range.
+  const page = Math.round(selected) + 1;
+  // With a text, a screen reader reads it in place of a percentage.
+  const valueText = formatAccessibilityValue(page, pageCount);
   const slots = useMemo(
     () => Array.from({length: pageCount}, (_, i) => i),
     [pageCount],
@@ -121,11 +136,17 @@ export function PageIndicator({
       accessible
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="progressbar"
-      accessibilityValue={{min: 0, max: pageCount, now: selected + 1}}
+      accessibilityValue={{
+        min: 1,
+        max: pageCount,
+        now: page,
+        text: valueText,
+      }}
       aria-label={accessibilityLabel}
-      aria-valuemin={0}
+      aria-valuemin={1}
       aria-valuemax={pageCount}
-      aria-valuenow={selected + 1}
+      aria-valuenow={page}
+      aria-valuetext={valueText}
       pointerEvents="none"
       style={style}
       testID={testID}

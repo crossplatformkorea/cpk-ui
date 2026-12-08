@@ -44,7 +44,11 @@ export type TooltipProps = {
   testID?: string;
   /** What the tooltip says. Keep it to a few words. */
   text: string;
-  /** The element the tooltip describes. */
+  /**
+   * The element the tooltip describes. On the web, while the tooltip shows,
+   * the element inside that has keyboard focus, or else the first one that
+   * can take it, points at the tooltip with `aria-describedby`.
+   */
   children: ReactNode;
   /**
    * Whether the tooltip appears above or below the element. It stays on that
@@ -71,6 +75,31 @@ export type TooltipProps = {
 };
 
 const GAP = 6;
+
+/** What the tooltip needs of a DOM element. The project has no DOM types. */
+type DomElement = {
+  getAttribute?: (name: string) => string | null;
+  querySelector?: (selector: string) => DomElement | null;
+  removeAttribute?: (name: string) => void;
+  setAttribute?: (name: string, value: string) => void;
+};
+
+const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]';
+const DESCRIBED_BY = 'aria-describedby';
+
+/**
+ * The element a screen reader reads the tooltip with: the one inside the
+ * wrapper that has focus, or the first that can take it, or the wrapper.
+ */
+function describedElement(wrapper: object | null): DomElement | null {
+  const element: DomElement | null = wrapper;
+
+  return (
+    element?.querySelector?.(':focus') ??
+    element?.querySelector?.(FOCUSABLE) ??
+    element
+  );
+}
 
 export function Tooltip({
   testID = 'tooltip',
@@ -121,6 +150,28 @@ export function Tooltip({
 
   useEffect(() => cancel, []);
 
+  // On the web the tooltip describes the element that takes focus. The
+  // wrapper is not that element, and a component inside need not pass an
+  // `aria-describedby` prop on, so the attribute is set on the element.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !visible) {
+      return;
+    }
+
+    const element = describedElement(anchorRef.current);
+    const own = element?.getAttribute?.(DESCRIBED_BY);
+
+    element?.setAttribute?.(DESCRIBED_BY, own ? `${own} ${id}` : id);
+
+    return () => {
+      if (own) {
+        element?.setAttribute?.(DESCRIBED_BY, own);
+      } else {
+        element?.removeAttribute?.(DESCRIBED_BY);
+      }
+    };
+  }, [id, visible]);
+
   const interaction =
     Platform.OS === 'web'
       ? {
@@ -145,7 +196,6 @@ export function Tooltip({
 
   return (
     <View
-      aria-describedby={visible ? id : undefined}
       collapsable={false}
       onLayout={(event) => setAnchorHeight(event.nativeEvent.layout.height)}
       ref={anchorRef}

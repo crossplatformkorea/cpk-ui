@@ -1,32 +1,69 @@
-import React, {useState} from 'react';
+import React, {useState, type ReactElement} from 'react';
 import {View} from 'react-native';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
+import {action} from 'storybook/actions';
 import type {Meta, StoryObj} from '@storybook/react';
 import {withThemeProvider} from '../../../../.storybook/decorators';
 import {useCPK} from '../../../providers';
 import {Typography} from '../Typography/Typography';
-import {ReorderableList} from './ReorderableList';
+import {
+  ReorderableList,
+  type ReorderableListItem,
+  type ReorderableListProps,
+} from './ReorderableList';
 import TaskList from './ReorderableList.example';
 
-const keyExtractor = (item: {id: string}): string => item.id;
-const getItemLabel = (item: {name: string}): string => item.name;
-function Example({
-  disabled = false,
-  count = 12,
-}: {
-  disabled?: boolean;
-  count?: number;
-}) {
+type Item = {id: string; name: string};
+
+const keyExtractor = (item: Item): string => item.id;
+const getItemLabel = (item: Item): string => item.name;
+const items = (count: number): Item[] =>
+  Array.from({length: count}, (_, index) => ({
+    id: String(index),
+    name:
+      index === 1
+        ? 'A very long item title that wraps onto two lines and ends with an ellipsis instead of displacing the handle'
+        : `Item ${index + 1}`,
+  }));
+
+function Row({item, dragHandle}: ReorderableListItem<Item>): ReactElement {
   const {theme} = useCPK();
-  const [data, setData] = useState(() =>
-    Array.from({length: count}, (_, index) => ({
-      id: String(index),
-      name:
-        index === 1
-          ? 'A very long item title that wraps onto two lines and ends with an ellipsis instead of displacing the handle'
-          : `Item ${index + 1}`,
-    })),
+
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        padding: 16,
+        marginBottom: 8,
+        borderWidth: 1,
+        borderRadius: 20,
+        borderColor: theme.role.border,
+        backgroundColor: theme.bg.paper,
+      }}
+    >
+      <Typography.Body2
+        numberOfLines={2}
+        ellipsizeMode="tail"
+        style={{flex: 1, minWidth: 0}}
+      >
+        {item.name}
+      </Typography.Body2>
+      {dragHandle}
+    </View>
   );
+}
+
+// The story keeps the order in state, as an application does. `data` seeds
+// that state and `onReorder` updates it; the other props pass through.
+function Example({
+  data: initialData,
+  onReorder,
+  ...props
+}: ReorderableListProps<Item>): ReactElement {
+  const {theme} = useCPK();
+  const [data, setData] = useState(initialData);
   return (
     <GestureHandlerRootView
       style={{
@@ -38,42 +75,31 @@ function Example({
       }}
     >
       <ReorderableList
+        {...props}
         data={data}
-        disabled={disabled}
-        keyExtractor={keyExtractor}
-        getItemLabel={getItemLabel}
-        onReorder={setData}
-        renderItem={({item, dragHandle}) => (
-          <View
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 12,
-              padding: 16,
-              marginBottom: 8,
-              borderWidth: 1,
-              borderRadius: 20,
-              borderColor: theme.role.border,
-              backgroundColor: theme.bg.paper,
-            }}
-          >
-            <Typography.Body2
-              numberOfLines={2}
-              ellipsizeMode="tail"
-              style={{flex: 1, minWidth: 0}}
-            >
-              {item.name}
-            </Typography.Body2>
-            {dragHandle}
-          </View>
-        )}
+        onReorder={(next) => {
+          setData(next);
+          onReorder(next);
+        }}
       />
     </GestureHandlerRootView>
   );
 }
 const meta = {
   title: 'Display/ReorderableList',
-  component: Example,
+  component: ReorderableList,
+  render: (args) => <Example {...args} />,
+  args: {
+    data: items(12),
+    keyExtractor,
+    getItemLabel,
+    onReorder: action('onReorder'),
+    renderItem: (info) => <Row {...info} />,
+  },
+  argTypes: {
+    // The story owns the order; see Example.
+    data: {control: false},
+  },
   decorators: [withThemeProvider],
   parameters: {
     docs: {
@@ -94,7 +120,7 @@ const meta = {
       ].join('\n'),
     },
   },
-} satisfies Meta<typeof Example>;
+} satisfies Meta<ReorderableListProps<Item>>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -126,10 +152,10 @@ export const Disabled: Story = {args: {disabled: true}};
  * 120 rows. Drag a row to the top or bottom edge and the list scrolls, so an
  * item can move beyond the rows that were on screen.
  */
-export const LongList: Story = {args: {count: 120}};
+export const LongList: Story = {args: {data: items(120)}};
 
 /**
  * No rows. The list shows nothing by itself; pass `ListEmptyComponent` to
  * explain the empty state.
  */
-export const Empty: Story = {args: {count: 0}};
+export const Empty: Story = {args: {data: []}};

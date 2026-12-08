@@ -70,6 +70,29 @@ describe('[Card]', () => {
     expect(testingLib.getByRole('button', {name: 'Open details'})).toBeTruthy();
   });
 
+  it('exposes the label of a passive card', () => {
+    testingLib = render(
+      Component({props: {accessibilityLabel: 'Order 1042, arriving Thursday'}}),
+    );
+
+    const card = testingLib.getByLabelText('Order 1042, arriving Thursday');
+
+    expect(card.props.testID).toBe('card-container');
+    expect(card.props.accessible).toBe(true);
+    // A label without a role is invalid on the web.
+    expect(card.props.role).toBe('group');
+  });
+
+  it('leaves a passive card without a label as a plain view', () => {
+    testingLib = render(Component({}));
+
+    const card = testingLib.getByTestId('card-container');
+
+    expect(card.props.accessible).toBeUndefined();
+    expect(card.props.accessibilityLabel).toBeUndefined();
+    expect(card.props.role).toBeUndefined();
+  });
+
   it('should apply custom testID', () => {
     const customTestID = 'custom-card';
     testingLib = render(Component({props: {testID: customTestID}}));

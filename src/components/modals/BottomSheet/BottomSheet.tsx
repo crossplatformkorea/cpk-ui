@@ -82,7 +82,8 @@ export type BottomSheetProps = {
   accessibilityLabel?: string;
   /**
    * Label of the area outside the sheet, which closes it. Pass a translated
-   * string in an application that is not in English.
+   * string in an application that is not in English. It is not used with
+   * `dismissible={false}`, where that area is not a button.
    */
   closeAccessibilityLabel?: string;
   /** Style of the panel. `styles.sheet` is applied after it. */
@@ -233,15 +234,26 @@ export function BottomSheet({
             styles?.backdrop,
           ]}
         />
-        <Pressable
-          accessibilityLabel={closeAccessibilityLabel}
-          accessibilityRole="button"
-          // Nothing to press when the sheet cannot be dismissed.
-          accessible={dismissible}
-          onPress={dismiss}
-          style={StyleSheet.absoluteFill}
-          testID={`${testID}-backdrop`}
-        />
+        {dismissible ? (
+          <Pressable
+            accessibilityLabel={closeAccessibilityLabel}
+            accessibilityRole="button"
+            onPress={dismiss}
+            style={StyleSheet.absoluteFill}
+            testID={`${testID}-backdrop`}
+          />
+        ) : (
+          // Nothing to press when the sheet cannot be dismissed, so nothing
+          // to read or to focus either. A pressable stays a named tab stop
+          // on the web whatever `accessible` says.
+          <View
+            accessible={false}
+            aria-hidden
+            importantForAccessibility="no"
+            style={StyleSheet.absoluteFill}
+            testID={`${testID}-backdrop`}
+          />
+        )}
         <Animated.View
           accessibilityLabel={accessibilityLabel}
           accessibilityViewIsModal

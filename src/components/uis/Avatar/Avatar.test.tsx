@@ -161,4 +161,71 @@ describe('[Avatar]', () => {
       expect(onPress).toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('pressable', () => {
+    const onPress = jest.fn();
+    const frameStyle = (): Record<string, unknown> =>
+      StyleSheet.flatten(screen.getByTestId('avatar-frame').props.style);
+    const overhangStyle = (): Record<string, unknown> | undefined => {
+      const overhang = screen.queryByTestId('touch-target-overhang', {
+        includeHiddenElements: true,
+      });
+
+      return overhang ? StyleSheet.flatten(overhang.props.style) : undefined;
+    };
+
+    beforeEach(() => onPress.mockClear());
+
+    it('lays a button over a frame that does not clip, on every platform', () => {
+      render(Component({name: 'Ada Lovelace', onPress, shape: 'rounded'}));
+      fireEvent.press(screen.getByTestId('avatar'));
+
+      expect(onPress).toHaveBeenCalledTimes(1);
+      expect(frameStyle()).toMatchObject({
+        width: 40,
+        height: 40,
+        borderRadius: 10,
+        backgroundColor: light.bg.paper,
+        // The touch target reaches past the edge of the frame.
+        overflow: 'visible',
+      });
+      expect(
+        screen.getByTestId('avatar-initials', {includeHiddenElements: true}),
+      ).toHaveTextContent('AL');
+    });
+
+    it('dims while it is pressed', () => {
+      render(Component({name: 'Ada Lovelace', onPress}));
+
+      expect(frameStyle().opacity).toBeUndefined();
+
+      fireEvent(screen.getByTestId('avatar'), 'pressIn');
+      expect(frameStyle().opacity).toBe(0.6);
+
+      fireEvent(screen.getByTestId('avatar'), 'pressOut');
+      expect(frameStyle().opacity).toBeUndefined();
+    });
+
+    it.each([
+      ['small', -6],
+      ['medium', -2],
+    ] as const)('takes touches on 44 points at %s', (size, edge) => {
+      render(Component({name: 'Ada Lovelace', onPress, size}));
+
+      // An overhang inside the button, which a tight parent cannot cut off
+      // the way it cuts off a hit slop.
+      expect(overhangStyle()).toMatchObject({
+        top: edge,
+        bottom: edge,
+        start: edge,
+        end: edge,
+      });
+    });
+
+    it('adds nothing to an avatar that is large enough', () => {
+      render(Component({name: 'Ada Lovelace', onPress, size: 'large'}));
+
+      expect(overhangStyle()).toBeUndefined();
+    });
+  });
 });

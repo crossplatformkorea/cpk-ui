@@ -83,13 +83,14 @@ export const CategoryShare: Story = {
 };
 
 /**
- * No data yet. `trackColor` draws the full ring, so the chart keeps its
- * place and shape until the first value arrives.
+ * No data yet. `emptyColor` draws the full ring, so the chart keeps its
+ * place and shape until the first value arrives. Without it the empty ring
+ * takes `trackColor`, the color that shows in the gaps between segments.
  */
 export const Empty: Story = {
   args: {
     accessibilityLabel: 'No category totals yet',
     data: [],
-    trackColor: '#DDE3EA',
+    emptyColor: '#DDE3EA',
   },
 };

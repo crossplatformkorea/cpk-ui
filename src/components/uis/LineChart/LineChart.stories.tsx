@@ -35,7 +35,9 @@ const meta = {
       },
       accessibility: [
         '- Without `onSelect` the chart is one image. Its name is `accessibilityLabel`, or, when that is not given, every label with its formatted value, such as "Mon: 320 visits, Tue: 410 visits".',
-        '- With `onSelect` each point is a button, named by the `accessibilityLabel` of its datum or, without one, by its label and formatted value. The outer view then has the `group` role and the name of the chart, but is not an accessibility element itself, so a screen reader on iOS and Android moves through the buttons.',
+        '- With `onSelect` each point is a button, named by the `accessibilityLabel` of its datum or, without one, by its label and formatted value. The outer view then has the `group` role and is not an accessibility element itself, so a screen reader moves through the buttons.',
+        '- With `onSelect` the name of the chart is still read. On the web it is the name of the group. On iOS and Android the drawing is an image with that name, placed before the point buttons and beside them, not around them.',
+        '- A value that is not finite is drawn at zero, and the tooltip and the screen reader read it as zero too.',
         '- The button of the selected point reports the selected state. On the web it reports `aria-pressed` instead.',
         '- On the web the point buttons are in the tab order from left to right, and Enter or Space selects the focused point.',
         '- The pressable area of a point is as tall as the chart and reaches halfway to the neighboring points, so it narrows as points are added. Seven points on a chart 320 points wide get 43 to 47 points each.',

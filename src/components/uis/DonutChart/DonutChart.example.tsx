@@ -3,12 +3,12 @@ import {View} from 'react-native';
 import {Typography} from '../Typography/Typography';
 import {DonutChart, type DonutChartDatum} from './DonutChart';
 
-const storage: DonutChartDatum[] = [
+const storage = [
   {key: 'photos', label: 'Photos', value: 48, color: '#4C6EF5'},
   {key: 'videos', label: 'Videos', value: 27, color: '#20C997'},
   {key: 'documents', label: 'Documents', value: 15, color: '#F7C948'},
   {key: 'other', label: 'Other', value: 10, color: '#ADB5BD'},
-];
+] satisfies DonutChartDatum[];
 
 const summary = storage
   .map(({label, value}) => `${label} ${value} GB`)

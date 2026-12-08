@@ -15,8 +15,14 @@ export default function NewNoteActions() {
         {lastAction ? `Last action: ${lastAction}` : 'No note started yet.'}
       </Typography.Body2>
       <Fab
-        icons={['PencilSimple', 'Camera', 'Microphone']}
+        // Each action says what it does, for people who cannot see the icon.
+        icons={[
+          {icon: 'PencilSimple', accessibilityLabel: 'Write a note'},
+          {icon: 'Camera', accessibilityLabel: 'Take a photo'},
+          {icon: 'Microphone', accessibilityLabel: 'Record a voice memo'},
+        ]}
         isActive={open}
+        labels={{open: 'New note', close: 'Close'}}
         onPressFab={() => setOpen((value) => !value)}
         onPressItem={(icon) => {
           setLastAction(icon);

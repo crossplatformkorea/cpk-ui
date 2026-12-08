@@ -2,7 +2,7 @@ import React from 'react';
 import {Platform, StyleSheet} from 'react-native';
 import {render, screen} from '@testing-library/react-native';
 
-import {touchTargetSlop, WebTouchTarget} from './touchTarget';
+import {touchTargetSlop, TouchTargetOverhang} from './touchTarget';
 
 const onPlatform = (os: typeof Platform.OS): void => {
   jest.replaceProperty(Platform, 'OS', os);
@@ -41,40 +41,38 @@ describe('touchTargetSlop', () => {
   });
 });
 
-describe('WebTouchTarget', () => {
-  it('overhangs the control by the missing points on the web', () => {
-    onPlatform('web');
-    render(<WebTouchTarget height={24} width={40} />);
-
-    expect(
-      StyleSheet.flatten(
-        screen.getByTestId('web-touch-target', {includeHiddenElements: true})
-          .props.style,
-      ),
-    ).toEqual({
-      position: 'absolute',
-      top: -10,
-      bottom: -10,
-      left: -2,
-      right: -2,
+describe('TouchTargetOverhang', () => {
+  const overhang = () =>
+    screen.queryByTestId('touch-target-overhang', {
+      includeHiddenElements: true,
     });
-  });
 
-  it('renders nothing on native, where hitSlop does the same', () => {
-    onPlatform('ios');
-    render(<WebTouchTarget height={24} />);
+  it.each(['ios', 'android', 'web'] as const)(
+    'overhangs the control by the missing points on %s',
+    (os) => {
+      onPlatform(os);
+      render(<TouchTargetOverhang height={24} width={40} />);
 
-    expect(
-      screen.queryByTestId('web-touch-target', {includeHiddenElements: true}),
-    ).toBeNull();
+      expect(StyleSheet.flatten(overhang()?.props.style)).toEqual({
+        position: 'absolute',
+        top: -10,
+        bottom: -10,
+        start: -2,
+        end: -2,
+      });
+    },
+  );
+
+  it('is hidden from assistive technology', () => {
+    render(<TouchTargetOverhang height={24} />);
+
+    expect(overhang()?.props['aria-hidden']).toBe(true);
+    expect(screen.queryByTestId('touch-target-overhang')).toBeNull();
   });
 
   it('renders nothing for a control that is large enough', () => {
-    onPlatform('web');
-    render(<WebTouchTarget height={48} width={48} />);
+    render(<TouchTargetOverhang height={48} width={48} />);
 
-    expect(
-      screen.queryByTestId('web-touch-target', {includeHiddenElements: true}),
-    ).toBeNull();
+    expect(overhang()).toBeNull();
   });
 });

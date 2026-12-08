@@ -28,7 +28,9 @@ const meta = {
         '- The button has the `button` role. Its name is the `accessibilityLabel`. Without one it is announced by the name of `icon`, such as "MagnifyingGlass", and with `iconElement` it has no name at all, so always supply a label that says what the button does.',
         '- It reports itself as disabled when `disabled` is set and while `loading` is on, and as busy while `loading` is on.',
         '- On the web it takes focus with Tab and is pressed with Enter or Space. A disabled or loading button leaves the tab order.',
-        '- The button is the icon plus 12 points of padding on every side: 40 points across at `small`, 48 at `medium` and 56 at `large`. Android adds a hit slop of 4 points above and below and 6 at the sides. On iOS a `small` button is under 44 points, so pass a `hitSlop` in `touchableHighlightProps` or leave space around it.',
+        '- The button is the icon plus 12 points of padding on every side: 40 points across at `small`, 48 at `medium` and 56 at `large`. A button under 44 points across takes touches on 44 points on every platform, without being drawn larger. Android also reaches 4 points above and below and 6 at the sides of every size. A `hitSlop` in `touchableHighlightProps` replaces both.',
+        '- The 44 point target reaches into the space around the button, also where a parent view wraps it tightly. A parent that clips its overflow cuts that part off.',
+        '- A disabled button draws its icon in the disabled text color, so it does not look pressable.',
         '- Press feedback is a change of opacity on iOS and the web and a ripple on Android. The button has no animation of its own to reduce.',
       ].join('\n'),
     },
@@ -111,6 +113,71 @@ export const Variants: Story = {
           <IconButton icon="Check" onPress={onPress} />
           <IconButton disabled icon="Check" onPress={onPress} />
           <IconButton icon="Check" loading onPress={onPress} />
+        </StoryRow>
+      </StorySection>
+    </StoryCanvas>
+  ),
+};
+
+/**
+ * `color` fills a solid button, and draws the border and the icon of an
+ * outlined one and the icon of a text one. A disabled button of any type
+ * grays its icon.
+ */
+export const Colors: Story = {
+  render: () => (
+    <StoryCanvas>
+      <StorySection label="Danger">
+        <StoryRow>
+          <IconButton
+            accessibilityLabel="Delete"
+            color="danger"
+            icon="Trash"
+            onPress={onPress}
+            type="solid"
+          />
+          <IconButton
+            accessibilityLabel="Delete"
+            color="danger"
+            icon="Trash"
+            onPress={onPress}
+            type="outlined"
+          />
+          <IconButton
+            accessibilityLabel="Delete"
+            color="danger"
+            icon="Trash"
+            onPress={onPress}
+            type="text"
+          />
+        </StoryRow>
+      </StorySection>
+      <StorySection label="Disabled">
+        <StoryRow>
+          <IconButton
+            accessibilityLabel="Delete"
+            color="danger"
+            disabled
+            icon="Trash"
+            onPress={onPress}
+            type="solid"
+          />
+          <IconButton
+            accessibilityLabel="Delete"
+            color="danger"
+            disabled
+            icon="Trash"
+            onPress={onPress}
+            type="outlined"
+          />
+          <IconButton
+            accessibilityLabel="Delete"
+            color="danger"
+            disabled
+            icon="Trash"
+            onPress={onPress}
+            type="text"
+          />
         </StoryRow>
       </StorySection>
     </StoryCanvas>

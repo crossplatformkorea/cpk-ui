@@ -26,7 +26,7 @@ const meta = {
       },
       accessibility: [
         '- The bubble has the `tooltip` role.',
-        '- On the web, the wrapper around the element points at the bubble with `aria-describedby` while it shows. The bubble is extra help, not the name of the element: give the element inside its own `accessibilityLabel`.',
+        '- On the web, the element inside that has keyboard focus points at the bubble with `aria-describedby` while it shows, so a screen reader reads the tooltip with that element. Shown by the pointer, the first element inside that can take focus points at it, or the wrapper when there is none. A description the element already has is kept. The bubble is extra help, not the name of the element: give the element inside its own `accessibilityLabel`.',
         '- On iOS and Android the bubble is hidden from screen readers, which read the label of the element inside.',
         '- On the web it shows when the pointer rests on the element and as soon as the element inside takes keyboard focus. It hides when the pointer leaves, when focus leaves and on Escape.',
         '- On iOS and Android it shows on a long press and hides `touchDuration` milliseconds after the touch ends. A press on the element inside still works.',

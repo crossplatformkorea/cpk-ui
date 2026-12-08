@@ -23,10 +23,10 @@ const meta = {
       accessibility: [
         '- The sheet has the `dialog` role and is marked as modal (`aria-modal`, `accessibilityViewIsModal`), so VoiceOver leaves out the screen behind it.',
         '- Its name is `accessibilityLabel`. There is no fallback, so always pass one.',
-        '- The area outside the sheet is a button named by `closeAccessibilityLabel`, "Close" by default. With `dismissible={false}` it is hidden from screen readers on iOS and Android.',
+        '- The area outside the sheet is a button named by `closeAccessibilityLabel`, "Close" by default. With `dismissible={false}` it is not a button: it has no role and no name, assistive technology does not reach it, and it is not a tab stop on the web.',
         '- It is dismissed by a press outside, a drag down on the handle, the Android back button, Escape on the web and the VoiceOver escape gesture. `dismissible={false}` turns all of them off, so the content must then offer a way to finish.',
         '- The handle is a drag target only. It has no role or name.',
-        '- On the web, Tab stays inside the sheet while it is open, and focus returns to the element that had it when the sheet closes.',
+        '- On the web, focus moves into the sheet when it opens: to the area outside, which closes it, or with `dismissible={false}` to the first control of the content. Tab stays inside the sheet while it is open, and focus returns to the element that had it when the sheet closes.',
         '- When the system asks for reduced motion, the sheet appears and disappears without sliding.',
       ].join('\n'),
     },

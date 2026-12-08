@@ -21,6 +21,9 @@ import {useReduceMotion} from '../../../hooks/useReduceMotion';
 import {Icon} from '../../uis/Icon/Icon';
 import {Typography} from '../../uis/Typography/Typography';
 
+// The type of `timer` names it, so it leaves the package with the component.
+export {SnackbarTimer};
+
 export type SnackbarSizeType = 'small' | 'medium' | 'large' | number;
 
 const calculateSpacing = (size: SnackbarSizeType = 'medium'): number => {
@@ -106,9 +109,14 @@ export type SnackbarOptions = {
   text?: string;
   /**
    * Shows a text button with this label in place of the X button. Pressing it
-   * closes the snackbar and nothing else: there is no option for a callback.
+   * calls `onActionPress`, then closes the snackbar.
    */
   actionText?: string;
+  /**
+   * Called when the `actionText` button is pressed, before the snackbar
+   * closes: undo the change here. The X button and the timer do not call it.
+   */
+  onActionPress?: () => void;
   /**
    * Milliseconds until the snackbar closes by itself. Default 2000. Give a
    * longer message, or one with an action, more time.
@@ -125,21 +133,16 @@ export type SnackbarOptions = {
 export type SnackbarContext = {
   /**
    * Shows the snackbar with these options and restarts its timer. A snackbar
-   * that is already showing is replaced, not stacked.
+   * that is already showing is replaced, not stacked. A call without a `text`
+   * does nothing.
    */
-  open(snackbarOptions?: SnackbarOptions): void;
-  /** Hides the snackbar now, without waiting for its timer. */
+  open(snackbarOptions: SnackbarOptions): void;
+  /**
+   * Hides the snackbar now, without waiting for its timer. It keeps its
+   * content while it fades out.
+   */
   close(): void;
 };
-
-let timer: NodeJS.Timeout | null = null;
-
-function clearTimer(): void {
-  if (timer) {
-    clearTimeout(timer);
-    timer = null;
-  }
-}
 
 function Snackbar(
   {style}: SnackbarProps,
@@ -150,6 +153,8 @@ function Snackbar(
   // Stays true through the fade-out so the overlay unmounts only once it is transparent.
   const [rendered, setRendered] = useState(false);
   const opacity = useRef(new Animated.Value(0)).current;
+  // One timer for each snackbar: a second instance must not cancel this one.
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   // React Native's own setting. Reanimated's hook would pull that whole
   // library into every app, because the provider always mounts a snackbar.
   const reducedMotion = useReduceMotion();
@@ -173,31 +178,47 @@ function Snackbar(
     });
 
     animation.start(({finished}) => {
-      if (finished && !visible) setRendered(false);
+      if (finished && !visible) {
+        setRendered(false);
+        // Only now: the text and the color stay while the surface fades out.
+        setOptions(null);
+      }
     });
 
     return () => animation.stop();
   }, [opacity, reducedMotion, rendered, visible]);
 
+  const clearTimer = useCallback(() => {
+    clearTimeout(timer.current);
+    timer.current = undefined;
+  }, []);
+
+  useEffect(() => clearTimer, [clearTimer]);
+
   // Memoize the close handler
   const handleClose = useCallback(() => {
+    clearTimer();
     setVisible(false);
-    setOptions(null);
-  }, []);
+  }, [clearTimer]);
 
   // Memoize the open handler
-  const handleOpen = useCallback((snackbarOptions?: SnackbarOptions) => {
-    clearTimer();
-    setVisible(true);
-    if (snackbarOptions) {
-      setOptions(snackbarOptions);
-    }
+  const handleOpen = useCallback(
+    (snackbarOptions: SnackbarOptions) => {
+      // The type asks for options, but a JavaScript caller may pass none.
+      // Without a message there is nothing to show.
+      if (!(snackbarOptions as SnackbarOptions | undefined)?.text) return;
 
-    timer = setTimeout(() => {
-      setVisible(false);
       clearTimer();
-    }, snackbarOptions?.timer ?? SnackbarTimer.SHORT);
-  }, []);
+      setOptions(snackbarOptions);
+      setVisible(true);
+
+      timer.current = setTimeout(
+        handleClose,
+        snackbarOptions.timer ?? SnackbarTimer.SHORT,
+      );
+    },
+    [clearTimer, handleClose],
+  );
 
   useImperativeHandle(
     ref,
@@ -212,6 +233,7 @@ function Snackbar(
     text,
     styles,
     actionText,
+    onActionPress,
     color = 'primary',
     size = 'medium',
   } = options ?? {};
@@ -288,7 +310,14 @@ function Snackbar(
   );
 
   // Memoize action button handler
-  const handleActionPress = useCallback(() => setVisible(false), []);
+  const handleActionPress = useCallback(() => {
+    // The button stays mounted while the surface fades out. A second press
+    // then must not act again.
+    if (!visible) return;
+
+    onActionPress?.();
+    handleClose();
+  }, [visible, onActionPress, handleClose]);
 
   // Only the snackbar surface takes touches; the screen behind stays interactive.
   const overlayStyles = useMemo(
@@ -334,7 +363,7 @@ function Snackbar(
             ) : (
               <Button
                 accessibilityLabel="Dismiss notification"
-                onPress={handleActionPress}
+                onPress={handleClose}
                 text={
                   <Icon
                     color={theme.button[color].text}
@@ -359,6 +388,7 @@ function Snackbar(
       actionText,
       actionTextStyles,
       handleActionPress,
+      handleClose,
       sizeConfig.iconSize,
       theme.button,
     ],

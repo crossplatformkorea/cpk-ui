@@ -3,12 +3,15 @@ import React, {
   forwardRef,
   useImperativeHandle,
   useMemo,
+  useState,
   type PropsWithChildren,
   type ReactElement,
   type Ref,
 } from 'react';
 import {
+  Platform,
   StyleSheet,
+  type AccessibilityActionEvent,
   type LayoutChangeEvent,
   type StyleProp,
   type ViewStyle,
@@ -23,6 +26,8 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 
+import {keyOf, type KeyEventLike} from '../../../utils/keyboard';
+
 export type PinchZoomProps = PropsWithChildren<{
   /**
    * Style of the view that is zoomed and moved. Do not put a `transform` in
@@ -31,15 +36,26 @@ export type PinchZoomProps = PropsWithChildren<{
    */
   style?: StyleProp<ViewStyle>;
   /**
+   * Names the zoomed view for assistive technology and lets it be zoomed
+   * without a gesture. The view becomes one adjustable element whose value
+   * is the scale, such as "150%". A screen reader's increment and decrement
+   * actions, and the arrow keys on the web, zoom in and out by half the
+   * original size between `minScale` and `maxScale`. The children are then
+   * not read one by one, so say what they show in this name. Without it the
+   * view has no role and zoom answers gestures only.
+   */
+  accessibilityLabel?: string;
+  /**
    * Called with the scale the content settles at when a pinch or a drag
-   * ends, and when `setValues` is called. It is not called while the fingers
-   * move. 1 is the original size.
+   * ends, when `setValues` is called, and when an accessibility action or a
+   * key zooms. It is not called while the fingers move. 1 is the original
+   * size.
    */
   onScaleChanged?(value: number): void;
   /**
    * Called with the offset the content settles at, in points from its
    * centered position, when a pinch or a drag ends, and when `setValues`
-   * sets a position.
+   * sets a position or a new scale pulls the content back inside the frame.
    */
   onTranslateChanged?(valueXY: {x: number; y: number}): void;
   /**
@@ -71,13 +87,15 @@ export type PinchZoomProps = PropsWithChildren<{
    */
   fixOverflowAfterRelease?: boolean;
   /**
-   * The smallest scale a pinch can reach, and the scale the content starts
-   * at. Values below 0.1 are raised to 0.1.
+   * The smallest scale a pinch can reach. Values below 0.1 are raised to
+   * 0.1. The content starts at its original size, 1, so a value below 1
+   * lets it be pinched smaller than it starts. A value above 1 is also the
+   * scale the content starts at.
    */
   minScale?: number;
   /**
    * The largest scale a pinch can reach. A value below `minScale` is raised
-   * to it.
+   * to it. A value below 1 is also the scale the content starts at.
    */
   maxScale?: number;
   /**
@@ -102,9 +120,11 @@ export interface PinchZoomRef {
   /**
    * Sets the scale, the position or both at once, without animation. Use it
    * for a reset button or for zoom buttons. The scale is kept between
-   * `minScale` and `maxScale`; the position is taken as given.
-   * `onScaleChanged` is called, and `onTranslateChanged` when a position is
-   * given.
+   * `minScale` and `maxScale`. The position is held inside the frame at the
+   * new scale, as a drag is, except on an axis named in `allowEmpty` and
+   * before the view is measured. `onScaleChanged` is called, and
+   * `onTranslateChanged` when a position is given or the content had to move
+   * back inside the frame.
    */
   setValues(_: {scale?: number; translate?: {x: number; y: number}}): void;
 }
@@ -126,10 +146,19 @@ function axisBoundary(scale: number, size: number): number {
   return Math.max(0, ((scale - 1) * size) / 2);
 }
 
+/** How far one accessibility action or one arrow key zooms. */
+const ZOOM_STEP = 0.5;
+const ZOOM_ACTIONS = [{name: 'increment'}, {name: 'decrement'}];
+
+function percent(scale: number): number {
+  return Math.round(scale * 100);
+}
+
 function PinchZoomContainer(
   {
     style,
     children,
+    accessibilityLabel,
     onScaleChanged,
     onTranslateChanged,
     onInteractionStart,
@@ -145,23 +174,44 @@ function PinchZoomContainer(
 ): ReactElement {
   const lowerScale = Math.max(0.1, minScale);
   const upperScale = Math.max(lowerScale, maxScale);
+  // The scale the content starts at, and the scale at or below which a
+  // one-finger drag has nothing to move and is left to the parent: the
+  // original size, brought into the allowed range.
+  const restScale = clampValue(1, lowerScale, upperScale);
+  const labeled = Boolean(accessibilityLabel);
   const width = useSharedValue(0);
   const height = useSharedValue(0);
-  const scale = useSharedValue(lowerScale);
+  const scale = useSharedValue(restScale);
   const translateX = useSharedValue(0);
   const translateY = useSharedValue(0);
-  const startScale = useSharedValue(lowerScale);
+  const startScale = useSharedValue(restScale);
   const startTranslateX = useSharedValue(0);
   const startTranslateY = useSharedValue(0);
+  // The settled scale, for the accessibility value. It is kept only for a
+  // labeled view, so an unlabeled one never renders because of a zoom.
+  const [zoomLevel, setZoomLevel] = useState(restScale);
+  const trackZoom = useCallback(
+    (nextScale: number): void => {
+      if (labeled) setZoomLevel(nextScale);
+    },
+    [labeled],
+  );
 
   const notifySettled = useCallback(
     (nextScale: number, x: number, y: number): void => {
+      trackZoom(nextScale);
       onScaleChanged?.(nextScale);
       onTranslateChanged?.({x, y});
       onInteractionEnd?.();
       onRelease?.();
     },
-    [onInteractionEnd, onRelease, onScaleChanged, onTranslateChanged],
+    [
+      onInteractionEnd,
+      onRelease,
+      onScaleChanged,
+      onTranslateChanged,
+      trackZoom,
+    ],
   );
 
   const pinch = useMemo(
@@ -254,10 +304,7 @@ function PinchZoomContainer(
         .onTouchesMove((event, manager) => {
           // Ignoring movement after activation still steals a native pager's
           // touch stream. Yield before activation while the image is at rest.
-          if (
-            event.numberOfTouches !== 1 ||
-            scale.get() <= lowerScale + 0.001
-          ) {
+          if (event.numberOfTouches !== 1 || scale.get() <= restScale + 0.001) {
             manager.fail();
             return;
           }
@@ -266,11 +313,11 @@ function PinchZoomContainer(
         .onStart(() => {
           startTranslateX.set(translateX.get());
           startTranslateY.set(translateY.get());
-          if (scale.get() > lowerScale + 0.001 && onInteractionStart)
+          if (scale.get() > restScale + 0.001 && onInteractionStart)
             runOnJS(onInteractionStart)();
         })
         .onUpdate((event) => {
-          if (scale.get() <= lowerScale + 0.001) return;
+          if (scale.get() <= restScale + 0.001) return;
           const boundX = axisBoundary(scale.get(), width.get());
           const boundY = axisBoundary(scale.get(), height.get());
           const nextX = startTranslateX.get() + event.translationX;
@@ -304,9 +351,9 @@ function PinchZoomContainer(
       allowEmpty?.y,
       fixOverflowAfterRelease,
       height,
-      lowerScale,
       notifySettled,
       onInteractionStart,
+      restScale,
       scale,
       startTranslateX,
       startTranslateY,
@@ -326,35 +373,124 @@ function PinchZoomContainer(
     ] as const,
   }));
 
-  useImperativeHandle(
-    ref,
-    () => ({
-      animatedValue: {scale, translate: {x: translateX, y: translateY}},
-      setValues: (values) => {
-        const nextScale = clampValue(
-          values.scale ?? scale.get(),
-          lowerScale,
-          upperScale,
-        );
-        scale.set(nextScale);
-        if (values.translate) {
-          translateX.set(values.translate.x);
-          translateY.set(values.translate.y);
-        }
-        onScaleChanged?.(nextScale);
-        if (values.translate) onTranslateChanged?.(values.translate);
-      },
-    }),
+  const setValues = useCallback<PinchZoomRef['setValues']>(
+    (values) => {
+      const nextScale = clampValue(
+        values.scale ?? scale.get(),
+        lowerScale,
+        upperScale,
+      );
+      const frameWidth = width.get();
+      const frameHeight = height.get();
+      // The bounds are not known before the first layout.
+      const measured = frameWidth > 0 && frameHeight > 0;
+      const boundX = axisBoundary(nextScale, frameWidth);
+      const boundY = axisBoundary(nextScale, frameHeight);
+      const targetX = values.translate?.x ?? translateX.get();
+      const targetY = values.translate?.y ?? translateY.get();
+      // The same bounds a pinch and a drag keep.
+      const nextX =
+        allowEmpty?.x || !measured
+          ? targetX
+          : clampValue(targetX, -boundX, boundX);
+      const nextY =
+        allowEmpty?.y || !measured
+          ? targetY
+          : clampValue(targetY, -boundY, boundY);
+      const moved =
+        values.translate !== undefined ||
+        nextX !== translateX.get() ||
+        nextY !== translateY.get();
+
+      scale.set(nextScale);
+      if (moved) {
+        translateX.set(nextX);
+        translateY.set(nextY);
+      }
+      trackZoom(nextScale);
+      onScaleChanged?.(nextScale);
+      if (moved) onTranslateChanged?.({x: nextX, y: nextY});
+    },
     [
+      allowEmpty?.x,
+      allowEmpty?.y,
+      height,
       lowerScale,
       onScaleChanged,
       onTranslateChanged,
       scale,
+      trackZoom,
       translateX,
       translateY,
       upperScale,
+      width,
     ],
   );
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      animatedValue: {scale, translate: {x: translateX, y: translateY}},
+      setValues,
+    }),
+    [scale, setValues, translateX, translateY],
+  );
+
+  const zoomTo = (target: number): void => {
+    const nextScale = clampValue(target, lowerScale, upperScale);
+    if (nextScale !== zoomLevel) setValues({scale: nextScale});
+  };
+
+  const onAccessibilityAction = (event: AccessibilityActionEvent): void => {
+    if (event.nativeEvent.actionName === 'increment') {
+      zoomTo(zoomLevel + ZOOM_STEP);
+    } else if (event.nativeEvent.actionName === 'decrement') {
+      zoomTo(zoomLevel - ZOOM_STEP);
+    }
+  };
+
+  const onKeyDown = (event: KeyEventLike): void => {
+    const targets: Record<string, number> = {
+      ArrowUp: zoomLevel + ZOOM_STEP,
+      ArrowRight: zoomLevel + ZOOM_STEP,
+      ArrowDown: zoomLevel - ZOOM_STEP,
+      ArrowLeft: zoomLevel - ZOOM_STEP,
+      Home: lowerScale,
+      End: upperScale,
+    };
+    const key = keyOf(event);
+
+    if (key !== undefined && key in targets) {
+      event.preventDefault?.();
+      zoomTo(targets[key]);
+    }
+  };
+
+  // Only a labeled view is an accessibility element. Without a name the
+  // view stays out of the way and the children keep their own roles.
+  const zoomText = `${percent(zoomLevel)}%`;
+  const adjustable = labeled
+    ? {
+        accessibilityActions: ZOOM_ACTIONS,
+        accessibilityLabel,
+        accessibilityRole: 'adjustable' as const,
+        accessibilityValue: {
+          min: percent(lowerScale),
+          max: percent(upperScale),
+          now: percent(zoomLevel),
+          text: zoomText,
+        },
+        accessible: true,
+        // react-native-web reads the aria props, not accessibilityValue.
+        'aria-valuemax': percent(upperScale),
+        'aria-valuemin': percent(lowerScale),
+        'aria-valuenow': percent(zoomLevel),
+        'aria-valuetext': zoomText,
+        onAccessibilityAction,
+        tabIndex: 0 as const,
+        ...(Platform.OS === 'web' ? {onKeyDown} : null),
+      }
+    : null;
 
   const flattenedStyle = StyleSheet.flatten(style);
   if (__DEV__ && flattenedStyle?.transform) {
@@ -372,6 +508,7 @@ function PinchZoomContainer(
   return (
     <GestureDetector gesture={gesture}>
       <Animated.View
+        {...adjustable}
         onLayout={onLayout}
         style={[style, flattenedStyle?.transform ? undefined : animatedStyle]}
         testID={testID}

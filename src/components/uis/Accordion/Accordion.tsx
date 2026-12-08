@@ -11,7 +11,11 @@ const Container = styled(View)`
 `;
 
 type Styles = {
-  /** The view around one section: its title row and its body. */
+  /**
+   * The view around one section: its title row and its body. It is applied
+   * to every section, not to the accordion as a whole. The outer view takes
+   * `style`.
+   */
   container?: StyleProp<ViewStyle>;
   /** The pressable title row. It is not used with `renderHeader`. */
   titleContainer?: StyleProp<ViewStyle>;
@@ -26,6 +30,28 @@ type Styles = {
 };
 
 export type AccordionSizeType = 'small' | 'medium' | 'large' | number;
+
+/**
+ * The text assistive technology reads for a title row. The defaults are
+ * English; pass translations.
+ */
+export type AccordionLabels = {
+  /**
+   * Names the title row of a section whose `title` is not a string. The
+   * default is "Accordion section".
+   */
+  section?: string;
+  /**
+   * The hint read on the title row of a closed section. The default is
+   * "Double tap to expand".
+   */
+  expandHint?: string;
+  /**
+   * The hint read on the title row of an open section. The default is
+   * "Double tap to collapse".
+   */
+  collapseHint?: string;
+};
 
 export type AccordionHeaderContext<T> = {
   /** The `title` of the section this header belongs to. */
@@ -45,13 +71,24 @@ export type AccordionBaseProps<T = string, K = string> = {
    * `items` that show below it while it is open.
    */
   data: AccordionItemDataType<T, K>[];
-  /** Style of the view around all the sections. */
+  /**
+   * Style of the view around all the sections. It is the only style that
+   * reaches this outer view: `styles.container` styles each section.
+   */
   style?: StyleProp<ViewStyle>;
   /**
    * Styles for each part of a section: `container`, `titleContainer`,
-   * `titleText`, `itemContainer`, `itemText` and `toggleElement`.
+   * `titleText`, `itemContainer`, `itemText` and `toggleElement`. Every
+   * part, `container` included, belongs to one section and repeats for each.
    */
   styles?: Styles;
+  /**
+   * The text assistive technology reads for a title row: `section` names a
+   * title that is not a string, and `expandHint` and `collapseHint` are the
+   * hints of a closed and an open section. Every field left out keeps its
+   * English default.
+   */
+  labels?: AccordionLabels;
   /**
    * How large the rows and their text are. The title row is at least 40, 48
    * or 56 points tall for `small`, `medium` and `large`. A number is the
@@ -76,8 +113,8 @@ export type AccordionBaseProps<T = string, K = string> = {
   expandAllOnStart?: boolean;
   /**
    * The positions in `data`, counted from 0, of the sections that start
-   * open. A list with at least one position wins over `expandAllOnStart`; an
-   * empty list is ignored.
+   * open. It wins over `expandAllOnStart` and `collapseOnStart`, and an empty
+   * list starts every section closed.
    */
   defaultExpandedIndexes?: number[];
   /**
@@ -141,20 +178,27 @@ function Accordion<T, K>({
   defaultExpandedIndexes,
   expandedIndexes,
   onExpandedChange,
-  ...rest
+  styles,
+  labels,
+  shouldAnimate,
+  animDuration,
+  activeOpacity,
+  toggleElement,
+  renderTitle,
+  renderHeader,
+  renderItem,
+  onPressItem,
 }: AccordionProps<T, K>): ReactElement {
-  // Memoize accordion items rendering
+  // The sections are built again only when a prop changes. Every prop is
+  // named here: a rest object is new on each render and would defeat this.
   const accordionItems = useMemo(
     () =>
       data.map((datum, titleKey) => {
         // Determine if this item should be collapsed on start
         let shouldCollapse: boolean;
 
-        if (
-          defaultExpandedIndexes !== undefined &&
-          defaultExpandedIndexes.length > 0
-        ) {
-          // If defaultExpandedIndexes is provided, use it
+        if (defaultExpandedIndexes !== undefined) {
+          // An explicit list decides, and an empty one opens nothing.
           shouldCollapse = !defaultExpandedIndexes.includes(titleKey);
         } else if (expandAllOnStart !== undefined) {
           // If expandAllOnStart is provided, use it
@@ -179,7 +223,16 @@ function Accordion<T, K>({
             onExpandedChange={(expanded) =>
               onExpandedChange?.(titleKey, expanded)
             }
-            {...rest}
+            styles={styles}
+            labels={labels}
+            shouldAnimate={shouldAnimate}
+            animDuration={animDuration}
+            activeOpacity={activeOpacity}
+            toggleElement={toggleElement}
+            renderTitle={renderTitle}
+            renderHeader={renderHeader}
+            renderItem={renderItem}
+            onPressItem={onPressItem}
           />
         );
       }),
@@ -192,7 +245,16 @@ function Accordion<T, K>({
       defaultExpandedIndexes,
       expandedIndexes,
       onExpandedChange,
-      rest,
+      styles,
+      labels,
+      shouldAnimate,
+      animDuration,
+      activeOpacity,
+      toggleElement,
+      renderTitle,
+      renderHeader,
+      renderItem,
+      onPressItem,
     ],
   );
 
