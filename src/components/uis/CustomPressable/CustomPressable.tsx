@@ -14,7 +14,7 @@ export type CustomPressableProps = PressableProps & {
   style?: StyleProp<ViewStyle>;
 };
 
-function CustomPressable(props: CustomPressableProps): ReactElement {
+function CustomPressableContainer(props: CustomPressableProps): ReactElement {
   const {
     accessibilityRole = 'button',
     children,
@@ -64,6 +64,11 @@ function CustomPressable(props: CustomPressableProps): ReactElement {
   );
 }
 
+CustomPressableContainer.displayName = 'CustomPressable';
+
 // Export memoized component for better performance
-export default React.memo(CustomPressable) as typeof CustomPressable;
-export {CustomPressable};
+export const CustomPressable = React.memo(
+  CustomPressableContainer,
+) as typeof CustomPressableContainer;
+
+export default CustomPressable;

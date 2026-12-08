@@ -20,6 +20,18 @@ prevents repeated subscriptions or allocation. Memoization is not applied
 indiscriminately; simple values remain simple, and dependency arrays are tested
 through controlled state transitions.
 
+The components a screen renders many times, or that sit below a parent that
+renders often, are memoized: `Accordion`, `Button`, `Calendar`, `Checkbox`,
+`CustomPressable`, `EditText`, `Hr`, `IconButton`, `LoadingIndicator`,
+`RadioButton`, `RadioGroup`, `Rating`, `SegmentedControl`,
+`StatusBarBrightness`, `SwitchToggle` and `TimePicker`. Each skips a render
+when its parent renders with the same props. A change of the theme, or of a
+state the component keeps itself, still renders it. A new object or function
+in a prop is another prop, so the skip needs stable values; Consumer Guidance
+below says where that matters. A test checks that the package entry exports
+the memoized component, and the `Button x200, same props` timing below
+measures the skip.
+
 ### Providers that do not fan out
 
 Every component reads the theme, so a provider that hands out a new object on
@@ -117,7 +129,7 @@ one update of that tree.
 | --------------------------- | -------------------------------------- | ------: | ------: |
 | `Button x200`               | Every button becomes disabled          | 20.1 ms | 18.1 ms |
 | `Button x200, theme change` | The theme changes from light to dark   | 20.0 ms | 19.3 ms |
-| `Button x200, same props`   | The parent renders with the same props | 19.9 ms | 12.6 ms |
+| `Button x200, same props`   | The parent renders with the same props | 19.9 ms |  0.9 ms |
 | `Typography x200`           | Every line gets another text           |  4.6 ms |  4.2 ms |
 | `Checkbox x100`             | Every box becomes checked              | 28.0 ms | 21.4 ms |
 | `EditText x100`             | Every field gets another value         | 10.8 ms | 10.3 ms |

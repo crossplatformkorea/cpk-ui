@@ -100,7 +100,7 @@ const StyledCheck = styled(Icon)<{$checked?: boolean; $markColor: string}>`
 
 const ROW_PADDING = {top: 6, bottom: 6, left: 0, right: 0};
 
-export function Checkbox({
+function CheckboxContainer({
   style,
   styles,
   text,
@@ -308,5 +308,11 @@ const baseStyles = StyleSheet.create({
   },
 });
 
+CheckboxContainer.displayName = 'Checkbox';
+
 // Export memoized component for better performance
-export default React.memo(Checkbox) as typeof Checkbox;
+export const Checkbox = React.memo(
+  CheckboxContainer,
+) as typeof CheckboxContainer;
+
+export default Checkbox;

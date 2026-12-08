@@ -38,7 +38,7 @@ type Props<T, K> = Omit<
 };
 
 /** One mounted body: no invisible duplicate controls or JS-frame height loop. */
-export function AccordionItem<T, K>({
+function AccordionItemContainer<T, K>({
   testID,
   data,
   size = 'medium',
@@ -275,4 +275,10 @@ const layout = StyleSheet.create({
   body: {overflow: 'hidden'},
 });
 
-export default React.memo(AccordionItem) as typeof AccordionItem;
+AccordionItemContainer.displayName = 'AccordionItem';
+
+export const AccordionItem = React.memo(
+  AccordionItemContainer,
+) as typeof AccordionItemContainer;
+
+export default AccordionItem;

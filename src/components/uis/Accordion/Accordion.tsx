@@ -168,7 +168,7 @@ export type AccordionBaseProps<T = string, K = string> = {
 
 export type AccordionProps<T = string, K = string> = AccordionBaseProps<T, K>;
 
-function Accordion<T, K>({
+function AccordionContainer<T, K>({
   style,
   toggleElementPosition = 'right',
   size = 'medium',
@@ -261,6 +261,11 @@ function Accordion<T, K>({
   return <Container style={style}>{accordionItems}</Container>;
 }
 
+AccordionContainer.displayName = 'Accordion';
+
 // Export memoized component for better performance
-export default React.memo(Accordion) as typeof Accordion;
-export {Accordion};
+export const Accordion = React.memo(
+  AccordionContainer,
+) as typeof AccordionContainer;
+
+export default Accordion;
