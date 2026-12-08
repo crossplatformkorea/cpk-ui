@@ -30,7 +30,7 @@ const meta = {
         '- With a 12-hour clock the day period is a `radiogroup` named by `labels.dayPeriod`. Its two options are `radio` buttons named by the words the locale uses for AM and PM, and the chosen one is checked.',
         '- `disabled` makes the fields read-only and reports the fields and both options as disabled.',
         '- The fields open the number pad and select their text on focus, so typing replaces the value. When the hour is complete the focus moves to the minute.',
-        '- On the web the Tab key moves through the hour, the minute and each day period option; the options do not answer the arrow keys. The focused field shows the `focusedFieldBorder` color in place of the browser outline.',
+        '- On the web the Tab key moves through the hour, the minute and the day period, which is one tab stop on the chosen option. There an arrow key moves to the other option and chooses it, and Space chooses the focused one. The focused field shows the `focusedFieldBorder` color in place of the browser outline.',
         '- The fields and the options are at least 44 points tall. A field is at least 52 points wide and an option at least 48.',
         '- Text follows the system font size up to `maxFontSizeMultiplier`, and the fields widen with it.',
         '- Nothing in the component animates.',

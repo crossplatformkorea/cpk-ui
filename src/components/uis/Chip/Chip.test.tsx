@@ -1,6 +1,6 @@
 import React, {type ReactElement} from 'react';
-import {Platform, StyleSheet, Text} from 'react-native';
-import {fireEvent, render, screen} from '@testing-library/react-native';
+import {I18nManager, Platform, StyleSheet, Text} from 'react-native';
+import {fireEvent, render, screen, within} from '@testing-library/react-native';
 
 import {createComponent} from '../../../../test/testUtils';
 import {light} from '../../../utils/colors';
@@ -90,6 +90,107 @@ describe('[Chip]', () => {
         top: 6,
         bottom: 6,
       });
+    });
+
+    it('extends the pill of a pressable chip by the slop of its buttons', () => {
+      render(Component({onPress: jest.fn()}));
+      expect(screen.getByTestId('chip').props.hitSlop).toEqual({
+        top: 6,
+        bottom: 6,
+      });
+
+      screen.rerender(
+        Component({onPress: jest.fn(), onClose: jest.fn(), size: 'small'}),
+      );
+      expect(screen.getByTestId('chip').props.hitSlop).toEqual({
+        top: 10,
+        bottom: 10,
+        right: 8,
+      });
+    });
+
+    it('adds no slop to a pill that is not pressable', () => {
+      render(Component());
+      expect(screen.getByTestId('chip').props.hitSlop).toBeUndefined();
+
+      // It would take touches around the text and do nothing with them.
+      screen.rerender(Component({onClose: jest.fn()}));
+      expect(screen.getByTestId('chip').props.hitSlop).toBeUndefined();
+      expect(screen.getByTestId('chip-close').props.hitSlop).toEqual({
+        top: 6,
+        bottom: 6,
+        left: 4,
+        right: 8,
+      });
+    });
+
+    it('puts the slop past the end on the left in a right-to-left layout', () => {
+      jest.replaceProperty(I18nManager, 'isRTL', true);
+
+      render(Component({onPress: jest.fn(), onClose: jest.fn()}));
+
+      expect(screen.getByTestId('chip').props.hitSlop).toEqual({
+        top: 6,
+        bottom: 6,
+        left: 8,
+      });
+      expect(screen.getByTestId('chip-close').props.hitSlop).toEqual({
+        top: 6,
+        bottom: 6,
+        left: 8,
+        right: 4,
+      });
+
+      jest.restoreAllMocks();
+    });
+
+    it('extends both buttons to the same band on the web', () => {
+      jest.replaceProperty(Platform, 'OS', 'web');
+
+      render(Component({onPress: jest.fn(), onClose: jest.fn()}));
+
+      const overhangOf = (testID: string): Record<string, unknown> =>
+        StyleSheet.flatten(
+          within(screen.getByTestId(testID)).getByTestId(
+            'touch-target-overhang',
+            {
+              includeHiddenElements: true,
+            },
+          ).props.style,
+        );
+
+      // Above and below only: the remove button takes nothing from the chip
+      // body beside it.
+      expect(overhangOf('chip-press')).toMatchObject({
+        top: -6,
+        bottom: -6,
+        start: -0,
+        end: -0,
+      });
+      expect(overhangOf('chip-close')).toMatchObject({
+        top: -6,
+        bottom: -6,
+        start: -0,
+        end: -0,
+      });
+
+      screen.rerender(
+        Component({onPress: jest.fn(), onClose: jest.fn(), size: 'small'}),
+      );
+      expect(overhangOf('chip-press')).toMatchObject({top: -10, bottom: -10});
+
+      jest.restoreAllMocks();
+    });
+
+    it('extends both buttons with an overhang on native too', () => {
+      render(Component({onPress: jest.fn(), onClose: jest.fn()}));
+
+      // `hitSlop` stops at the bounds of the parent; the overhang does not.
+      expect(
+        screen.getAllByTestId('touch-target-overhang', {
+          includeHiddenElements: true,
+        }),
+      ).toHaveLength(2);
     });
   });
 

@@ -18,7 +18,7 @@ import '@testing-library/jest-native/extend-expect';
 import React, {createRef, type ComponentRef, type ReactElement} from 'react';
 import {Text, type TextInput} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
-import {act, fireEvent, render} from '@testing-library/react-native';
+import {act, fireEvent, render, within} from '@testing-library/react-native';
 
 import {StyleSheet} from 'react-native';
 import {createComponent} from '../../../../test/testUtils';
@@ -27,6 +27,18 @@ import {EditText, editTextInputMetrics} from './EditText';
 import {light} from '../../../utils/colors';
 
 let testingLib: RenderAPI;
+
+type TestInstance = ReturnType<RenderAPI['getByTestId']>;
+
+/** The nearest host view above a node: the one that carries the styles. */
+const hostParent = (node: TestInstance): TestInstance => {
+  let parent = node.parent;
+
+  while (parent && typeof parent.type !== 'string') parent = parent.parent;
+  if (!parent) throw new Error('The node has no host parent');
+
+  return parent;
+};
 
 const Component = (editProps?: EditTextProps): ReactElement =>
   createComponent(<EditText {...editProps} />);
@@ -112,7 +124,7 @@ describe('[EditText]', () => {
           );
 
           const input = testingLib.getByTestId('INPUT_TEST');
-          expect(input).toHaveStyle({color: 'green'});
+          expect(input).toHaveStyle({color: 'blue'});
 
           act(() => {
             input.props.onFocus();
@@ -151,19 +163,63 @@ describe('[EditText]', () => {
   });
 
   describe('layout', () => {
-    it('renders [direction] row', () => {
+    it('renders [direction] row with the label beside the field', () => {
       testingLib = render(
         Component({
           testID: 'INPUT_TEST',
+          decoration: 'boxed',
           direction: 'row',
+          label: 'Email',
         }),
       );
 
-      const input = testingLib.getByTestId('INPUT_TEST');
-      // const container = testingLib.getByTestId('container');
+      const row = testingLib.getByTestId('label-and-field');
 
-      expect(input).toBeTruthy();
-      // expect(container).toHaveStyle({flexDirection: 'row'});
+      expect(row).toHaveStyle({
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: 10,
+      });
+      // The label and the input are both inside the one row.
+      expect(within(row).getByText('Email')).toBeTruthy();
+      expect(within(row).getByTestId('INPUT_TEST')).toBeTruthy();
+      // The field takes the width the label leaves.
+      expect(testingLib.getByTestId('container-touch')).toHaveStyle({
+        flex: 1,
+        flexDirection: 'row',
+      });
+      // No space is kept below a label that sits beside the field, and the
+      // text starts at the edge of the field.
+      expect(hostParent(testingLib.getByText('Email'))).toHaveStyle({
+        marginBottom: 0,
+      });
+      expect(testingLib.getByTestId('INPUT_TEST')).toHaveStyle({
+        paddingLeft: 0,
+      });
+    });
+
+    it('renders [direction] column with the label above the field', () => {
+      testingLib = render(
+        Component({
+          testID: 'INPUT_TEST',
+          decoration: 'boxed',
+          label: 'Email',
+        }),
+      );
+
+      // The label and the field stay direct children of the outer view.
+      expect(testingLib.queryByTestId('label-and-field')).toBeNull();
+      expect(testingLib.getByTestId('container-touch')).toHaveStyle({
+        flexDirection: 'column',
+      });
+      expect(
+        StyleSheet.flatten(
+          testingLib.getByTestId('container-touch').props.style,
+        ).flex,
+      ).toBeUndefined();
+      expect(hostParent(testingLib.getByText('Email'))).toHaveStyle({
+        marginBottom: 14,
+      });
     });
 
     it('renders [decoration] boxed', () => {
@@ -205,6 +261,175 @@ describe('[EditText]', () => {
 
       const input = testingLib.getByText('End');
       expect(input).toBeTruthy();
+    });
+
+    it('calls a function element with the color and the status', () => {
+      testingLib = render(
+        Component({
+          testID: 'INPUT_TEST',
+          colors: {placeholder: 'green', focused: 'purple'},
+          startElement: ({color, status}) => (
+            <Text style={{color}}>{`start ${status}`}</Text>
+          ),
+          endElement: ({color, status}) => (
+            <Text style={{color}}>{`end ${status}`}</Text>
+          ),
+        }),
+      );
+
+      expect(testingLib.getByText('start basic')).toHaveStyle({
+        color: 'green',
+      });
+      expect(testingLib.getByText('end basic')).toHaveStyle({color: 'green'});
+
+      fireEvent(testingLib.getByTestId('INPUT_TEST'), 'focus');
+
+      expect(testingLib.getByText('start focused')).toHaveStyle({
+        color: 'purple',
+      });
+      expect(testingLib.getByText('end focused')).toHaveStyle({
+        color: 'purple',
+      });
+    });
+
+    it('renders nothing for a null element', () => {
+      testingLib = render(
+        Component({
+          testID: 'INPUT_TEST',
+          startElement: null,
+          endElement: null,
+        }),
+      );
+
+      expect(testingLib.getByTestId('INPUT_TEST')).toBeTruthy();
+    });
+  });
+
+  describe('refs', () => {
+    it('gives the input to `inputRef` and to the forwarded ref at once', () => {
+      const inputRef = createRef<ComponentRef<typeof TextInput>>();
+      const forwardedRef = createRef<ComponentRef<typeof TextInput>>();
+      const view = render(
+        createComponent(<EditText inputRef={inputRef} ref={forwardedRef} />),
+      );
+
+      if (!inputRef.current) throw new Error('inputRef was not attached');
+      expect(inputRef.current).toBe(forwardedRef.current);
+
+      const focus = jest.spyOn(inputRef.current, 'focus');
+      fireEvent.press(view.getByTestId('container-touch'));
+      expect(focus).toHaveBeenCalledTimes(1);
+
+      view.unmount();
+      expect(inputRef.current).toBeNull();
+      expect(forwardedRef.current).toBeNull();
+    });
+
+    it('focuses the input from its border when the caller passes a callback ref', () => {
+      const held: {input: ComponentRef<typeof TextInput> | null} = {
+        input: null,
+      };
+      const view = render(
+        createComponent(
+          <EditText
+            ref={(input) => {
+              held.input = input;
+            }}
+          />,
+        ),
+      );
+
+      if (!held.input) throw new Error('The callback ref was not called');
+      const focus = jest.spyOn(held.input, 'focus');
+      fireEvent.press(view.getByTestId('container-touch'));
+      expect(focus).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('status', () => {
+    it('ranks focused above hovered in the status and in the color', () => {
+      const label = jest.fn((status: string): ReactElement => (
+        <Text>{`label ${status}`}</Text>
+      ));
+
+      testingLib = render(
+        Component({
+          testID: 'INPUT_TEST',
+          label,
+          colors: {focused: 'purple', hovered: 'orange'},
+        }),
+      );
+
+      fireEvent(testingLib.getByTestId('edit-text'), 'pointerEnter');
+      expect(testingLib.getByText('label hovered')).toBeTruthy();
+      expect(testingLib.getByTestId('INPUT_TEST')).toHaveStyle({
+        color: 'orange',
+      });
+
+      fireEvent(testingLib.getByTestId('INPUT_TEST'), 'focus');
+      expect(testingLib.getByText('label focused')).toBeTruthy();
+      expect(testingLib.getByTestId('INPUT_TEST')).toHaveStyle({
+        color: 'purple',
+      });
+    });
+  });
+
+  describe('resting colors', () => {
+    it('draws typed text in the text color and keeps the label in the resting color', () => {
+      testingLib = render(
+        Component({
+          testID: 'INPUT_TEST',
+          label: 'label text',
+          value: 'typed',
+        }),
+      );
+
+      expect(testingLib.getByTestId('INPUT_TEST')).toHaveStyle({
+        color: light.text.basic,
+      });
+      expect(testingLib.getByTestId('INPUT_TEST')).toHaveProp(
+        'placeholderTextColor',
+        light.text.placeholder,
+      );
+      expect(testingLib.getByText('label text')).toHaveStyle({
+        color: light.text.placeholder,
+      });
+    });
+
+    it('reads `colors.basic` for typed text at rest', () => {
+      testingLib = render(
+        Component({
+          testID: 'INPUT_TEST',
+          label: 'label text',
+          value: 'typed',
+          colors: {basic: 'blue', placeholder: 'green'},
+        }),
+      );
+
+      expect(testingLib.getByTestId('INPUT_TEST')).toHaveStyle({color: 'blue'});
+      expect(testingLib.getByText('label text')).toHaveStyle({color: 'green'});
+    });
+  });
+
+  describe('required and invalid on the web', () => {
+    it('marks the input required and invalid', () => {
+      testingLib = render(
+        Component({testID: 'INPUT_TEST', required: true, error: 'Too short'}),
+      );
+
+      const input = testingLib.getByTestId('INPUT_TEST');
+
+      expect(input).toHaveProp('aria-required', true);
+      expect(input).toHaveProp('aria-invalid', true);
+    });
+
+    it('reports neither on a plain field', () => {
+      testingLib = render(Component({testID: 'INPUT_TEST'}));
+
+      const input = testingLib.getByTestId('INPUT_TEST');
+
+      expect(input).toHaveProp('aria-required', false);
+      expect(input).toHaveProp('aria-invalid', false);
     });
   });
 
@@ -303,6 +528,20 @@ describe('[EditText]', () => {
       const counter = testingLib.getByText('7/100');
 
       expect(counter).toBeTruthy();
+    });
+
+    it('hides the counter with `hideCounter` and keeps the limit', () => {
+      testingLib = render(
+        Component({
+          testID: 'INPUT_TEST',
+          value: 'text123',
+          maxLength: 100,
+          hideCounter: true,
+        }),
+      );
+
+      expect(testingLib.queryByText('7/100')).toBeNull();
+      expect(testingLib.getByTestId('INPUT_TEST')).toHaveProp('maxLength', 100);
     });
 
     it('should have render custom error', () => {
@@ -414,9 +653,11 @@ describe('[EditText]', () => {
 
         expect(input).toBeTruthy();
 
+        fireEvent(input, 'focus');
         fireEvent(input, 'blur');
 
-        expect(input).toHaveStyle({color: 'green'});
+        // Back at rest, the typed text is not drawn in the placeholder color.
+        expect(input).toHaveStyle({color: light.text.basic});
       });
     });
   });

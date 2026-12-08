@@ -6,8 +6,8 @@ import type {
   TextStyle,
   ViewStyle,
 } from 'react-native';
-import {View} from 'react-native';
-import {styled, css} from 'kstyled';
+import {Platform, Pressable, StyleSheet, View} from 'react-native';
+import {css} from 'kstyled';
 
 import {
   ColoredText,
@@ -17,8 +17,23 @@ import {
 
 import type {RadioButtonType} from './RadioGroup';
 import {SelectionFeedback} from '../SelectionFeedback/SelectionFeedback';
+import {pressOnSpace} from '../../../utils/keyboard';
+import {touchTargetSlop, TouchTargetOverhang} from '../../../utils/touchTarget';
 
 export type RadioButtonSizeType = 'small' | 'medium' | 'large' | number;
+
+/**
+ * The circle with the 6 points on each side of it: the height of the row, and
+ * its width when nothing is beside the circle.
+ */
+const paddedCircleSize = (size: RadioButtonSizeType): number =>
+  (typeof size === 'number'
+    ? size
+    : size === 'small'
+      ? 16
+      : size === 'large'
+        ? 24
+        : 20) + 12;
 
 export type RadioButtonStyles = {
   /**
@@ -89,11 +104,6 @@ export type RadioButtonProps = {
   accessibilityLabel?: string;
 };
 
-const Container = styled.TouchableOpacity`
-  flex-direction: row;
-  align-items: center;
-`;
-
 export default function RadioButton({
   testID,
   style,
@@ -151,19 +161,40 @@ export default function RadioButton({
     [innerLayout, styles?.circle, selected],
   );
 
+  // The row is the circle with 6 points of padding above and below it. With
+  // nothing beside the circle it is only as wide as the circle and its
+  // margins.
+  const touchTarget = useMemo(
+    () => ({
+      height: paddedCircleSize(size),
+      width:
+        label || startElement || endElement
+          ? undefined
+          : paddedCircleSize(size),
+    }),
+    [size, label, startElement, endElement],
+  );
+
   return (
-    <Container
+    <Pressable
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityRole="radio"
       accessibilityState={{checked: !!selected, disabled}}
       aria-checked={!!selected}
       aria-disabled={disabled}
-      activeOpacity={0.9}
       disabled={disabled}
+      hitSlop={touchTargetSlop(touchTarget)}
       onPress={onPress}
-      style={style}
+      style={({pressed}) => [
+        baseStyles.pressable,
+        style,
+        pressed && baseStyles.pressed,
+      ]}
       testID={testID}
+      // react-native-web presses a radio button on Enter only.
+      {...pressOnSpace(Platform.OS === 'web', disabled ? undefined : onPress)}
     >
+      <TouchTargetOverhang {...touchTarget} />
       <View style={containerStyles}>
         {startElement}
         {label && labelPosition === 'left' ? (
@@ -213,9 +244,19 @@ export default function RadioButton({
         ) : null}
         {endElement}
       </View>
-    </Container>
+    </Pressable>
   );
 }
+
+const baseStyles = StyleSheet.create({
+  pressable: {
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  pressed: {
+    opacity: 0.9,
+  },
+});
 
 // Export memoized component for better performance
 const MemoizedRadioButton = React.memo(RadioButton);

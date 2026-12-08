@@ -43,11 +43,13 @@ const meta = {
         '- The input is a React Native `TextInput` and keeps the text field role of the platform. The component sets no role of its own.',
         '- Its name is the `accessibilityLabel`, then the `label` when that is a string, then the `placeholder`. A field with a function `label` and no placeholder has no name; give it an `accessibilityLabel`.',
         '- With `editable={false}` the input, and a string label, are marked disabled on the web.',
-        '- The error is ordinary text below the field. It is not announced when it appears and the input is not marked invalid, so move focus to the field or announce the message yourself when a form is rejected.',
-        '- The `required` asterisk is an icon without a name. Say that the field is required in the `label` or the `accessibilityLabel` if the user needs to hear it.',
-        '- Pressing anywhere inside the underline or the box focuses the input. That view is not a separate stop for a screen reader.',
-        '- On the web the browser focus outline is removed. Focus shows as the label, the border and the text changing from the resting color to the focused color.',
-        '- The field is about 46 points tall at the `medium` size, and 50 when boxed. At `small` it is under 44 points.',
+        '- With `required` the input reports that it is required: the word "Required" in the accessibility hint on native, and `aria-required` on the web. The asterisk itself is an icon without a name. Pass `labels` to say "Required" and "Invalid" in the language of the screen.',
+        '- While `error` is set the input reports that it is invalid: the word "Invalid" in the accessibility hint on native, and `aria-invalid` on the web.',
+        '- A string `error` is put into a polite live region that is there before the message, so Android and the web announce it when it appears. iOS has no live regions, so there the message is announced directly. An `error` drawn by a function stays outside the region: announce that one yourself.',
+        '- The two hint words are English. Pass `accessibilityHint` in `textInputProps` to replace the hint with your own words.',
+        '- Pressing anywhere inside the underline or the box focuses the input, whatever kind of ref the field is given. That view is not a separate stop for a screen reader. Pressing the label does not focus the input.',
+        '- On the web the browser focus outline is removed. Focus shows as the label and the border changing from the resting color to the focused color.',
+        '- The press target is the area inside the underline or the box. It is about 47 points tall at the `medium` size and 52 when boxed. At `small` it is about 40 points, and 44 when boxed.',
       ].join('\n'),
     },
   },
@@ -162,6 +164,33 @@ export const StateMatrix: Story = {
         </StoryStack>
       </StorySection>
     </StoryCanvas>
+  ),
+};
+
+/**
+ * The label before the field, on one line, for a compact form. The field
+ * takes the width the label leaves, so give `styles.labelContainer` a width
+ * to line several fields up.
+ */
+export const LabelBeside: Story = {
+  render: () => (
+    <StoryStack style={{maxWidth: 520}}>
+      <InteractiveEditText
+        decoration="boxed"
+        direction="row"
+        label="Name"
+        placeholder="Ada Lovelace"
+        styles={{labelContainer: {width: 64}}}
+      />
+      <InteractiveEditText
+        decoration="boxed"
+        direction="row"
+        label="Email"
+        placeholder="you@example.com"
+        required
+        styles={{labelContainer: {width: 64}}}
+      />
+    </StoryStack>
   ),
 };
 

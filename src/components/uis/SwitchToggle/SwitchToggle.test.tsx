@@ -1,7 +1,9 @@
+import '@testing-library/jest-native/extend-expect';
+
 import React, {type ReactElement} from 'react';
-import {Text} from 'react-native';
+import {AccessibilityInfo, Animated, StyleSheet, Text} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
-import {fireEvent, render, waitFor} from '@testing-library/react-native';
+import {act, fireEvent, render, waitFor} from '@testing-library/react-native';
 import {createComponent} from '../../../../test/testUtils';
 import {SwitchToggle, type SwitchToggleSizeType} from './SwitchToggle';
 
@@ -12,6 +14,9 @@ describe('[SwitchToggle]', () => {
 
   beforeEach(() => {
     handlePress.mockClear();
+    jest
+      .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
+      .mockResolvedValue(false);
   });
 
   it('handles press event', async () => {
@@ -59,7 +64,10 @@ describe('[SwitchToggle]', () => {
 
       // Query the switch itself: the test root renders even when it does not.
       const switchElement = await waitFor(() => testingLib.getByRole('switch'));
-      expect(switchElement.props.accessibilityState).toEqual({checked: true});
+      expect(switchElement.props.accessibilityState).toEqual({
+        checked: true,
+        disabled: false,
+      });
       expect(testingLib.getByText('on')).toBeTruthy();
     });
   });
@@ -71,6 +79,7 @@ describe('[SwitchToggle]', () => {
 
       expect(testingLib.getByRole('switch').props.accessibilityState).toEqual({
         checked: false,
+        disabled: false,
       });
       expect(testingLib.getByText('off')).toBeTruthy();
     });
@@ -108,7 +117,10 @@ describe('[SwitchToggle]', () => {
       );
 
       const json = testingLib.getByRole('switch');
-      expect(json.props.accessibilityState).toEqual({checked: true});
+      expect(json.props.accessibilityState).toEqual({
+        checked: true,
+        disabled: false,
+      });
     });
 
     it('should have accessibilityState with checked=false when not isOn', () => {
@@ -117,7 +129,10 @@ describe('[SwitchToggle]', () => {
       );
 
       const json = testingLib.getByRole('switch');
-      expect(json.props.accessibilityState).toEqual({checked: false});
+      expect(json.props.accessibilityState).toEqual({
+        checked: false,
+        disabled: false,
+      });
     });
 
     it('should use custom accessibilityLabel when provided', () => {
@@ -133,6 +148,224 @@ describe('[SwitchToggle]', () => {
 
       const json = testingLib.getByRole('switch');
       expect(json.props.accessibilityLabel).toBe('Toggle dark mode');
+    });
+  });
+
+  type TestInstance = ReturnType<RenderAPI['getByRole']>;
+
+  /**
+   * The host views the switch draws, in order: track, element, thumb. The
+   * invisible overhang that extends the touch target is left out.
+   */
+  const hostViews = (): TestInstance[] =>
+    testingLib
+      .getByRole('switch')
+      .findAll(
+        (node) =>
+          typeof node.type === 'string' &&
+          node.props.testID !== 'touch-target-overhang',
+      )
+      .slice(1);
+
+  const flat = (node: TestInstance | undefined): Record<string, unknown> =>
+    StyleSheet.flatten(node?.props.style) ?? {};
+
+  const track = (): TestInstance | undefined => hostViews()[0];
+  const thumb = (): TestInstance | undefined => hostViews().at(-1);
+
+  describe('disabled', () => {
+    it('takes no press, dims the track and reports the disabled state', () => {
+      testingLib = render(
+        createComponent(
+          <SwitchToggle disabled isOn={false} onPress={handlePress} />,
+        ),
+      );
+
+      const switchElement = testingLib.getByRole('switch');
+
+      fireEvent.press(switchElement);
+
+      expect(handlePress).not.toHaveBeenCalled();
+      expect(switchElement.props.accessibilityState).toEqual({
+        checked: false,
+        disabled: true,
+      });
+      expect(switchElement).toBeDisabled();
+      expect(flat(track()).opacity).toBe(0.55);
+    });
+
+    it('draws an enabled track at full opacity', () => {
+      testingLib = render(
+        createComponent(<SwitchToggle isOn={false} onPress={handlePress} />),
+      );
+
+      expect(flat(track()).opacity).toBeUndefined();
+    });
+  });
+
+  describe('reduced motion', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('slides the thumb over `duration` by default', () => {
+      const timing = jest.spyOn(Animated, 'timing');
+
+      testingLib = render(
+        createComponent(<SwitchToggle duration={120} isOn={false} />),
+      );
+      timing.mockClear();
+      testingLib.rerender(
+        createComponent(<SwitchToggle duration={120} isOn={true} />),
+      );
+
+      expect(timing).toHaveBeenCalledTimes(1);
+      expect(timing.mock.calls[0]?.[1]).toMatchObject({
+        duration: 120,
+        toValue: 1,
+      });
+    });
+
+    it('moves the thumb and changes the colors at once when the system asks to reduce motion', async () => {
+      jest
+        .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
+        .mockResolvedValue(true);
+      const timing = jest.spyOn(Animated, 'timing');
+      const toggle = (isOn: boolean): ReactElement =>
+        createComponent(
+          <SwitchToggle
+            isOn={isOn}
+            styles={{
+              backgroundColorOff: 'rgba(0, 0, 0, 1)',
+              backgroundColorOn: 'rgba(255, 0, 0, 1)',
+            }}
+          />,
+        );
+
+      testingLib = render(toggle(false));
+      await act(async () => {});
+      timing.mockClear();
+
+      testingLib.rerender(toggle(true));
+
+      expect(timing).not.toHaveBeenCalled();
+      // 56 wide, less the 20 point thumb and 5 points of padding on each side.
+      expect(flat(thumb()).transform).toEqual([{translateX: 26}]);
+      expect(flat(track()).backgroundColor).toBe('rgba(255, 0, 0, 1)');
+
+      testingLib.rerender(toggle(false));
+
+      expect(timing).not.toHaveBeenCalled();
+      expect(flat(thumb()).transform).toEqual([{translateX: 0}]);
+      expect(flat(track()).backgroundColor).toBe('rgba(0, 0, 0, 1)');
+    });
+  });
+
+  describe('on and off elements', () => {
+    it.each([
+      ['on', true, {alignItems: 'flex-start', paddingLeft: 5}],
+      ['off', false, {alignItems: 'flex-end', paddingRight: 5}],
+    ] as const)(
+      'lays the %s element over the track, out of the row of the thumb',
+      (text, isOn, side) => {
+        testingLib = render(
+          createComponent(
+            <SwitchToggle
+              isOn={isOn}
+              offElement={<Text>off</Text>}
+              onElement={<Text>on</Text>}
+              size="small"
+            />,
+          ),
+        );
+
+        const [, elementView] = hostViews();
+
+        expect(testingLib.getByText(text)).toBeTruthy();
+        // Out of the flow, the element cannot push the thumb along the row.
+        expect(flat(elementView)).toMatchObject({
+          position: 'absolute',
+          top: 0,
+          bottom: 0,
+          left: 0,
+          right: 0,
+          justifyContent: 'center',
+          ...side,
+        });
+        // 40 wide, less the 16 point thumb and 5 points of padding on each
+        // side: the same travel as a switch with no element.
+        expect(flat(thumb()).transform).toEqual([{translateX: isOn ? 14 : 0}]);
+      },
+    );
+
+    it('lets `styles` move an element', () => {
+      testingLib = render(
+        createComponent(
+          <SwitchToggle
+            isOn={true}
+            onElement={<Text>on</Text>}
+            styles={{onElementContainer: {left: 12}}}
+          />,
+        ),
+      );
+
+      expect(flat(hostViews()[1])).toMatchObject({
+        position: 'absolute',
+        left: 12,
+      });
+    });
+  });
+
+  describe('touch target', () => {
+    it.each<[string, SwitchToggleSizeType, unknown]>([
+      ['small', 'small', {top: 10, bottom: 10, left: 2, right: 2}],
+      ['medium', 'medium', {top: 7, bottom: 7, left: 0, right: 0}],
+      ['large', 'large', {top: 2, bottom: 2, left: 0, right: 0}],
+      ['a 48 point', 48, undefined],
+    ])('extends %s track to 44 points', (_name, size, slop) => {
+      testingLib = render(
+        createComponent(<SwitchToggle isOn={false} size={size} />),
+      );
+
+      expect(testingLib.getByRole('switch').props.hitSlop).toEqual(slop);
+      // The overhanging child is for the web only.
+      expect(testingLib.queryByTestId('touch-target-overhang')).toBeNull();
+    });
+
+    it('adds no slop to a track without numeric sides', () => {
+      testingLib = render(
+        createComponent(
+          <SwitchToggle
+            isOn={false}
+            styles={{container: {width: '100%', height: '100%'}}}
+          />,
+        ),
+      );
+
+      expect(testingLib.getByRole('switch').props.hitSlop).toBeUndefined();
+    });
+  });
+
+  describe('pressed', () => {
+    it('lowers the opacity of the switch while it is pressed', () => {
+      testingLib = render(
+        createComponent(
+          <SwitchToggle isOn={false} style={{margin: 4}} testID="switch" />,
+        ),
+      );
+
+      const [pressable] = testingLib.UNSAFE_root.findAll(
+        (node) => typeof node.props.style === 'function',
+      );
+      const style: unknown = pressable?.props.style;
+
+      if (typeof style !== 'function') throw new Error('No style function');
+
+      expect(StyleSheet.flatten(style({pressed: true}))).toEqual({
+        margin: 4,
+        opacity: 0.8,
+      });
+      expect(StyleSheet.flatten(style({pressed: false}))).toEqual({margin: 4});
     });
   });
 });

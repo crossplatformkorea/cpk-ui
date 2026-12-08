@@ -1,11 +1,18 @@
-import React, {useCallback, useMemo, type ReactElement} from 'react';
-import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
-import {TouchableOpacity} from 'react-native';
-import {styled, css} from 'kstyled';
+import React, {useCallback, useMemo, useState, type ReactElement} from 'react';
+import type {
+  LayoutChangeEvent,
+  StyleProp,
+  TextStyle,
+  ViewStyle,
+} from 'react-native';
+import {StyleSheet, TouchableOpacity, View} from 'react-native';
+import {css} from 'kstyled';
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {Typography} from '../Typography/Typography';
 import type {CpkTheme} from '../../../utils/theme';
+import {touchTargetSlop, TouchTargetOverhang} from '../../../utils/touchTarget';
+import {DISABLED_OPACITY} from '../../../utils/disabled';
 
 export type SegmentedControlSizeType = 'small' | 'medium' | 'large' | number;
 export type SegmentedControlColorType =
@@ -20,10 +27,15 @@ export type SegmentedControlItem<T extends string | number = string | number> =
     value: T;
     /**
      * What the segment shows. A string is also the name assistive technology
-     * reads. An element is drawn as given, without the text styles, and the
-     * component gives the segment no name of its own.
+     * reads. An element is drawn as given, without the text styles, and gives
+     * the segment no name, so set `accessibilityLabel` with it.
      */
     text: string | ReactElement;
+    /**
+     * Names the segment for assistive technology. Without it the name is the
+     * `text` when that is a string. Set it whenever `text` is an element.
+     */
+    accessibilityLabel?: string;
   };
 
 type Styles = {
@@ -67,11 +79,16 @@ export type SegmentedControlProps<T extends string | number = string | number> =
      */
     size?: SegmentedControlSizeType;
     /**
-     * Stops every segment from being pressed. The control looks the same, and
-     * the selected segment stays highlighted.
+     * Stops every segment from being pressed and dims the control. The
+     * selected segment stays highlighted.
      */
     disabled?: boolean;
-    /** Style of the outer view. */
+    /**
+     * Says what is being chosen, for assistive technology. With it the outer
+     * view is a `group` that has this name. The segments stay buttons.
+     */
+    accessibilityLabel?: string;
+    /** Style of the outer view. An `opacity` here replaces the disabled one. */
     style?: StyleProp<ViewStyle>;
     /**
      * Styles for each part: `container`, `segment`, `selectedSegment`, `text`
@@ -84,10 +101,6 @@ export type SegmentedControlProps<T extends string | number = string | number> =
      */
     borderRadius?: number;
   };
-
-const Container = styled.View`
-  overflow: hidden;
-`;
 
 // Calculate styles based on theme and props
 const calculateStyles = ({
@@ -108,11 +121,9 @@ const calculateStyles = ({
       ? `${size * 0.4}px ${size * 0.8}px`
       : size === 'large'
         ? '12px 16px'
-        : size === 'medium'
-          ? '8px 12px'
-          : size === 'small'
-            ? '6px 8px'
-            : '8px 12px';
+        : size === 'small'
+          ? '6px 8px'
+          : '8px 12px';
 
   return {
     wrapper: [
@@ -170,11 +181,24 @@ function SegmentedControlContainer<
   color = 'primary',
   size = 'medium',
   disabled = false,
+  accessibilityLabel,
   style,
   styles,
   borderRadius = 8,
 }: SegmentedControlProps<T>): ReactElement {
   const {theme} = useTheme();
+  // Every segment is as tall as the row, so the first one stands for all.
+  const [segmentHeight, setSegmentHeight] = useState<number>();
+
+  const handleSegmentLayout = useCallback((event: LayoutChangeEvent) => {
+    setSegmentHeight(event.nativeEvent.layout.height);
+  }, []);
+
+  // What a segment under 44 points tall takes above and below itself.
+  const slop = useMemo(
+    () => touchTargetSlop({height: segmentHeight}),
+    [segmentHeight],
+  );
 
   // Memoize styles calculation
   const compositeStyles = useMemo(
@@ -213,7 +237,8 @@ function SegmentedControlContainer<
           key={`segment-${index}`}
           testID={`segment-${index}`}
           accessibilityLabel={
-            typeof item.text === 'string' ? item.text : undefined
+            item.accessibilityLabel ??
+            (typeof item.text === 'string' ? item.text : undefined)
           }
           accessibilityRole="button"
           accessibilityState={{selected: isSelected}}
@@ -221,6 +246,8 @@ function SegmentedControlContainer<
           aria-pressed={isSelected}
           activeOpacity={0.7}
           disabled={disabled}
+          hitSlop={slop}
+          onLayout={isFirst ? handleSegmentLayout : undefined}
           onPress={() => handlePress(item.value)}
           style={[
             compositeStyles.segment,
@@ -235,6 +262,7 @@ function SegmentedControlContainer<
             },
           ]}
         >
+          <TouchTargetOverhang height={segmentHeight} />
           {typeof item.text === 'string' ? (
             <Typography.Body2
               style={[
@@ -255,19 +283,39 @@ function SegmentedControlContainer<
     selectedValue,
     disabled,
     handlePress,
+    handleSegmentLayout,
+    segmentHeight,
+    slop,
     compositeStyles,
     borderRadius,
     theme.bg.disabled,
   ]);
 
+  // Neither view clips its overflow, which would cut the web touch target
+  // off. On iOS and Android the row bounds the touches of its segments: slop
+  // on these views would lift that, but it would also take touches beside
+  // the segments and do nothing with them.
   return (
-    <Container style={style} testID={testID}>
-      <Container style={[compositeStyles.wrapper, compositeStyles.container]}>
+    <View
+      style={[disabled && baseStyles.disabled, style]}
+      testID={testID}
+      // A label needs a role to be valid on the web.
+      {...(accessibilityLabel
+        ? {accessibilityLabel, role: 'group' as const}
+        : null)}
+    >
+      <View style={[compositeStyles.wrapper, compositeStyles.container]}>
         {segments}
-      </Container>
-    </Container>
+      </View>
+    </View>
   );
 }
+
+const baseStyles = StyleSheet.create({
+  disabled: {
+    opacity: DISABLED_OPACITY,
+  },
+});
 
 // Export memoized component for better performance
 // `memo` would fix the type parameter; the cast keeps the component generic.

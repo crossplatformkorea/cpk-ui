@@ -43,9 +43,10 @@ const meta = {
       accessibility: [
         '- The pressable has the `checkbox` role. Its name is the `accessibilityLabel`, or the `text` when that is a string. With an element as `text`, or no text, give it an `accessibilityLabel`.',
         '- It reports whether it is checked and whether it is disabled. A disabled checkbox does not respond to presses.',
-        '- The box and its text are one press target. It has 6 points of padding above and below the box and no extra hit area, so at the `medium` size it is about 34 points tall; add padding through `style` to make it taller.',
-        '- On the web it is in the tab order unless it is disabled, and the Enter key presses it.',
-        '- The check mark fades and scales in with a spring. The animation does not follow the reduced-motion setting of the system.',
+        '- The box and its text are one press target. The row is about 34 points tall at the `medium` size, and it takes presses above and below itself so that the target is 44 points tall. A checkbox without text takes them to 44 points wide as well.',
+        '- That target reaches into the space around the checkbox, also where a parent view wraps it tightly. A parent that clips its overflow cuts that part off.',
+        '- On the web it is in the tab order unless it is disabled, and the Enter and Space keys press it.',
+        '- The check mark fades and scales in with a spring. When the system asks for reduced motion, the mark changes at once.',
       ].join('\n'),
     },
   },

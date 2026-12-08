@@ -1,8 +1,14 @@
 import * as React from 'react';
 import {type ReactElement} from 'react';
-import {View, Text} from 'react-native';
+import {Platform, StyleSheet, View, Text} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
-import {fireEvent, render, waitFor} from '@testing-library/react-native';
+import type {ReactTestInstance} from 'react-test-renderer';
+import {
+  fireEvent,
+  render,
+  waitFor,
+  within,
+} from '@testing-library/react-native';
 
 import {createComponent, createTestProps} from '../../../../test/testUtils';
 import {
@@ -279,5 +285,202 @@ describe('[SegmentedControl] with ReactElement text', () => {
 
     const baseElement = await waitFor(() => testingLib.toJSON());
     expect(baseElement).toBeTruthy();
+  });
+});
+
+describe('[SegmentedControl] disabled', () => {
+  const opacity = (): unknown =>
+    StyleSheet.flatten(testingLib.getByTestId('control').props.style)?.opacity;
+
+  it('dims the control', () => {
+    testingLib = render(
+      createComponent(
+        <SegmentedControl
+          disabled
+          selectedValue="day"
+          testID="control"
+          values={values}
+        />,
+      ),
+    );
+
+    expect(opacity()).toBe(0.55);
+  });
+
+  it('leaves an enabled control at full strength', () => {
+    testingLib = render(
+      createComponent(
+        <SegmentedControl
+          selectedValue="day"
+          testID="control"
+          values={values}
+        />,
+      ),
+    );
+
+    expect(opacity()).toBeUndefined();
+  });
+
+  it('lets `style` set another opacity', () => {
+    testingLib = render(
+      createComponent(
+        <SegmentedControl
+          disabled
+          selectedValue="day"
+          style={{opacity: 0.3}}
+          testID="control"
+          values={values}
+        />,
+      ),
+    );
+
+    expect(opacity()).toBe(0.3);
+  });
+});
+
+describe('[SegmentedControl] names', () => {
+  it('names a segment by its `accessibilityLabel`', () => {
+    testingLib = render(
+      createComponent(
+        <SegmentedControl
+          selectedValue="grid"
+          values={[
+            {
+              value: 'grid',
+              text: <View testID="grid-icon" />,
+              accessibilityLabel: 'Grid view',
+            },
+            {value: 'list', text: 'List', accessibilityLabel: 'List view'},
+            {value: 'table', text: 'Table'},
+          ]}
+        />,
+      ),
+    );
+
+    expect(testingLib.getByTestId('segment-0').props.accessibilityLabel).toBe(
+      'Grid view',
+    );
+    expect(testingLib.getByTestId('segment-1').props.accessibilityLabel).toBe(
+      'List view',
+    );
+    expect(testingLib.getByTestId('segment-2').props.accessibilityLabel).toBe(
+      'Table',
+    );
+  });
+
+  it('names the control as a group with `accessibilityLabel`', () => {
+    testingLib = render(
+      createComponent(
+        <SegmentedControl
+          accessibilityLabel="Period"
+          selectedValue="day"
+          testID="control"
+          values={values}
+        />,
+      ),
+    );
+
+    const control = testingLib.getByTestId('control');
+
+    expect(control.props.accessibilityLabel).toBe('Period');
+    expect(control.props.role).toBe('group');
+    // The segments stay the buttons they were.
+    expect(testingLib.getByTestId('segment-0').props.accessibilityRole).toBe(
+      'button',
+    );
+  });
+
+  it('gives the control no role without a label', () => {
+    testingLib = render(
+      createComponent(
+        <SegmentedControl
+          selectedValue="day"
+          testID="control"
+          values={values}
+        />,
+      ),
+    );
+
+    expect(testingLib.getByTestId('control').props.role).toBeUndefined();
+  });
+});
+
+describe('[SegmentedControl] touch target', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  const renderWithHeight = (height: number): void => {
+    testingLib = render(
+      createComponent(
+        <SegmentedControl
+          selectedValue="day"
+          testID="control"
+          values={values}
+        />,
+      ),
+    );
+
+    fireEvent(testingLib.getByTestId('segment-0'), 'layout', {
+      nativeEvent: {layout: {x: 0, y: 0, width: 100, height}},
+    });
+  };
+
+  // The bordered row that holds the segments.
+  const row = (): ReactTestInstance => {
+    let node = testingLib.getByTestId('segment-0').parent;
+
+    while (node && typeof node.type !== 'string') {
+      node = node.parent;
+    }
+
+    if (!node) throw new Error('The segments have no host parent');
+
+    return node;
+  };
+
+  it('extends every segment to 44 points tall once it is measured', () => {
+    renderWithHeight(34);
+
+    const slop = {top: 5, bottom: 5, left: 0, right: 0};
+
+    values.forEach((_, index) => {
+      expect(testingLib.getByTestId(`segment-${index}`).props.hitSlop).toEqual(
+        slop,
+      );
+    });
+  });
+
+  it('adds no slop to the views around the segments', () => {
+    renderWithHeight(34);
+
+    // It would take touches beside the segments and do nothing with them.
+    expect(testingLib.getByTestId('control').props.hitSlop).toBeUndefined();
+    expect(row().props.hitSlop).toBeUndefined();
+  });
+
+  it('adds no slop to segments that are tall enough', () => {
+    renderWithHeight(46);
+
+    expect(testingLib.getByTestId('segment-0').props.hitSlop).toBeUndefined();
+  });
+
+  it('overhangs every segment by the same amount on the web, unclipped', () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    renderWithHeight(38);
+
+    values.forEach((_, index) => {
+      expect(
+        StyleSheet.flatten(
+          within(testingLib.getByTestId(`segment-${index}`)).getByTestId(
+            'touch-target-overhang',
+            {includeHiddenElements: true},
+          ).props.style,
+        ),
+      ).toMatchObject({top: -3, bottom: -3, start: -0, end: -0});
+    });
+
+    // A view that clips its overflow would cut the overhang off.
+    [testingLib.getByTestId('control'), row()].forEach((view) => {
+      expect(StyleSheet.flatten(view.props.style)?.overflow).toBeUndefined();
+    });
   });
 });

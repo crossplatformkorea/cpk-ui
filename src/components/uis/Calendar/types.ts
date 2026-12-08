@@ -270,18 +270,14 @@ export type CalendarLabels = {
   /** Appended to the today cell accessibility label. */
   today?: string;
   /**
-   * Not read at present. A selected day reports its state through the
-   * accessibility state of the cell, not through its label.
-   */
-  selected?: string;
-  /**
    * Put before the number in the accessibility label of a week number, as in
    * "Week 35". Used only with `showWeekNumbers`.
    */
   weekNumber?: string;
   /**
-   * Builds the sentence announced to screen readers when the page changes.
-   * It receives the new title and returns it unchanged unless set.
+   * Builds the sentence announced to screen readers on iOS and Android when
+   * the page changes. It receives the new title and returns it unchanged
+   * unless set. On the web the title itself is read, as a live region.
    */
   pageAnnouncement?: (pageTitle: string) => string;
 };
@@ -413,6 +409,17 @@ export type CalendarChrome = Readonly<{
     isOutside: boolean,
   ) => boolean;
   /**
+   * Asked on the web by a cell that has just become the tab stop. It returns
+   * true once, for the day the arrow keys moved to, when the cell should take
+   * DOM focus.
+   */
+  consumeFocusRequest?: (key: CalendarDateKey) => boolean;
+  /**
+   * The `testID` of the calendar, `calendar` unless set. Rows and days put it
+   * in front of their own ids.
+   */
+  testID: string;
+  /**
    * Reports a long press on an enabled day. Set only when `onDayLongPress` is.
    */
   onLongPress?: (key: CalendarDateKey) => void;
@@ -473,8 +480,9 @@ export type CalendarProps = {
   selectionAnimation?: boolean;
   /**
    * Controlled selection. `null` clears it. A `Date` is normalized to its
-   * local day key. It does not move the page: set `month` or `defaultMonth`
-   * to show the month of the selection.
+   * local day key. Without `month` or `defaultMonth`, the calendar opens on
+   * the month of this day. A later change does not move the page: set `month`
+   * to follow the selection.
    */
   value?: Date | CalendarDateKey | null;
   /**
@@ -483,10 +491,11 @@ export type CalendarProps = {
    */
   defaultValue?: Date | CalendarDateKey | null;
   /**
-   * Called when the user picks an enabled day by press or keyboard, also when
-   * it is the day already selected. Never fired on mount or when `value`
-   * changes. Prefer `key` for persistence, `date` is provided for interop and
-   * is local midnight.
+   * Called when the user picks an enabled day by press or keyboard. It is
+   * called again when that day is already the selected one, so a screen can
+   * clear the selection on a second press. Never fired on mount or when
+   * `value` changes. Prefer `key` for persistence, `date` is provided for
+   * interop and is local midnight.
    */
   onChange?: (
     date: Date,
@@ -497,12 +506,13 @@ export type CalendarProps = {
   /**
    * Controlled page anchor: `'yyyy-MM'`, `'yyyy-MM-dd'` or a `Date`. The
    * calendar shows the month, or in week mode the week, that contains it.
-   * Update it in `onMonthChange`, or the page does not turn.
+   * Update it in `onMonthChange`, or the page does not turn. It is shown as
+   * given, also when it lies before `minDate` or after `maxDate`.
    */
   month?: Date | CalendarPageKey;
   /**
    * The page shown first when `month` is not set. Without it the calendar
-   * opens on the month of `defaultValue`, or of today.
+   * opens on the month of `value` or `defaultValue`, or of today.
    */
   defaultMonth?: Date | CalendarPageKey;
   /**
@@ -520,7 +530,10 @@ export type CalendarProps = {
   /**
    * Controlled view: `month` shows the whole month, `week` one row of seven
    * days. The row is the week that contains the page anchor (`month` or
-   * `defaultMonth`); for a `yyyy-MM` anchor that is the week of the 1st.
+   * `defaultMonth`). An anchor that names only a month, which is also what
+   * turning the month leaves, gives the week of the selected day when the
+   * month grid shows that day, else the week of today when the grid shows it,
+   * else the week of the 1st.
    */
   mode?: CalendarViewMode;
   /** The view shown first when `mode` is not set. `month` unless given. */
@@ -587,13 +600,15 @@ export type CalendarProps = {
   showOutsideDays?: boolean;
 
   /**
-   * The earliest day that can be selected. The previous button is disabled
-   * once the previous page lies entirely before it; a swipe can still go there.
+   * The earliest day that can be selected. The page that holds it is the
+   * first one: the previous button is disabled there, and a swipe, the keys
+   * and the ref methods stop on it.
    */
   minDate?: Date | CalendarDateKey;
   /**
-   * The latest day that can be selected. The next button is disabled once the
-   * next page lies entirely after it; a swipe can still go there.
+   * The latest day that can be selected. The page that holds it is the last
+   * one: the next button is disabled there, and a swipe, the keys and the ref
+   * methods stop on it.
    */
   maxDate?: Date | CalendarDateKey;
   /**
@@ -622,14 +637,15 @@ export type CalendarProps = {
   showWeekdayRow?: boolean;
   /**
    * `swipe` lets a horizontal drag turn the page and keeps the neighboring
-   * pages mounted. `none` mounts the current page only; the arrows, the
-   * keyboard and the ref still turn it.
+   * pages mounted, except one that lies past `minDate` or `maxDate`. `none`
+   * mounts the current page only; the arrows, the keyboard and the ref still
+   * turn it.
    */
   paging?: 'swipe' | 'none';
   /**
    * 2 puts two months side by side for wide screens and turns two months at a
    * time. The pairs are fixed from January: January with February, March with
-   * April.
+   * April. Week mode shows one week whatever this is.
    */
   monthsToShow?: 1 | 2;
   /**
@@ -707,8 +723,10 @@ export type CalendarProps = {
    */
   accessibilityLabel?: string;
   /**
-   * Identifies the outer view in tests, `calendar` unless set. The parts keep
-   * fixed ids such as `calendar-header`, `calendar-prev`, `calendar-next` and
+   * Identifies the outer view in tests, `calendar` unless set. It is also the
+   * prefix of the ids of the parts: `-header`, `-header-title`, `-prev`,
+   * `-next`, `-weekday-row`, `-weekday-0` to `-weekday-6`, `-pager`,
+   * `-page-2026-08`, `-week-2026-08-23` and `-day-2026-08-24`, as in
    * `calendar-day-2026-08-24`.
    */
   testID?: string;
@@ -717,31 +735,35 @@ export type CalendarProps = {
 export type CalendarRef = {
   /**
    * Turns to the page that contains this month or day and calls
-   * `onMonthChange`. The page changes at once; `animated` is not read.
+   * `onMonthChange`. The page changes at once, without a slide. A target past
+   * `minDate` or `maxDate` stops on the page that holds the bound.
    */
-  goToMonth: (month: Date | CalendarPageKey, animated?: boolean) => void;
+  goToMonth: (month: Date | CalendarPageKey) => void;
   /**
-   * Turns to the page that contains today. It does not select today. `animated`
-   * is not read.
+   * Turns to the page that contains today, at once. It does not select today.
    */
-  goToToday: (animated?: boolean) => void;
+  goToToday: () => void;
   /**
-   * Turns one page forward: a month, a week, or two months when two are shown.
-   * `animated` is not read.
+   * Turns one page forward, at once: a month, a week, or two months when two
+   * are shown. It does nothing on the page that holds `maxDate`.
    */
-  next: (animated?: boolean) => void;
-  /** Turns one page back. `animated` is not read. */
-  previous: (animated?: boolean) => void;
+  next: () => void;
+  /**
+   * Turns one page back, at once. It does nothing on the page that holds
+   * `minDate`.
+   */
+  previous: () => void;
   /**
    * Switches between the month and the week view and calls `onModeChange`.
-   * With a controlled `mode`, the view changes once the prop does.
-   * `animated` is not read.
+   * With a controlled `mode`, the view changes once the prop does. Pass
+   * `animated` as false to switch without the transition; it has no effect
+   * while `collapseProgress` drives the view.
    */
   setMode: (mode: CalendarViewMode, animated?: boolean) => void;
   /**
    * Makes this day the one the arrow keys start from and the Tab key stops
    * on, and turns to its page when it is on another one. The day is not
-   * selected.
+   * selected. A day on a page past `minDate` or `maxDate` is left alone.
    */
   focusDay: (key: CalendarDateKey) => void;
 };

@@ -1,19 +1,16 @@
 import React, {useEffect, useMemo, useRef, type ReactElement} from 'react';
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
-import {
-  Animated,
-  Platform,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import {Animated, Platform, Pressable, StyleSheet, View} from 'react-native';
 import {styled, css} from 'kstyled';
 
 import {CheckboxWrapperOutlined} from '../Styled/StyledComponents';
 import {Icon} from '../Icon/Icon';
 import {Typography} from '../Typography/Typography';
+import {useReduceMotion} from '../../../hooks/useReduceMotion';
 import {useTheme} from '../../../providers/ThemeProvider';
 import {moreReadableOn} from '../../../utils/contrast';
+import {pressOnSpace} from '../../../utils/keyboard';
+import {touchTargetSlop, TouchTargetOverhang} from '../../../utils/touchTarget';
 
 type Styles = {
   /** The row inside the pressable that holds the box and the text. */
@@ -73,11 +70,6 @@ export interface CheckboxProps {
   accessibilityLabel?: string;
 }
 
-const Container = styled(TouchableOpacity)`
-  flex-direction: row;
-  align-items: center;
-`;
-
 const StyledCheckboxOutlined = styled(CheckboxWrapperOutlined)`
   border-width: 1px;
   margin: 0 6px;
@@ -133,6 +125,7 @@ export function Checkbox({
   const fadeAnim = useRef(new Animated.Value(checked ? 1 : 0)).current;
   const scaleAnim = useRef(new Animated.Value(checked ? 1 : 0.8)).current; // Start from 0.8, not 0
   const {theme} = useTheme();
+  const reduceMotion = useReduceMotion();
 
   // Memoize animation config
   const animationConfig = useMemo(
@@ -146,17 +139,31 @@ export function Checkbox({
   );
 
   useEffect(() => {
+    const fade = checked ? 1 : 0;
+    const scale = checked ? 1 : 0.8; // Scale to 0.8 when unchecked, not 0
+
+    if (reduceMotion) {
+      fadeAnim.setValue(fade);
+      scaleAnim.setValue(scale);
+
+      return;
+    }
+
     Animated.parallel([
-      Animated.spring(fadeAnim, {
-        toValue: checked ? 1 : 0,
-        ...animationConfig,
-      }),
-      Animated.spring(scaleAnim, {
-        toValue: checked ? 1 : 0.8, // Scale to 0.8 when unchecked, not 0
-        ...animationConfig,
-      }),
+      Animated.spring(fadeAnim, {toValue: fade, ...animationConfig}),
+      Animated.spring(scaleAnim, {toValue: scale, ...animationConfig}),
     ]).start();
-  }, [fadeAnim, scaleAnim, checked, animationConfig]);
+  }, [fadeAnim, scaleAnim, checked, animationConfig, reduceMotion]);
+
+  // The row is the box with 6 points of padding above and below it. Without
+  // text it is only as wide as the box and its margins.
+  const touchTarget = useMemo(
+    () => ({
+      height: checkboxSize + 12,
+      width: text ? undefined : checkboxSize + 12,
+    }),
+    [checkboxSize, text],
+  );
 
   // Memoize container styles
   const containerStyles = useMemo(
@@ -234,7 +241,7 @@ export function Checkbox({
   }, [text, textStyles]);
 
   return (
-    <Container
+    <Pressable
       accessibilityLabel={
         accessibilityLabel ?? (typeof text === 'string' ? text : undefined)
       }
@@ -242,11 +249,18 @@ export function Checkbox({
       accessibilityState={{checked, disabled}}
       aria-checked={checked}
       aria-disabled={disabled}
-      activeOpacity={0.9}
       disabled={disabled}
+      hitSlop={touchTargetSlop(touchTarget)}
       onPress={onPress}
-      style={style}
+      style={({pressed}) => [
+        baseStyles.pressable,
+        style,
+        pressed && baseStyles.pressed,
+      ]}
+      // react-native-web presses a checkbox on Enter only.
+      {...pressOnSpace(Platform.OS === 'web', disabled ? undefined : onPress)}
     >
+      <TouchTargetOverhang {...touchTarget} />
       <View style={containerStyles}>
         <StyledCheckboxOutlined
           $checked={checked}
@@ -267,9 +281,19 @@ export function Checkbox({
         </StyledCheckboxOutlined>
         {TextElement}
       </View>
-    </Container>
+    </Pressable>
   );
 }
+
+const baseStyles = StyleSheet.create({
+  pressable: {
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  pressed: {
+    opacity: 0.9,
+  },
+});
 
 // Export memoized component for better performance
 export default React.memo(Checkbox) as typeof Checkbox;

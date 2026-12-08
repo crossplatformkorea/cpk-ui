@@ -86,7 +86,8 @@ export type CalendarPageProps = {
   /** Disables the collapse wrappers entirely when the page can never collapse. */
   collapsible: boolean;
   /**
-   * Identifies the page in tests: `calendar-page-` followed by its page key.
+   * Identifies the page in tests: the `testID` of the calendar, `-page-` and
+   * the page key.
    */
   testID?: string;
 };
@@ -160,8 +161,9 @@ export type CalendarPagerSlot = {
  */
 export type CalendarPagerProps = {
   /**
-   * The mounted pages: the visible one, and its two neighbors when swiping is
-   * on.
+   * The mounted pages: the visible one, and its neighbors when swiping is on.
+   * A neighbor past `minDate` or `maxDate` is left out, and the pager does not
+   * turn toward a page that is not there.
    */
   slots: readonly CalendarPagerSlot[];
   /** The number of week rows in the visible page. */

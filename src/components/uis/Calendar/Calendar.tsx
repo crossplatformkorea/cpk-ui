@@ -13,7 +13,6 @@ import React, {
 import type {ViewProps, ViewStyle} from 'react-native';
 import {
   AccessibilityInfo,
-  I18nManager,
   Platform,
   useWindowDimensions,
   View,
@@ -27,6 +26,7 @@ import {
 } from 'react-native-reanimated';
 
 import {useTheme} from '../../../providers/ThemeProvider';
+import {isRTLAt} from '../../../utils/direction';
 import {CalendarHeader} from './CalendarHeader';
 import {CalendarPage, type CalendarPagerSlot} from './CalendarPage';
 import {CalendarPager} from './CalendarPager';
@@ -59,12 +59,15 @@ import {
 import {
   addDays,
   addPages,
+  clampPageKey,
   getCalendarGrid,
+  isMonthKey,
   localNoon,
   normalizePageKey,
   pageFirstDate,
   pageLastDate,
   resolveMetrics,
+  resolveWeekAnchor,
   resolveWeekStart,
   startOfWeek,
   toDateKeyInput,
@@ -97,7 +100,6 @@ const DEFAULT_LABELS: Required<CalendarLabels> = Object.freeze({
   previousWeek: 'Previous week',
   nextWeek: 'Next week',
   today: 'Today',
-  selected: 'Selected',
   weekNumber: 'Week',
   pageAnnouncement: (pageTitle: string) => pageTitle,
 });
@@ -119,6 +121,8 @@ type KeyboardEventLike = {
   shiftKey?: boolean;
   nativeEvent?: {key?: string; shiftKey?: boolean};
   preventDefault?: () => void;
+  /** The calendar element on the web, for reading its writing direction. */
+  currentTarget?: unknown;
 };
 
 /** One handler covers web and native without a `.web.tsx` split. */
@@ -182,7 +186,7 @@ function CalendarContainer(
     showNavigationButtons = true,
     showWeekdayRow = true,
     paging = 'swipe',
-    monthsToShow = 1,
+    monthsToShow: monthsToShowProp = 1,
     size,
     maxFontSizeMultiplier = 1.6,
     colors,
@@ -234,6 +238,8 @@ function CalendarContainer(
     modeProp,
     defaultMode ?? 'month',
   );
+  // A week is one page of seven days, however many months are asked for.
+  const monthsToShow = mode === 'week' ? 1 : monthsToShowProp;
 
   // ── selection ───────────────────────────────────────────────────────────────
   const isValueControlled = value !== undefined;
@@ -250,14 +256,22 @@ function CalendarContainer(
 
   // ── paging ──────────────────────────────────────────────────────────────────
   const isMonthControlled = month !== undefined;
-  const [pageKeyState, setPageKeyState] = useState<CalendarPageKey>(() =>
-    normalizePageKey(
-      defaultMonth ?? selectedKeyState ?? todayNoon,
-      defaultMode ?? 'month',
-      weekStartProp ?? resolveWeekStart(localeProp ?? resolveLocale()),
-      monthsToShow,
-    ),
-  );
+  // The first page: `defaultMonth`, else the month of the selection the
+  // calendar starts with (controlled or not), else the month of today.
+  const [pageKeyState, setPageKeyState] = useState<CalendarPageKey>(() => {
+    const anchor = defaultMonth ?? selectedKey ?? todayNoon;
+
+    // A month key names no day. It is kept whole, so that week mode can pick
+    // the week to show from the selection.
+    return typeof anchor === 'string' && isMonthKey(anchor)
+      ? anchor
+      : normalizePageKey(
+          anchor,
+          defaultMode ?? 'month',
+          weekStartProp ?? resolveWeekStart(localeProp ?? resolveLocale()),
+          monthsToShow,
+        );
+  });
 
   const pageInput =
     month === undefined
@@ -266,9 +280,36 @@ function CalendarContainer(
         ? month
         : toDayKey(month);
 
+  // In week mode an anchor that names only a month resolves to the week of
+  // the selected day, else of today, else of the 1st: the row the month grid
+  // collapses to.
   const pageKey = useMemo(
-    () => normalizePageKey(pageInput, mode, weekStart, monthsToShow),
-    [mode, monthsToShow, pageInput, weekStart],
+    () =>
+      normalizePageKey(
+        mode === 'week' && isMonthKey(pageInput)
+          ? resolveWeekAnchor(
+              pageInput,
+              selectedKey,
+              todayKey,
+              weekStart,
+              fixedWeeks,
+              monthsToShowProp,
+            )
+          : pageInput,
+        mode,
+        weekStart,
+        monthsToShow,
+      ),
+    [
+      fixedWeeks,
+      mode,
+      monthsToShow,
+      monthsToShowProp,
+      pageInput,
+      selectedKey,
+      todayKey,
+      weekStart,
+    ],
   );
 
   const [focusedKey, setFocusedKey] = useState<CalendarDateKey | null>(null);
@@ -371,6 +412,8 @@ function CalendarContainer(
     isMonthControlled,
     isValueControlled,
     isModeControlled: modeProp !== undefined,
+    minKey,
+    maxKey,
   });
 
   useEffect(() => {
@@ -401,10 +444,14 @@ function CalendarContainer(
       isMonthControlled,
       isValueControlled,
       isModeControlled: modeProp !== undefined,
+      minKey,
+      maxKey,
     };
   }, [
     isMonthControlled,
     isValueControlled,
+    maxKey,
+    minKey,
     mode,
     modeProp,
     monthsToShow,
@@ -413,9 +460,37 @@ function CalendarContainer(
     weekStart,
   ]);
 
+  // Every page turn passes through here, so this is where `minDate` and
+  // `maxDate` stop the swipe, the buttons, the keys and the ref alike.
+  const boundPage = useCallback((key: CalendarPageKey): CalendarPageKey => {
+    const current = stateRef.current;
+    const pageOf = (bound: CalendarDateKey | null): CalendarPageKey | null =>
+      bound === null
+        ? null
+        : normalizePageKey(
+            bound,
+            current.mode,
+            current.weekStart,
+            current.monthsToShow,
+          );
+
+    return clampPageKey(
+      key,
+      current.pageKey,
+      pageOf(current.minKey),
+      pageOf(current.maxKey),
+    );
+  }, []);
+
   const goToPage = useCallback(
-    (nextKey: CalendarPageKey, source: CalendarChangeSource) => {
+    (requestedKey: CalendarPageKey, source: CalendarChangeSource) => {
       const current = stateRef.current;
+      const nextKey = boundPage(requestedKey);
+
+      if (nextKey !== requestedKey && nextKey === current.pageKey) {
+        // Already on the last page the bounds allow.
+        return;
+      }
 
       if (!current.isMonthControlled) {
         setPageKeyState(nextKey);
@@ -429,7 +504,7 @@ function CalendarContainer(
         source,
       );
     },
-    [],
+    [boundPage],
   );
 
   const stepPage = useCallback(
@@ -456,9 +531,7 @@ function CalendarContainer(
   );
 
   const focusKey = useCallback(
-    (key: CalendarDateKey, source: CalendarChangeSource) => {
-      setFocusedKey(key);
-
+    (key: CalendarDateKey, source: CalendarChangeSource): boolean => {
       const current = stateRef.current;
       const targetPage = normalizePageKey(
         key,
@@ -467,11 +540,20 @@ function CalendarContainer(
         current.monthsToShow,
       );
 
+      if (boundPage(targetPage) !== targetPage) {
+        // The day is on a page past `minDate` or `maxDate`.
+        return false;
+      }
+
+      setFocusedKey(key);
+
       if (targetPage !== current.pageKey) {
         goToPage(targetPage, source);
       }
+
+      return true;
     },
-    [goToPage],
+    [boundPage, goToPage],
   );
 
   const selectKey = useCallback(
@@ -547,6 +629,19 @@ function CalendarContainer(
     if (selectionIntent.current !== selectedKey) selectionIntent.current = null;
   }, [focusedKey, selectedKey]);
 
+  // The day the keys have just moved to, which takes DOM focus on the web.
+  const focusIntent = useRef<CalendarDateKey | null>(null);
+  const consumeFocusRequest = useCallback((key: CalendarDateKey): boolean => {
+    if (focusIntent.current !== key) return false;
+    focusIntent.current = null;
+    return true;
+  }, []);
+  useEffect(() => {
+    // A request no day took in this commit is dropped, so that a later page
+    // turn does not move focus.
+    focusIntent.current = null;
+  });
+
   const chrome = useMemo<CalendarChrome>(
     () =>
       Object.freeze({
@@ -567,12 +662,15 @@ function CalendarContainer(
         onPress: handleDayPress,
         selectionAnimation,
         consumeSelectionFeedback,
+        consumeFocusRequest,
+        testID,
         onLongPress: onDayLongPress ? handleDayLongPress : undefined,
         onDisabledPress: onDisabledDayPress
           ? handleDisabledDayPress
           : undefined,
       }),
     [
+      consumeFocusRequest,
       consumeSelectionFeedback,
       fontScale,
       geometry,
@@ -590,6 +688,7 @@ function CalendarContainer(
       selectionAnimation,
       showDots,
       styles,
+      testID,
     ],
   );
 
@@ -621,13 +720,20 @@ function CalendarContainer(
     activeRow.value = mode === 'week' ? 0 : activeRowIndex;
   }, [activeRow, activeRowIndex, mode]);
 
+  // The mode `setMode` was asked to reach without the transition.
+  const instantMode = useRef<CalendarViewMode | null>(null);
+
   useEffect(() => {
+    const instant = reduceMotion || instantMode.current === mode;
+
+    instantMode.current = null;
+
     if (collapseProgress) {
       return;
     }
 
     internalCollapse.value = withTiming(mode === 'week' ? 1 : 0, {
-      duration: reduceMotion ? 0 : COLLAPSE_DURATION,
+      duration: instant ? 0 : COLLAPSE_DURATION,
     });
   }, [collapseProgress, internalCollapse, mode, reduceMotion]);
 
@@ -785,7 +891,7 @@ function CalendarContainer(
         shiftKey: (event.shiftKey ?? event.nativeEvent?.shiftKey) === true,
         focusedKey: tabbableKey,
         weekStart: stateRef.current.weekStart,
-        isRTL: I18nManager.isRTL,
+        isRTL: isRTLAt(event.currentTarget),
         mode: stateRef.current.mode,
       });
 
@@ -810,7 +916,14 @@ function CalendarContainer(
         return;
       }
 
-      focusKey(action.key, 'keyboard');
+      const moved = focusKey(action.key, 'keyboard');
+
+      // The browser keeps its focus ring where it is unless the day the keys
+      // reached is focused.
+      focusIntent.current =
+        moved && Platform.OS === 'web' && action.key !== tabbableKey
+          ? action.key
+          : null;
     },
     [currentGrid, focusKey, isDisabled, markers, selectKey, tabbableKey],
   );
@@ -847,8 +960,14 @@ function CalendarContainer(
       },
       next: () => stepPage(1, 'imperative'),
       previous: () => stepPage(-1, 'imperative'),
-      setMode: (nextMode) => commitMode(nextMode),
-      focusDay: (key) => focusKey(key, 'imperative'),
+      setMode: (nextMode, animated = true) => {
+        instantMode.current =
+          animated || stateRef.current.mode === nextMode ? null : nextMode;
+        commitMode(nextMode);
+      },
+      focusDay: (key) => {
+        focusKey(key, 'imperative');
+      },
     }),
     [commitMode, focusKey, goToPage, stepPage, todayKey],
   );
@@ -860,7 +979,11 @@ function CalendarContainer(
   // Preloaded pages repeat boundary dates. Only the visible slot may consume
   // deliberate feedback, otherwise an offscreen copy steals the spring.
   const quietChrome = useMemo<CalendarChrome>(
-    () => ({...chrome, consumeSelectionFeedback: undefined}),
+    () => ({
+      ...chrome,
+      consumeSelectionFeedback: undefined,
+      consumeFocusRequest: undefined,
+    }),
     [chrome],
   );
 
@@ -915,7 +1038,7 @@ function CalendarContainer(
       if (monthsToShow === 1) {
         return renderGrid(
           slotPageKey,
-          `calendar-page-${slotPageKey}`,
+          `${testID}-page-${slotPageKey}`,
           isVisibleSlot,
         );
       }
@@ -930,13 +1053,17 @@ function CalendarContainer(
         <View style={TWO_UP_ROW}>
           {monthKeys.map((monthKey) => (
             <View key={monthKey} style={COLUMN}>
-              {renderGrid(monthKey, `calendar-page-${monthKey}`, isVisibleSlot)}
+              {renderGrid(
+                monthKey,
+                `${testID}-page-${monthKey}`,
+                isVisibleSlot,
+              )}
             </View>
           ))}
         </View>
       );
     },
-    [mode, monthsToShow, pageKey, renderGrid, weekStart],
+    [mode, monthsToShow, pageKey, renderGrid, testID, weekStart],
   );
 
   const slots = useMemo<readonly CalendarPagerSlot[]>(() => {
@@ -944,12 +1071,32 @@ function CalendarContainer(
       return [{key: pageKey, offset: 0, node: renderSlot(pageKey)}];
     }
 
+    // A page past `minDate` or `maxDate` is not mounted, so there is nothing
+    // to swipe to.
     return [
-      {key: previousPageKey, offset: -1, node: renderSlot(previousPageKey)},
+      ...(canGoPrevious
+        ? [
+            {
+              key: previousPageKey,
+              offset: -1,
+              node: renderSlot(previousPageKey),
+            },
+          ]
+        : []),
       {key: pageKey, offset: 0, node: renderSlot(pageKey)},
-      {key: nextPageKey, offset: 1, node: renderSlot(nextPageKey)},
+      ...(canGoNext
+        ? [{key: nextPageKey, offset: 1, node: renderSlot(nextPageKey)}]
+        : []),
     ];
-  }, [nextPageKey, pageKey, paging, previousPageKey, renderSlot]);
+  }, [
+    canGoNext,
+    canGoPrevious,
+    nextPageKey,
+    pageKey,
+    paging,
+    previousPageKey,
+    renderSlot,
+  ]);
 
   const containerStyle = useMemo<ViewStyle>(
     () => ({
@@ -967,6 +1114,7 @@ function CalendarContainer(
       renderWeekdayLabel={renderWeekdayLabel}
       showWeekNumbers={showWeekNumbers}
       styles={styles}
+      testID={testID}
       weekStart={weekStart}
       weekdayLabels={weekdayLabels}
     />
@@ -981,6 +1129,7 @@ function CalendarContainer(
             renderWeekdayLabel={renderWeekdayLabel}
             showWeekNumbers={showWeekNumbers}
             styles={styles}
+            testID={testID}
             weekStart={weekStart}
             weekdayLabels={weekdayLabels}
           />
@@ -1011,6 +1160,7 @@ function CalendarContainer(
           renderHeader={renderHeader}
           showNavigationButtons={showNavigationButtons}
           styles={styles}
+          testID={testID}
           title={title}
         />
       ) : null}
@@ -1026,7 +1176,7 @@ function CalendarContainer(
         rowHeight={metrics.rowHeight}
         slots={slots}
         swipeEnabled={paging === 'swipe'}
-        testID="calendar-pager"
+        testID={`${testID}-pager`}
       />
     </KeyboardView>
   );

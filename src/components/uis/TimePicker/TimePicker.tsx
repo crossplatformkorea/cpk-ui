@@ -18,6 +18,7 @@ import {
 import {css} from 'kstyled';
 
 import {useTheme} from '../../../providers/ThemeProvider';
+import {keyOf, pressOnSpace, type KeyEventLike} from '../../../utils/keyboard';
 import type {CpkTheme} from '../../../utils/theme';
 import {isWeb} from '../../../utils/platform';
 import {resolveLocale} from '../Calendar/intl';
@@ -269,6 +270,14 @@ const textStyles = StyleSheet.create({
 
 const WEB_FIELD = {outlineWidth: 0} as TextStyle;
 
+/** With two options, every arrow key leads to the other one. */
+const ARROW_KEYS: readonly (string | undefined)[] = [
+  'ArrowLeft',
+  'ArrowRight',
+  'ArrowUp',
+  'ArrowDown',
+];
+
 /**
  * Two tabular digits plus padding and border at the current font scale. A web
  * input otherwise takes the browser's ~20 character intrinsic width.
@@ -311,6 +320,7 @@ function TimePickerContainer({
   const [focused, setFocused] = useState<TimePickerField | null>(null);
   const [draft, setDraft] = useState('');
   const minuteRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const dayPeriodRefs = useRef<(ComponentRef<typeof Pressable> | null)[]>([]);
 
   const hours = value.getHours();
   const minutes = value.getMinutes();
@@ -385,6 +395,31 @@ function TimePickerContainer({
     },
     [commit, disabled, hours, isAfternoon, minutes],
   );
+
+  // The web keyboard pattern of a radio group: one tab stop, and an arrow
+  // key that moves to the other option also chooses it.
+  const dayPeriodKeyProps = (
+    index: number,
+  ): {
+    tabIndex: 0 | -1;
+    onKeyDown: (event: KeyEventLike) => void;
+  } => ({
+    tabIndex: (index === 1) === isAfternoon ? 0 : -1,
+    onKeyDown: (event) => {
+      if (ARROW_KEYS.includes(keyOf(event))) {
+        const other = index === 1 ? 0 : 1;
+
+        event.preventDefault?.();
+        chooseDayPeriod(other === 1);
+        dayPeriodRefs.current[other]?.focus();
+
+        return;
+      }
+
+      // Space chooses a radio, and the web presses on it only for a button.
+      pressOnSpace(true, () => chooseDayPeriod(index === 1)).onKeyDown?.(event);
+    },
+  });
 
   const textColor = disabled ? palette.disabledText : palette.text;
 
@@ -485,6 +520,9 @@ function TimePickerContainer({
               disabled={disabled}
               key={word}
               onPress={() => chooseDayPeriod(afternoon)}
+              ref={(node) => {
+                dayPeriodRefs.current[index] = node;
+              }}
               style={[
                 DAY_PERIOD_OPTION,
                 {
@@ -496,6 +534,8 @@ function TimePickerContainer({
                 selected && styles?.selectedDayPeriodOption,
               ]}
               testID={`${testID}-${afternoon ? 'pm' : 'am'}`}
+              // A disabled option stays out of the tab order and takes no key.
+              {...(isWeb() && !disabled ? dayPeriodKeyProps(index) : null)}
             >
               <Text
                 maxFontSizeMultiplier={maxFontSizeMultiplier}

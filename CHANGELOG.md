@@ -6,6 +6,20 @@ All notable changes to cpk-ui are documented here.
 
 ### Breaking
 
+- Types and test ids that changed because the old ones did nothing or
+  collided. Each has a one-line edit in the
+  [migration guide](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/migrating-to-1.0.md):
+  - `CalendarRef.goToMonth`, `goToToday`, `next` and `previous` no longer
+    take an `animated` argument, and `CalendarLabels.selected` is gone.
+    Neither was ever read.
+  - `LoadingIndicatorProps.disabled` is removed. It did nothing.
+  - `snackbar.open()` and `alertDialog.open()` require their options. A call
+    without anything to show used to open an empty bar or dialog.
+  - `Rating` puts `testID` on its outer view and `${testID}-star-1` to
+    `-star-5` on the stars, instead of the same id on all five.
+  - A `Calendar` with a custom `testID` derives the ids of its parts from it
+    (`${testID}-header`, `${testID}-day-2026-03-12`). With the default
+    `testID` nothing changes.
 - The text font is opt-in. `CpkProvider` no longer loads Pretendard by
   default; text uses the platform font, and an app that does not ask for
   Pretendard ships 4.9 MB less. To keep the previous look, pass the font:
@@ -26,6 +40,46 @@ All notable changes to cpk-ui are documented here.
 
 ### Changed
 
+- A control drawn smaller than 44 points takes touches on 44 points, on iOS,
+  Android and the web, also inside a parent that wraps it tightly: `Avatar`,
+  `Checkbox`, `Chip`, `IconButton`, `RadioButton`, `Rating`,
+  `SegmentedControl`, `SwitchToggle` and the `Calendar` arrows.
+- Space presses a `Checkbox`, a `RadioButton`, a `SwitchToggle` and a `Menu`
+  item on the web. Their root is now a `Pressable`, so the pressed dimming
+  applies at once instead of fading.
+- `Checkbox`, `SwitchToggle` and `Fab` follow the reduce-motion setting.
+- `EditText`: typed text in a resting field is drawn in the text color
+  (`colors.basic`), not in the placeholder gray. `direction="row"` puts the
+  label beside the field. Required and invalid are reported to assistive
+  technology, and a string `error` is announced when it appears.
+- `IconButton`: `color` colors the icon of `text` and `outlined` buttons, and
+  a disabled button looks like a disabled `Button`: `text` stays transparent,
+  `outlined` and `solid` take the disabled fill, and the icon is gray.
+- `Calendar`: a controlled `value` opens on its own month; `minDate` and
+  `maxDate` stop swiping, the keys and the ref methods, not only the header
+  buttons; switching to week mode shows the week of the selected day; week
+  mode ignores `monthsToShow`; on the web the arrow keys move focus.
+- `DonutChart`: `trackColor` is the ring behind the segments and `emptyColor`
+  the ring when there is no data. `emptyColor` no longer colors the track
+  behind segments. `DonutChartDatum.label` is optional.
+- `PinchZoom` starts at its original size, 1 clamped into `minScale` and
+  `maxScale`, instead of at `minScale`, and `setValues` keeps the content
+  inside its bounds.
+- `Snackbar` keeps its text and color while it fades out, and each instance
+  has its own timer. `snackbarConfig` on `CpkProvider`, which was declared and
+  ignored, now sets the defaults of every `snackbar.open()`.
+- `AlertDialog`: `style` styles the full-window layer. It used to land on an
+  empty view. On the web the backdrop is no longer a focus stop.
+- `Accordion`: `defaultExpandedIndexes={[]}` opens nothing.
+- `ErrorBoundary`: `fallback={null}` renders nothing instead of the default
+  panel, and the default panel is announced as an alert.
+- `Fab` lays its actions out correctly with a stable `icons` array, and its
+  default `gap` is 12 on the web as on native.
+- Disabled `Rating`, `SegmentedControl` and `SwitchToggle` are dimmed.
+- A pressable `Avatar` dims while pressed. It is now a frame
+  (`${testID}-frame`) with its button over it; `testID` stays on the button.
+- An outlined or text `Button` with `color="light"` writes its label in the
+  text color of the fill; the fill itself is too pale to read.
 - `customTheme` is type-checked. `ThemeParam` was typed loosely enough to
   accept any object, so a misspelled group or token (`rol`, `role.brand`)
   compiled and was silently ignored. It is now a compile error; valid themes
@@ -79,6 +133,22 @@ All notable changes to cpk-ui are documented here.
 
 ### Added
 
+- Words a component says by itself can be translated: `labels` on
+  `Accordion`, `EditText`, `Fab` and `Rating`, `accessibilityLabel` and
+  `closeAccessibilityLabel` on `AlertDialog`, and `formatAccessibilityValue`
+  on `PageIndicator`.
+- `SwitchToggle` takes `disabled`.
+- `SnackbarOptions.onActionPress`, so an action such as Undo can do
+  something. `SnackbarTimer` is exported.
+- An entry of `Fab` `icons` can be `{icon, accessibilityLabel}`.
+- `accessibilityLabel` on `Icon`, `PinchZoom` (which then can be zoomed with
+  accessibility actions and, on the web, the arrow keys), `RadioGroup`,
+  `Rating`, `SegmentedControl` and each `SegmentedControlItem`. `Icon` also
+  takes `testID`.
+- `EditText` `inputRef` works, and a function passed as `startElement` or
+  `endElement` is called with the color and the status.
+- `Button` `styles.disabledText` is applied.
+- `CalendarRef.setMode(mode, animated)` can switch without the transition.
 - Every component exports the type of its props as `<Name>Props`. New:
   `CustomPressableProps`, `ErrorBoundaryProps`, `HrProps`, `RadioButtonProps`,
   `RadioGroupProps`, `SwitchToggleProps` and `TypographyProps`, with

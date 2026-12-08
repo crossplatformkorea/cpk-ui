@@ -1,6 +1,6 @@
 import * as React from 'react';
 import {useState} from 'react';
-import {TextInput} from 'react-native';
+import {Platform, TextInput, View} from 'react-native';
 import {act, fireEvent, render, screen} from '@testing-library/react-native';
 
 import {createComponent} from '../../../../test/testUtils';
@@ -391,5 +391,115 @@ describe('[TimePicker] changes', () => {
     fireEvent.press(screen.getByTestId('time-picker-am'));
     fireEvent.changeText(screen.getByTestId('time-picker-minute'), '7');
     expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+describe('[TimePicker] day period keys on the web', () => {
+  /** Every host view shares one `focus`, so the spy sees all of them. */
+  let focus: jest.SpyInstance;
+
+  const option = (period: 'am' | 'pm'): ReturnType<typeof screen.getByTestId> =>
+    screen.getByTestId(`time-picker-${period}`);
+
+  const press = (period: 'am' | 'pm', key: string): jest.Mock => {
+    const preventDefault = jest.fn();
+
+    act(() => {
+      option(period).props.onKeyDown({key, preventDefault});
+    });
+
+    return preventDefault;
+  };
+
+  const focusedIds = (): unknown[] =>
+    focus.mock.contexts.map(
+      (view) => (view as {props: {testID?: string}}).props.testID,
+    );
+
+  beforeEach(() => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+    focus = jest.spyOn(
+      (View as unknown as {prototype: {focus: () => void}}).prototype,
+      'focus',
+    );
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('keeps only the chosen option in the tab order', () => {
+    render(createComponent(<Controlled locale="en-US" />));
+
+    expect(option('pm').props.tabIndex).toBe(0);
+    expect(option('am').props.tabIndex).toBe(-1);
+
+    fireEvent.press(option('am'));
+
+    expect(option('am').props.tabIndex).toBe(0);
+    expect(option('pm').props.tabIndex).toBe(-1);
+  });
+
+  it.each(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'])(
+    'moves to the other option and chooses it with %s',
+    (key) => {
+      const onChange = jest.fn();
+
+      render(
+        createComponent(<Controlled locale="en-US" onChange={onChange} />),
+      );
+
+      expect(press('pm', key)).toHaveBeenCalled();
+      expect(onChange.mock.calls.map(([date]) => date.getHours())).toEqual([9]);
+      expect(focusedIds()).toEqual(['time-picker-am']);
+      expect(option('am').props.tabIndex).toBe(0);
+
+      press('am', key);
+
+      expect(onChange.mock.calls.map(([date]) => date.getHours())).toEqual([
+        9, 21,
+      ]);
+      expect(focusedIds()).toEqual(['time-picker-am', 'time-picker-pm']);
+    },
+  );
+
+  it('chooses the focused option with Space', () => {
+    const onChange = jest.fn();
+
+    render(createComponent(<Controlled locale="en-US" onChange={onChange} />));
+
+    // Space scrolls the page unless the option takes it.
+    expect(press('am', ' ')).toHaveBeenCalled();
+    expect(onChange.mock.calls.map(([date]) => date.getHours())).toEqual([9]);
+    expect(focus).not.toHaveBeenCalled();
+  });
+
+  it('leaves other keys alone', () => {
+    const onChange = jest.fn();
+
+    render(createComponent(<Controlled locale="en-US" onChange={onChange} />));
+
+    expect(press('pm', 'Tab')).not.toHaveBeenCalled();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('takes no key and no tab stop while disabled', () => {
+    render(createComponent(<Controlled disabled locale="en-US" />));
+
+    expect(option('pm').props.onKeyDown).toBeUndefined();
+    expect(option('pm').props.tabIndex).toBeUndefined();
+  });
+});
+
+describe('[TimePicker] day period keys on native', () => {
+  it('leaves both options to the platform', () => {
+    render(createComponent(<Controlled locale="en-US" />));
+
+    for (const period of ['am', 'pm']) {
+      const {props} = screen.getByTestId(`time-picker-${period}`);
+
+      expect(props.onKeyDown).toBeUndefined();
+      expect(props.tabIndex).toBeUndefined();
+    }
   });
 });
