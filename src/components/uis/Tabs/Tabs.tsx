@@ -28,6 +28,7 @@ import {
   View,
 } from 'react-native';
 
+import {useSizedByContent} from '../../../hooks/useSizedByContent';
 import {useTheme} from '../../../providers/ThemeProvider';
 import {onSurfaceColor} from '../../../utils/theme';
 import {isRTLAt, physicalLeft} from '../../../utils/direction';
@@ -89,8 +90,10 @@ export type TabsProps<T extends string | number = string | number> = {
    */
   onValueChange?: (value: T) => void;
   /**
-   * `fixed` shares the width equally between the tabs. `scrollable` sizes
-   * each tab to its text and scrolls sideways when they do not fit.
+   * `fixed` shares the width equally between the tabs; in a parent that is
+   * only as wide as its content, each tab is as wide as its text.
+   * `scrollable` sizes each tab to its text and scrolls sideways when they
+   * do not fit.
    */
   layout?: TabsLayout;
   /** The color of the selected tab and of the indicator. */
@@ -123,6 +126,8 @@ export function Tabs<T extends string | number = string | number>({
   const reduceMotion = useReduceMotion();
   const [layouts, setLayouts] = useState<Record<string, TabLayout>>({});
   const [viewportWidth, setViewportWidth] = useState(0);
+  // Set once the label of a fixed tab is measured with no room.
+  const [sizedByContentStyle, reportLabelRoom] = useSizedByContent();
   const tabRefs = useRef<Record<string, ComponentRef<typeof View> | null>>({});
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const position = useRef(new Animated.Value(0)).current;
@@ -233,6 +238,9 @@ export function Tabs<T extends string | number = string | number>({
     select(target);
   };
 
+  const onLabelLayout = (event: LayoutChangeEvent): void =>
+    reportLabelRoom(event.nativeEvent.layout.width);
+
   const tabs = values.map((item, index) => {
     const selected = item.value === selectedValue;
     const disabled = !!item.disabled;
@@ -253,6 +261,7 @@ export function Tabs<T extends string | number = string | number>({
         style={({pressed}) => [
           baseStyles.tab,
           layout === 'fixed' && baseStyles.fixedTab,
+          layout === 'fixed' && sizedByContentStyle,
           // Until the tab has been measured, it underlines itself.
           selected &&
             !selectedLayout && {
@@ -273,6 +282,7 @@ export function Tabs<T extends string | number = string | number>({
         {item.startElement}
         <Typography.Body2
           numberOfLines={1}
+          onLayout={layout === 'fixed' ? onLabelLayout : undefined}
           style={[
             {
               color: disabled

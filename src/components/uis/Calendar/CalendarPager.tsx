@@ -102,6 +102,7 @@ function CalendarPagerContainer({
   swipeEnabled,
   reduceMotion,
   onCommit,
+  onWidth,
   testID,
 }: CalendarPagerProps): ReactElement {
   const {width: windowWidth} = useWindowDimensions();
@@ -122,8 +123,10 @@ function CalendarPagerContainer({
         // Shared value write only. A rotation or split view resize re-renders no cell.
         pageWidth.value = nextWidth;
       }
+
+      if (nextWidth > 0) onWidth?.(nextWidth);
     },
-    [pageWidth],
+    [onWidth, pageWidth],
   );
 
   const containerStyle = useAnimatedStyle(() => ({

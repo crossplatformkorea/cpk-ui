@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from 'react';
+import {useCallback, useEffect, useRef, useState} from 'react';
 import {useWindowDimensions, type ViewStyle} from 'react-native';
 
 /** A label with less room than this, in points, shows no letter. */
@@ -33,13 +33,21 @@ export function useSizedByContent(): [
   reportLabelRoom: (room: number) => void,
 ] {
   const [sizedByContent, setSizedByContent] = useState(false);
+  // Whether the last part measured had no room. A layout is reported only
+  // when it changes, so while this is set, sharing the width again could
+  // leave the parts without room and without another report to say so.
+  const lastHadNoRoom = useRef(false);
   // The height changes when a keyboard opens, which changes no width.
   const {width} = useWindowDimensions();
 
-  useEffect(() => setSizedByContent(false), [width]);
+  useEffect(() => {
+    if (!lastHadNoRoom.current) setSizedByContent(false);
+  }, [width]);
 
   const reportLabelRoom = useCallback((room: number): void => {
-    if (room < MIN_LABEL_WIDTH) setSizedByContent(true);
+    lastHadNoRoom.current = room < MIN_LABEL_WIDTH;
+
+    if (lastHadNoRoom.current) setSizedByContent(true);
   }, []);
 
   return [sizedByContent ? SIZED_BY_CONTENT : undefined, reportLabelRoom];

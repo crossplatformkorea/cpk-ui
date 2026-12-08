@@ -185,6 +185,43 @@ describe('[Tabs]', () => {
       expect(StyleSheet.flatten(tab('overview').props.style).flex).toBe(1);
     });
 
+    describe('fixed, in a parent that does not stretch the bar', () => {
+      const layoutLabel = (text: string, width: number): void => {
+        fireEvent(screen.getByText(text), 'layout', {
+          nativeEvent: {layout: {x: 16, y: 12, width, height: 20}},
+        });
+      };
+
+      it('keeps sharing the width while the labels have room', () => {
+        render(Component());
+        layoutLabel('Overview', 61);
+
+        expect(StyleSheet.flatten(tab('overview').props.style)).toMatchObject({
+          flex: 1,
+        });
+        expect(
+          StyleSheet.flatten(tab('overview').props.style).flexBasis,
+        ).toBeUndefined();
+      });
+
+      it('sizes every tab by its content once a label has no room', () => {
+        render(Component());
+        layoutLabel('Overview', 0);
+
+        values.forEach((item) => {
+          expect(StyleSheet.flatten(tab(item.value).props.style)).toMatchObject(
+            {flex: 0, flexBasis: 'auto', flexGrow: 1, flexShrink: 1},
+          );
+        });
+      });
+
+      it('measures no label when scrollable', () => {
+        render(Component({layout: 'scrollable'}));
+
+        expect(screen.getByText('Overview').props.onLayout).toBeUndefined();
+      });
+    });
+
     it('sizes tabs to their text when scrollable', () => {
       render(Component({layout: 'scrollable'}));
 

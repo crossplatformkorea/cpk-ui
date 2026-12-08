@@ -43,6 +43,7 @@ function CalendarPagerWebContainer({
   activeRow,
   swipeEnabled,
   onCommit,
+  onWidth,
   testID,
 }: CalendarPagerProps): ReactElement {
   const {width: windowWidth} = useWindowDimensions();
@@ -53,15 +54,20 @@ function CalendarPagerWebContainer({
   const centerIndex = slots.findIndex((slot) => slot.offset === 0);
   const restingOffset = Math.max(centerIndex, 0) * pageWidth;
 
-  const handleLayout = useCallback((event: LayoutChangeEvent) => {
-    const nextWidth = event.nativeEvent.layout.width;
+  const handleLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      const nextWidth = event.nativeEvent.layout.width;
 
-    setPageWidth((current) =>
-      nextWidth > 0 && Math.abs(nextWidth - current) >= 0.5
-        ? nextWidth
-        : current,
-    );
-  }, []);
+      setPageWidth((current) =>
+        nextWidth > 0 && Math.abs(nextWidth - current) >= 0.5
+          ? nextWidth
+          : current,
+      );
+
+      if (nextWidth > 0) onWidth?.(nextWidth);
+    },
+    [onWidth],
+  );
 
   const recenter = useCallback(() => {
     scrollRef.current?.scrollTo({x: restingOffset, y: 0, animated: false});

@@ -1,6 +1,6 @@
 import * as React from 'react';
 import {type ReactElement} from 'react';
-import {Platform, StyleSheet, View} from 'react-native';
+import {Platform, StyleSheet, View, type ViewStyle} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
 import {
   fireEvent,
@@ -17,9 +17,10 @@ import type {
   CalendarHeaderContext,
   CalendarMarkerMap,
   CalendarPalette,
+  CalendarProps,
   CalendarRef,
 } from './types';
-import {clearCalendarGridCache} from './utils';
+import {clearCalendarGridCache, resolveMetrics} from './utils';
 
 /** Injected so nothing in the suite depends on the wall clock. */
 const TODAY = new Date(2026, 7, 24, 12);
@@ -127,6 +128,158 @@ const weekdayLabels = (tree: JsonNode | null): string[] =>
 beforeEach(() => {
   renderedDays.length = 0;
   clearCalendarGridCache();
+});
+
+describe('[Calendar] where nothing stretches it', () => {
+  const styleOf = (id: string, props: CalendarProps = {}): ViewStyle =>
+    StyleSheet.flatten<ViewStyle>(
+      render(
+        createComponent(
+          <Calendar
+            maxFontSizeMultiplier={1}
+            size="regular"
+            today={TODAY}
+            {...props}
+          />,
+        ),
+      ).getByTestId(id).props.style,
+    ) ?? {};
+
+  const ownWidthOf = (props?: CalendarProps): ViewStyle =>
+    styleOf('calendar-own-width', props);
+
+  const {numberSize, weekNumberWidth} = resolveMetrics('regular', 1, 1);
+
+  it('holds an empty view seven day numbers wide', () => {
+    // The days share the width from nothing, so without it a calendar in a
+    // parent that is as wide as its content draws them over each other.
+    expect(ownWidthOf()).toMatchObject({height: 0, width: numberSize * 7});
+  });
+
+  it('counts the week numbers', () => {
+    expect(ownWidthOf({showWeekNumbers: true}).width).toBe(
+      numberSize * 7 + weekNumberWidth,
+    );
+  });
+
+  it('counts both months and the gap between them', () => {
+    expect(ownWidthOf({monthsToShow: 2}).width).toBe(numberSize * 14 + 24);
+  });
+
+  it('never pushes the calendar past a narrower parent', () => {
+    // A least width on the calendar would. The view is cut to its parent.
+    expect(ownWidthOf().maxWidth).toBe('100%');
+    expect(styleOf('calendar').minWidth).toBeUndefined();
+  });
+
+  it('takes back the gap a caller puts between the parts', () => {
+    expect(ownWidthOf().marginBottom).toBe(0);
+    expect(ownWidthOf({styles: {container: {gap: 12}}}).marginBottom).toBe(-12);
+    expect(ownWidthOf({style: {gap: 12, rowGap: 4}}).marginBottom).toBe(-4);
+  });
+});
+
+describe('[Calendar] a column narrower than the day number', () => {
+  const tree = (props: CalendarProps = {}): ReactElement =>
+    createComponent(
+      <Calendar
+        defaultMonth="2026-08"
+        maxFontSizeMultiplier={1.6}
+        paging="none"
+        size="regular"
+        today={TODAY}
+        {...props}
+      />,
+    );
+
+  /** Reports the width of the pager: what the days of a page share. */
+  const layoutPager = (lib: RenderAPI, width: number): void => {
+    fireEvent(lib.getByTestId('calendar-pager'), 'layout', {
+      nativeEvent: {layout: {x: 0, y: 0, width, height: 400}},
+    });
+  };
+
+  const pillStyle = (lib: RenderAPI): ViewStyle => {
+    let pill = within(lib.getByTestId('calendar-day-2026-08-12')).getByText(
+      '12',
+    ).parent;
+
+    while (pill && typeof pill.type !== 'string') pill = pill.parent;
+
+    return StyleSheet.flatten<ViewStyle>(pill?.props.style) ?? {};
+  };
+
+  const pillOf = (width: number, props?: CalendarProps): ViewStyle => {
+    const lib = render(tree(props));
+
+    layoutPager(lib, width);
+
+    return pillStyle(lib);
+  };
+
+  // 48 points at this font scale.
+  const {numberSize, weekNumberWidth} = resolveMetrics('regular', 2, 1.6);
+
+  it('keeps the day number as it is while the column has room', () => {
+    expect(pillOf(numberSize * 7)).toMatchObject({
+      width: numberSize,
+      height: numberSize,
+    });
+  });
+
+  it('fits the circle of a day to the column, without selection motion too', () => {
+    // A day clips what is wider than it, so a 48 point circle in a 40 point
+    // column lost its sides.
+    expect(pillOf(280)).toMatchObject({
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+    });
+  });
+
+  it('leaves the week numbers out', () => {
+    expect(
+      pillOf(280 + weekNumberWidth, {showWeekNumbers: true}),
+    ).toMatchObject({width: 40});
+  });
+
+  it('counts both months and the gap between them', () => {
+    expect(pillOf(280 * 2 + 24, {monthsToShow: 2})).toMatchObject({width: 40});
+  });
+
+  it('reads the width of the pager, inside the padding and borders of the calendar', () => {
+    // Nothing is worked out from the style of the calendar, so no padding,
+    // border or logical edge can be read wrong.
+    const lib = render(
+      tree({style: {borderWidth: 14, paddingStart: 0, paddingLeft: 240}}),
+    );
+
+    expect(lib.getByTestId('calendar').props.onLayout).toBeUndefined();
+
+    layoutPager(lib, 252);
+
+    expect(pillStyle(lib)).toMatchObject({width: 36});
+  });
+
+  it('never draws a circle wider than a column with no room', () => {
+    expect(pillOf(20, {showWeekNumbers: true})).toMatchObject({width: 0});
+  });
+
+  it('follows the font scale when the width stays the same', () => {
+    const lib = render(tree());
+
+    layoutPager(lib, 280);
+    expect(pillStyle(lib).width).toBe(40);
+
+    // No layout is reported: the pager is as wide as before.
+    lib.rerender(tree({maxFontSizeMultiplier: 1}));
+    expect(pillStyle(lib).width).toBe(
+      resolveMetrics('regular', 2, 1).numberSize,
+    );
+
+    lib.rerender(tree({maxFontSizeMultiplier: 1.6}));
+    expect(pillStyle(lib).width).toBe(40);
+  });
 });
 
 describe('[Calendar] render', () => {

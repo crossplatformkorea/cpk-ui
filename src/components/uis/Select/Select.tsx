@@ -8,6 +8,7 @@ import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
 import {FlatList, Platform, Pressable, StyleSheet, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
+import {growFromContent} from '../../../utils/flex';
 import {BottomSheet} from '../../modals/BottomSheet/BottomSheet';
 import {Icon} from '../Icon/Icon';
 import {Typography} from '../Typography/Typography';
@@ -152,7 +153,7 @@ export function Select<T extends string | number = string | number>({
                   ? theme.text.basic
                   : theme.text.placeholder,
             },
-            baseStyles.text,
+            growFromContent(styles?.text),
             styles?.text,
           ]}
         >
@@ -216,7 +217,7 @@ export function Select<T extends string | number = string | number>({
                         ? theme.text.disabled
                         : theme.text.basic,
                     },
-                    baseStyles.text,
+                    growFromContent(styles?.optionText),
                     styles?.optionText,
                   ]}
                 >
@@ -245,9 +246,6 @@ const baseStyles = StyleSheet.create({
     columnGap: 8,
     flexDirection: 'row',
     minHeight: 44,
-  },
-  text: {
-    flex: 1,
   },
   error: {
     marginTop: 4,
