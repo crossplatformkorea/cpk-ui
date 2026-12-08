@@ -14,6 +14,25 @@ import {createComponent} from '../../../../test/testUtils';
 import {Button} from './Button';
 import {CustomPressable} from '../CustomPressable/CustomPressable';
 
+describe('Android button hit slop', () => {
+  const hitSlopOf = (
+    hitSlop?: React.ComponentProps<typeof Button>['hitSlop'],
+  ): unknown =>
+    render(
+      createComponent(
+        <Button hitSlop={hitSlop} onPress={jest.fn()} testID="save" />,
+      ),
+    ).getByTestId('save').props.hitSlop;
+
+  it('is 8 points on every side by default', () => {
+    expect(hitSlopOf()).toEqual({top: 8, bottom: 8, left: 8, right: 8});
+  });
+
+  it.each([null, 0])('has none with %p, as on iOS', (hitSlop) => {
+    expect(hitSlopOf(hitSlop)).toBe(0);
+  });
+});
+
 describe('Android button feedback', () => {
   it('clips one foreground ripple to the button and preserves parents while busy', () => {
     const onPress = jest.fn();
@@ -23,7 +42,7 @@ describe('Android button feedback', () => {
           borderRadius={28}
           loading={loading}
           onPress={onPress}
-          text="Create ledger"
+          text="Create project"
           testID="create"
         />,
       );

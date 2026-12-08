@@ -14,23 +14,69 @@ type DotStyle = Pick<
 >;
 
 export interface PageIndicatorProps {
-  /** Zero-based, continuous pager position. Drive it from a UI scroll worklet. */
+  /**
+   * Zero-based, continuous pager position: 0.5 is halfway between the first
+   * and the second page. Drive it from a UI scroll worklet, and the pill
+   * follows the finger. A value before the first page or after the last is
+   * held at that page.
+   */
   progress: SharedValue<number>;
+  /** How many pages there are. Each gets a dot; with 0 nothing is rendered. */
   count: number;
-  /** Settled page, used for accessibility and reduced-motion positioning. */
+  /**
+   * The zero-based page the pager has settled on. Assistive technology reads
+   * the nearest whole page, counted from 1, as the value, and the pill sits
+   * on it under reduced motion.
+   */
   currentIndex: number;
+  /** Names the indicator for assistive technology: "Onboarding page". */
   accessibilityLabel?: string;
+  /**
+   * Words the value for assistive technology from the page, counted from 1,
+   * and the number of pages. The default reads "2 / 5". Pass a translated
+   * sentence, such as "Page 2 of 5". It is not called while `count` is 0.
+   */
+  formatAccessibilityValue?: (page: number, count: number) => string;
+  /**
+   * `true` moves the pill to `currentIndex` in one step, without following
+   * `progress`. `false` follows `progress` even when the system asks for
+   * reduced motion. Leave it out to follow the system setting.
+   */
   reducedMotion?: boolean;
+  /**
+   * Style of the view around the dots. The dots sit at its start edge; center
+   * them with `alignSelf: 'center'`.
+   */
   style?: StyleProp<ViewStyle>;
-  styles?: {activeDot?: DotStyle; inactiveDot?: DotStyle};
+  /**
+   * Colors and border for each part: `activeDot` and `inactiveDot`. Their
+   * size and spacing are fixed.
+   */
+  styles?: {
+    /** The pill on the current page. It is the theme's primary color. */
+    activeDot?: DotStyle;
+    /** The dot of every page, under the pill. */
+    inactiveDot?: DotStyle;
+  };
+  /**
+   * Identifies the indicator in tests. The pill derives its own from it:
+   * `page-indicator-active`.
+   */
   testID?: string;
 }
 
+/**
+ * The pill's horizontal offset in points for a pager position: 28 points for
+ * each page, held between the first page and the last. It is a worklet.
+ */
 export function pageIndicatorOffset(progress: number, count: number): number {
   'worklet';
   const bounded = Number.isFinite(progress) ? progress : 0;
   return Math.max(0, Math.min(Math.max(0, count - 1), bounded)) * 28;
 }
+
+const defaultAccessibilityValue = (page: number, count: number): string =>
+  `${page} / ${count}`;
 
 /** One pill follows the pager itself, with no second timing animation. */
 export function PageIndicator({
@@ -38,6 +84,7 @@ export function PageIndicator({
   count,
   currentIndex,
   accessibilityLabel,
+  formatAccessibilityValue = defaultAccessibilityValue,
   reducedMotion,
   style,
   styles,
@@ -48,6 +95,13 @@ export function PageIndicator({
   const reduce = reducedMotion ?? systemReducedMotion;
   const pageCount = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
   const selected = pageIndicatorOffset(currentIndex, pageCount) / 28;
+  // A whole page from 1 to the count. `selected` is already held in range.
+  const page = Math.round(selected) + 1;
+  // With a text, a screen reader reads it in place of a percentage. An empty
+  // pager renders nothing and has no page to word, so the formatter, which
+  // may look the page up, is not called for it.
+  const valueText =
+    pageCount === 0 ? '' : formatAccessibilityValue(page, pageCount);
   const slots = useMemo(
     () => Array.from({length: pageCount}, (_, i) => i),
     [pageCount],
@@ -85,11 +139,17 @@ export function PageIndicator({
       accessible
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="progressbar"
-      accessibilityValue={{min: 0, max: pageCount, now: selected + 1}}
+      accessibilityValue={{
+        min: 1,
+        max: pageCount,
+        now: page,
+        text: valueText,
+      }}
       aria-label={accessibilityLabel}
-      aria-valuemin={0}
+      aria-valuemin={1}
       aria-valuemax={pageCount}
-      aria-valuenow={selected + 1}
+      aria-valuenow={page}
+      aria-valuetext={valueText}
       pointerEvents="none"
       style={style}
       testID={testID}

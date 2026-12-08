@@ -9,6 +9,11 @@ import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
 import {Platform, Pressable, StyleSheet, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
+import {isRTL} from '../../../utils/direction';
+import {
+  MIN_TOUCH_TARGET,
+  TouchTargetOverhang,
+} from '../../../utils/touchTarget';
 import {Icon} from '../Icon/Icon';
 import {Typography} from '../Typography/Typography';
 
@@ -17,40 +22,61 @@ export type ChipColor =
 export type ChipSize = 'small' | 'medium';
 
 type Styles = {
+  /** The pill: its border, fill and shape. It is applied after `style`. */
   container?: StyleProp<ViewStyle>;
+  /** The chip's text. */
   text?: StyleProp<TextStyle>;
+  /** The remove button that `onClose` adds. */
   close?: StyleProp<ViewStyle>;
 };
 
 export type ChipProps = {
+  /**
+   * Identifies the chip in tests. The pressable label and the remove button
+   * derive theirs from it: `chip-press` and `chip-close`.
+   */
   testID?: string;
+  /**
+   * The chip's text, kept on one line. It is also the name assistive
+   * technology reads unless `accessibilityLabel` is set.
+   */
   text: string;
   /** Fills the chip with `color`. Pass a boolean to make it a toggle. */
   selected?: boolean;
+  /**
+   * Dims the text and the remove icon, drops the selected fill, and stops the
+   * chip and its remove button from being pressed.
+   */
   disabled?: boolean;
   /** The fill when selected. */
   color?: ChipColor;
+  /** Height of the chip: `medium` is 32 points and `small` 24. */
   size?: ChipSize;
   /** An icon or avatar before the text. */
   startElement?: ReactElement;
+  /**
+   * Makes the chip a button and is called when it is pressed. Without it the
+   * chip is plain text. The component does not change `selected` itself.
+   */
   onPress?: () => void;
   /** Adds a remove button after the text. */
   onClose?: () => void;
   /** Label of the remove button. Defaults to "Remove" and the chip text. */
   closeAccessibilityLabel?: string;
+  /** Names the chip for assistive technology in place of `text`. */
   accessibilityLabel?: string;
+  /** Style of the pill. `styles.container` is applied after it. */
   style?: StyleProp<ViewStyle>;
+  /** Styles for each part: `container`, `text` and `close`. */
   styles?: Styles;
 };
+
+const BORDER_WIDTH = 1;
 
 const METRICS = {
   small: {height: 24, paddingHorizontal: 8, fontSize: 12, icon: 12},
   medium: {height: 32, paddingHorizontal: 12, fontSize: 14, icon: 14},
 } as const;
-
-// Chips are shorter than a comfortable touch target, so presses are accepted
-// in a 44 point tall band around them.
-const TOUCH_TARGET = 44;
 
 export function Chip({
   testID = 'chip',
@@ -76,7 +102,18 @@ export function Chip({
     : selected
       ? fill.text
       : theme.text.basic;
-  const verticalSlop = (TOUCH_TARGET - metrics.height) / 2;
+  // Chips are shorter than a comfortable touch target, so presses are accepted
+  // in a 44 point tall band around them. The buttons fill the pill inside its
+  // border, so they are shorter than the pill and reach further to the same
+  // band.
+  const buttonHeight = metrics.height - 2 * BORDER_WIDTH;
+  const pillSlop = (MIN_TOUCH_TARGET - metrics.height) / 2;
+  const buttonSlop = (MIN_TOUCH_TARGET - buttonHeight) / 2;
+  // The remove button also takes 4 points before it and 8 points past the end
+  // of the chip. `hitSlop` names physical sides, and the end is on the left
+  // in a right-to-left layout.
+  const closeSlop = isRTL() ? {left: 8, right: 4} : {left: 4, right: 8};
+  const endSlop = isRTL() ? {left: 8} : {right: 8};
 
   const label = (
     <>
@@ -100,6 +137,19 @@ export function Chip({
 
   return (
     <View
+      // On iOS and Android a touch outside a parent reaches its children only
+      // when the parent takes it too. A pressable chip fills its pill, so the
+      // pill carries the slop of its buttons. Around a chip that is not
+      // pressable that slop would take touches and do nothing with them.
+      hitSlop={
+        onPress
+          ? {
+              top: pillSlop,
+              bottom: pillSlop,
+              ...(onClose ? endSlop : null),
+            }
+          : undefined
+      }
       style={[
         baseStyles.container,
         {
@@ -122,7 +172,7 @@ export function Chip({
             ...(selected === undefined ? null : {selected}),
           }}
           disabled={disabled}
-          hitSlop={{top: verticalSlop, bottom: verticalSlop}}
+          hitSlop={{top: buttonSlop, bottom: buttonSlop}}
           onPress={onPress}
           // react-native-web does not map accessibilityState. A toggle
           // button states whether it is on through aria-pressed.
@@ -139,6 +189,7 @@ export function Chip({
           ]}
           testID={`${testID}-press`}
         >
+          <TouchTargetOverhang height={buttonHeight} />
           {label}
         </Pressable>
       ) : (
@@ -175,12 +226,7 @@ export function Chip({
           accessibilityRole="button"
           accessibilityState={{disabled}}
           disabled={disabled}
-          hitSlop={{
-            top: verticalSlop,
-            bottom: verticalSlop,
-            left: 4,
-            right: 8,
-          }}
+          hitSlop={{top: buttonSlop, bottom: buttonSlop, ...closeSlop}}
           onPress={onClose}
           style={({pressed}) => [
             baseStyles.close,
@@ -192,6 +238,8 @@ export function Chip({
           ]}
           testID={`${testID}-close`}
         >
+          {/* The band only: on the web the button takes nothing sideways. */}
+          <TouchTargetOverhang height={buttonHeight} />
           <Icon color={foreground} name="X" size={metrics.icon} />
         </Pressable>
       ) : null}
@@ -203,7 +251,7 @@ const baseStyles = StyleSheet.create({
   container: {
     alignItems: 'center',
     alignSelf: 'flex-start',
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH,
     flexDirection: 'row',
     maxWidth: '100%',
   },

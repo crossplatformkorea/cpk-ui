@@ -23,18 +23,34 @@ import Animated, {
 export const SELECTION_FEEDBACK_PEAK_SCALE = 1.12;
 
 export interface SelectionFeedbackProps extends ViewProps {
-  /** Committed selection identity. Initial rendering never animates. */
+  /**
+   * The value that is selected now, such as the selected id. The animation
+   * plays when it changes to another value. The first render, an unchanged
+   * value and a change to `undefined` stay still.
+   */
   selection?: string | number;
-  /** Pop starts a little smaller before rising; pulse confirms an existing mark. */
+  /**
+   * `pulse` grows the content by 12% and lets it settle, for a mark that was
+   * already there. `pop` starts it at 90% first, for a mark that appears with
+   * the selection.
+   */
   variant?: 'pulse' | 'pop';
-  /** For a group, only the newly selected item's contents should pulse. */
+  /**
+   * Whether this instance plays. In a group where every item gets the same
+   * `selection`, pass `true` only to the item that is selected now, so only
+   * its content moves.
+   */
   active?: boolean;
   /** `true` keeps the item still. `false` cannot override the system setting. */
   reducedMotion?: boolean;
 }
 
 export interface SelectionFeedbackHandle {
-  /** Play after a user action has committed; never call during render. */
+  /**
+   * Plays the animation once, for a confirmation that no change of
+   * `selection` expresses. Call it from an event handler, never during
+   * render. It does nothing while `active` is false or motion is reduced.
+   */
   play: () => void;
 }
 

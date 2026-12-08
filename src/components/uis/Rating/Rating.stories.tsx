@@ -12,6 +12,7 @@ import {
 } from '../../../../.storybook/story-ui';
 
 import {Rating} from './Rating';
+import OrderReview from './Rating.example';
 
 function InteractiveRating() {
   const [score, setScore] = useState(3.5);
@@ -32,8 +33,17 @@ const meta = {
     docs: {
       description: {
         component:
-          'A selectable score input with whole or half steps, horizontal or vertical layout, and a disabled read-only state.',
+          'Five stars the user presses to give a score up to 5, in half or whole steps. The component keeps the score itself: `initialRating` sets the first value and `onRatingUpdate` reports every change, so copy the score to your state there. With `disabled` it is dimmed and cannot be changed. For a number on a wider or continuous range, use Slider.',
       },
+      accessibility: [
+        '- Each step is a pressable with the `button` role, named "Rate 3.5 out of 5" with its own score. With half ratings there are ten of them, two per star; otherwise five.',
+        '- The names are English unless `labels` replaces them: `labels.step` names a step and `labels.value` words the current score.',
+        '- Pass `accessibilityLabel` to say what is being rated. On the web the rating is a group named by it and the current score, such as "Order rating, 4 out of 5". On native the outer view carries the label, and the score as its accessibility value, but it is not an accessibility element of its own: a screen reader moves through the steps.',
+        '- The step that equals the current score is reported as selected, and as pressed on the web. Every step reports whether it is disabled, and a disabled rating is dimmed.',
+        '- On the web every enabled step is a tab stop, and Enter or Space presses it.',
+        '- A step is as tall as the icon and, with half ratings, half as wide: 12 by 24 points at the `medium` size. In a row, a step under 44 points tall takes presses on a 44 point tall area. Its width is not extended, because the next step begins there. In a column, a whole step is extended sideways and a half step is not extended. The extension reaches into the space around the rating, also where a parent view wraps it tightly. A parent that clips its overflow cuts that part off.',
+        '- Nothing is animated.',
+      ].join('\n'),
     },
   },
   args: {
@@ -56,12 +66,32 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/**
+ * A review form. `onRatingUpdate` copies the score into your state, which the
+ * line below the stars reads.
+ */
+export const Usage: Story = {
+  render: () => <OrderReview />,
+};
+
+/**
+ * Change a control to see the stars respond. `initialRating` only sets the
+ * first score, so changing it after the story has rendered has no effect.
+ */
 export const Playground: Story = {};
 
+/**
+ * Press a star, or half of one, to change the score. The text below reads the
+ * value that `onRatingUpdate` reported.
+ */
 export const Interactive: Story = {
   render: () => <InteractiveRating />,
 };
 
+/**
+ * The preset sizes and a numeric one, then whole steps only, the alternative
+ * icon and a disabled rating, which is dimmed and accepts no presses.
+ */
 export const Variants: Story = {
   render: () => (
     <StoryCanvas>

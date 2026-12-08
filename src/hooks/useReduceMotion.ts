@@ -36,7 +36,9 @@ export function useReduceMotion(): boolean {
 
     return () => {
       mounted = false;
-      subscription.remove();
+      // react-native-web returns no subscription where `matchMedia` is
+      // missing, as in a server render.
+      subscription?.remove();
     };
   }, []);
 

@@ -76,6 +76,36 @@
    bun run e2e:android
    ```
 
+   `bash scripts/native-e2e.sh android` (or `ios`) does the whole run on a
+   booted emulator or simulator: it starts the on-device Storybook in Expo Go
+   and runs the flow. The `Native end-to-end` workflow runs it on both
+   platforms for every commit on main and for pull requests that change the
+   flow.
+
+8. Every pull request is checked for visual changes on the web. The
+   `Visual regression` workflow builds the Storybook of the pull request and
+   of its base on the same runner, screenshots every story of both in the
+   light and the dark theme, and fails when a story differs. Rendering differs
+   between machines, so no screenshot is kept in the repository. The job
+   summary lists the changed stories, and the `visual-report` artifact holds
+   `base.png`, `head.png` and `diff.png` for each of them.
+
+   An intended visual change needs the `🎨 design` label on the pull request.
+   With the label the job still writes the report, and passes.
+
+   To run the comparison locally, build the Storybook of both commits and
+   pass the two directories:
+
+   ```bash
+   bunx playwright install chromium   # once
+   bun run storybook:build            # on the base, for example main
+   mv doc-build ../doc-build-base
+   bun run storybook:build            # on your branch
+   bun run visual:check -- --base ../doc-build-base --head doc-build --out ../visual-report
+   ```
+
+   `--story <id-substring>` limits the run to the stories you are working on.
+
 ---
 
 ### Commit Messages
@@ -137,6 +167,49 @@ Follow [hyochan/style-guide](https://github.com/hyochan/style-guide).
    ```
 
 ---
+
+### Documenting a Component
+
+The page of a component on the documentation site is built from its source and
+its story file. `bun run test:all` fails when a part is missing.
+
+1. **Every prop has a comment.** The props table prints the JSDoc comment above
+   each prop, and an editor shows it on hover. Say what the prop does for the
+   person using the screen, not its type, in one or two sentences. Fields of
+   exported object types (the options of `snackbar.open()`, one item of a
+   list) need a comment for the same reason.
+
+   ```tsx
+   /** Dims the field and stops the list from opening. */
+   disabled?: boolean;
+   ```
+
+2. **`styles` names its parts.** The table shows only the name of the type, so
+   the comment on `styles` lists every part in backticks, and each part has
+   its own comment.
+
+3. **`<Name>.example.tsx` is the usage example.** It is one small, complete
+   screen: a default-exported function with a name that says what it is, state
+   where the component needs it, and nothing from Storybook. Import the public
+   names by name from their files; the page prints the same source with those
+   imports replaced by one import from `cpk-ui`. Jest renders every example.
+
+4. **The first story is `Usage`** and renders that example. The next story is
+   the one the props table controls, so it must respond to `args`.
+
+5. **Every story has a comment above it** that says what it shows and when an
+   application would want it. The page prints the comment above the story.
+
+   ```tsx
+   /** The field as it is empty, filled, in error and disabled. */
+   export const States: Story = {
+   ```
+
+6. **`parameters.docs.accessibility` says what the component does for
+   assistive technology**, as a Markdown list: its role, where its name comes
+   from, the states it reports, the keys it answers on the web, its touch
+   target, and what the application has to supply. Write only what the code
+   does.
 
 ### Naming Conventions
 

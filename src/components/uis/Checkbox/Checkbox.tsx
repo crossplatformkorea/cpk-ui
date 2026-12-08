@@ -1,57 +1,80 @@
-import React, {useCallback, useEffect, useMemo, useRef, type ReactElement} from 'react';
+import React, {useEffect, useMemo, useRef, type ReactElement} from 'react';
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
-import {
-  Animated,
-  Platform,
-  StyleSheet,
-  TouchableOpacity,
-  View,
-} from 'react-native';
+import {Animated, Platform, Pressable, StyleSheet, View} from 'react-native';
 import {styled, css} from 'kstyled';
 
-import {
-  CheckboxWrapper,
-  CheckboxWrapperOutlined,
-} from '../Styled/StyledComponents';
+import {CheckboxWrapperOutlined} from '../Styled/StyledComponents';
 import {Icon} from '../Icon/Icon';
 import {Typography} from '../Typography/Typography';
+import {useReduceMotion} from '../../../hooks/useReduceMotion';
 import {useTheme} from '../../../providers/ThemeProvider';
 import {moreReadableOn} from '../../../utils/contrast';
+import {pressOnSpace} from '../../../utils/keyboard';
+import {defaultPadding, paddingOf} from '../../../utils/padding';
+import {touchTargetSlop, TouchTargetOverhang} from '../../../utils/touchTarget';
 
 type Styles = {
+  /**
+   * The row inside the pressable that holds the box and the text. It has 6
+   * points of padding above and below unless this style sets another, as
+   * `padding`, `paddingVertical`, `paddingTop` or `paddingBottom`. The touch
+   * target counts the padding set here.
+   */
   container?: StyleProp<ViewStyle>;
+  /**
+   * The box. A `backgroundColor` here replaces the fill of a checked box, and
+   * the check mark then takes whichever theme text color reads better on it.
+   */
   checkbox?: StyleProp<ViewStyle>;
+  /** The check mark inside the box. */
   check?: ViewStyle;
+  /** The text beside the box. It applies only when `text` is a string. */
   text?: StyleProp<TextStyle>;
 };
 
 export type CheckboxColor =
-  | 'primary'
-  | 'secondary'
-  | 'success'
-  | 'danger'
-  | 'warning'
-  | 'info';
+  'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info';
 
 export type CheckboxSizeType = 'small' | 'medium' | 'large' | number;
 
 export interface CheckboxProps {
+  /**
+   * Called when the user presses the box or its text. The component does not
+   * change `checked` itself, so flip your state here.
+   */
   onPress?: () => void;
+  /** Style of the pressable around the box and the text. */
   style?: StyleProp<ViewStyle>;
+  /** Styles for each part: `container`, `checkbox`, `check` and `text`. */
   styles?: Styles;
+  /** The theme color of the border and of the fill of a checked box. */
   color?: CheckboxColor;
+  /**
+   * Side of the box: `small` is 16, `medium` 20 and `large` 24. A number is
+   * used as the side, and the text is drawn at 0.7 times that size.
+   */
   size?: CheckboxSizeType;
+  /**
+   * Stops presses and draws the box in the theme's disabled color. A checked
+   * box keeps its mark, and the text keeps its color.
+   */
   disabled?: boolean;
+  /** Whether the box is checked. Keep it in state and flip it in `onPress`. */
   checked?: boolean;
+  /**
+   * The text beside the box; pressing it presses the checkbox. A string also
+   * names the checkbox for assistive technology. With an element, pass
+   * `accessibilityLabel` as well.
+   */
   text?: string | ReactElement;
+  /** The side of the box the text is on. */
   direction?: 'left' | 'right';
+  /**
+   * Names the checkbox for assistive technology. Without it the name is the
+   * `text` when that is a string.
+   */
   accessibilityLabel?: string;
 }
-
-const Container = styled(TouchableOpacity)`
-  flex-direction: row;
-  align-items: center;
-`;
 
 const StyledCheckboxOutlined = styled(CheckboxWrapperOutlined)`
   border-width: 1px;
@@ -75,6 +98,8 @@ const StyledCheck = styled(Icon)<{$checked?: boolean; $markColor: string}>`
   color: ${({$checked, $markColor}) => ($checked ? $markColor : 'transparent')};
 `;
 
+const ROW_PADDING = {top: 6, bottom: 6, left: 0, right: 0};
+
 export function Checkbox({
   style,
   styles,
@@ -87,25 +112,28 @@ export function Checkbox({
   onPress,
   accessibilityLabel,
 }: CheckboxProps): ReactElement {
-  const checkboxSize = typeof size === 'number'
-    ? size
-    : size === 'small'
-      ? 16
-      : size === 'large'
-        ? 24
-        : 20;
-
-  const textFontSize = typeof size === 'number'
-    ? size * 0.7
-    : size === 'small'
-      ? 12
-      : size === 'large'
+  const checkboxSize =
+    typeof size === 'number'
+      ? size
+      : size === 'small'
         ? 16
-        : 14;
+        : size === 'large'
+          ? 24
+          : 20;
+
+  const textFontSize =
+    typeof size === 'number'
+      ? size * 0.7
+      : size === 'small'
+        ? 12
+        : size === 'large'
+          ? 16
+          : 14;
   // Separate animated values for fade and scale
   const fadeAnim = useRef(new Animated.Value(checked ? 1 : 0)).current;
   const scaleAnim = useRef(new Animated.Value(checked ? 1 : 0.8)).current; // Start from 0.8, not 0
   const {theme} = useTheme();
+  const reduceMotion = useReduceMotion();
 
   // Memoize animation config
   const animationConfig = useMemo(
@@ -119,33 +147,51 @@ export function Checkbox({
   );
 
   useEffect(() => {
+    const fade = checked ? 1 : 0;
+    const scale = checked ? 1 : 0.8; // Scale to 0.8 when unchecked, not 0
+
+    if (reduceMotion) {
+      fadeAnim.setValue(fade);
+      scaleAnim.setValue(scale);
+
+      return;
+    }
+
     Animated.parallel([
-      Animated.spring(fadeAnim, {
-        toValue: checked ? 1 : 0,
-        ...animationConfig,
-      }),
-      Animated.spring(scaleAnim, {
-        toValue: checked ? 1 : 0.8, // Scale to 0.8 when unchecked, not 0
-        ...animationConfig,
-      }),
+      Animated.spring(fadeAnim, {toValue: fade, ...animationConfig}),
+      Animated.spring(scaleAnim, {toValue: scale, ...animationConfig}),
     ]).start();
-  }, [fadeAnim, scaleAnim, checked, animationConfig]);
+  }, [fadeAnim, scaleAnim, checked, animationConfig, reduceMotion]);
 
   // Memoize container styles
   const containerStyles = useMemo(
     () => [
       css`
-        flex: 1;
-        padding: 6px 0;
+        flex-grow: 1;
+        flex-shrink: 1;
 
         flex-direction: ${direction === 'left' ? 'row-reverse' : 'row'};
         column-gap: 2px;
         align-items: center;
       `,
+      defaultPadding(ROW_PADDING, styles?.container),
       styles?.container,
     ],
     [styles?.container, direction],
   );
+
+  // The row is the box with the padding of the row around it: 6 points above
+  // and below unless `styles.container` sets another. Without text it is
+  // only as wide as the box, its 6 point margins and that padding. Reading
+  // the style costs no extra render, which measuring the row would.
+  const touchTarget = useMemo(() => {
+    const padding = paddingOf(containerStyles);
+
+    return {
+      height: checkboxSize + padding.vertical,
+      width: text ? undefined : checkboxSize + 12 + padding.horizontal,
+    };
+  }, [checkboxSize, containerStyles, text]);
 
   // Memoize checkbox size styles
   const checkboxSizeStyles = useMemo(
@@ -188,6 +234,7 @@ export function Checkbox({
   const textStyles = useMemo(
     () => [
       css`
+        flex-shrink: 1;
         font-size: ${textFontSize}px;
       `,
       styles?.text,
@@ -200,28 +247,33 @@ export function Checkbox({
     if (!text) return null;
 
     if (typeof text === 'string') {
-      return (
-        <Typography.Body2 style={textStyles}>
-          {text}
-        </Typography.Body2>
-      );
+      return <Typography.Body2 style={textStyles}>{text}</Typography.Body2>;
     }
 
     return text;
   }, [text, textStyles]);
 
   return (
-    <Container
-      accessibilityLabel={accessibilityLabel ?? (typeof text === 'string' ? text : undefined)}
+    <Pressable
+      accessibilityLabel={
+        accessibilityLabel ?? (typeof text === 'string' ? text : undefined)
+      }
       accessibilityRole="checkbox"
       accessibilityState={{checked, disabled}}
       aria-checked={checked}
       aria-disabled={disabled}
-      activeOpacity={0.9}
       disabled={disabled}
+      hitSlop={touchTargetSlop(touchTarget)}
       onPress={onPress}
-      style={style}
+      style={({pressed}) => [
+        baseStyles.pressable,
+        style,
+        pressed && baseStyles.pressed,
+      ]}
+      // react-native-web presses a checkbox on Enter only.
+      {...pressOnSpace(Platform.OS === 'web', disabled ? undefined : onPress)}
     >
+      <TouchTargetOverhang {...touchTarget} />
       <View style={containerStyles}>
         <StyledCheckboxOutlined
           $checked={checked}
@@ -242,9 +294,19 @@ export function Checkbox({
         </StyledCheckboxOutlined>
         {TextElement}
       </View>
-    </Container>
+    </Pressable>
   );
 }
+
+const baseStyles = StyleSheet.create({
+  pressable: {
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  pressed: {
+    opacity: 0.9,
+  },
+});
 
 // Export memoized component for better performance
 export default React.memo(Checkbox) as typeof Checkbox;

@@ -1,0 +1,8 @@
+import {Markdown, Meta} from '@storybook/addon-docs/blocks';
+
+import guide from '../../docs/guides/customization.md?raw';
+import {onSite} from './onSite';
+
+<Meta title="Customization/Customizing a component" />
+
+<Markdown>{onSite(guide, 'docs/guides/')}</Markdown>

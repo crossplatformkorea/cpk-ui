@@ -8,4 +8,4 @@ jest.mock('react-native-worklets', () =>
 
 process.env.EXPO_OS = 'ios';
 
-global.__reanimatedWorkletInit = jest.fn();
+Object.assign(globalThis, {__reanimatedWorkletInit: jest.fn()});

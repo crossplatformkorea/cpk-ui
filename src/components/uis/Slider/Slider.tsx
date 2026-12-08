@@ -21,29 +21,53 @@ export type SliderColor =
   'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info';
 
 type Styles = {
+  /** The line the thumb moves along. */
   track?: StyleProp<ViewStyle>;
+  /** The colored part of the track, from its start to the thumb. */
   fill?: StyleProp<ViewStyle>;
+  /** The round handle. */
   thumb?: StyleProp<ViewStyle>;
 };
 
 export type SliderProps = {
+  /**
+   * Identifies the slider in tests. The fill and the thumb derive theirs from
+   * it: `slider-fill` and `slider-thumb`.
+   */
   testID?: string;
+  /**
+   * The current value. Keep it in state and update it in `onValueChange`. A
+   * value outside the range, or between two steps, is shown at the nearest
+   * allowed value.
+   */
   value: number;
   /** Called on every change while the thumb moves. */
   onValueChange?: (value: number) => void;
   /** Called once with the final value when the thumb is released. */
   onSlidingComplete?: (value: number) => void;
+  /** The value at the start of the track. */
   minimumValue?: number;
+  /** The value at the end of the track. */
   maximumValue?: number;
   /** The distance between allowed values. `0` allows any value. */
   step?: number;
+  /**
+   * Grays the fill and the thumb and stops drags, keys and assistive actions
+   * from changing the value. On the web it also leaves the tab order.
+   */
   disabled?: boolean;
+  /** The theme color of the fill and of the ring of the thumb. */
   color?: SliderColor;
   /** What the slider controls, for assistive technology: "Volume". */
   accessibilityLabel?: string;
   /** How the value is read aloud: `(value) => value + ' percent'`. */
   formatValue?: (value: number) => string;
+  /**
+   * Style of the outer view, which is 44 points tall and as wide as its
+   * parent.
+   */
   style?: StyleProp<ViewStyle>;
+  /** Styles for each part: `track`, `fill` and `thumb`. */
   styles?: Styles;
 };
 

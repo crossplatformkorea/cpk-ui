@@ -13,6 +13,21 @@ build time. Light and dark themes are built in.
 
 Try every component in the [live Storybook](https://ui.crossplatformkorea.com).
 
+## Philosophy
+
+cpk-ui aims to provide user-friendly, lightweight and adaptable UI components.
+Three things hold for every one of them:
+
+- **The basics, done once.** The components every app needs, with one API on
+  iOS, Android and the web. The defaults are neutral, so they sit under any
+  brand.
+- **Yours to theme.** Every color is a token, in a light and a dark theme.
+  Change a token and every component follows; change one part of one
+  component with `styles`.
+- **Responsive by default.** The provider reports the size class of the
+  window, mobile-first or desktop-first, and components and your screens read
+  the same flags.
+
 ## Quick start
 
 In an Expo app, install the package and its peers:
@@ -190,7 +205,16 @@ install command.
 
 ## Guides
 
+The [documentation site](https://ui.crossplatformkorea.com) has a page for
+every component, with the import, a complete example, the accessibility notes
+and every prop, and these guides:
+
+- [Installation](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/installation.md)
+- [Usage](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/usage.md)
+- [Customizing a component](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/customization.md)
 - [Theming](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/theming.md)
+- [Responsive layout](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/responsive.md)
+- [Accessibility](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/accessibility.md)
 - [ReorderableList](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/reorderable-list.md)
 - [AlertDialog: custom slots](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/alert-dialog.md)
 - [Migrating from 0.9 to 1.0](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/migrating-to-1.0.md)
@@ -215,7 +239,8 @@ bun run storybook:build
 
 `consumer-smoke` needs a browser once: `bunx playwright install chromium`.
 After `storybook:build`, `node scripts/a11y-audit.js` checks every story with
-axe-core in both themes.
+axe-core in both themes. A pull request is also compared with its base, story by
+story, for visual changes; an intended change needs the `🎨 design` label.
 
 Releases are published only from the main-branch GitHub Actions workflow, with
 npm provenance; local publishing is rejected.

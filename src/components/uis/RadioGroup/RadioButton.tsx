@@ -6,8 +6,7 @@ import type {
   TextStyle,
   ViewStyle,
 } from 'react-native';
-import {View} from 'react-native';
-import {styled, css} from 'kstyled';
+import {Platform, Pressable, StyleSheet, View} from 'react-native';
 
 import {
   ColoredText,
@@ -17,38 +16,93 @@ import {
 
 import type {RadioButtonType} from './RadioGroup';
 import {SelectionFeedback} from '../SelectionFeedback/SelectionFeedback';
+import {pressOnSpace} from '../../../utils/keyboard';
+import {defaultPadding, paddingOf} from '../../../utils/padding';
+import {touchTargetSlop, TouchTargetOverhang} from '../../../utils/touchTarget';
 
 export type RadioButtonSizeType = 'small' | 'medium' | 'large' | number;
 
+/** The diameter of the circle, in points. */
+const circleSize = (size: RadioButtonSizeType): number =>
+  typeof size === 'number'
+    ? size
+    : size === 'small'
+      ? 16
+      : size === 'large'
+        ? 24
+        : 20;
+
 export type RadioButtonStyles = {
+  /**
+   * The row inside the pressable that holds the start element, the circle,
+   * the label and the end element. It has 6 points of padding above and
+   * below, and 8 points beside a label or an element, unless this style sets
+   * another, as `padding`, an axis or an edge. The touch target counts the
+   * padding set here.
+   */
   container?: StyleProp<ViewStyle>;
+  /** The label text. */
   label?: StyleProp<TextStyle>;
+  /** The ring of the circle. */
   circleWrapper?: StyleProp<ViewStyle>;
+  /** The dot inside the ring. It is visible only while selected. */
   circle?: StyleProp<ViewStyle>;
 };
 
 export type RadioButtonProps = {
+  /**
+   * Identifies the pressable in tests. The dot inside it has `circle-`
+   * followed by this value.
+   */
   testID?: string;
+  /**
+   * Called when the user presses the circle or its label. The component does
+   * not change `selected` itself, so update your state here.
+   */
   onPress?: () => void;
+  /**
+   * The text beside the circle; pressing it presses the radio button. It is
+   * also the name assistive technology reads.
+   */
   label?: string;
+  /** The side of the circle the label is on. */
   labelPosition?: 'left' | 'right';
+  /** Style of the pressable around the circle and the label. */
   style?: StyleProp<ViewStyle>;
+  /**
+   * Styles for each part: `container`, `label`, `circleWrapper` and
+   * `circle`.
+   */
   styles?: RadioButtonStyles;
+  /**
+   * The theme color of the ring, the dot and the label while selected.
+   * `light` uses the theme's primary color.
+   */
   type?: RadioButtonType;
+  /**
+   * Diameter of the circle: `small` is 16, `medium` 20 and `large` 24. A
+   * number is used as the diameter, and the label is drawn at 0.7 times it.
+   */
   size?: RadioButtonSizeType;
+  /** Stops presses and draws the circle in the theme's disabled color. */
   disabled?: boolean;
+  /**
+   * Whether this is the chosen option. Keep the choice in state and set this
+   * on the one radio button that matches it.
+   */
   selected?: boolean;
   /** Confirm a newly selected mark; honours the native reduced-motion setting. */
   selectionAnimation?: boolean;
+  /** An element after the circle and the label, inside the pressable. */
   endElement?: ReactElement;
+  /** An element before the circle and the label, inside the pressable. */
   startElement?: ReactElement;
+  /**
+   * Names the radio button for assistive technology. Without it the name is
+   * the `label`.
+   */
   accessibilityLabel?: string;
 };
-
-const Container = styled.TouchableOpacity`
-  flex-direction: row;
-  align-items: center;
-`;
 
 export default function RadioButton({
   testID,
@@ -67,6 +121,15 @@ export default function RadioButton({
   accessibilityLabel,
 }: RadioButtonProps): ReactElement {
   const [innerLayout, setInnerLayout] = useState<LayoutRectangle>();
+  // A radio button without a label is measured: its width depends on the
+  // elements beside the circle and on the margins of `styles.circleWrapper`,
+  // and it can be under 44 points. A label makes the row wide enough.
+  const measuresWidth = !label;
+  const [measuredWidth, setMeasuredWidth] = useState<number>();
+
+  const handleWidthLayout = useCallback((e: LayoutChangeEvent) => {
+    setMeasuredWidth(e.nativeEvent.layout.width);
+  }, []);
 
   // Memoize layout handler
   const handleLayout = useCallback((e: LayoutChangeEvent) => {
@@ -76,19 +139,16 @@ export default function RadioButton({
   // Memoize container styles
   const containerStyles = useMemo(
     () => [
-      css`
-        padding-top: 6;
-        padding-bottom: 6;
-        padding-left: ${startElement || (label && labelPosition === 'left')
-          ? 8
-          : 0};
-        padding-right: ${endElement || (label && labelPosition === 'right')
-          ? 8
-          : 0};
-
-        flex-direction: row;
-        align-items: center;
-      `,
+      baseStyles.row,
+      defaultPadding(
+        {
+          top: 6,
+          bottom: 6,
+          left: startElement || (label && labelPosition === 'left') ? 8 : 0,
+          right: endElement || (label && labelPosition === 'right') ? 8 : 0,
+        },
+        styles?.container,
+      ),
       styles?.container,
     ],
     [startElement, endElement, label, labelPosition, styles?.container],
@@ -107,19 +167,38 @@ export default function RadioButton({
     [innerLayout, styles?.circle, selected],
   );
 
+  // The row is the circle with the padding of the row around it: 6 points
+  // above and below unless `styles.container` sets another. Its width is
+  // the measured one, and unknown until the first layout.
+  const touchTarget = useMemo(
+    () => ({
+      height: circleSize(size) + paddingOf(containerStyles).vertical,
+      width: measuresWidth ? measuredWidth : undefined,
+    }),
+    [containerStyles, size, measuresWidth, measuredWidth],
+  );
+
   return (
-    <Container
+    <Pressable
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityRole="radio"
       accessibilityState={{checked: !!selected, disabled}}
       aria-checked={!!selected}
       aria-disabled={disabled}
-      activeOpacity={0.9}
       disabled={disabled}
+      hitSlop={touchTargetSlop(touchTarget)}
+      onLayout={measuresWidth ? handleWidthLayout : undefined}
       onPress={onPress}
-      style={style}
+      style={({pressed}) => [
+        baseStyles.pressable,
+        style,
+        pressed && baseStyles.pressed,
+      ]}
       testID={testID}
+      // react-native-web presses a radio button on Enter only.
+      {...pressOnSpace(Platform.OS === 'web', disabled ? undefined : onPress)}
     >
+      <TouchTargetOverhang {...touchTarget} />
       <View style={containerStyles}>
         {startElement}
         {label && labelPosition === 'left' ? (
@@ -169,9 +248,23 @@ export default function RadioButton({
         ) : null}
         {endElement}
       </View>
-    </Container>
+    </Pressable>
   );
 }
+
+const baseStyles = StyleSheet.create({
+  pressable: {
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  pressed: {
+    opacity: 0.9,
+  },
+  row: {
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+});
 
 // Export memoized component for better performance
 const MemoizedRadioButton = React.memo(RadioButton);

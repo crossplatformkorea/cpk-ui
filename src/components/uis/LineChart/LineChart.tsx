@@ -20,39 +20,114 @@ import Svg, {
 import {useTheme} from '../../../providers/ThemeProvider';
 
 export type LineChartDatum = {
+  /**
+   * A unique id for the point. `selectedKey` refers to it.
+   */
   key: string;
+  /**
+   * The amount the point stands for. The vertical scale always includes
+   * zero. A value that is not finite counts as zero: it is drawn at zero,
+   * and `formatValue` receives zero for it.
+   */
   value: number;
+  /**
+   * Drawn below the point on the horizontal axis, such as a day or a month.
+   * It is also read with the value by a screen reader.
+   */
   label: string;
+  /**
+   * Names the point for a screen reader in place of the label and the
+   * formatted value. It is used only when the points can be pressed, that
+   * is, when `onSelect` is given.
+   */
   accessibilityLabel?: string;
 };
 
 export type LineChartPalette = {
+  /** The line, and the outline of every point. */
   line: string;
+  /** The fill of a point that is not selected. */
   point: string;
+  /** The fill of the selected point. */
   selectedPoint: string;
+  /** The dashed horizontal grid lines. */
   grid: string;
+  /** The labels below the points, and the text of the empty chart. */
   label: string;
+  /** The box that shows the value of the selected point. */
   tooltipBackground: string;
+  /** The value inside that box. */
   tooltipText: string;
 };
 
 export type LineChartStyles = {
+  /** The outer view. `style` is applied after it. */
   container?: StyleProp<ViewStyle>;
+  /** The view that fills the container and holds the drawing. */
   chart?: StyleProp<ViewStyle>;
 };
 
 export type LineChartProps = {
+  /**
+   * The points from left to right, spread evenly over the width. An empty
+   * list shows `emptyLabel`.
+   */
   data: readonly LineChartDatum[];
+  /**
+   * The `key` of the point to highlight. That point is drawn larger and its
+   * formatted value shows in a box above it. Leave it undefined for no
+   * selection.
+   */
   selectedKey?: string;
+  /**
+   * Makes every point pressable and is called with the pressed point and
+   * its position. The chart keeps no selection of its own: set `selectedKey`
+   * from it. Without it the chart is one image that cannot be pressed.
+   */
   onSelect?: (datum: LineChartDatum, index: number) => void;
+  /**
+   * Turns a value into the text of the tooltip and of what a screen reader
+   * reads, for example to add a currency or a unit. Without it the plain
+   * number is used. It never receives a value that is not finite.
+   */
   formatValue?: (value: number) => string;
+  /**
+   * Colors for the parts you name: `line`, `point`, `selectedPoint`, `grid`,
+   * `label`, `tooltipBackground` and `tooltipText`. The others keep the
+   * colors of the theme.
+   */
   palette?: Partial<LineChartPalette>;
+  /**
+   * The default height: 220 points for `regular`, 160 for `compact`. A
+   * height in `style` replaces it.
+   */
   variant?: 'compact' | 'regular';
+  /** Set it to false to hide the four dashed horizontal lines. */
   showGrid?: boolean;
+  /**
+   * Shown in the middle of the chart, and read by a screen reader, while
+   * `data` is empty. The default is the English "No data".
+   */
   emptyLabel?: string;
+  /**
+   * Names the chart for assistive technology. Without it the name is every
+   * label with its formatted value, or `emptyLabel` when there is no data.
+   * With `onSelect` the name is read before the point buttons.
+   */
   accessibilityLabel?: string;
+  /**
+   * Style of the outer view, applied after `styles.container`. The chart
+   * stretches to the width of its parent and redraws to the size it gets.
+   */
   style?: StyleProp<ViewStyle>;
+  /** Styles for each part: `container` and `chart`. */
   styles?: LineChartStyles;
+  /**
+   * Identifies the chart in tests. The parts derive theirs from it:
+   * `line-chart-drawing` for the view that holds the drawing,
+   * `line-chart-tooltip`, `line-chart-empty`, and `line-chart-point-0` for
+   * the pressable area of the first point.
+   */
   testID?: string;
 };
 
@@ -140,16 +215,22 @@ export function LineChart({
     const innerWidth = Math.max(1, frame.width - HORIZONTAL_INSET * 2);
     const innerHeight = Math.max(1, frame.height - TOP_INSET - BOTTOM_INSET);
 
-    return data.map<ChartPoint>((datum, index) => ({
-      ...datum,
-      index,
-      x:
-        HORIZONTAL_INSET +
-        (data.length === 1
-          ? innerWidth / 2
-          : (innerWidth * index) / (data.length - 1)),
-      y: TOP_INSET + ((top - safeNumber(datum.value)) / range) * innerHeight,
-    }));
+    return data.map<ChartPoint>((datum, index) => {
+      // The same sanitized value is drawn, shown in the tooltip and read.
+      const value = safeNumber(datum.value);
+
+      return {
+        ...datum,
+        value,
+        index,
+        x:
+          HORIZONTAL_INSET +
+          (data.length === 1
+            ? innerWidth / 2
+            : (innerWidth * index) / (data.length - 1)),
+        y: TOP_INSET + ((top - value) / range) * innerHeight,
+      };
+    });
   }, [data, frame.height, frame.width]);
   const selectedPoint = points.find((point) => point.key === selectedKey);
   const tooltipText = selectedPoint ? formatValue(selectedPoint.value) : '';
@@ -174,11 +255,16 @@ export function LineChart({
   const interactive = onSelect !== undefined;
   const summary =
     accessibilityLabel ??
-    (data.length === 0
+    (points.length === 0
       ? emptyLabel
-      : data
-          .map((datum) => `${datum.label}: ${formatValue(datum.value)}`)
+      : points
+          .map((point) => `${point.label}: ${formatValue(point.value)}`)
           .join(', '));
+  // The web reads the name of a group. iOS never reads a view that is not an
+  // accessibility element, and the container cannot be one without hiding
+  // the point buttons inside it. So on iOS and Android the drawing is an
+  // image that carries the name, in front of the buttons and beside them.
+  const namedDrawing = interactive && Platform.OS !== 'web';
   const onLayout = ({nativeEvent}: LayoutChangeEvent): void => {
     const {height, width} = nativeEvent.layout;
     if (height > 0 && width > 0) setFrame({height, width});
@@ -186,7 +272,7 @@ export function LineChart({
 
   return (
     <View
-      accessibilityLabel={summary}
+      accessibilityLabel={namedDrawing ? undefined : summary}
       accessible={!interactive}
       onLayout={onLayout}
       role={interactive ? 'group' : 'img'}
@@ -198,7 +284,13 @@ export function LineChart({
       ]}
       testID={testID}
     >
-      <View style={[StyleSheet.absoluteFill, styles?.chart]}>
+      <View
+        {...(namedDrawing
+          ? {accessible: true, accessibilityLabel: summary, role: 'img'}
+          : null)}
+        style={[StyleSheet.absoluteFill, styles?.chart]}
+        testID={`${testID}-drawing`}
+      >
         <Svg height="100%" width="100%">
           {showGrid
             ? [0, 1, 2, 3].map((index) => {

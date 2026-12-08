@@ -18,6 +18,7 @@ import {
   StorySection,
 } from '../../../../.storybook/story-ui';
 import {PinchZoom} from './PinchZoom';
+import FloorPlan from './PinchZoom.example';
 
 const meta = {
   title: 'Media/PinchZoom',
@@ -26,15 +27,24 @@ const meta = {
     docs: {
       description: {
         component:
-          'Adds UI-thread pinch, pan, and boundary correction to visual content. Wrap transformed content outside PinchZoom rather than passing a transform style, which would conflict with the gesture transform.',
+          'Lets the user pinch its children larger and drag the enlarged content with one finger. Use it for content with more detail than fits the frame, such as a photo, a map image or a diagram; it zooms any view, not only images. Give it a parent with a fixed size and `overflow: hidden`, because the content grows past its own bounds. At its starting scale it leaves one-finger swipes to the parent, so it can sit inside a pager or a scroll view. The gestures run on the UI thread, and the callbacks report the scale and position once a gesture ends. Do not pass a `transform` in `style`: it replaces the zoom transform. Wrap the component in a view for a transform of your own.',
       },
+      accessibility: [
+        '- Without `accessibilityLabel` the zoomed view has no role and no name of its own, and zoom answers touch gestures only. The children keep their roles, so label an image inside it as you would anywhere else.',
+        '- With `accessibilityLabel` the zoomed view is one adjustable element with that name, a `slider` on the web. Its value is the scale as a percentage, such as "150%". The increment and decrement actions of a screen reader zoom in and out by 50% between `minScale` and `maxScale`.',
+        '- A labeled view is read as one element, and its children are not read one by one. Say what they show in the label.',
+        '- On the web a labeled view is in the tab order. The Up and Right arrow keys zoom in, Down and Left zoom out, Home goes to `minScale` and End to `maxScale`.',
+        '- Pan answers touch gestures only. A zoom from an action or a key keeps the position and holds it inside the frame. For a reset or a pan without a gesture, add buttons that call `setValues` on the ref, as the usage example does.',
+        '- At the starting scale a one-finger swipe is left to the parent, so a pager or a scroll view around the component keeps working. One-finger drags move the content only while it is zoomed in.',
+        '- The spring that settles the content after a gesture follows the reduced-motion setting of the device: with it on, the content goes to its place at once.',
+      ].join('\n'),
     },
   },
   argTypes: {
     fixOverflowAfterRelease: {
       control: 'boolean',
       description:
-        'Automatically snap content back to bounds after gesture release',
+        'Spring the content to its resting scale and position when a gesture ends',
     },
   },
   args: {
@@ -116,6 +126,23 @@ function ArtifactPreview({
   );
 }
 
+/**
+ * A plan that can be pinched larger, with buttons that zoom and reset
+ * through the ref for people who cannot pinch. Its `accessibilityLabel`
+ * lets a screen reader and the arrow keys zoom it too.
+ */
+export const Usage: Story = {
+  render: () => (
+    <View style={{maxWidth: 480}}>
+      <FloorPlan />
+    </View>
+  ),
+};
+
+/**
+ * An image in a clipped frame, the most common use. Pinch to zoom, then drag
+ * with one finger; the image stops at the edges of the frame.
+ */
 export const WithImage: Story = {
   args: {
     ...interactionArgs,
@@ -139,6 +166,10 @@ export const WithImage: Story = {
   ),
 };
 
+/**
+ * The children are plain views and text, not an image. Any content can be
+ * zoomed, and its own layout does not change.
+ */
 export const WithColorBox: Story = {
   args: {
     ...interactionArgs,
@@ -157,6 +188,13 @@ export const WithColorBox: Story = {
   ),
 };
 
+/**
+ * `fixOverflowAfterRelease` is off: nothing springs the content to a
+ * resting place when the fingers lift. The image still stops at the edges
+ * of the frame while the fingers move, so the difference shows only with
+ * `allowEmpty` or a `minScale` above 1. Use it when the screen around it
+ * positions the content itself through the ref.
+ */
 export const WithoutBoundarySnap: Story = {
   args: {
     ...interactionArgs,
@@ -165,8 +203,8 @@ export const WithoutBoundarySnap: Story = {
   render: (args) => (
     <StoryCanvas>
       <StoryHeader
-        description="Boundary correction can be disabled when the surrounding viewer owns its own positioning rules."
-        title="Free translation"
+        description="With fixOverflowAfterRelease off, nothing springs the content to a resting place when the fingers lift. The image still stops at the edges of the frame while the fingers move."
+        title="No spring on release"
       />
       <StorySection label="Storybook integration">
         <MediaPreview
@@ -180,6 +218,10 @@ export const WithoutBoundarySnap: Story = {
   ),
 };
 
+/**
+ * A border and a radius passed in `style`. Any style except `transform` is
+ * safe there, and the border zooms with the content.
+ */
 export const WithCustomStyle: Story = {
   args: {
     ...interactionArgs,
@@ -235,6 +277,11 @@ function PagingPreview(): React.ReactElement {
   );
 }
 
+/**
+ * Three zoomable pages in a horizontal pager. At the starting scale a swipe
+ * turns the page; `onInteractionStart` and `onScaleChanged` lock the pager
+ * while a page is zoomed.
+ */
 export const NativePaging: Story = {
   render: () => (
     <StoryCanvas>

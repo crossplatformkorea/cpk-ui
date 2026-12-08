@@ -15,6 +15,7 @@ import {EditText} from '../../uis/EditText/EditText';
 import {Icon} from '../../uis/Icon/Icon';
 import {Typography} from '../../uis/Typography/Typography';
 import type {AlertDialogSizeType} from './AlertDialog';
+import DeleteDraftButton from './AlertDialog.example';
 
 type AlertDialogBasicStoryProps = {
   pattern: 'confirmation' | 'destructive' | 'blocking' | 'spacious';
@@ -167,8 +168,8 @@ function AlertDialogBasicStory({
                   renderBody: () => (
                     <View style={{gap: 12}}>
                       <Typography.Body2>
-                        Choose a unique handle. Outside taps do not dismiss
-                        this dialog.
+                        Choose a unique handle. Outside taps do not dismiss this
+                        dialog.
                       </Typography.Body2>
                       <EditText decoration="underline" label="Nickname" />
                     </View>
@@ -198,8 +199,18 @@ const meta = {
     docs: {
       description: {
         component:
-          'A blocking decision surface opened through useCPK(). Keep the title specific, explain the consequence in the body, and reserve danger styling for irreversible actions.',
+          'A dialog that stops the screen for a decision the user has to make before going on: confirming a deletion, publishing, discarding changes. It has no element of its own to render: `CpkProvider` mounts one, and any component below it opens the dialog with `useCPK().alertDialog.open({...})` and closes it with `alertDialog.close()`. `open()` takes `title`, `body`, `actions`, `size`, `showCloseButton`, `closeOnTouchOutside`, `backdropOpacity`, `accessibilityLabel`, `closeAccessibilityLabel` and `styles`, and the `renderHeader`, `renderBody` and `renderActions` slots for content of your own. The slots are called as functions while the dialog renders, so they cannot use hooks: render a component of your own from a slot when it needs state. Keep the title specific, say what will happen in the body, and keep the danger color for actions that cannot be undone. Choose BottomSheet for a set of choices or a short task the user may leave without deciding, Menu for the actions of one element, and Snackbar for a message that needs no answer.',
       },
+      accessibility: [
+        '- The dialog has the `alertdialog` role on the web and the `alert` role on iOS and Android. It is marked as modal (`aria-modal`, `accessibilityViewIsModal`), so VoiceOver leaves out the screen behind it.',
+        '- Its name is `title` when that is a string, and `accessibilityLabel` otherwise, "Alert dialog" by default. Pass a string `title` even when `renderHeader` draws the heading.',
+        '- The close button is a button named by `closeAccessibilityLabel`, "Close dialog" by default. Pass both labels translated in an application that is not in English.',
+        '- It closes on the close button, a press outside it, the Android back button, Escape on the web and the VoiceOver escape gesture. `closeOnTouchOutside: false` turns off only the press outside.',
+        '- The area outside the dialog is a target for the pointer only. It has no role and no name, assistive technology does not reach it, and it is not a tab stop.',
+        '- On the web, focus moves into the dialog when it opens: to the close button, or to the first action when `showCloseButton` is `false`. Tab stays inside the dialog while it is open, and focus returns to the element that had it when the dialog closes.',
+        '- On iOS and Android the dialog moves up when the keyboard opens, so a field and the actions below it stay in view.',
+        '- The actions are yours: give each button a text label, and close the dialog in its `onPress`.',
+      ].join('\n'),
     },
   },
   argTypes: {
@@ -221,6 +232,21 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/**
+ * Open the dialog from a press with `alertDialog.open()`, and close it from
+ * each action with `alertDialog.close()`.
+ */
+export const Usage: Story = {
+  // The example takes no props; the story type asks for the shared ones.
+  args: {pattern: 'confirmation', size: 'medium'},
+  render: () => <DeleteDraftButton />,
+};
+
+/**
+ * A question with a safe answer and a primary one, for a step worth a pause
+ * such as publishing. `size` scales the text, the padding and the spacing
+ * together.
+ */
 export const Confirmation: Story = {
   args: {
     pattern: 'confirmation',
@@ -228,6 +254,11 @@ export const Confirmation: Story = {
   },
 };
 
+/**
+ * A decision that cannot be undone. The danger color marks the action that
+ * destroys something, and `showCloseButton: false` leaves the two labeled
+ * actions as the only buttons.
+ */
 export const DestructiveDecision: Story = {
   args: {
     pattern: 'destructive',
@@ -235,15 +266,26 @@ export const DestructiveDecision: Story = {
   },
 };
 
+/** The confirmation in the dark theme. The backdrop stays a black scrim. */
 export const DarkConfirmation: Story = {
   args: {pattern: 'confirmation', size: 'medium'},
   globals: {theme: 'dark'},
 };
 
+/**
+ * A dialog drawn with `renderHeader`, `renderBody` and `renderActions`, and a
+ * card resized through `styles.container`. Use the slots when the design
+ * needs an icon above the title or actions that do not share the width.
+ */
 export const SpaciousDecision: Story = {
   args: {pattern: 'spacious', size: 'medium'},
 };
 
+/**
+ * A dialog with a field in `renderBody`. `closeOnTouchOutside: false` keeps a
+ * stray press outside from discarding what was typed, and the card moves up
+ * when the keyboard opens.
+ */
 export const BlockingWithField: Story = {
   args: {pattern: 'blocking', size: 'medium'},
 };

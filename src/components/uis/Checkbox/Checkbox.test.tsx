@@ -1,7 +1,15 @@
 import React, {type ReactElement} from 'react';
-import {StyleSheet, Text, View, type ViewStyle} from 'react-native';
+import {
+  AccessibilityInfo,
+  Animated,
+  Platform,
+  StyleSheet,
+  Text,
+  View,
+  type ViewStyle,
+} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
-import {render} from '@testing-library/react-native';
+import {act, fireEvent, render} from '@testing-library/react-native';
 import type {ReactTestInstance} from 'react-test-renderer';
 
 import {createComponent, renderedContent} from '../../../../test/testUtils';
@@ -14,6 +22,13 @@ const Component = (props?: CheckboxProps): ReactElement =>
   createComponent(<Checkbox {...props} />);
 
 describe('[Checkbox]', () => {
+  beforeEach(() => {
+    // The shared mock keeps the last value a test gave it.
+    jest
+      .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
+      .mockResolvedValue(false);
+  });
+
   it('should render without crashing', () => {
     testingLib = render(Component());
 
@@ -36,7 +51,7 @@ describe('[Checkbox]', () => {
 
   describe('text', () => {
     // The row that lays out the box and its text.
-    const rowDirection = (): ViewStyle['flexDirection'] => {
+    const rowStyle = (): ViewStyle => {
       let row = testingLib.getByTestId('cpk-ui-checkbox').parent;
 
       while (row && typeof row.type !== 'string') {
@@ -45,8 +60,27 @@ describe('[Checkbox]', () => {
 
       if (!row) throw new Error('The checkbox box has no host parent');
 
-      return StyleSheet.flatten<ViewStyle>(row.props.style)?.flexDirection;
+      return StyleSheet.flatten<ViewStyle>(row.props.style) ?? {};
     };
+
+    const rowDirection = (): ViewStyle['flexDirection'] =>
+      rowStyle().flexDirection;
+
+    it('is as wide as its box and text where nothing stretches it', () => {
+      testingLib = render(Component({text: 'Remember me'}));
+
+      // `flex: 1` starts from no width. In a row, or in a parent that does
+      // not stretch its children, iOS and Android then leave the row none.
+      expect(rowStyle()).toMatchObject({flexGrow: 1, flexShrink: 1});
+      expect(rowStyle().flex).toBeUndefined();
+      expect(rowStyle().flexBasis).toBeUndefined();
+    });
+
+    it('lets long text wrap beside the box', () => {
+      testingLib = render(Component({text: 'Remember me'}));
+
+      expect(testingLib.getByText('Remember me')).toHaveStyle({flexShrink: 1});
+    });
 
     it('should render a string after the box by default', () => {
       testingLib = render(Component({text: 'Remember me'}));
@@ -66,7 +100,7 @@ describe('[Checkbox]', () => {
   });
 
   describe('colors', () => {
-    const colors = [
+    const colors: CheckboxColor[] = [
       'primary',
       'secondary',
       'success',
@@ -80,7 +114,7 @@ describe('[Checkbox]', () => {
         createComponent(
           <View>
             {colors.map((color) => (
-              <Checkbox key={color} checked={true} color={color as any} />
+              <Checkbox key={color} checked={true} color={color} />
             ))}
           </View>,
         ),
@@ -258,7 +292,7 @@ describe('[Checkbox]', () => {
 
       const json = testingLib.getByRole('checkbox');
       expect(json).toBeTruthy();
-      expect((json as any).props.accessibilityRole).toBe('checkbox');
+      expect(json.props.accessibilityRole).toBe('checkbox');
     });
 
     it('should use text as default accessibilityLabel', () => {
@@ -269,7 +303,7 @@ describe('[Checkbox]', () => {
       );
 
       const json = testingLib.getByRole('checkbox');
-      expect((json as any).props.accessibilityLabel).toBe('Accept terms');
+      expect(json.props.accessibilityLabel).toBe('Accept terms');
     });
 
     it('should use custom accessibilityLabel when provided', () => {
@@ -281,9 +315,7 @@ describe('[Checkbox]', () => {
       );
 
       const json = testingLib.getByRole('checkbox');
-      expect((json as any).props.accessibilityLabel).toBe(
-        'Accept terms and conditions',
-      );
+      expect(json.props.accessibilityLabel).toBe('Accept terms and conditions');
     });
 
     it('should have accessibilityState with checked=true when checked', () => {
@@ -295,7 +327,7 @@ describe('[Checkbox]', () => {
       );
 
       const json = testingLib.getByRole('checkbox');
-      expect((json as any).props.accessibilityState).toEqual({
+      expect(json.props.accessibilityState).toEqual({
         checked: true,
         disabled: false,
       });
@@ -310,7 +342,7 @@ describe('[Checkbox]', () => {
       );
 
       const json = testingLib.getByRole('checkbox');
-      expect((json as any).props.accessibilityState).toEqual({
+      expect(json.props.accessibilityState).toEqual({
         checked: false,
         disabled: false,
       });
@@ -325,7 +357,7 @@ describe('[Checkbox]', () => {
       );
 
       const json = testingLib.getByRole('checkbox');
-      expect((json as any).props.accessibilityState).toEqual({
+      expect(json.props.accessibilityState).toEqual({
         checked: false,
         disabled: true,
       });
@@ -339,7 +371,248 @@ describe('[Checkbox]', () => {
       );
 
       const json = testingLib.getByRole('checkbox');
-      expect((json as any).props.accessibilityLabel).toBeUndefined();
+      expect(json.props.accessibilityLabel).toBeUndefined();
+    });
+  });
+
+  it('dims slightly while it is pressed', () => {
+    testingLib = render(Component({text: 'Accept terms', onPress: jest.fn()}));
+
+    const opacity = (): unknown =>
+      StyleSheet.flatten(testingLib.getByRole('checkbox').props.style)?.opacity;
+
+    expect(opacity()).toBeUndefined();
+
+    fireEvent(testingLib.getByRole('checkbox'), 'responderGrant', {
+      nativeEvent: {pageX: 0, pageY: 0, timestamp: 0},
+      persist: jest.fn(),
+    });
+
+    expect(opacity()).toBe(0.9);
+  });
+
+  describe('keyboard', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it('toggles on Space on the web', () => {
+      jest.replaceProperty(Platform, 'OS', 'web');
+      const onPress = jest.fn();
+      const preventDefault = jest.fn();
+
+      testingLib = render(Component({text: 'Accept terms', onPress}));
+      fireEvent(testingLib.getByRole('checkbox'), 'keyDown', {
+        key: ' ',
+        preventDefault,
+      });
+
+      expect(onPress).toHaveBeenCalledTimes(1);
+      // Space would otherwise scroll the page.
+      expect(preventDefault).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores Space while disabled', () => {
+      jest.replaceProperty(Platform, 'OS', 'web');
+
+      testingLib = render(
+        Component({text: 'Accept terms', onPress: jest.fn(), disabled: true}),
+      );
+
+      expect(testingLib.getByRole('checkbox').props.onKeyDown).toBeUndefined();
+    });
+
+    it('adds no key handler on native', () => {
+      testingLib = render(
+        Component({text: 'Accept terms', onPress: jest.fn()}),
+      );
+
+      expect(testingLib.getByRole('checkbox').props.onKeyDown).toBeUndefined();
+    });
+  });
+
+  describe('motion', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    // The style of the animated mark. An animated value serializes to the
+    // number it holds.
+    const markStyle = (): unknown =>
+      JSON.parse(
+        JSON.stringify(
+          StyleSheet.flatten(
+            (
+              testingLib.getByTestId('cpk-ui-checkbox')
+                .children[0] as ReactTestInstance
+            ).props.style,
+          ),
+        ),
+      );
+
+    it('springs the mark in when it is checked', () => {
+      const spring = jest.spyOn(Animated, 'spring');
+
+      testingLib = render(Component({checked: false}));
+      spring.mockClear();
+      testingLib.rerender(Component({checked: true}));
+
+      expect(spring).toHaveBeenCalledTimes(2);
+    });
+
+    it('changes at once when the system asks to reduce motion', async () => {
+      jest
+        .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
+        .mockResolvedValue(true);
+      const spring = jest.spyOn(Animated, 'spring');
+
+      testingLib = render(Component({checked: false}));
+      await act(async () => {});
+      spring.mockClear();
+
+      testingLib.rerender(Component({checked: true}));
+
+      expect(spring).not.toHaveBeenCalled();
+      expect(markStyle()).toMatchObject({
+        opacity: 1,
+        transform: [{scale: 1}],
+      });
+
+      testingLib.rerender(Component({checked: false}));
+
+      expect(spring).not.toHaveBeenCalled();
+      expect(markStyle()).toMatchObject({
+        opacity: 0,
+        transform: [{scale: 0.8}],
+      });
+    });
+  });
+
+  describe('touch target', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it.each([
+      ['small', 8],
+      ['medium', 6],
+      ['large', 4],
+    ] as const)('extends a %s checkbox to 44 points tall', (size, slop) => {
+      testingLib = render(Component({text: 'Accept terms', size}));
+
+      expect(testingLib.getByRole('checkbox').props.hitSlop).toEqual({
+        top: slop,
+        bottom: slop,
+        left: 0,
+        right: 0,
+      });
+    });
+
+    it('extends a checkbox without text to 44 points wide as well', () => {
+      testingLib = render(Component({accessibilityLabel: 'Accept terms'}));
+
+      expect(testingLib.getByRole('checkbox').props.hitSlop).toEqual({
+        top: 6,
+        bottom: 6,
+        left: 6,
+        right: 6,
+      });
+    });
+
+    it('adds no slop to a box that is tall enough', () => {
+      testingLib = render(Component({text: 'Accept terms', size: 32}));
+
+      expect(testingLib.getByRole('checkbox').props.hitSlop).toBeUndefined();
+    });
+
+    it('counts the padding the row really has, not the default', () => {
+      const slopWith = (container: ViewStyle, text?: string): unknown =>
+        render(
+          Component({
+            accessibilityLabel: 'Accept terms',
+            styles: {container},
+            text,
+          }),
+        ).getByRole('checkbox').props.hitSlop;
+
+      // A 20 point row.
+      expect(slopWith({paddingTop: 0, paddingBottom: 0}, 'Accept')).toEqual({
+        top: 12,
+        bottom: 12,
+        left: 0,
+        right: 0,
+      });
+      // 20 points and 12 above and below: tall enough.
+      expect(
+        slopWith({paddingTop: 12, paddingBottom: 12}, 'Accept'),
+      ).toBeUndefined();
+      // Without text the row is the box, its margins and this padding.
+      expect(slopWith({paddingLeft: 4, paddingRight: 4})).toEqual({
+        top: 6,
+        bottom: 6,
+        left: 2,
+        right: 2,
+      });
+    });
+
+    it.each<[string, ViewStyle]>([
+      ['padding', {padding: 0}],
+      ['paddingVertical', {paddingVertical: 0}],
+    ])(
+      'lets `%s` in `styles.container` replace the default padding',
+      (_name, container) => {
+        testingLib = render(
+          Component({text: 'Accept terms', styles: {container}}),
+        );
+
+        // The row is the first host parent of the box.
+        let row = testingLib.getByTestId('cpk-ui-checkbox').parent;
+
+        while (row && typeof row.type !== 'string') {
+          row = row.parent;
+        }
+
+        const rowStyle = StyleSheet.flatten<ViewStyle>(row?.props.style) ?? {};
+
+        expect(rowStyle).toMatchObject(container);
+
+        // React Native lets an edge win over an axis and over `padding`, so
+        // a default `paddingTop` would keep the row 32 points tall.
+        expect(rowStyle.paddingTop).toBeUndefined();
+        expect(rowStyle.paddingBottom).toBeUndefined();
+        // A 20 point row.
+        expect(testingLib.getByRole('checkbox').props.hitSlop).toEqual({
+          top: 12,
+          bottom: 12,
+          left: 0,
+          right: 0,
+        });
+      },
+    );
+
+    it('keeps the default padding above and below under `paddingHorizontal`', () => {
+      testingLib = render(
+        Component({
+          accessibilityLabel: 'Accept terms',
+          styles: {container: {paddingHorizontal: 8}},
+        }),
+      );
+
+      // 20 points, 12 of margins and 16 of padding: wide enough.
+      expect(testingLib.getByRole('checkbox').props.hitSlop).toEqual({
+        top: 6,
+        bottom: 6,
+        left: 0,
+        right: 0,
+      });
+    });
+
+    it('overhangs the checkbox by the same amount on the web', () => {
+      jest.replaceProperty(Platform, 'OS', 'web');
+
+      testingLib = render(Component({text: 'Accept terms'}));
+
+      expect(
+        StyleSheet.flatten(
+          testingLib.getByTestId('touch-target-overhang', {
+            includeHiddenElements: true,
+          }).props.style,
+        ),
+      ).toMatchObject({top: -6, bottom: -6, start: -0, end: -0});
     });
   });
 });

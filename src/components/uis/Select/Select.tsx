@@ -13,25 +13,48 @@ import {Icon} from '../Icon/Icon';
 import {Typography} from '../Typography/Typography';
 
 export type SelectItem<T extends string | number = string | number> = {
+  /** What `onValueChange` reports when this option is chosen. */
   value: T;
+  /** The option as it reads in the list and, once chosen, in the field. */
   text: string;
+  /** Keeps the option in the list, dimmed, and stops it being chosen. */
   disabled?: boolean;
 };
 
 type Styles = {
+  /** The view around the label, the field and the error. */
   container?: StyleProp<ViewStyle>;
+  /** The label above the field. */
   label?: StyleProp<TextStyle>;
+  /** The pressable row with the value and the caret. */
   field?: StyleProp<ViewStyle>;
+  /** The selected value, or the placeholder, in the field. */
   text?: StyleProp<TextStyle>;
+  /** The error message below the field. */
   error?: StyleProp<TextStyle>;
+  /** One row of the list. */
   option?: StyleProp<ViewStyle>;
+  /** The text of one row of the list. */
   optionText?: StyleProp<TextStyle>;
 };
 
 export type SelectProps<T extends string | number = string | number> = {
+  /**
+   * Identifies the component in tests. The field, the sheet and each option
+   * derive theirs from it: `select-field`, `select-sheet`, `select-option-kr`.
+   */
   testID?: string;
+  /** The options, in the order the list shows them. */
   values: SelectItem<T>[];
+  /**
+   * The `value` of the chosen option. Leave it undefined to show the
+   * placeholder.
+   */
   selectedValue?: T;
+  /**
+   * Called with the `value` of the option the user chose, after the list
+   * closes. Choosing the option that is already selected does not call it.
+   */
   onValueChange?: (value: T) => void;
   /** Shown above the field and as the title of the list. */
   label?: string;
@@ -39,10 +62,16 @@ export type SelectProps<T extends string | number = string | number> = {
   placeholder?: string;
   /** A message below the field. It also turns the field's line red. */
   error?: string;
+  /** Dims the field and stops the list from opening. */
   disabled?: boolean;
   /** Names the field for assistive technology when there is no `label`. */
   accessibilityLabel?: string;
+  /** Style of the outer view. `styles.container` is applied after it. */
   style?: StyleProp<ViewStyle>;
+  /**
+   * Styles for each part: `container`, `label`, `field`, `text`, `error`,
+   * `option` and `optionText`.
+   */
   styles?: Styles;
 };
 

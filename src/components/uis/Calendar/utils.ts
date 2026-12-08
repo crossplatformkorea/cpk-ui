@@ -209,8 +209,6 @@ const LANGUAGE_REGION: Readonly<Record<string, string>> = {
   zh: 'CN',
 };
 
-type MaximizableLocale = {maximize: () => {region?: string}};
-
 export const regionOf = (locale: string): string => {
   const normalized = locale.replace(/_/g, '-');
   const parts = normalized.split('-');
@@ -221,13 +219,10 @@ export const regionOf = (locale: string): string => {
     }
   }
 
-  const intl = Intl as unknown as {
-    Locale?: new (tag: string) => MaximizableLocale;
-  };
-
-  if (typeof intl.Locale === 'function') {
+  // Hermes without the Intl.Locale build flag has no such constructor.
+  if (typeof Intl.Locale === 'function') {
     try {
-      const region = new intl.Locale(normalized).maximize().region;
+      const region = new Intl.Locale(normalized).maximize().region;
 
       if (region) {
         return region.toUpperCase();
@@ -347,6 +342,63 @@ export const addPages = (
     : toMonthKey(addMonths(first, delta * monthsToShow));
 };
 
+/**
+ * Keeps a page turn inside the pages that hold `minDate` and `maxDate`.
+ * `minPage` and `maxPage` are the keys of those two pages, or `null` without
+ * a bound. A turn past a bound stops on the page of the bound. From a page
+ * that is already past it, a turn may only come back toward it.
+ */
+export const clampPageKey = (
+  target: CalendarPageKey,
+  current: CalendarPageKey,
+  minPage: CalendarPageKey | null,
+  maxPage: CalendarPageKey | null,
+): CalendarPageKey => {
+  if (maxPage !== null && target > maxPage) {
+    return current <= maxPage ? maxPage : target < current ? target : current;
+  }
+
+  if (minPage !== null && target < minPage) {
+    return current >= minPage ? minPage : target > current ? target : current;
+  }
+
+  return target;
+};
+
+/**
+ * The day whose week stands for a month in week mode: the selected day when
+ * the month grid shows it, else today when the grid shows it, else the 1st.
+ * The row that stays while the month collapses is picked in the same order.
+ * With two months side by side the grid runs from the first month to the
+ * second.
+ */
+export const resolveWeekAnchor = (
+  monthKey: CalendarMonthKey,
+  selectedKey: CalendarDateKey | null,
+  todayKey: CalendarDateKey,
+  weekStart: WeekStart,
+  fixedWeeks: boolean,
+  monthsToShow: number,
+): CalendarDateKey => {
+  const first = fromMonthKey(
+    normalizePageKey(monthKey, 'month', weekStart, monthsToShow),
+  );
+  const last = addMonths(first, monthsToShow - 1);
+  const lastRows = fixedWeeks ? 6 : weeksInMonth(last, weekStart);
+  const firstKey = toDayKey(startOfWeek(first, weekStart));
+  const lastKey = toDayKey(
+    addDays(startOfWeek(last, weekStart), lastRows * 7 - 1),
+  );
+  const isShown = (key: CalendarDateKey): boolean =>
+    key >= firstKey && key <= lastKey;
+
+  if (selectedKey !== null && isShown(selectedKey)) {
+    return selectedKey;
+  }
+
+  return isShown(todayKey) ? todayKey : toDayKey(first);
+};
+
 export function buildMonthGrid(
   month: Date,
   weekStart: WeekStart,
@@ -406,29 +458,52 @@ export function buildWeekGrid(
  * and the parallel label arrays never have to be re-sliced during a render.
  */
 export type CalendarGridRow = Readonly<{
+  /** The 0 based index of the row in its page. */
   weekIndex: number;
+  /**
+   * The week number of the first day of the row, or 0 when week numbers are
+   * off.
+   */
   weekNumber: number;
+  /** The seven days of the row, in column order. */
   days: readonly CalendarDayModel[];
+  /** The formatted day number of each day, in the same order. */
   dayLabels: readonly string[];
+  /** The full spoken date of each day, in the same order. */
   a11yLabels: readonly string[];
 }>;
 
 export type CalendarGrid = Readonly<{
+  /** Every day of the page, row after row. */
   days: readonly CalendarDayModel[];
+  /** The same days grouped in weeks. */
   rows: readonly CalendarGridRow[];
+  /** The number of weeks: 1 in week mode, 4 to 6 in month mode. */
   rowCount: number;
+  /**
+   * The key of the first rendered day, including days of the previous month.
+   */
   firstKey: CalendarDateKey;
+  /** The key of the last rendered day, including days of the next month. */
   lastKey: CalendarDateKey;
 }>;
 
 export type CalendarGridRequest = {
+  /** The page to build: a month key, or a day key in week mode. */
   pageKey: CalendarPageKey;
+  /** Builds a whole month or a single week. */
   mode: CalendarViewMode;
+  /** The weekday of the first column: 0 is Sunday. */
   weekStart: WeekStart;
+  /** Builds six rows for every month. */
   fixedWeeks: boolean;
+  /** Computes the week number of every day. */
   showWeekNumbers: boolean;
+  /** The BCP-47 tag handed to the formatters. */
   locale: string;
+  /** The functions that write the day numbers and the spoken dates. */
   formatters: CalendarFormatters;
+  /** Identifies `formatters` in the cache key. */
   formattersId: string;
 };
 

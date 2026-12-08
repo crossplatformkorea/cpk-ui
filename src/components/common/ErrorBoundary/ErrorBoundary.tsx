@@ -1,11 +1,28 @@
-import React, {Component, ReactNode} from 'react';
+import React, {Component, type ReactNode} from 'react';
 import {View, Text} from 'react-native';
 import type {StyleProp, ViewStyle, TextStyle} from 'react-native';
 
-interface Props {
+export interface ErrorBoundaryProps {
+  /**
+   * The part of the screen to guard. It is shown as it is until a component
+   * inside it throws while rendering.
+   */
   children: ReactNode;
+  /**
+   * Shown in place of `children` after an error. Left out, a plain panel
+   * shows "Something went wrong" and the message of the error; `null` shows
+   * nothing. It does not receive the error: read that in `onError`.
+   */
   fallback?: ReactNode;
+  /**
+   * Called with the error and React's component stack when the boundary
+   * catches an error. Report the error to your logging service here.
+   */
   onError?: (error: Error, errorInfo: React.ErrorInfo) => void;
+  /**
+   * Style of the default fallback panel, applied after its own. It is not
+   * applied to `children` or to a `fallback` of your own.
+   */
   style?: StyleProp<ViewStyle>;
 }
 
@@ -14,8 +31,8 @@ interface State {
   error?: Error;
 }
 
-export class ErrorBoundary extends Component<Props, State> {
-  constructor(props: Props) {
+export class ErrorBoundary extends Component<ErrorBoundaryProps, State> {
+  constructor(props: ErrorBoundaryProps) {
     super(props);
     this.state = {hasError: false};
   }
@@ -26,7 +43,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     this.props.onError?.(error, errorInfo);
-    
+
     // Log error in development
     if (__DEV__) {
       console.error('ErrorBoundary caught an error:', error, errorInfo);
@@ -35,12 +52,20 @@ export class ErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.hasError) {
-      if (this.props.fallback) {
+      // `null` is an answer too: show nothing in place of the content.
+      if (this.props.fallback !== undefined) {
         return this.props.fallback;
       }
 
       return (
-        <View style={[defaultErrorStyle.container, this.props.style]}>
+        <View
+          // One element that is announced when it replaces the content: the
+          // alert role does that on the web, the live region on Android.
+          accessible
+          accessibilityLiveRegion="assertive"
+          accessibilityRole="alert"
+          style={[defaultErrorStyle.container, this.props.style]}
+        >
           <Text style={defaultErrorStyle.title}>Something went wrong</Text>
           <Text style={defaultErrorStyle.message}>
             {this.state.error?.message || 'An unexpected error occurred'}

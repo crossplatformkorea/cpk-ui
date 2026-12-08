@@ -1,9 +1,10 @@
 import {act, renderHook} from '@testing-library/react-native';
+import type * as ReactModule from 'react';
 import {useSortableList} from '../../../../node_modules/react-native-drax/src/hooks/useSortableList';
 
 // Keep the real sorting/geometry hook; only UI-thread transport is synchronous.
 jest.mock('react-native-reanimated', () => {
-  const React = jest.requireActual<typeof import('react')>('react');
+  const React = jest.requireActual<typeof ReactModule>('react');
   return {useSharedValue: <T>(value: T) => React.useRef({value}).current};
 });
 

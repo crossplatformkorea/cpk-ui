@@ -17,6 +17,49 @@ describe('[Icon]', () => {
     expect(renderedContent(json)).toBeTruthy();
   });
 
+  describe('accessibility', () => {
+    it('is an image with the given name', () => {
+      testingLib = render(
+        createComponent(
+          <Icon accessibilityLabel="Verified" name="SealCheck" />,
+        ),
+      );
+
+      const icon = testingLib.getByRole('image', {name: 'Verified'});
+
+      expect(icon.props.accessible).toBe(true);
+    });
+
+    it('adds no role and no name without a label', () => {
+      testingLib = render(
+        createComponent(<Icon name="SealCheck" testID="seal" />),
+      );
+
+      const icon = testingLib.getByTestId('seal');
+
+      expect(icon.props.accessible).toBeUndefined();
+      expect(icon.props.accessibilityRole).toBeUndefined();
+      expect(icon.props.accessibilityLabel).toBeUndefined();
+    });
+  });
+
+  it('passes testID and a text style to the glyph', () => {
+    testingLib = render(
+      createComponent(
+        <Icon
+          name="Person"
+          style={{marginRight: 4, textAlign: 'center'}}
+          testID="person-icon"
+        />,
+      ),
+    );
+
+    expect(testingLib.getByTestId('person-icon')).toHaveStyle({
+      marginRight: 4,
+      textAlign: 'center',
+    });
+  });
+
   describe('sizes', () => {
     it('should render with small size preset', () => {
       testingLib = render(createComponent(<Icon name="Person" size="small" />));
@@ -26,7 +69,9 @@ describe('[Icon]', () => {
     });
 
     it('should render with medium size preset', () => {
-      testingLib = render(createComponent(<Icon name="Person" size="medium" />));
+      testingLib = render(
+        createComponent(<Icon name="Person" size="medium" />),
+      );
 
       const json = testingLib.toJSON();
       expect(renderedContent(json)).toBeTruthy();

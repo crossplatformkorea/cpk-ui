@@ -3,7 +3,7 @@ import {useWindowDimensions, View} from 'react-native';
 import {styled} from 'kstyled';
 import {CpkProvider} from '../src/providers';
 import {pretendard} from '../src/fonts/pretendard';
-import {ThemeParam} from '../src/utils/theme';
+import type {ThemeParam} from '../src/utils/theme';
 
 const Container = styled(View)`
   flex: 1;
@@ -33,15 +33,26 @@ function StoryFrame({children}: {children: React.ReactNode}) {
   );
 }
 
+type ThemeSource = {args?: unknown; globals?: unknown};
+
+function asksForDark(source: unknown): boolean {
+  return (
+    typeof source === 'object' &&
+    source !== null &&
+    'theme' in source &&
+    source.theme === 'dark'
+  );
+}
+
 export const withThemeProvider = (
   Story: React.FC,
-  context: any,
+  context: ThemeSource,
   customTheme?: ThemeParam,
 ) => {
   // In Storybook React Native, theme is passed via context.args.theme
   // In Storybook Web, it's passed via context.globals.theme
   const themeType: 'light' | 'dark' =
-    context.args?.theme === 'dark' || context.globals?.theme === 'dark'
+    asksForDark(context.args) || asksForDark(context.globals)
       ? 'dark'
       : 'light';
 

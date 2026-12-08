@@ -34,16 +34,31 @@ const WEEK_NUMBER_SPACER = css`
 export type CalendarWeekdayRowProps = {
   /** Seven precomputed labels, already rotated to start at `weekStart`. */
   weekdayLabels: readonly string[];
+  /** The weekday of the first column: 0 is Sunday. */
   weekStart: WeekStart;
+  /** The resolved colors; the row reads the weekday and weekend colors. */
   palette: CalendarPalette;
+  /** The resolved sizes; the row reads its height and font size. */
   metrics: CalendarMetrics;
+  /**
+   * The `styles` prop of the calendar; the row reads `weekdayRow` and
+   * `weekdayLabel`.
+   */
   styles: CalendarStyles;
+  /** The cap on font scaling for the labels. */
   maxFontSizeMultiplier: number;
+  /** Leaves an empty cell above the week number column. */
   showWeekNumbers: boolean;
+  /** Draws one label in place of the default text. */
   renderWeekdayLabel?: (ctx: {
     weekday: CalendarWeekday;
     label: string;
   }) => ReactNode;
+  /**
+   * The `testID` of the calendar. The row is `-weekday-row` after it and the
+   * labels `-weekday-0` to `-weekday-6`.
+   */
+  testID: string;
 };
 
 /**
@@ -59,6 +74,7 @@ function CalendarWeekdayRowContainer({
   maxFontSizeMultiplier,
   showWeekNumbers,
   renderWeekdayLabel,
+  testID,
 }: CalendarWeekdayRowProps): ReactElement {
   return (
     <View
@@ -69,7 +85,7 @@ function CalendarWeekdayRowContainer({
       aria-hidden
       importantForAccessibility="no-hide-descendants"
       style={[ROW, {height: metrics.weekdayRowHeight}, styles.weekdayRow]}
-      testID="calendar-weekday-row"
+      testID={`${testID}-weekday-row`}
     >
       {showWeekNumbers ? (
         <View style={[WEEK_NUMBER_SPACER, {width: metrics.weekNumberWidth}]} />
@@ -82,7 +98,7 @@ function CalendarWeekdayRowContainer({
           <View
             key={`calendar-weekday-${index}`}
             style={LABEL_CELL}
-            testID={`calendar-weekday-${index}`}
+            testID={`${testID}-weekday-${index}`}
           >
             {renderWeekdayLabel ? (
               renderWeekdayLabel({weekday: weekday as CalendarWeekday, label})

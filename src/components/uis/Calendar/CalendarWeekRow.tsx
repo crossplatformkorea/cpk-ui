@@ -27,16 +27,27 @@ const WEEK_NUMBER_TEXT = css`
 `;
 
 export type CalendarWeekRowProps = {
+  /** The seven days of this week, with their labels already formatted. */
   row: CalendarGridRow;
+  /** The decorations of every marked day, keyed by `yyyy-MM-dd`. */
   markers: CalendarMarkerMap;
+  /** Colors, sizes, labels and callbacks shared by every cell of the page. */
   chrome: CalendarChrome;
+  /** The selected day, or `null` when nothing is selected. */
   selectedKey: CalendarDateKey | null;
+  /** The day drawn as today. */
   todayKey: CalendarDateKey;
+  /** The one day of the page that is in the tab order. */
   tabbableKey: CalendarDateKey | null;
+  /** Answers whether a day cannot be selected. */
   isDisabled: CalendarDisabledResolver;
   /** Bumped whenever min/max/disabledDates/predicate identity changes. */
   disabledVersion: number;
+  /**
+   * Draws the days of the neighboring months; without it they are empty cells.
+   */
   showOutsideDays: boolean;
+  /** Draws the week number before the seven days. */
   showWeekNumbers: boolean;
 };
 
@@ -92,7 +103,7 @@ function CalendarWeekRowContainer({
     <View
       accessibilityRole="none"
       style={[ROW, geometry.row, chrome.styles.weekRow]}
-      testID={`calendar-week-${row.days[0].key}`}
+      testID={`${chrome.testID}-week-${row.days[0].key}`}
     >
       {showWeekNumbers ? (
         <View

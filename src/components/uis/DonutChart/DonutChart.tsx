@@ -3,24 +3,77 @@ import {StyleSheet, View, type StyleProp, type ViewStyle} from 'react-native';
 import Svg, {Circle, Path} from 'react-native-svg';
 
 export type DonutChartDatum = {
+  /**
+   * A unique id for the segment. It also names the segment in tests:
+   * `donut-chart-segment-photos`.
+   */
   key: string;
+  /**
+   * The amount the segment stands for. Each segment takes its share of the
+   * sum of all values. A value that is zero, negative or not finite draws
+   * no segment.
+   */
   value: number;
+  /** Fill color of the segment, as any color string SVG accepts. */
   color: string;
-  label: string;
+  /**
+   * The name of the segment, for your own legend and for the sentence you
+   * write in `accessibilityLabel`. It is optional: the chart neither draws
+   * nor reads it.
+   */
+  label?: string;
 };
 
 export type DonutChartProps = {
+  /** The segments, drawn clockwise in this order. */
   data: readonly DonutChartDatum[];
-  /** Read as the whole chart, including any centred `children`. */
+  /**
+   * Read by a screen reader for the whole chart. The segments and the
+   * `children` in the center are not read one by one, so put the values in
+   * this sentence.
+   */
   accessibilityLabel: string;
+  /**
+   * Shown in the center of the ring, such as a total. It is centered over
+   * the hole and can extend past it.
+   */
   children?: ReactNode;
+  /**
+   * Color of the full ring drawn when there is nothing to draw: `data` is
+   * empty or no value is above zero. Without it the empty ring takes
+   * `trackColor`.
+   */
   emptyColor?: string;
+  /**
+   * The gap after each segment, in degrees. It is not used when one segment
+   * fills the ring, and a negative value counts as zero.
+   */
   gapDegrees?: number;
+  /**
+   * The radius of the hole as a share of the radius of the chart, from 0
+   * to 1. A larger value makes a thinner ring; the ring is at least one
+   * point thick.
+   */
   innerRadiusRatio?: number;
+  /** Width and height of the chart in points. The default is 218. */
   size?: number;
+  /**
+   * Where the first segment starts, in degrees clockwise from the top of
+   * the ring.
+   */
   startAngle?: number;
+  /** Style of the outer view. It is applied after the size. */
   style?: StyleProp<ViewStyle>;
+  /**
+   * Identifies the chart in tests. The ring behind the segments is
+   * `donut-chart-track` and each segment is `donut-chart-segment-<key>`.
+   */
   testID?: string;
+  /**
+   * Color of the full ring drawn behind the segments. It shows in the gaps
+   * between them, and when there is nothing to draw unless `emptyColor` is
+   * given. Without it the ring is transparent.
+   */
   trackColor?: string;
 };
 
@@ -97,14 +150,14 @@ export function DonutChart({
   accessibilityLabel,
   children,
   data,
-  emptyColor = 'transparent',
+  emptyColor,
   gapDegrees = 3,
   innerRadiusRatio = 0.72,
   size = DEFAULT_SIZE,
   startAngle = 0,
   style,
   testID = 'donut-chart',
-  trackColor = emptyColor,
+  trackColor = 'transparent',
 }: DonutChartProps): ReactElement {
   const safeSize = Number.isFinite(size) ? Math.max(1, size) : DEFAULT_SIZE;
   const safeRatio = Number.isFinite(innerRadiusRatio) ? innerRadiusRatio : 0.72;
@@ -133,7 +186,7 @@ export function DonutChart({
           cy={center}
           fill="none"
           r={(outerRadius + innerRadius) / 2}
-          stroke={trackColor}
+          stroke={arcs.length === 0 ? (emptyColor ?? trackColor) : trackColor}
           strokeWidth={outerRadius - innerRadius}
           testID={`${testID}-track`}
         />

@@ -4,6 +4,13 @@ import {StatusBar} from 'react-native';
 import {useTheme} from '../../../providers/ThemeProvider';
 
 export type StatusBarBrightnessProps = {
+  /**
+   * The color of the clock and the icons in the status bar: `dark-content`
+   * for dark icons, `light-content` for light ones, `default` for the
+   * choice of the platform. Without it the icons follow the theme: dark on
+   * the light theme and light on the dark theme. Set it on a screen whose
+   * top is not the theme background, such as one under a photo.
+   */
   type?: StatusBarStyle;
 };
 

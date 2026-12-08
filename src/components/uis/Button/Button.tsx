@@ -21,40 +21,119 @@ import {useHoverState} from '../../../hooks/useHoverState';
 
 export type ButtonType = 'text' | 'solid' | 'outlined';
 export type ButtonColorType =
-  | 'primary'
-  | 'secondary'
-  | 'success'
-  | 'danger'
-  | 'warning'
-  | 'info'
-  | 'light';
+  'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'light';
 export type ButtonSizeType = 'small' | 'medium' | 'large' | number;
 
 export type ButtonProps = {
+  /**
+   * Identifies the pressable in tests. The view inside it is
+   * `button-container`, or `loading-view` while `loading` is on.
+   */
   testID?: string;
+  /**
+   * How much the button stands out. `solid` fills it with `color`, `outlined`
+   * draws a border around a page-colored surface, and `text` shows the label
+   * alone and hugs it instead of stretching.
+   */
   type?: ButtonType;
+  /**
+   * The theme color of the fill of a solid button, of the border and the
+   * label of an outlined one, and of the label of a text one. `light` is too
+   * pale to write with, so the label of an outlined or text `light` button
+   * takes the text color of the fill.
+   */
   color?: ButtonColorType;
+  /**
+   * The padding around the label. A number gives 0.6 times its value above
+   * and below and 1.2 times on each side. A `text` button ignores it.
+   */
   size?: ButtonSizeType;
+  /**
+   * Grays the button and stops presses. A button without `onPress` looks and
+   * behaves the same way.
+   */
   disabled?: boolean;
+  /**
+   * Hides the label behind a spinner and stops presses until it is false
+   * again. The button keeps its size, so the layout around it does not move.
+   */
   loading?: boolean;
+  /**
+   * Color of the default spinner. Without it the spinner takes the theme's
+   * contrast text color on a solid button and the basic text color otherwise.
+   */
   loadingColor?: string;
+  /** Shown instead of the default spinner while `loading` is on. */
   loadingElement?: ReactElement;
+  /**
+   * The label. A string is drawn in the button's text style and names the
+   * button for assistive technology. An element is rendered as it is, and
+   * then the button needs an `accessibilityLabel`.
+   */
   text?: string | ReactElement;
   /** Maximum lines for a string label. Defaults to 1; `0` lets a long label wrap without a limit. */
   numberOfLines?: number;
+  /**
+   * Corner radius of the button and of its press feedback, 4 by default.
+   * `style` does not take a radius, and this value replaces one set in
+   * `styles.container`.
+   */
   borderRadius?: number;
+  /**
+   * Shown before the label, usually an icon. An `Icon` or a `Text` passed
+   * here is drawn in the label's color.
+   */
   startElement?: ReactElement;
+  /**
+   * Shown after the label, usually an icon. An `Icon` or a `Text` passed
+   * here is drawn in the label's color.
+   */
   endElement?: ReactElement;
+  /**
+   * Style of the pressable around the button: its width, margin and
+   * alignment. Padding and colors belong to `styles.container`.
+   */
   style?: StyleProp<Omit<ViewStyle, 'borderRadius' | 'padding'>>;
+  /**
+   * Styles for each part: `container`, `content`, `loading`, `text`,
+   * `disabled`, `disabledText` and `hovered`.
+   */
   styles?: Styles;
+  /**
+   * Called when the user presses the button. Leave it out and the button is
+   * disabled.
+   */
   onPress?: TouchableHighlightProps['onPress'];
+  /**
+   * Opacity of the button while it is pressed, on iOS and the web. Android
+   * shows a ripple instead and ignores it.
+   */
   activeOpacity?: TouchableHighlightProps['activeOpacity'];
+  /**
+   * Props passed to the pressable. On iOS and the web they are applied last,
+   * so they can replace the label, the test id, the hit slop or the
+   * `underlayColor`. On Android the button's own values win, and
+   * `underlayColor` colors the ripple.
+   */
   touchableHighlightProps?: Omit<
     TouchableHighlightProps,
     'onPress' | 'activeOpacity' | 'style'
   >;
+  /**
+   * How far outside its edges the button still takes a touch, 8 points on
+   * every side by default. Pass `0` or `null` for none, when buttons sit
+   * close together.
+   */
   hitSlop?: null | Insets | number | undefined;
+  /**
+   * Plays an impact of this strength on every press, after `onPress` runs.
+   * Without it the button is silent.
+   */
   hapticFeedback?: Haptics.ImpactFeedbackStyle;
+  /**
+   * Names the button for assistive technology. It defaults to `text` when
+   * that is a string; give one when the label is an element or an icon.
+   */
   accessibilityLabel?: string;
 };
 
@@ -65,12 +144,28 @@ export type ButtonProps = {
 export type Props = ButtonProps;
 
 type Styles = {
+  /** The surface with the fill, the border and the padding. */
   container?: StyleProp<ViewStyle>;
+  /** The row that holds `startElement`, the label and `endElement`. */
   content?: StyleProp<ViewStyle>;
+  /** The view that centers the spinner over the label while `loading`. */
   loading?: StyleProp<ViewStyle>;
+  /** The label, when `text` is a string. */
   text?: StyleProp<TextStyle>;
+  /**
+   * Added to the surface when the button is disabled or has no `onPress`. It
+   * is not added by `loading` alone.
+   */
   disabled?: StyleProp<ViewStyle>;
+  /**
+   * Added to a string label, after `text`, when the button is disabled or
+   * has no `onPress`. It is not added by `loading` alone.
+   */
   disabledText?: StyleProp<TextStyle>;
+  /**
+   * Added to the surface while a pointer is over an enabled button on the
+   * web, on top of the default shadow.
+   */
   hovered?: StyleProp<ViewStyle>;
 };
 
@@ -144,9 +239,12 @@ const calculateStyles = ({
         : onSurfaceColor(theme, color)
       : backgroundColor;
 
+  // The `light` fill is too pale to write with on the page in either theme,
+  // and has no `role` color to stand in, so its label keeps the text color
+  // of the fill.
   const textColor = isDisabled
     ? theme.button.disabled.text
-    : type === 'solid'
+    : type === 'solid' || color === 'light'
       ? theme.button[color].text
       : onSurfaceColor(theme, color);
 
@@ -186,6 +284,7 @@ const calculateStyles = ({
       `,
       wraps && wrapStyles.text,
       styles?.text,
+      disabled && styles?.disabledText,
     ],
     hovered: hovered
       ? [
@@ -421,7 +520,9 @@ export function Button({
     (e: GestureResponderEvent) => {
       onPress?.(e);
       if (hapticFeedback) {
-        Haptics.impactAsync(hapticFeedback);
+        // Feedback only: a device without a haptic engine rejects, and the
+        // press has already been handled.
+        Haptics.impactAsync(hapticFeedback).catch(() => undefined);
       }
     },
     [onPress, hapticFeedback],
@@ -454,7 +555,8 @@ export function Button({
           disabled: innerDisabled || loading,
         }}
         disabled={innerDisabled || loading}
-        hitSlop={hitSlop ?? undefined}
+        // Without a value the pressable falls back to its own default slop.
+        hitSlop={hitSlop ?? 0}
         onPress={handlePress}
         style={buttonStyles}
         testID={testID}

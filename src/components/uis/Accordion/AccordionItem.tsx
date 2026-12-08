@@ -13,7 +13,19 @@ import {Icon} from '../Icon/Icon';
 import {Typography} from '../Typography/Typography';
 import type {AccordionBaseProps} from './Accordion';
 
-export type AccordionItemDataType<T, K> = {title: T; items: K[]};
+export type AccordionItemDataType<T, K> = {
+  /**
+   * The heading of the section. A string is drawn as it is and names the
+   * title row for assistive technology; any other value needs `renderTitle`
+   * or `renderHeader`.
+   */
+  title: T;
+  /**
+   * The rows shown below the title while the section is open. A string is
+   * drawn as text; any other value needs `renderItem`.
+   */
+  items: K[];
+};
 
 type Props<T, K> = Omit<
   AccordionBaseProps<T, K>,
@@ -43,6 +55,7 @@ export function AccordionItem<T, K>({
   renderHeader,
   renderItem,
   styles,
+  labels,
 }: Props<T, K>): ReactElement {
   const {theme} = useTheme();
   const reducedMotion = useReducedMotion();
@@ -145,11 +158,15 @@ export function AccordionItem<T, K>({
           aria-expanded={expanded}
           accessibilityRole="button"
           accessibilityLabel={
-            typeof data.title === 'string' ? data.title : 'Accordion section'
+            typeof data.title === 'string'
+              ? data.title
+              : (labels?.section ?? 'Accordion section')
           }
           accessibilityState={{expanded}}
           accessibilityHint={
-            expanded ? 'Double tap to collapse' : 'Double tap to expand'
+            expanded
+              ? (labels?.collapseHint ?? 'Double tap to collapse')
+              : (labels?.expandHint ?? 'Double tap to expand')
           }
           onPress={toggle}
           style={[

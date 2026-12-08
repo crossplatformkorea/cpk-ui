@@ -1,0 +1,15 @@
+import {Markdown, Meta} from '@storybook/addon-docs/blocks';
+
+import guide from '../../docs/guides/usage.md?raw';
+import {PropsOf} from '../../.storybook/reference';
+import {onSite} from './onSite';
+
+<Meta title="Getting started/Usage" />
+
+<Markdown>{onSite(guide, 'docs/guides/')}</Markdown>
+
+## CpkProvider props
+
+A required prop is marked `*`.
+
+<PropsOf component="CpkProvider" directory="src/providers" />

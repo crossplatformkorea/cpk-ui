@@ -1,5 +1,5 @@
 import React, {useEffect, useState} from 'react';
-import {Platform} from 'react-native';
+import {Platform, View} from 'react-native';
 import type {Meta, StoryObj} from '@storybook/react';
 import {withThemeProvider} from '../../../../.storybook/decorators';
 import {
@@ -9,6 +9,7 @@ import {
 } from '../../../../.storybook/story-ui';
 import type {EditTextProps} from './EditText';
 import {EditText} from './EditText';
+import SignUpForm from './EditText.example';
 
 function InteractiveEditText(props: EditTextProps) {
   const [value, setValue] = useState(props.value ?? '');
@@ -28,7 +29,7 @@ function InteractiveEditText(props: EditTextProps) {
 }
 
 const EDITTEXT_DOCS =
-  'A labeled text field for single-line, password, and multiline input. Keep validation messages specific, reserve the required marker for fields that block submission, and use a controlled value in product forms.';
+  'A text field with a label, an error message and a character counter, for a single line, a password or several lines. Keep `value` in state and update it in `onChangeText`; without a `value` the field stays empty. Use it for text the user types. When the answer is one of a known list, use Select; for a number in a range, use Slider.';
 
 const meta = {
   title: 'Inputs/EditText',
@@ -38,42 +39,44 @@ const meta = {
       description: {
         component: EDITTEXT_DOCS,
       },
+      accessibility: [
+        '- The input is a React Native `TextInput` and keeps the text field role of the platform. The component sets no role of its own.',
+        '- Its name is the `accessibilityLabel`, then the `label` when that is a string, then the `placeholder`. A field with a function `label` and no placeholder has no name; give it an `accessibilityLabel`.',
+        '- With `editable={false}` the input, and a string label, are marked disabled on the web.',
+        '- With `required` the input reports that it is required: the word "Required" in the accessibility hint on native, and `aria-required` on the web. The asterisk itself is an icon without a name. Pass `labels` to say "Required" and "Invalid" in the language of the screen.',
+        '- While `error` is set the input reports that it is invalid: the word "Invalid" in the accessibility hint on native, and `aria-invalid` on the web.',
+        '- A string `error` is put into a polite live region that is there before the message, so Android and the web announce it when it appears. iOS has no live regions, so there the message is announced directly. An `error` drawn by a function stays outside the region: announce that one yourself.',
+        '- The two hint words are English. Pass `accessibilityHint` in `textInputProps` to replace the hint with your own words.',
+        '- Pressing anywhere inside the underline or the box focuses the input, whatever kind of ref the field is given. That view is not a separate stop for a screen reader. Pressing the label does not focus the input.',
+        '- On the web the browser focus outline is removed. Focus shows as the label and the border changing from the resting color to the focused color.',
+        '- The press target is the area inside the underline or the box. It is about 47 points tall at the `medium` size and 52 when boxed. At `small` it is about 40 points, and 44 when boxed.',
+      ].join('\n'),
     },
   },
   argTypes: {
     size: {
       control: 'radio',
       options: ['small', 'medium', 'large', 14, 16, 18, 20],
-      description:
-        'Input size: "small" (14px), "medium" (16px), "large" (18px), or custom number in pixels',
     },
-    required: {type: 'boolean', description: 'Shows required indicator'},
-    label: {type: 'string', description: 'Label text for the input'},
-    error: {type: 'string', description: 'Error message to display'},
-    value: {type: 'string', description: 'Current input value'},
-    multiline: {type: 'boolean', description: 'Enables multiline input'},
-    placeholder: {type: 'string', description: 'Placeholder text'},
-    placeholderColor: {type: 'string', description: 'Custom placeholder color'},
-    editable: {type: 'boolean', description: 'Controls if input is editable'},
-    secureTextEntry: {
-      type: 'boolean',
-      description: 'Hides text for password input',
-    },
-    numberOfLines: {
-      type: 'number',
-      description: 'Number of lines for multiline input',
-    },
-    maxLength: {type: 'number', description: 'Maximum character length'},
-    hideCounter: {type: 'boolean', description: 'Hides character counter'},
+    required: {type: 'boolean'},
+    label: {type: 'string'},
+    error: {type: 'string'},
+    value: {type: 'string'},
+    multiline: {type: 'boolean'},
+    placeholder: {type: 'string'},
+    placeholderColor: {type: 'string'},
+    editable: {type: 'boolean'},
+    secureTextEntry: {type: 'boolean'},
+    numberOfLines: {type: 'number'},
+    maxLength: {type: 'number'},
+    hideCounter: {type: 'boolean'},
     direction: {
       control: 'select',
       options: ['row', 'column'],
-      description: 'Layout direction of label and input',
     },
     decoration: {
       control: 'select',
       options: ['underline', 'boxed'],
-      description: 'Visual style of the input',
     },
   },
   decorators: [withThemeProvider],
@@ -83,6 +86,19 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/**
+ * A sign-up form. Each field keeps its text in state, and the password shows
+ * an error until it is long enough.
+ */
+export const Usage: Story = {
+  render: () => (
+    <View style={{maxWidth: 420}}>
+      <SignUpForm />
+    </View>
+  ),
+};
+
+/** Change a control to see the field respond. Type in it to edit the value. */
 export const Basic: Story = {
   render: (args) => <InteractiveEditText {...args} />,
   args: {
@@ -95,6 +111,10 @@ export const Basic: Story = {
   },
 };
 
+/**
+ * The field as it is required, in error and read-only, and then underlined,
+ * as a password and as a multiline field with a counter.
+ */
 export const StateMatrix: Story = {
   render: () => (
     <StoryCanvas>
@@ -144,6 +164,33 @@ export const StateMatrix: Story = {
         </StoryStack>
       </StorySection>
     </StoryCanvas>
+  ),
+};
+
+/**
+ * The label before the field, on one line, for a compact form. The field
+ * takes the width the label leaves, so give `styles.labelContainer` a width
+ * to line several fields up.
+ */
+export const LabelBeside: Story = {
+  render: () => (
+    <StoryStack style={{maxWidth: 520}}>
+      <InteractiveEditText
+        decoration="boxed"
+        direction="row"
+        label="Name"
+        placeholder="Ada Lovelace"
+        styles={{labelContainer: {width: 64}}}
+      />
+      <InteractiveEditText
+        decoration="boxed"
+        direction="row"
+        label="Email"
+        placeholder="you@example.com"
+        required
+        styles={{labelContainer: {width: 64}}}
+      />
+    </StoryStack>
   ),
 };
 

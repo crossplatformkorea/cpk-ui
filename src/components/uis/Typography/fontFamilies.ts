@@ -1,13 +1,27 @@
 import type {FontSource} from 'expo-font';
 
 export type FontFamilyOptions = {
+  /**
+   * The family name for regular text, and for any weight without a name of
+   * its own.
+   */
   normal: string;
+  /** The family name for thin text. Without it, thin text uses `normal`. */
   thin?: string;
+  /** The family name for bold text. Without it, bold text uses `normal`. */
   bold?: string;
 };
 
 export type FontFamilyConfig = {
+  /**
+   * The families of `Typography.Title` and of `Typography.Heading1` to
+   * `Heading5`.
+   */
   heading?: FontFamilyOptions;
+  /**
+   * The families of `Typography.Body1` to `Body4`, and of every `Text` and
+   * `TextInput` once `setFontFamily` has run.
+   */
   body?: FontFamilyOptions;
 };
 
@@ -16,7 +30,16 @@ export type FontFamilyConfig = {
  * each one registers, and which of those names to use for each weight.
  */
 export type CpkFont = {
+  /**
+   * The font files `CpkProvider` loads before it renders its children. Each
+   * key is the family name its file registers under, and the value is the
+   * file, usually a `require()` of an asset.
+   */
   files: Record<string, FontSource>;
+  /**
+   * Which of the names in `files` text uses at each weight: `normal`, and
+   * optionally `thin` and `bold`. A weight left out falls back to `normal`.
+   */
   families: FontFamilyOptions;
 };
 

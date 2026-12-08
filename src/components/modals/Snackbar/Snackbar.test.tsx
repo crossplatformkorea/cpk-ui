@@ -2,7 +2,7 @@ import '@testing-library/jest-native/extend-expect';
 
 import {readdirSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
-import React, {type ReactElement, useRef} from 'react';
+import React, {createRef, type ReactElement, useRef} from 'react';
 import {
   AccessibilityInfo,
   Modal,
@@ -17,7 +17,7 @@ import {SafeAreaInsetsContext} from 'react-native-safe-area-context';
 
 import {createComponent} from '../../../../test/testUtils';
 import Snackbar, {type SnackbarContext} from './Snackbar';
-import {ThemeType} from '../../../providers/ThemeProvider';
+import {type ThemeType} from '../../../providers/ThemeProvider';
 
 let testingLib: RenderAPI;
 
@@ -32,7 +32,9 @@ describe('[Snackbar]', () => {
     testingLib = render(<TestComponent />);
 
     // Only the test wrapper (GestureHandlerRootView) is mounted.
-    expect((testingLib.toJSON() as {children: unknown} | null)?.children).toBeNull();
+    expect(
+      (testingLib.toJSON() as {children: unknown} | null)?.children,
+    ).toBeNull();
   });
 
   describe('Size prop', () => {
@@ -275,37 +277,32 @@ describe('[Snackbar]', () => {
   });
 
   describe('Close functionality', () => {
-    it('should close snackbar when close is called', async () => {
-      const TestWithClose = (): ReactElement => {
-        const snackbarRef = useRef<SnackbarContext>(null);
+    it('should close snackbar when close is called', () => {
+      const snackbarRef = createRef<SnackbarContext>();
 
-        React.useEffect(() => {
-          snackbarRef.current?.open({
-            text: 'Test message',
-            size: 'medium',
-            timer: 10000,
-          });
-
-          setTimeout(() => {
-            snackbarRef.current?.close();
-          }, 100);
-        }, []);
-
-        return createComponent(<Snackbar ref={snackbarRef} />);
-      };
-
-      testingLib = render(<TestWithClose />);
-
-      await waitFor(() => {
-        expect(testingLib.getByText('Test message')).toBeTruthy();
+      testingLib = render(createComponent(<Snackbar ref={snackbarRef} />));
+      act(() => {
+        snackbarRef.current?.open({
+          text: 'Test message',
+          size: 'medium',
+          timer: 10000,
+        });
       });
 
-      await waitFor(
-        () => {
-          expect(testingLib.queryByText('Test message')).toBeNull();
-        },
-        {timeout: 500},
-      );
+      expect(testingLib.getByText('Test message')).toBeTruthy();
+
+      act(() => {
+        snackbarRef.current?.close();
+      });
+
+      // The message stays through the 200 ms fade that follows close().
+      expect(testingLib.getByText('Test message')).toBeTruthy();
+
+      act(() => {
+        jest.advanceTimersByTime(250);
+      });
+
+      expect(testingLib.queryByText('Test message')).toBeNull();
     });
   });
 

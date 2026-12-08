@@ -20,7 +20,7 @@ import {createComponent, renderedContent} from '../../../../test/testUtils';
 import {Button} from './Button';
 import {LoadingIndicator} from '../LoadingIndicator/LoadingIndicator';
 import type {Props as ButtonProps} from './Button';
-import {ThemeType, ThemeProvider} from '../../../providers/ThemeProvider';
+import {type ThemeType, ThemeProvider} from '../../../providers/ThemeProvider';
 import {dark, light} from '../../../utils/colors';
 
 let testingLib: RenderAPI;
@@ -116,15 +116,13 @@ describe('[Button]', () => {
           testingLib.rerender(Component({props}));
           expect(testingLib.getByTestId('button-container')).toBe(container);
           expect(within(container).UNSAFE_getAllByType(View)).toEqual(parents);
-          expect(
-            testingLib.queryByTestId('undefined-activity-indicator'),
-          ).toBeNull();
+          expect(testingLib.UNSAFE_queryByType(LoadingIndicator)).toBeNull();
         }
       },
     );
 
     describe('label wrapping', () => {
-      const longLabel = 'Request to join the shared household ledger';
+      const longLabel = 'Request an invitation to the shared workspace';
       const contentStyle = (): ReturnType<typeof StyleSheet.flatten> =>
         StyleSheet.flatten(
           within(
@@ -188,20 +186,18 @@ describe('[Button]', () => {
     it('does not mount a spinner while idle', () => {
       testingLib = render(Component({}));
 
-      expect(
-        testingLib.queryByTestId('undefined-activity-indicator'),
-      ).toBeNull();
+      expect(testingLib.UNSAFE_queryByType(LoadingIndicator)).toBeNull();
     });
 
     it('should render loading status', () => {
-      testingLib = render(Component({props: {loading: true, text: 'Add entry'}}));
+      testingLib = render(
+        Component({props: {loading: true, text: 'Add entry'}}),
+      );
 
       expect(LoadingIndicator).toBeDefined();
       expect(testingLib.getByTestId('loading-view')).toBeTruthy();
       expect(testingLib.getByText('Add entry').props.numberOfLines).toBe(1);
-      expect(
-        testingLib.getByTestId('undefined-activity-indicator'),
-      ).toBeTruthy();
+      expect(testingLib.UNSAFE_getByType(LoadingIndicator)).toBeTruthy();
     });
 
     it('should render default disabled style when disabled', () => {
@@ -260,6 +256,34 @@ describe('[Button]', () => {
 
       const button = testingLib.getByTestId('button-container');
       expect(button).toHaveStyle({backgroundColor: 'yellow'});
+    });
+
+    it('adds disabledText to the label of a disabled button, after text', () => {
+      const styles = {text: {color: 'red'}, disabledText: {color: 'gray'}};
+
+      testingLib = render(
+        Component({props: {disabled: true, text: 'Save', styles}}),
+      );
+      expect(testingLib.getByText('Save')).toHaveStyle({color: 'gray'});
+
+      testingLib.rerender(Component({props: {text: 'Save', styles}}));
+      expect(testingLib.getByText('Save')).toHaveStyle({color: 'red'});
+    });
+
+    it('adds disabledText when there is no onPress, but not while loading alone', () => {
+      const styles = {disabledText: {color: 'gray'}};
+
+      testingLib = render(
+        Component({props: {onPress: undefined, text: 'Save', styles}}),
+      );
+      expect(testingLib.getByText('Save')).toHaveStyle({color: 'gray'});
+
+      testingLib.rerender(
+        Component({props: {loading: true, text: 'Save', styles}}),
+      );
+      expect(
+        testingLib.getByText('Save', {includeHiddenElements: true}),
+      ).not.toHaveStyle({color: 'gray'});
     });
 
     it('should render container', () => {
@@ -499,6 +523,20 @@ describe('[Button]', () => {
   });
 
   describe('[Button] outlined', () => {
+    it.each(['outlined', 'text'] as const)(
+      'writes the label of a light %s button in the text color of the fill',
+      (type) => {
+        testingLib = render(
+          Component({props: {color: 'light', text: 'Skip', type}}),
+        );
+
+        // The pale fill itself is 1.2:1 on the page.
+        expect(testingLib.getByText('Skip')).toHaveStyle({
+          color: light.button.light.text,
+        });
+      },
+    );
+
     it('should render [type=outlined] button', () => {
       testingLib = render(
         Component({
@@ -647,8 +685,6 @@ describe('[Button]', () => {
         }),
       );
 
-      const button = testingLib.getByTestId('button-container');
-
       const text = testingLib.getByText('my-button');
       expect(text).toHaveStyle({color: light.button.disabled.text});
     });
@@ -774,8 +810,6 @@ describe('[Button]', () => {
         }),
       );
 
-      const button = testingLib.getByTestId('button-container');
-
       const text = testingLib.getByText('my-button');
       expect(text).toHaveStyle({color: dark.button.disabled.text});
     });
@@ -789,7 +823,7 @@ describe('[Button]', () => {
         }),
       );
 
-      const button = testingLib.getByTestId('button-container');
+      expect(testingLib.getByTestId('button-container')).toBeTruthy();
     });
 
     it('should render [small] button', () => {
@@ -803,7 +837,7 @@ describe('[Button]', () => {
         }),
       );
 
-      const button = testingLib.getByTestId('button-container');
+      expect(testingLib.getByTestId('button-container')).toBeTruthy();
     });
   });
 

@@ -227,7 +227,7 @@
   "bugs": {
     "url": "https://github.com/crossplatformkorea/cpk-ui/issues"
   },
-  "homepage": "https://github.com/crossplatformkorea/cpk-ui#readme",
+  "homepage": "https://ui.crossplatformkorea.com",
   "peerDependencies": {
     "@shopify/flash-list": "^2.0.2",
     "kstyled": "^0.4.1",

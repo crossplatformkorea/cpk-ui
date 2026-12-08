@@ -12,6 +12,7 @@ import {
 
 import type {ButtonColorType, ButtonSizeType, ButtonType} from './Button';
 import {Button} from './Button';
+import ProfileFormActions from './Button.example';
 import type {ThemeParam} from '../../../utils/theme';
 import {Icon} from '../Icon/Icon';
 
@@ -48,8 +49,15 @@ const meta = {
     docs: {
       description: {
         component:
-          'The primary command component. Choose solid for the main action, outlined for a secondary action, and text for low-emphasis commands. Text buttons hug their label with 8px/16px padding and keep the pressed underlay. Loading preserves the button footprint; disabled removes interaction.',
+          'A labeled command. Use `solid` for the main action of a screen, `outlined` for the action beside it, and `text` for a low-emphasis command; a text button hugs its label instead of stretching. While `loading` is on the button keeps its size and shows a spinner, and a button without `onPress` is disabled. For a command that is an icon alone, use IconButton. For a press target with your own content, use CustomPressable.',
       },
+      accessibility: [
+        '- The button has the `button` role. Its name is the `accessibilityLabel`, or the `text` when that is a string. When `text` is an element, supply an `accessibilityLabel`.',
+        '- It reports itself as disabled when `disabled` is set, when there is no `onPress`, and while `loading` is on. While `loading` is on it also reports itself as busy, and it keeps its name although the label is hidden.',
+        '- On the web it takes focus with Tab and is pressed with Enter or Space. A disabled or loading button leaves the tab order.',
+        '- At the default text size a `medium` button is about 46 points tall, a `small` or `text` button 38 and a `large` one 54. On iOS and Android `hitSlop` extends the touch area 8 points past every edge, as far as the bounds of the parent view reach; the web has no hit slop, so give a small button room there.',
+        '- Press feedback is a change of opacity on iOS and the web and a ripple on Android. The button has no animation of its own to reduce.',
+      ].join('\n'),
     },
   },
   args: {
@@ -63,18 +71,14 @@ const meta = {
     type: {
       control: 'select',
       options: buttonTypes,
-      description: 'Visual style of the button (solid, outlined, or text)',
     },
     color: {
       control: 'select',
       options: buttonColors,
-      description: 'Color variant of the button',
     },
     size: {
       control: 'radio',
       options: ['small', 'medium', 'large', 16, 20, 24, 32],
-      description:
-        'Button size: "small" (8/16px), "medium" (12/24px), "large" (16/24px), or custom number for calculated padding',
     },
   },
   decorators: [
@@ -91,6 +95,15 @@ export default meta;
 
 type Story = StoryObj<typeof meta>;
 
+/**
+ * The end of a form. `loading` keeps the main button's size while the request
+ * runs, and `disabled` holds the other button back until it ends.
+ */
+export const Usage: Story = {
+  render: () => <ProfileFormActions />,
+};
+
+/** Change a control to see the button respond. */
 export const Basic: Story = {
   args: {
     text: 'Create release',
@@ -101,6 +114,10 @@ export const Basic: Story = {
   },
 };
 
+/**
+ * An outlined button for the action that sits beside the main one, such as
+ * opening the documentation next to a create command.
+ */
 export const Secondary: Story = {
   args: {
     text: 'View documentation',
@@ -131,6 +148,10 @@ export const IntrinsicLabel: Story = {
   },
 };
 
+/**
+ * The same check on a solid, medium button that sizes itself to its label:
+ * the label keeps its bounds while the button is held and released.
+ */
 export const IntrinsicSolidLabel: Story = {
   ...IntrinsicLabel,
   args: {
@@ -149,19 +170,19 @@ export const WrappingLabel: Story = {
           <Button
             onPress={action('single-line')}
             testID="single-line-label-button"
-            text="Request to join the shared household ledger"
+            text="Request an invitation to the shared workspace"
           />
           <Button
             numberOfLines={0}
             onPress={action('wrapping')}
             testID="wrapping-label-button"
-            text="Request to join the shared household ledger"
+            text="Request an invitation to the shared workspace"
           />
           <Button
             numberOfLines={2}
             onPress={action('two-lines')}
             testID="two-line-label-button"
-            text="Send a request to every member of the shared household ledger at once"
+            text="Send an invitation to every member of the shared workspace at once"
             type="outlined"
           />
         </StoryStack>
@@ -178,6 +199,10 @@ export const WrappingLabel: Story = {
   },
 };
 
+/**
+ * A destructive command in the `danger` color. Use it for an action the user
+ * cannot undo, and keep it apart from the main action.
+ */
 export const Danger: Story = {
   args: {
     text: 'Delete release',
@@ -218,10 +243,19 @@ function LoadingCycleExample() {
   );
 }
 
+/**
+ * Press a button to see it load for a moment and return. Each type keeps its
+ * size while the spinner replaces the label, so nothing around it moves.
+ */
 export const LoadingCycle: Story = {
   render: () => <LoadingCycleExample />,
 };
 
+/**
+ * The fill and the label color come from `button.primary` in the theme.
+ * Change them in the provider's custom theme to recolor every primary button
+ * at once instead of styling each one.
+ */
 export const CustomTheme: Story = {
   args: {
     text: 'Brand action',
@@ -232,6 +266,10 @@ export const CustomTheme: Story = {
   },
 };
 
+/**
+ * One button recolored through `styles.container` and `styles.text`. The icon
+ * in `startElement` follows the label's color.
+ */
 export const CustomForegroundWithIcon: Story = {
   args: {
     startElement: <Icon name="UserPlus" />,
@@ -243,6 +281,10 @@ export const CustomForegroundWithIcon: Story = {
   },
 };
 
+/**
+ * Every type at every named size, the seven colors, and buttons with an
+ * icon, loading, disabled and with a numeric size, side by side.
+ */
 export const VisualMatrix: Story = {
   render: () => (
     <StoryCanvas>
@@ -303,9 +345,9 @@ export const VisualMatrix: Story = {
 
 export const RoundedPressFeedback: Story = {
   args: {
-    text: 'Create ledger',
+    text: 'Create project',
     borderRadius: 28,
-    onPress: action('create-ledger'),
+    onPress: action('create-project'),
   },
   parameters: {
     docs: {

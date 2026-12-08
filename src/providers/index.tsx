@@ -2,6 +2,7 @@ import React, {
   type MutableRefObject,
   useContext,
   useEffect,
+  useInsertionEffect,
   useMemo,
   useRef,
   useState,
@@ -18,17 +19,17 @@ import {useFonts} from 'expo-font';
 
 import createCtx from '../utils/createCtx';
 import {
-  ThemeContext,
-  ThemeProps,
+  type ThemeContext,
+  type ThemeProps,
   ThemeProvider,
   useTheme,
 } from './ThemeProvider';
 import Snackbar, {
-  SnackbarContext,
-  SnackbarOptions,
+  type SnackbarContext,
+  type SnackbarOptions,
 } from '../components/modals/Snackbar/Snackbar';
 import AlertDialog, {
-  AlertDialogContext,
+  type AlertDialogContext,
 } from '../components/modals/AlertDialog/AlertDialog';
 import {LoadingIndicator} from '../components/uis/LoadingIndicator/LoadingIndicator';
 import {
@@ -148,6 +149,7 @@ function AppProvider({
   font,
   onFontError,
   fontLoadTimeout,
+  snackbarConfig,
 }: CpkProviderProps): ReactElement {
   const {assetLoaded, fontSettled} = useBundledFonts({
     font,
@@ -165,13 +167,25 @@ function AppProvider({
     undefined,
   ) as MutableRefObject<AlertDialogContext>;
 
+  // Read when a snackbar opens, so a new config does not change the context.
+  // Updated in an insertion effect: after the commit is certain, and before
+  // any layout or passive effect of a child, which may open a snackbar in
+  // the commit that brings the new config.
+  const snackbarDefaults = useRef(snackbarConfig);
+  useInsertionEffect(() => {
+    snackbarDefaults.current = snackbarConfig;
+  }, [snackbarConfig]);
+
   // Stable for the life of the provider: `useCPK().snackbar` and
   // `.alertDialog` can go in dependency arrays, and the context value below
   // changes only with the theme or the font state.
   const snackbarContext = useMemo<SnackbarContext>(
     () => ({
       open: (snackbarOption): void => {
-        snackbar.current?.open(snackbarOption);
+        snackbar.current?.open({
+          ...snackbarDefaults.current,
+          ...snackbarOption,
+        });
       },
       close: (): void => {
         snackbar.current?.close();
@@ -231,8 +245,20 @@ function AppProvider({
 }
 
 export type CpkProviderProps = {
+  /**
+   * How the theme starts and what it is made of: `initialThemeType` to start
+   * in one theme instead of following the system, `customTheme` to change
+   * tokens, and `responsiveDesignMode` for mobile-first or desktop-first
+   * `media` flags.
+   */
   themeConfig?: Omit<ThemeProps, 'children'>;
+  /**
+   * Defaults for every `snackbar.open()` call, such as a `color`, a `timer`
+   * or `styles`. An option passed to `open()` replaces the default of the
+   * same name; `styles` is replaced as a whole, not merged part by part.
+   */
   snackbarConfig?: SnackbarOptions;
+  /** The application. It is mounted once the fonts have loaded or failed. */
   children: ReactElement;
   /**
    * The text font for Typography and the components built on it. Without it,

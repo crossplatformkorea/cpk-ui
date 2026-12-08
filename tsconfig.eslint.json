@@ -5,6 +5,8 @@
     "src/**/*.tsx",
     "test/**/*.ts",
     "test/**/*.tsx",
+    "perf/**/*.ts",
+    "perf/**/*.tsx",
     ".storybook/**/*.ts",
     ".storybook/**/*.tsx",
     ".ondevice/**/*.ts",

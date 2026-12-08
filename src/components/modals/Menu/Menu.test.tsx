@@ -18,7 +18,7 @@ import {placeMenu} from './utils';
 
 // The methods React Native's Jest setup puts on host components. Since
 // React Native 0.88 the setup lives in @react-native/jest-preset.
-// eslint-disable-next-line @typescript-eslint/no-require-imports
+
 const mockNativeMethodsModule = require('@react-native/jest-preset/jest/MockNativeMethods');
 const MockNativeMethods: Record<'measureInWindow' | 'focus', jest.Mock> =
   mockNativeMethodsModule.default ?? mockNativeMethodsModule;
@@ -353,6 +353,34 @@ describe('[Menu]', () => {
 
       expect(press(0, 'Tab')).not.toHaveBeenCalled();
       expect(MockNativeMethods.focus).not.toHaveBeenCalled();
+      expect(edit).not.toHaveBeenCalled();
+    });
+
+    it('chooses the focused action with Space', () => {
+      const onDismiss = jest.fn();
+
+      render(Component({onDismiss}));
+
+      // Space would scroll the page if the action did not take it.
+      expect(press(0, ' ')).toHaveBeenCalled();
+      expect(onDismiss).toHaveBeenCalledTimes(1);
+      expect(edit).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not choose a disabled action with Space', () => {
+      const onDismiss = jest.fn();
+      const archive = jest.fn();
+
+      render(
+        Component({
+          items: [{text: 'Archive', disabled: true, onPress: archive}],
+          onDismiss,
+        }),
+      );
+
+      expect(press(0, ' ')).not.toHaveBeenCalled();
+      expect(onDismiss).not.toHaveBeenCalled();
+      expect(archive).not.toHaveBeenCalled();
     });
 
     it('focuses the first enabled action when it opens', () => {

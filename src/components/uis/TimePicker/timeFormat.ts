@@ -1,12 +1,18 @@
 /** `h12`: 1–12 with a day period (AM/PM). `h23`: 0–23. */
 export type TimePickerHourCycle = 'h12' | 'h23';
 
+/** One of the two typed fields. */
 export type TimePickerField = 'hour' | 'minute';
 
+/** One part of a written time: a typed field or the day period control. */
 export type TimePickerSegment = TimePickerField | 'dayPeriod';
 
 /** How one locale writes a time of day, read once from `Intl.DateTimeFormat`. */
 export type TimePickerFormat = Readonly<{
+  /**
+   * Whether the hour runs 1 to 12 with a day period or 0 to 23: the override
+   * passed to `resolveTimeFormat`, or what the locale uses.
+   */
   hourCycle: TimePickerHourCycle;
   /** The literal between hour and minute, e.g. `:` in English, `.` in Indonesian. */
   separator: string;

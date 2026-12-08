@@ -59,6 +59,35 @@ provider font nor a `setFontFamily` override for that kind of text.
 - **`getTextInputAccessibilityProps`** no longer returns
   `accessibilityRole: 'text'` or the `busy` and `selected` states. Required
   and invalid are announced through the hint.
+- **`customTheme` is type-checked.** A group or a token that does not exist,
+  such as `rol` or `role.brand`, used to compile and do nothing. It is now a
+  compile error: correct the name, or remove it.
+- **`EditText`** draws typed text in a resting field in the text color, not
+  in the placeholder gray; pass `colors={{basic: ...}}` for another color.
+  `direction="row"` now puts the label beside the field, and no longer pads
+  the text.
+- **`IconButton`** colors the icon of a `text` or `outlined` button with
+  `color`. The default icon changes from the text color to the primary color,
+  which is the same black or white in the default themes.
+- **`DonutChart`**: if you set `emptyColor` to color the ring behind the
+  segments, set `trackColor` instead. `emptyColor` is now the ring of a chart
+  with no data.
+- **`PinchZoom`** with `minScale` below 1 starts at its original size, not
+  shrunk to `minScale`.
+- **`Calendar`**: the first page is the one of `month`, else of
+  `defaultMonth`, else the month of `value` or `defaultValue`, else the month
+  of today. So a controlled `value` with neither `month` nor `defaultMonth`
+  now opens on the month of `value`. A later change of `value` does not turn
+  the page: set `month` to follow it. `minDate` and `maxDate` now also stop
+  swiping, the keyboard and the ref methods.
+- **`snackbarConfig`** on `CpkProvider` now takes effect. If you passed it
+  while it was ignored, its values become the defaults of every snackbar.
+- **`AlertDialog` `style`** styles the full-window layer behind the dialog.
+  Style the dialog itself with `styles.container`.
+- **`ErrorBoundary` `fallback={null}`** renders nothing. Leave `fallback` out
+  for the default panel.
+- **`Accordion` `defaultExpandedIndexes={[]}`** opens nothing, even with
+  `expandAllOnStart`.
 
 ## 4. Tests that query hidden elements
 
@@ -72,7 +101,21 @@ screen.getByTestId('alert-dialog-backdrop');
 screen.getByTestId('alert-dialog-backdrop', {includeHiddenElements: true});
 ```
 
-## 5. Deprecated
+## 5. Removed and renamed
+
+Each of these did nothing or collided, so the edit is a deletion or a rename.
+
+| Before                                                                                              | After                                                                                                                                                                                  |
+| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `calendarRef.current.next(false)`, and the same argument on `previous`, `goToMonth` and `goToToday` | Drop the argument. It was never read. `setMode(mode, false)` does skip the calendar's own transition. With `collapseProgress` you drive the transition, and the argument does nothing. |
+| `labels={{selected: ...}}` on `Calendar`                                                            | Delete the key. It was never read.                                                                                                                                                     |
+| `<LoadingIndicator disabled />`                                                                     | Delete the prop. It did nothing.                                                                                                                                                       |
+| `snackbar.open()` or `alertDialog.open()` with no options                                           | Pass the options. A call with nothing to show is ignored.                                                                                                                              |
+| `getAllByTestId('rating')` for the five stars of `<Rating testID="rating" />`                       | `getByTestId('rating-star-1')` to `rating-star-5`; `rating` is the outer view.                                                                                                         |
+| `getByTestId('calendar-header')` in a `Calendar` with `testID="booking"`                            | `getByTestId('booking-header')`. Every part takes the calendar's `testID` as its prefix; the default `calendar` gives the ids it always had.                                           |
+| `fireEvent.press(getByTestId('alert-dialog-backdrop'))`                                             | `fireEvent(getByTestId('alert-dialog-backdrop', {includeHiddenElements: true}), 'responderRelease')`. The backdrop is no longer a button, and it is hidden from queries (section 4).   |
+
+## 6. Deprecated
 
 - `DoobooTheme` is deprecated. Use `CpkTheme`, which is now exported.
 - The `Props` type of `Button` is deprecated. Use `ButtonProps`.

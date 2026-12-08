@@ -1,11 +1,15 @@
-import {Colors, light} from './colors';
+import {type Colors, light} from './colors';
 import {contrastRatio} from './contrast';
 
 // Internal base theme type for cpk-ui components
 export type CpkThemeBase = Colors & {
+  /** Whether the window is at least as tall as it is wide. */
   isPortrait?: boolean;
+  /** The desktop size class of the window; see the responsive layout guide. */
   isDesktop?: boolean;
+  /** The tablet size class of the window. */
   isTablet?: boolean;
+  /** The phone size class of the window. */
   isMobile?: boolean;
 };
 
@@ -19,26 +23,41 @@ type RecursivePartial<T> = {
 
 export type CpkThemeParams = RecursivePartial<CpkThemeBase>;
 
+/**
+ * The color tokens an application changes for one theme. Every group and
+ * every token is optional; one left out keeps its default.
+ */
 export type ThemeObjParams = {
-  bg: Partial<Colors['bg']>;
-  role: Partial<Colors['role']>;
-  text: Partial<Colors['text']>;
-  button: Partial<Colors['button']>;
+  /** Surfaces. */
+  bg?: Partial<Colors['bg']>;
+  /** Colors with a meaning: primary, danger, the border. */
+  role?: Partial<Colors['role']>;
+  /** Text. */
+  text?: Partial<Colors['text']>;
+  /** The fill and the text color of each button color. */
+  button?: {
+    [Name in keyof Colors['button']]?: Partial<Colors['button'][Name]>;
+  };
 };
 
+/** The tokens `customTheme` changes, for the light and for the dark theme. */
 export interface ThemeParam {
-  light?: Partial<ThemeObjParams & any>;
-  dark?: Partial<ThemeObjParams & any>;
+  /** Tokens to change in the light theme. */
+  light?: ThemeObjParams;
+  /** Tokens to change in the dark theme. */
+  dark?: ThemeObjParams;
 }
 
 export const isEmptyObject = (param: object): boolean =>
   Object.keys(param).length === 0 && param.constructor === Object;
 
-export const getTheme = (theme?: CpkTheme): CpkThemeBase => {
-  return (
-    theme === undefined || isEmptyObject(theme) ? light : theme
-  ) as CpkThemeBase;
-};
+/**
+ * The theme a styled component draws with: the one its provider supplies, or
+ * the light theme when there is no provider above it. Without a provider
+ * kstyled passes its own default theme, which has none of these tokens.
+ */
+export const getTheme = (theme?: object): CpkThemeBase =>
+  theme && 'role' in theme ? (theme as CpkThemeBase) : light;
 
 type ButtonColorName = keyof Colors['button'];
 
