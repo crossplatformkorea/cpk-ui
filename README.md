@@ -234,7 +234,8 @@ bun run storybook:build
 
 `consumer-smoke` needs a browser once: `bunx playwright install chromium`.
 After `storybook:build`, `node scripts/a11y-audit.js` checks every story with
-axe-core in both themes.
+axe-core in both themes. A pull request is also compared with its base, story by
+story, for visual changes; an intended change needs the `🎨 design` label.
 
 Releases are published only from the main-branch GitHub Actions workflow, with
 npm provenance; local publishing is rejected.
