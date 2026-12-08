@@ -8,6 +8,7 @@ import type {
 import {StyleSheet, TouchableOpacity, View} from 'react-native';
 import {css} from 'kstyled';
 
+import {useSizedByContent} from '../../../hooks/useSizedByContent';
 import {useTheme} from '../../../providers/ThemeProvider';
 import {Typography} from '../Typography/Typography';
 import type {CpkTheme} from '../../../utils/theme';
@@ -113,9 +114,6 @@ export type SegmentedControlProps<T extends string | number = string | number> =
      */
     borderRadius?: number;
   };
-
-// A segment with less room than this beside its padding shows no letter.
-const MIN_LABEL_WIDTH = 4;
 
 type SegmentSize = {
   /** The measured width of the segment, in points. */
@@ -226,12 +224,8 @@ function SegmentedControlContainer<
     [theme, color, size, borderRadius, styles],
   );
 
-  // The segments share the width of the control equally, starting from
-  // nothing. Where the control is only as wide as its content, as in a parent
-  // that centers it, iOS and Android then leave a segment its padding and no
-  // room for its label. A segment measured that narrow switches the control
-  // to segments as wide as their content, which is what the web draws there.
-  const [sizedByContent, setSizedByContent] = useState(false);
+  // Set once a segment is measured with no room for its label.
+  const [sizedByContentStyle, reportLabelRoom] = useSizedByContent();
   const segmentPadding = useMemo(
     () => paddingOf(compositeStyles.segment).horizontal,
     [compositeStyles.segment],
@@ -241,7 +235,7 @@ function SegmentedControlContainer<
     (index: number, event: LayoutChangeEvent) => {
       const {width, height} = event.nativeEvent.layout;
 
-      if (width - segmentPadding < MIN_LABEL_WIDTH) setSizedByContent(true);
+      reportLabelRoom(width - segmentPadding);
 
       // The same object for an equal size, so that React does not render
       // again.
@@ -251,7 +245,7 @@ function SegmentedControlContainer<
           : {...known, [index]: {width, height}},
       );
     },
-    [segmentPadding],
+    [reportLabelRoom, segmentPadding],
   );
 
   // Memoize segment press handler
@@ -318,7 +312,7 @@ function SegmentedControlContainer<
           onPress={() => handlePress(item.value)}
           style={[
             compositeStyles.segment,
-            sizedByContent && baseStyles.sizedByContent,
+            sizedByContentStyle,
             isSelected && compositeStyles.selectedSegment,
             {
               borderTopLeftRadius: isFirst ? cornerRadius : 0,
@@ -367,7 +361,7 @@ function SegmentedControlContainer<
     disabled,
     handlePress,
     handleSegmentLayout,
-    sizedByContent,
+    sizedByContentStyle,
     sizes,
     compositeStyles,
     borderRadius,
@@ -397,14 +391,6 @@ function SegmentedControlContainer<
 const baseStyles = StyleSheet.create({
   disabled: {
     opacity: DISABLED_OPACITY,
-  },
-  // `flex: 0` first: while `flex` is above 0, React Native starts a view from
-  // nothing whatever its `flexBasis` says.
-  sizedByContent: {
-    flex: 0,
-    flexBasis: 'auto',
-    flexGrow: 1,
-    flexShrink: 1,
   },
   // As tall as the segment and wider than it. A touch on it is a touch on
   // the segment.
