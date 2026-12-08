@@ -1,5 +1,5 @@
 import React, {cloneElement, type ReactElement} from 'react';
-import type {ColorValue, ViewStyle} from 'react-native';
+import type {ColorValue, StyleProp, TextStyle, ViewStyle} from 'react-native';
 import {
   Button,
   Image,
@@ -41,6 +41,12 @@ const getRootElementStyleType = (
   return 'unknown';
 };
 
+type Styled = {style?: StyleProp<ViewStyle | TextStyle>};
+
+/** Any element with props can be given a `style`. */
+const takesStyle = (element: ReactElement): element is ReactElement<Styled> =>
+  typeof element.props === 'object' && element.props !== null;
+
 type CloneElemColorsParams = {
   /**
    * ReactElement to be cloned to shape default colors.
@@ -76,7 +82,7 @@ export const cloneElemWithDefaultColors = ({
   backgroundColor,
   style,
 }: CloneElemColorsParams): ReactElement | null => {
-  return element
+  return element && takesStyle(element)
     ? cloneElement(element, {
         style: [
           getRootElementStyleType(element) === 'TextStyle' && {
@@ -86,8 +92,9 @@ export const cloneElemWithDefaultColors = ({
             borderColor: color,
             backgroundColor: backgroundColor,
           },
-          {...style, ...(element.props as any).style},
+          style,
+          element.props.style,
         ],
-      } as any)
+      })
     : null;
 };

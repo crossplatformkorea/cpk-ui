@@ -1,6 +1,5 @@
 import {useState} from 'react';
 import {View} from 'react-native';
-import {css} from 'kstyled';
 import type {Meta, StoryObj} from '@storybook/react';
 import {Accordion} from './Accordion';
 import FrequentlyAskedQuestions from './Accordion.example';

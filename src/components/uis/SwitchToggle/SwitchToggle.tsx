@@ -44,7 +44,7 @@ type Styles = {
 
 export type SwitchToggleSizeType = 'small' | 'medium' | 'large' | number;
 
-type Props = {
+export type SwitchToggleProps = {
   /** Identifies the pressable in tests. */
   testID?: string;
   /**
@@ -147,7 +147,7 @@ export function SwitchToggle({
   offElement,
   onPress,
   accessibilityLabel,
-}: Props): ReactElement {
+}: SwitchToggleProps): ReactElement {
   const {theme} = useTheme();
 
   // Memoize size-based configurations

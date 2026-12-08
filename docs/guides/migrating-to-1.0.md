@@ -59,6 +59,9 @@ provider font nor a `setFontFamily` override for that kind of text.
 - **`getTextInputAccessibilityProps`** no longer returns
   `accessibilityRole: 'text'` or the `busy` and `selected` states. Required
   and invalid are announced through the hint.
+- **`customTheme` is type-checked.** A group or a token that does not exist,
+  such as `rol` or `role.brand`, used to compile and do nothing. It is now a
+  compile error: correct the name, or remove it.
 
 ## 4. Tests that query hidden elements
 

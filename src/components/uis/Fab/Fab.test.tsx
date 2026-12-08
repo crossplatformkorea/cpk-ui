@@ -3,9 +3,10 @@ import {fireEvent, render} from '@testing-library/react-native';
 
 import {createComponent, renderedContent} from '../../../../test/testUtils';
 import type {IconName} from '../../..';
-import {Fab} from './Fab';
+import {Fab, type FabProps} from './Fab';
 
-const Component = (props): ReactElement => createComponent(<Fab {...props} />);
+const Component = (props: FabProps): ReactElement =>
+  createComponent(<Fab {...props} />);
 
 describe('[Fab]', () => {
   it('hides collapsed actions from interaction and accessibility', () => {
@@ -108,7 +109,7 @@ describe('[Fab]', () => {
       const testingLib = render(
         Component({
           icons: ['AppleLogo', 'AndroidLogo'],
-          size: 'small',
+          buttonSize: 'small',
           isActive: true,
           onPressItem: () => {},
           onPressFab: () => {},
@@ -123,7 +124,7 @@ describe('[Fab]', () => {
       const testingLib = render(
         Component({
           icons: ['AppleLogo', 'AndroidLogo'],
-          size: 'medium',
+          buttonSize: 'medium',
           isActive: true,
           onPressItem: () => {},
           onPressFab: () => {},
@@ -138,7 +139,7 @@ describe('[Fab]', () => {
       const testingLib = render(
         Component({
           icons: ['AppleLogo', 'AndroidLogo'],
-          size: 'large',
+          buttonSize: 'large',
           isActive: true,
           onPressItem: () => {},
           onPressFab: () => {},
@@ -153,7 +154,7 @@ describe('[Fab]', () => {
       const testingLib = render(
         Component({
           icons: ['AppleLogo', 'AndroidLogo'],
-          size: 64,
+          buttonSize: 64,
           isActive: true,
           onPressItem: () => {},
           onPressFab: () => {},

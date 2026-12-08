@@ -11,12 +11,16 @@
  * The table shows the type of `styles` by its name only, so the comment on
  * `styles` has to name every part it styles.
  *
+ * An application that wraps a component needs the type of its props, so
+ * every component also exports `<Name>Props`.
+ *
  * Usage: node scripts/check-prop-docs.js [--list]
  *   --list  Print every undocumented prop instead of a count per component.
  */
 
 const path = require('path');
 
+const publicApi = require('./public-api.json');
 const {typeReference} = require('./type-reference');
 
 const LIST = process.argv.includes('--list');
@@ -24,6 +28,7 @@ const reference = typeReference(path.resolve(__dirname, '..'));
 
 const undocumented = [];
 const unnamedParts = [];
+const withoutPropsType = new Set();
 const counted = new Set();
 
 /** Reports a field with no comment, once however many types declare it. */
@@ -38,6 +43,13 @@ function check(owner, field, prefix = '') {
 
 for (const {components, types} of Object.values(reference)) {
   for (const [name, {props, styleParts}] of Object.entries(components)) {
+    // `Typography.Body1` and `TypographyInverted.Body1` share `TypographyProps`.
+    const component = name.split('.')[0].replace(/Inverted$/, '');
+
+    if (!publicApi.types.includes(`${component}Props`)) {
+      withoutPropsType.add(component);
+    }
+
     for (const prop of props) check(name, prop);
     for (const part of styleParts) check(name, part, 'styles.');
 
@@ -85,7 +97,13 @@ print(
   unnamedParts,
 );
 
-if (undocumented.length + unnamedParts.length > 0) {
+if (withoutPropsType.size > 0) {
+  console.error(
+    `These components export no props type: ${[...withoutPropsType].map((name) => `${name}Props`).join(', ')}`,
+  );
+}
+
+if (undocumented.length + unnamedParts.length + withoutPropsType.size > 0) {
   process.exit(1);
 }
 

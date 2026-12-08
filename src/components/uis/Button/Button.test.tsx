@@ -20,7 +20,7 @@ import {createComponent, renderedContent} from '../../../../test/testUtils';
 import {Button} from './Button';
 import {LoadingIndicator} from '../LoadingIndicator/LoadingIndicator';
 import type {Props as ButtonProps} from './Button';
-import {ThemeType, ThemeProvider} from '../../../providers/ThemeProvider';
+import {type ThemeType, ThemeProvider} from '../../../providers/ThemeProvider';
 import {dark, light} from '../../../utils/colors';
 
 let testingLib: RenderAPI;
@@ -194,7 +194,9 @@ describe('[Button]', () => {
     });
 
     it('should render loading status', () => {
-      testingLib = render(Component({props: {loading: true, text: 'Add entry'}}));
+      testingLib = render(
+        Component({props: {loading: true, text: 'Add entry'}}),
+      );
 
       expect(LoadingIndicator).toBeDefined();
       expect(testingLib.getByTestId('loading-view')).toBeTruthy();
@@ -647,8 +649,6 @@ describe('[Button]', () => {
         }),
       );
 
-      const button = testingLib.getByTestId('button-container');
-
       const text = testingLib.getByText('my-button');
       expect(text).toHaveStyle({color: light.button.disabled.text});
     });
@@ -774,8 +774,6 @@ describe('[Button]', () => {
         }),
       );
 
-      const button = testingLib.getByTestId('button-container');
-
       const text = testingLib.getByText('my-button');
       expect(text).toHaveStyle({color: dark.button.disabled.text});
     });
@@ -789,7 +787,7 @@ describe('[Button]', () => {
         }),
       );
 
-      const button = testingLib.getByTestId('button-container');
+      expect(testingLib.getByTestId('button-container')).toBeTruthy();
     });
 
     it('should render [small] button', () => {
@@ -803,7 +801,7 @@ describe('[Button]', () => {
         }),
       );
 
-      const button = testingLib.getByTestId('button-container');
+      expect(testingLib.getByTestId('button-container')).toBeTruthy();
     });
   });
 

@@ -26,7 +26,9 @@ describe('[Icon]', () => {
     });
 
     it('should render with medium size preset', () => {
-      testingLib = render(createComponent(<Icon name="Person" size="medium" />));
+      testingLib = render(
+        createComponent(<Icon name="Person" size="medium" />),
+      );
 
       const json = testingLib.toJSON();
       expect(renderedContent(json)).toBeTruthy();

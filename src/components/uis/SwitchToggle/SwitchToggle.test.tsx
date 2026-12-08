@@ -24,7 +24,13 @@ describe('[SwitchToggle]', () => {
     expect(handlePress).toHaveBeenCalled();
   });
 
-  const getSwitchToggle = ({isOn, size}: {isOn: boolean; size?: SwitchToggleSizeType}): ReactElement =>
+  const getSwitchToggle = ({
+    isOn,
+    size,
+  }: {
+    isOn: boolean;
+    size?: SwitchToggleSizeType;
+  }): ReactElement =>
     createComponent(
       <SwitchToggle
         isOn={isOn}
@@ -77,7 +83,9 @@ describe('[SwitchToggle]', () => {
       ['large', 'large'],
       ['custom numeric', 28],
     ])('renders the switch with %s size', (_name, size) => {
-      testingLib = render(createComponent(getSwitchToggle({isOn: false, size})));
+      testingLib = render(
+        createComponent(getSwitchToggle({isOn: false, size})),
+      );
 
       // getByRole throws when no switch rendered.
       expect(testingLib.getByRole('switch')).toBeTruthy();
@@ -100,7 +108,7 @@ describe('[SwitchToggle]', () => {
       );
 
       const json = testingLib.getByRole('switch');
-      expect((json as any).props.accessibilityState).toEqual({checked: true});
+      expect(json.props.accessibilityState).toEqual({checked: true});
     });
 
     it('should have accessibilityState with checked=false when not isOn', () => {
@@ -109,7 +117,7 @@ describe('[SwitchToggle]', () => {
       );
 
       const json = testingLib.getByRole('switch');
-      expect((json as any).props.accessibilityState).toEqual({checked: false});
+      expect(json.props.accessibilityState).toEqual({checked: false});
     });
 
     it('should use custom accessibilityLabel when provided', () => {
@@ -124,7 +132,7 @@ describe('[SwitchToggle]', () => {
       );
 
       const json = testingLib.getByRole('switch');
-      expect((json as any).props.accessibilityLabel).toBe('Toggle dark mode');
+      expect(json.props.accessibilityLabel).toBe('Toggle dark mode');
     });
   });
 });

@@ -96,9 +96,7 @@ module.exports = [
       ...typescriptPlugin.configs.recommended.rules,
       // TypeScript reports undefined names itself, and knows the globals.
       'no-undef': 'off',
-      // 38 uses predate linting of src; new ones show up in review as warnings
-      // until those are typed.
-      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-explicit-any': 'error',
       // React Native loads fonts and images through require().
       '@typescript-eslint/no-require-imports': [
         'error',

@@ -460,7 +460,6 @@ export const EditText: ForwardRefExoticComponent<
 
     // Memoize render label function
     const renderLabel = useCallback((): ReactElement | null => {
-      // eslint-disable-next-line react/no-unstable-nested-components
       function Wrapper({children}: {children: ReactNode}): ReactElement {
         return (
           <View

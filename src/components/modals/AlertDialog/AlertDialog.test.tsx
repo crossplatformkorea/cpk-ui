@@ -7,7 +7,7 @@ import {KeyboardAvoidingView, Platform, StyleSheet, View} from 'react-native';
 
 import {createComponent, renderedContent} from '../../../../test/testUtils';
 import AlertDialog, {type AlertDialogContext} from './AlertDialog';
-import {ThemeType} from '../../../providers/ThemeProvider';
+import {type ThemeType} from '../../../providers/ThemeProvider';
 import {Button} from '../../uis/Button/Button';
 import {Typography} from '../../uis/Typography/Typography';
 
@@ -189,9 +189,9 @@ describe('[AlertDialog]', () => {
           );
           // Android modals are edge-to-edge, so adjustResize does not move
           // them; only the avoiding view keeps a field and its actions visible.
-          expect(view.UNSAFE_getByType(KeyboardAvoidingView).props.behavior).toBe(
-            'padding',
-          );
+          expect(
+            view.UNSAFE_getByType(KeyboardAvoidingView).props.behavior,
+          ).toBe('padding');
         } finally {
           Platform.OS = original;
         }

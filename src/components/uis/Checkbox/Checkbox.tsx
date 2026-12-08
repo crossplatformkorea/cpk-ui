@@ -1,10 +1,4 @@
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  type ReactElement,
-} from 'react';
+import React, {useEffect, useMemo, useRef, type ReactElement} from 'react';
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
 import {
   Animated,
@@ -15,10 +9,7 @@ import {
 } from 'react-native';
 import {styled, css} from 'kstyled';
 
-import {
-  CheckboxWrapper,
-  CheckboxWrapperOutlined,
-} from '../Styled/StyledComponents';
+import {CheckboxWrapperOutlined} from '../Styled/StyledComponents';
 import {Icon} from '../Icon/Icon';
 import {Typography} from '../Typography/Typography';
 import {useTheme} from '../../../providers/ThemeProvider';

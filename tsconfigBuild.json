@@ -2,7 +2,6 @@
   "compilerOptions": {
     "jsx": "react-jsx",
     "noResolve": false,
-    "noImplicitAny": false,
     "removeComments": false,
     "sourceMap": false,
     "declarationMap": true,

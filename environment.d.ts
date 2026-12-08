@@ -5,17 +5,21 @@ declare module '*.svg' {
   export default content;
 }
 
-declare module '*.json' {
-  const content;
-  export default content;
-}
-
 declare module '*.png' {
-  const content;
+  import type {ImageSourcePropType} from 'react-native';
+
+  const content: ImageSourcePropType;
   export default content;
 }
 
 declare module '*.jpg' {
-  const content;
+  import type {ImageSourcePropType} from 'react-native';
+
+  const content: ImageSourcePropType;
   export default content;
+}
+
+declare module 'jest-expo/jest-preset.js' {
+  const preset: {setupFiles: string[]};
+  export default preset;
 }

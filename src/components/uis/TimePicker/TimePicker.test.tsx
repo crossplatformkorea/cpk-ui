@@ -109,18 +109,16 @@ describe('[TimePicker] locale format', () => {
     // Jest's fake timers wrap Intl.DateTimeFormat, so removing the prototype
     // method does not reach the instances; hand out formatters without it.
     const Original = Intl.DateTimeFormat;
-    const spy = jest
-      .spyOn(Intl, 'DateTimeFormat')
-      .mockImplementation(((
-        ...args: ConstructorParameters<typeof Intl.DateTimeFormat>
-      ) => {
-        const format = new Original(...args);
+    const spy = jest.spyOn(Intl, 'DateTimeFormat').mockImplementation(((
+      ...args: ConstructorParameters<typeof Intl.DateTimeFormat>
+    ) => {
+      const format = new Original(...args);
 
-        return {
-          format: format.format.bind(format),
-          resolvedOptions: format.resolvedOptions.bind(format),
-        };
-      }) as unknown as typeof Intl.DateTimeFormat);
+      return {
+        format: format.format.bind(format),
+        resolvedOptions: format.resolvedOptions.bind(format),
+      };
+    }) as unknown as typeof Intl.DateTimeFormat);
 
     try {
       expect(resolveTimeFormat('fr-CA')).toEqual({

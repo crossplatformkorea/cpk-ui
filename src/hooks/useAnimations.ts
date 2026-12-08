@@ -23,7 +23,13 @@ export function useFadeAnimation(
       easing: config.easing ?? Easing.ease,
       useNativeDriver: config.useNativeDriver ?? true,
     }).start();
-  }, [isVisible, fadeAnim, config.duration, config.easing, config.useNativeDriver]);
+  }, [
+    isVisible,
+    fadeAnim,
+    config.duration,
+    config.easing,
+    config.useNativeDriver,
+  ]);
 
   return fadeAnim;
 }
@@ -44,7 +50,13 @@ export function useSlideAnimation(
       easing: config.easing ?? Easing.ease,
       useNativeDriver: config.useNativeDriver ?? true,
     }).start();
-  }, [isVisible, slideAnim, config.duration, config.easing, config.useNativeDriver]);
+  }, [
+    isVisible,
+    slideAnim,
+    config.duration,
+    config.easing,
+    config.useNativeDriver,
+  ]);
 
   return slideAnim;
 }
@@ -65,7 +77,13 @@ export function useRotateAnimation(
       easing: config.easing ?? Easing.ease,
       useNativeDriver: config.useNativeDriver ?? true,
     }).start();
-  }, [isActive, rotateAnim, config.duration, config.easing, config.useNativeDriver]);
+  }, [
+    isActive,
+    rotateAnim,
+    config.duration,
+    config.easing,
+    config.useNativeDriver,
+  ]);
 
   return rotateAnim;
 }

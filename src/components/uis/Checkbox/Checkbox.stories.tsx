@@ -1,10 +1,9 @@
 import {useState, type ComponentProps} from 'react';
-import {Text} from 'react-native';
 import {css} from 'kstyled';
 import type {Meta, StoryObj} from '@storybook/react';
 
 import {withThemeProvider} from '../../../../.storybook/decorators';
-import {Checkbox, CheckboxColor} from './Checkbox';
+import {Checkbox, type CheckboxColor} from './Checkbox';
 import {Typography} from '../Typography/Typography';
 import EmailPreferences from './Checkbox.example';
 

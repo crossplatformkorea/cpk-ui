@@ -1,8 +1,8 @@
-import React, {Component, ReactNode} from 'react';
+import React, {Component, type ReactNode} from 'react';
 import {View, Text} from 'react-native';
 import type {StyleProp, ViewStyle, TextStyle} from 'react-native';
 
-interface Props {
+export interface ErrorBoundaryProps {
   /**
    * The part of the screen to guard. It is shown as it is until a component
    * inside it throws while rendering.
@@ -31,8 +31,8 @@ interface State {
   error?: Error;
 }
 
-export class ErrorBoundary extends Component<Props, State> {
-  constructor(props: Props) {
+export class ErrorBoundary extends Component<ErrorBoundaryProps, State> {
+  constructor(props: ErrorBoundaryProps) {
     super(props);
     this.state = {hasError: false};
   }

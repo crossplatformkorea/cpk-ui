@@ -1,5 +1,6 @@
 import React from 'react';
 import {View} from 'react-native';
+import type {ViewProps} from 'react-native';
 import {styled} from 'kstyled';
 import {isEmptyObject} from '../../../utils/theme';
 
@@ -14,6 +15,9 @@ const StyledHr = styled(View)`
     return theme.role.border;
   }};
 `;
+
+/** The props of `Hr`: those of React Native's `View`. */
+export type HrProps = ViewProps;
 
 // Memoized Hr component for performance optimization
 export const Hr = React.memo(StyledHr);
