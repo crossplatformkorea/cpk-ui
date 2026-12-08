@@ -67,7 +67,7 @@ const Container = styled(View)`
   align-items: center;
 `;
 
-function LoadingIndicator({
+function LoadingIndicatorContainer({
   accessibilityLabel = 'Loading',
   customElement,
   style,
@@ -169,8 +169,11 @@ function LoadingIndicator({
   );
 }
 
-// Export memoized component for better performance
-export default React.memo(LoadingIndicator) as typeof LoadingIndicator;
+LoadingIndicatorContainer.displayName = 'LoadingIndicator';
 
-// Also export the non-memoized version for cases where memoization is not needed
-export {LoadingIndicator};
+// Export memoized component for better performance
+export const LoadingIndicator = React.memo(
+  LoadingIndicatorContainer,
+) as typeof LoadingIndicatorContainer;
+
+export default LoadingIndicator;

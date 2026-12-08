@@ -14,7 +14,7 @@ export type StatusBarBrightnessProps = {
   type?: StatusBarStyle;
 };
 
-export function StatusBarBrightness({
+function StatusBarBrightnessContainer({
   type,
 }: StatusBarBrightnessProps): ReactElement {
   const {themeType} = useTheme();
@@ -31,5 +31,11 @@ export function StatusBarBrightness({
   return <StatusBar barStyle={statusColor} />;
 }
 
+StatusBarBrightnessContainer.displayName = 'StatusBarBrightness';
+
 // Export memoized component for better performance
-export default React.memo(StatusBarBrightness) as typeof StatusBarBrightness;
+export const StatusBarBrightness = React.memo(
+  StatusBarBrightnessContainer,
+) as typeof StatusBarBrightnessContainer;
+
+export default StatusBarBrightness;

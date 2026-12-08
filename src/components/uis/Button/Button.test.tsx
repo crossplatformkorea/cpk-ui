@@ -11,14 +11,19 @@ jest.mock('react-native/Libraries/Utilities/Platform', () => {
 import '@testing-library/jest-native/extend-expect';
 
 import React, {type ReactElement} from 'react';
-import {StyleSheet, Text, TouchableHighlight, View} from 'react-native';
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  TouchableHighlight,
+  View,
+} from 'react-native';
 import {css} from 'kstyled';
 import type {RenderAPI} from '@testing-library/react-native';
 import {fireEvent, render, within} from '@testing-library/react-native';
 
 import {createComponent, renderedContent} from '../../../../test/testUtils';
 import {Button} from './Button';
-import {LoadingIndicator} from '../LoadingIndicator/LoadingIndicator';
 import type {Props as ButtonProps} from './Button';
 import {type ThemeType, ThemeProvider} from '../../../providers/ThemeProvider';
 import {dark, light} from '../../../utils/colors';
@@ -116,7 +121,7 @@ describe('[Button]', () => {
           testingLib.rerender(Component({props}));
           expect(testingLib.getByTestId('button-container')).toBe(container);
           expect(within(container).UNSAFE_getAllByType(View)).toEqual(parents);
-          expect(testingLib.UNSAFE_queryByType(LoadingIndicator)).toBeNull();
+          expect(testingLib.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
         }
       },
     );
@@ -186,7 +191,7 @@ describe('[Button]', () => {
     it('does not mount a spinner while idle', () => {
       testingLib = render(Component({}));
 
-      expect(testingLib.UNSAFE_queryByType(LoadingIndicator)).toBeNull();
+      expect(testingLib.UNSAFE_queryByType(ActivityIndicator)).toBeNull();
     });
 
     it('should render loading status', () => {
@@ -194,10 +199,9 @@ describe('[Button]', () => {
         Component({props: {loading: true, text: 'Add entry'}}),
       );
 
-      expect(LoadingIndicator).toBeDefined();
       expect(testingLib.getByTestId('loading-view')).toBeTruthy();
       expect(testingLib.getByText('Add entry').props.numberOfLines).toBe(1);
-      expect(testingLib.UNSAFE_getByType(LoadingIndicator)).toBeTruthy();
+      expect(testingLib.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
     });
 
     it('should render default disabled style when disabled', () => {

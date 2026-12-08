@@ -5,7 +5,6 @@ import {act, fireEvent, render} from '@testing-library/react-native';
 import {createComponent, renderedContent} from '../../../../test/testUtils';
 import type {IconName} from '../../..';
 import {Fab, type FabProps} from './Fab';
-import {IconButton} from '../IconButton/IconButton';
 
 const Component = (props: FabProps): ReactElement =>
   createComponent(<Fab {...props} />);
@@ -180,9 +179,7 @@ describe('[Fab]', () => {
     );
 
     expect(
-      screen
-        .UNSAFE_getAllByType(IconButton)
-        .map((button) => button.props.testID),
+      screen.getAllByRole('button').map((button) => button.props.testID),
     ).toEqual(['fab-toggle', 'AppleLogo', 'AndroidLogo']);
     // The view around the main button is the first animated view.
     expect(

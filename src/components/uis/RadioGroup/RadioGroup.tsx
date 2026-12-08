@@ -8,7 +8,7 @@ import type {
   RadioButtonStyles,
   RadioButtonSizeType,
 } from './RadioButton';
-import RadioButtonComp from './RadioButton';
+import {RadioButton} from './RadioButton';
 import {Typography} from '../Typography/Typography';
 
 type Styles = {
@@ -125,7 +125,7 @@ function RadioGroupContainer<T>({
         const handlePress = () => !disabled && selectValue?.(datum);
 
         return (
-          <RadioButtonComp
+          <RadioButton
             {...radioType}
             key={`radio-${i}`}
             testID={`radio-${i}`}
@@ -182,5 +182,5 @@ export const RadioGroup = React.memo(
   RadioGroupContainer,
 ) as typeof RadioGroupContainer;
 
-export const RadioButton = RadioButtonComp;
+export {RadioButton};
 export type {RadioButtonProps, RadioButtonSizeType, RadioButtonStyles};
