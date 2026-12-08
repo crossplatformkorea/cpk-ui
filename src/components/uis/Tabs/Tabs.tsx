@@ -28,11 +28,11 @@ import {
   View,
 } from 'react-native';
 
+import {useSizedByContent} from '../../../hooks/useSizedByContent';
 import {useTheme} from '../../../providers/ThemeProvider';
 import {onSurfaceColor} from '../../../utils/theme';
 import {isRTLAt, physicalLeft} from '../../../utils/direction';
 import {keyOf, type KeyEventLike} from '../../../utils/keyboard';
-import {MIN_LABEL_WIDTH, SIZED_BY_CONTENT} from '../../../utils/sizedByContent';
 import {useReduceMotion} from '../Calendar/useCalendarState';
 import {Typography} from '../Typography/Typography';
 import {nextEnabledIndex} from './utils';
@@ -126,7 +126,8 @@ export function Tabs<T extends string | number = string | number>({
   const reduceMotion = useReduceMotion();
   const [layouts, setLayouts] = useState<Record<string, TabLayout>>({});
   const [viewportWidth, setViewportWidth] = useState(0);
-  const [sizedByContent, setSizedByContent] = useState(false);
+  // Set once the label of a fixed tab is measured with no room.
+  const [sizedByContentStyle, reportLabelRoom] = useSizedByContent();
   const tabRefs = useRef<Record<string, ComponentRef<typeof View> | null>>({});
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const position = useRef(new Animated.Value(0)).current;
@@ -237,13 +238,8 @@ export function Tabs<T extends string | number = string | number>({
     select(target);
   };
 
-  // Set once the label of a fixed tab is measured with no room: see
-  // `SIZED_BY_CONTENT`.
-  const onLabelLayout = (event: LayoutChangeEvent): void => {
-    if (event.nativeEvent.layout.width < MIN_LABEL_WIDTH) {
-      setSizedByContent(true);
-    }
-  };
+  const onLabelLayout = (event: LayoutChangeEvent): void =>
+    reportLabelRoom(event.nativeEvent.layout.width);
 
   const tabs = values.map((item, index) => {
     const selected = item.value === selectedValue;
@@ -265,7 +261,7 @@ export function Tabs<T extends string | number = string | number>({
         style={({pressed}) => [
           baseStyles.tab,
           layout === 'fixed' && baseStyles.fixedTab,
-          layout === 'fixed' && sizedByContent && SIZED_BY_CONTENT,
+          layout === 'fixed' && sizedByContentStyle,
           // Until the tab has been measured, it underlines itself.
           selected &&
             !selectedLayout && {
