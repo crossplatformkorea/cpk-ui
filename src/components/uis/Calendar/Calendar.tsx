@@ -275,12 +275,14 @@ function CalendarContainer(
     const anchor = defaultMonth ?? selectedKey ?? todayNoon;
 
     // A month key names no day. It is kept whole, so that week mode can pick
-    // the week to show from the selection.
+    // the week to show from the selection. An anchor that names a day keeps
+    // it in the view the calendar opens in, which `mode` sets as well as
+    // `defaultMode`.
     return typeof anchor === 'string' && isMonthKey(anchor)
       ? anchor
       : normalizePageKey(
           anchor,
-          defaultMode ?? 'month',
+          mode,
           weekStartProp ?? resolveWeekStart(localeProp ?? resolveLocale()),
           monthsToShow,
         );

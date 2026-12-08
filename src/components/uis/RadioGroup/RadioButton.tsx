@@ -121,10 +121,10 @@ export default function RadioButton({
   accessibilityLabel,
 }: RadioButtonProps): ReactElement {
   const [innerLayout, setInnerLayout] = useState<LayoutRectangle>();
-  // Only a radio button with an element and no label is measured: its width
-  // depends on the element, and it can be under 44 points. A label makes the
-  // row wide enough, and a circle alone has a known width.
-  const measuresWidth = !label && !!(startElement || endElement);
+  // A radio button without a label is measured: its width depends on the
+  // elements beside the circle and on the margins of `styles.circleWrapper`,
+  // and it can be under 44 points. A label makes the row wide enough.
+  const measuresWidth = !label;
   const [measuredWidth, setMeasuredWidth] = useState<number>();
 
   const handleWidthLayout = useCallback((e: LayoutChangeEvent) => {
@@ -168,21 +168,15 @@ export default function RadioButton({
   );
 
   // The row is the circle with the padding of the row around it: 6 points
-  // above and below unless `styles.container` sets another. With nothing
-  // beside the circle it is only as wide as the circle, its 6 point margins
-  // and that padding.
-  const touchTarget = useMemo(() => {
-    const padding = paddingOf(containerStyles);
-
-    return {
-      height: circleSize(size) + padding.vertical,
-      width: label
-        ? undefined
-        : measuresWidth
-          ? measuredWidth
-          : circleSize(size) + 12 + padding.horizontal,
-    };
-  }, [containerStyles, size, label, measuresWidth, measuredWidth]);
+  // above and below unless `styles.container` sets another. Its width is
+  // the measured one, and unknown until the first layout.
+  const touchTarget = useMemo(
+    () => ({
+      height: circleSize(size) + paddingOf(containerStyles).vertical,
+      width: measuresWidth ? measuredWidth : undefined,
+    }),
+    [containerStyles, size, measuresWidth, measuredWidth],
+  );
 
   return (
     <Pressable

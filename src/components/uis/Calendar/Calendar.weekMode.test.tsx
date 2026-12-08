@@ -154,6 +154,13 @@ describe('[Calendar] switching to week mode', () => {
     expect(dayKeys(lib)[0]).toBe('2026-08-02');
   });
 
+  it('keeps the day of defaultMonth when the mode is controlled', () => {
+    // Today is in the same month. The anchor names August 1, a Saturday.
+    const lib = render(make({mode: 'week', defaultMonth: '2026-08-01'}));
+
+    expect(dayKeys(lib)[0]).toBe('2026-07-26');
+  });
+
   it('steps from the week it shows', () => {
     const onMonthChange = jest.fn();
     const lib = render(

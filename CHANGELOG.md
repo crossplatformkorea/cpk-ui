@@ -55,6 +55,11 @@ All notable changes to cpk-ui are documented here.
     row. A segment between two others is not.
   - `Rating`: height in a row. In a column a whole step is widened, and a
     half step, 12 by 24 points at the default size, is not extended.
+
+  A `hitSlop` in the `touchableHighlightProps` of an `IconButton` replaces
+  its target, so `hitSlop={0}` leaves a small button as small as it is
+  drawn.
+
 - `Checkbox` and `RadioButton`: a `padding`, `paddingVertical` or
   `paddingHorizontal` in `styles.container` replaces the default padding of
   the row on every platform. On iOS and Android the default edges used to
@@ -75,8 +80,10 @@ All notable changes to cpk-ui are documented here.
   controlled `value` with neither `month` nor `defaultMonth` opens on its
   own month, and a later change of `value` does not turn the page. `minDate`
   and `maxDate` stop swiping, the keys and the ref methods, not only the
-  header buttons; switching to week mode shows the week of the selected day;
-  week mode ignores `monthsToShow`; on the web the arrow keys move focus.
+  header buttons. Switching to week mode shows the week of the selected day
+  when the month grid shows that day, else the week of today when the grid
+  shows it, else the week of the 1st. Week mode shows one week whatever
+  `monthsToShow` is. On the web the arrow keys move focus.
 - `DonutChart`: `trackColor` is the ring behind the segments and `emptyColor`
   the ring when there is no data. `emptyColor` no longer colors the track
   behind segments. `DonutChartDatum.label` is optional.

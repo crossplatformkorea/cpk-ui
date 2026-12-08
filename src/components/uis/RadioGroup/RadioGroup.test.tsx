@@ -441,31 +441,43 @@ describe('[RadioButton]', () => {
       });
     });
 
+    const layout = (width: number): void => {
+      fireEvent(testingLib.getByTestId('radio-target'), 'layout', {
+        nativeEvent: {layout: {x: 0, y: 0, width, height: 32}},
+      });
+    };
+
+    const slop = (): unknown =>
+      testingLib.getByTestId('radio-target').props.hitSlop;
+
     it('extends a radio button without a label to 44 points wide as well', () => {
       testingLib = render(
         createComponent(
           <RadioButton accessibilityLabel="Option 1" testID="radio-target" />,
         ),
       );
+      // The circle and its 6 point margins.
+      layout(32);
 
-      expect(testingLib.getByTestId('radio-target').props.hitSlop).toEqual({
-        top: 6,
-        bottom: 6,
-        left: 6,
-        right: 6,
-      });
+      expect(slop()).toEqual({top: 6, bottom: 6, left: 6, right: 6});
+    });
+
+    it('extends the row it measured, whatever margins the circle has', () => {
+      testingLib = render(
+        createComponent(
+          <RadioButton
+            accessibilityLabel="Option 1"
+            styles={{circleWrapper: {marginLeft: 0, marginRight: 0}}}
+            testID="radio-target"
+          />,
+        ),
+      );
+      layout(20);
+
+      expect(slop()).toEqual({top: 6, bottom: 6, left: 12, right: 12});
     });
 
     describe('with an element and no label', () => {
-      const layout = (width: number): void => {
-        fireEvent(testingLib.getByTestId('radio-target'), 'layout', {
-          nativeEvent: {layout: {x: 0, y: 0, width, height: 32}},
-        });
-      };
-
-      const slop = (): unknown =>
-        testingLib.getByTestId('radio-target').props.hitSlop;
-
       beforeEach(() => {
         testingLib = render(
           createComponent(
@@ -504,34 +516,27 @@ describe('[RadioButton]', () => {
       });
     });
 
-    it('measures nothing with a label or with the circle alone', () => {
+    it('measures nothing with a label', () => {
       testingLib = render(
         createComponent(
-          <>
-            <RadioButton
-              endElement={<View />}
-              label="Option 1"
-              testID="with-label"
-            />
-            <RadioButton accessibilityLabel="Option 2" testID="circle-only" />
-          </>,
+          <RadioButton
+            endElement={<View />}
+            label="Option 1"
+            testID="with-label"
+          />,
         ),
       );
 
       expect(
         testingLib.getByTestId('with-label').props.onLayout,
       ).toBeUndefined();
-      expect(
-        testingLib.getByTestId('circle-only').props.onLayout,
-      ).toBeUndefined();
     });
 
     it('counts the padding the row really has, not the default', () => {
-      const slopWith = (container: ViewStyle, label?: string): unknown =>
+      const slopWith = (container: ViewStyle, label: string): unknown =>
         render(
           createComponent(
             <RadioButton
-              accessibilityLabel="Option 1"
               label={label}
               styles={{container}}
               testID="radio-target"
@@ -550,13 +555,6 @@ describe('[RadioButton]', () => {
       expect(
         slopWith({paddingTop: 12, paddingBottom: 12}, 'Option 1'),
       ).toBeUndefined();
-      // Alone, the row is the circle, its margins and this padding.
-      expect(slopWith({paddingLeft: 4, paddingRight: 4})).toEqual({
-        top: 6,
-        bottom: 6,
-        left: 2,
-        right: 2,
-      });
     });
 
     /** The style of the row that holds the label: its first host parent. */

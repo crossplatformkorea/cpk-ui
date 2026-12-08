@@ -25,6 +25,18 @@ describe('paddingOf', () => {
     });
   });
 
+  it('takes the smaller reading when logical and physical edges are mixed', () => {
+    // Left to right the start is the left edge: 6 + 6. Right to left it is
+    // the right edge, and the left edge keeps its 0: 6 + 0.
+    expect(
+      paddingOf({paddingStart: 6, paddingRight: 6, paddingLeft: 0}),
+    ).toEqual({vertical: 0, horizontal: 6});
+    expect(paddingOf({paddingEnd: 2, paddingHorizontal: 10})).toEqual({
+      vertical: 0,
+      horizontal: 12,
+    });
+  });
+
   it('lets an edge win over an axis and an axis over padding, in any order', () => {
     expect(
       paddingOf([

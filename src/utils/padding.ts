@@ -55,18 +55,27 @@ export function defaultPadding(
 /**
  * The padding a style gives a view, read as React Native reads it: an edge
  * first, then its axis, then `padding`.
+ *
+ * `paddingStart` and `paddingEnd` win over the physical edge they fall on,
+ * and which one that is depends on the direction of the view. When a style
+ * mixes the two kinds, the smaller of the two readings is returned: a
+ * control is then measured too small rather than too large.
  */
 export function paddingOf(style: StyleProp<ViewStyle>): Padding {
   const flat = StyleSheet.flatten(style) ?? {};
   const vertical = flat.paddingVertical ?? flat.padding;
   const horizontal = flat.paddingHorizontal ?? flat.padding;
+  const {paddingStart: start, paddingEnd: end} = flat;
+  const left = flat.paddingLeft ?? horizontal;
+  const right = flat.paddingRight ?? horizontal;
 
   return {
     vertical:
       points(flat.paddingTop ?? vertical) +
       points(flat.paddingBottom ?? vertical),
-    horizontal:
-      points(flat.paddingStart ?? flat.paddingLeft ?? horizontal) +
-      points(flat.paddingEnd ?? flat.paddingRight ?? horizontal),
+    horizontal: Math.min(
+      points(start ?? left) + points(end ?? right),
+      points(start ?? right) + points(end ?? left),
+    ),
   };
 }

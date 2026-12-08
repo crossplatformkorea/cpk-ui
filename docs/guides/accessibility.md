@@ -37,6 +37,11 @@ details for that component.
     row. A segment between two others is not.
   - `Rating`: height in a row. In a column a whole step is widened, and a
     half step, 12 by 24 points at the default size, is not extended.
+
+  A `hitSlop` in the `touchableHighlightProps` of an `IconButton` replaces
+  its target, so `hitSlop={0}` leaves a small button as small as it is
+  drawn.
+
 - **Motion.** Components that animate read the system's reduce-motion setting
   and skip or shorten the animation: `Accordion`, `BottomSheet`, `Calendar`,
   `Checkbox`, `Fab`, `Menu`, `PageIndicator`, `ParallaxHeader`, `ProgressBar`,
@@ -95,11 +100,13 @@ TalkBack.
 - **A label for a field.** Give `EditText` and `Select` a `label`, or an
   `accessibilityLabel` when the design has no visible label.
 - **Words in the user's language.** `Calendar` and `TimePicker` take a
-  `locale` for dates and times. The words a component says by itself are
-  English until you pass them: `labels` on `Accordion`, `Calendar`,
-  `EditText`, `Fab`, `Rating` and `TimePicker`, `closeAccessibilityLabel` on
-  `AlertDialog`, `BottomSheet` and `Chip`, and `formatAccessibilityValue` on
-  `PageIndicator`.
+  `locale` for dates and times, and `TimePicker` names its fields in that
+  language too, in English where the device has no names for it. The other
+  words a component says by itself are English until you pass them: `labels`
+  on `Accordion`, `Calendar`, `EditText`, `Fab` and `Rating`,
+  `closeAccessibilityLabel` on `AlertDialog`, `BottomSheet` and `Chip`, and
+  `formatAccessibilityValue` on `PageIndicator`. `labels` on `TimePicker`
+  replaces the names it found.
 - **Text for a chart.** A chart is a drawing. Give `DonutChart` and
   `LineChart` an `accessibilityLabel` that says what the data shows.
 - **Meaning that is not color alone.** `success` and `danger` are colors. Add
