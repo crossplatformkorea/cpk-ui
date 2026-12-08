@@ -343,7 +343,7 @@ const useButtonState = ({
   );
 };
 
-export function Button({
+function ButtonComponent({
   testID,
   type = 'solid',
   color = 'primary',
@@ -603,5 +603,9 @@ export function Button({
   );
 }
 
+ButtonComponent.displayName = 'Button';
+
 // Export memoized component for better performance
-export default React.memo(Button) as typeof Button;
+export const Button = React.memo(ButtonComponent) as typeof ButtonComponent;
+
+export default Button;

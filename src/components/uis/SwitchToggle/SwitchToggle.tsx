@@ -136,7 +136,7 @@ const largeCircle: ViewStyle = {
   borderRadius: 16,
 };
 
-export function SwitchToggle({
+function SwitchToggleContainer({
   testID,
   isOn,
   style,
@@ -365,5 +365,11 @@ export function SwitchToggle({
   );
 }
 
+SwitchToggleContainer.displayName = 'SwitchToggle';
+
 // Export memoized component for better performance
-export default React.memo(SwitchToggle) as typeof SwitchToggle;
+export const SwitchToggle = React.memo(
+  SwitchToggleContainer,
+) as typeof SwitchToggleContainer;
+
+export default SwitchToggle;

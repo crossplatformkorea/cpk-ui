@@ -308,7 +308,7 @@ export type EditTextProps = {
 
 // Annotated so the emitted declaration uses the local `TextInputInstance`
 // alias instead of React Native 0.88's private TextInput type path.
-export const EditText: ForwardRefExoticComponent<
+const EditTextContainer: ForwardRefExoticComponent<
   EditTextProps & RefAttributes<TextInputInstance>
 > = forwardRef<TextInputInstance, EditTextProps>(
   (
@@ -346,8 +346,6 @@ export const EditText: ForwardRefExoticComponent<
     }: EditTextProps,
     ref,
   ): ReactElement => {
-    EditText.displayName = 'EditText';
-
     const {theme} = useTheme();
 
     // Calculate sizes based on size prop
@@ -824,5 +822,11 @@ export const EditText: ForwardRefExoticComponent<
   },
 );
 
+EditTextContainer.displayName = 'EditText';
+
 // Export memoized EditText component for better performance
-export default React.memo(EditText) as typeof EditText;
+export const EditText = React.memo(
+  EditTextContainer,
+) as typeof EditTextContainer;
+
+export default EditText;

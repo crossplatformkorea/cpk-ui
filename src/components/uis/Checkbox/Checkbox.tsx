@@ -100,7 +100,7 @@ const StyledCheck = styled(Icon)<{$checked?: boolean; $markColor: string}>`
   color: ${({$checked, $markColor}) => ($checked ? $markColor : 'transparent')};
 `;
 
-export function Checkbox({
+function CheckboxContainer({
   style,
   styles,
   text,
@@ -271,5 +271,11 @@ export function Checkbox({
   );
 }
 
+CheckboxContainer.displayName = 'Checkbox';
+
 // Export memoized component for better performance
-export default React.memo(Checkbox) as typeof Checkbox;
+export const Checkbox = React.memo(
+  CheckboxContainer,
+) as typeof CheckboxContainer;
+
+export default Checkbox;

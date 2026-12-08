@@ -72,7 +72,7 @@ export type RatingProps = {
   color?: string;
 };
 
-export function Rating({
+function RatingContainer({
   testID,
   style,
   styles,
@@ -247,4 +247,8 @@ export function Rating({
   return <Container style={containerStyles}>{stars}</Container>;
 }
 
-export default React.memo(Rating) as typeof Rating;
+RatingContainer.displayName = 'Rating';
+
+export const Rating = React.memo(RatingContainer) as typeof RatingContainer;
+
+export default Rating;

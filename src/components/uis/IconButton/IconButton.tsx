@@ -193,7 +193,7 @@ export type IconButtonProps = {
   accessibilityLabel?: string;
 };
 
-export function IconButton({
+function IconButtonContainer({
   testID,
   type = 'solid',
   color = 'primary',
@@ -502,5 +502,11 @@ export function IconButton({
   );
 }
 
+IconButtonContainer.displayName = 'IconButton';
+
 // Export memoized component for better performance
-export default React.memo(IconButton) as typeof IconButton;
+export const IconButton = React.memo(
+  IconButtonContainer,
+) as typeof IconButtonContainer;
+
+export default IconButton;

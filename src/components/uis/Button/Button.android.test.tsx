@@ -12,7 +12,6 @@ import {View} from 'react-native';
 import {fireEvent, render, within} from '@testing-library/react-native';
 import {createComponent} from '../../../../test/testUtils';
 import {Button} from './Button';
-import {CustomPressable} from '../CustomPressable/CustomPressable';
 
 describe('Android button hit slop', () => {
   const hitSlopOf = (
@@ -47,10 +46,14 @@ describe('Android button feedback', () => {
         />,
       );
     const screen = render(renderButton(false));
-    const pressable = screen.UNSAFE_getByType(CustomPressable);
-    expect(pressable.props.android_ripple).toEqual(
-      expect.objectContaining({foreground: true, borderless: false}),
+    // React Native hands the host view the ripple it draws: one, in the
+    // foreground, inside the bounds of the view.
+    const {nativeBackgroundAndroid, nativeForegroundAndroid} =
+      screen.getByTestId('create').props;
+    expect(nativeForegroundAndroid).toEqual(
+      expect.objectContaining({type: 'RippleAndroid', borderless: false}),
     );
+    expect(nativeBackgroundAndroid).toBeUndefined();
     expect(screen.getByTestId('create')).toHaveStyle({
       borderRadius: 28,
       overflow: 'hidden',
