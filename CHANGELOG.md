@@ -224,7 +224,9 @@ All notable changes to cpk-ui are documented here.
   the props, the parts of `styles` and the types exported with the component.
 - Every prop, and every field of an exported object type, has a comment. An
   editor shows it on hover, and a check fails when one is missing.
-- New guides: Installation, Usage, Customizing a component and Accessibility.
+- New guides: Installation, Usage, Customizing a component, Responsive
+  layout and Accessibility. The overview and the README state what the
+  library is for: the basics, themeable, responsive by default.
 - The site is drawn in black, white and gray, in a light and a dark theme
   that follow the system setting and the Theme switch.
 

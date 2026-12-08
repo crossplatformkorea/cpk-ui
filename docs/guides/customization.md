@@ -1,14 +1,15 @@
 # Customizing a component
 
 There are four ways to change how a component looks, from the narrowest to the
-widest. Use the narrowest one that does the job.
+widest, and one for how a screen is laid out. Use the narrowest one that does the job.
 
-| To change                                                        | Use                         |
-| ---------------------------------------------------------------- | --------------------------- |
-| The place of one component on a screen: margin, width, alignment | `style`                     |
-| One part of one component: its text, its container, its icon     | `styles`                    |
-| What a part contains                                             | An element or a render prop |
-| A color everywhere it is used                                    | The theme                   |
+| To change                                                        | Use                                     |
+| ---------------------------------------------------------------- | --------------------------------------- |
+| The place of one component on a screen: margin, width, alignment | `style`                                 |
+| One part of one component: its text, its container, its icon     | `styles`                                |
+| What a part contains                                             | An element or a render prop             |
+| A color everywhere it is used                                    | The theme                               |
+| A layout by the size of the window                               | The [responsive flags](./responsive.md) |
 
 ## `style`: the outer view
 

@@ -13,6 +13,21 @@ build time. Light and dark themes are built in.
 
 Try every component in the [live Storybook](https://ui.crossplatformkorea.com).
 
+## Philosophy
+
+cpk-ui aims to provide user-friendly, lightweight and adaptable UI components.
+Three things hold for every one of them:
+
+- **The basics, done once.** The components every app needs, with one API on
+  iOS, Android and the web. The defaults are neutral, so they sit under any
+  brand.
+- **Yours to theme.** Every color is a token, in a light and a dark theme.
+  Change a token and every component follows; change one part of one
+  component with `styles`.
+- **Responsive by default.** The provider reports the size class of the
+  window, mobile-first or desktop-first, and components and your screens read
+  the same flags.
+
 ## Quick start
 
 In an Expo app, install the package and its peers:
@@ -52,7 +67,7 @@ import {GestureHandlerRootView} from 'react-native-gesture-handler';
   <CpkProvider>
     <App />
   </CpkProvider>
-</GestureHandlerRootView>
+</GestureHandlerRootView>;
 ```
 
 ## Compile styles at build time (recommended)
@@ -193,6 +208,7 @@ and every prop, and these guides:
 - [Usage](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/usage.md)
 - [Customizing a component](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/customization.md)
 - [Theming](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/theming.md)
+- [Responsive layout](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/responsive.md)
 - [Accessibility](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/accessibility.md)
 - [ReorderableList](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/reorderable-list.md)
 - [AlertDialog: custom slots](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/guides/alert-dialog.md)

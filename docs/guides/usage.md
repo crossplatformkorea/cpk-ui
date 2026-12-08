@@ -152,4 +152,5 @@ const {media} = useCPK();
 return <View style={{flexDirection: media.isTablet ? 'row' : 'column'}} />;
 ```
 
-The breakpoints are in [theming](./theming.md#responsive-flags).
+The breakpoints, and the desktop-first mode, are in
+[responsive layout](./responsive.md).

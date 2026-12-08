@@ -10,6 +10,7 @@ export const SITE_PAGES: Record<string, string> = {
   'docs/SUPPORT.md': 'Getting started/Supported versions',
   'docs/guides/customization.md': 'Customization/Customizing a component',
   'docs/guides/theming.md': 'Customization/Theming',
+  'docs/guides/responsive.md': 'Customization/Responsive layout',
   'docs/guides/accessibility.md': 'Guides/Accessibility',
   'docs/PERFORMANCE.md': 'Guides/Performance',
   'docs/guides/reorderable-list.md': 'Guides/ReorderableList',

@@ -4,6 +4,7 @@
   --cpk-label: #4d4d4d;
   --cpk-mist: #ededed;
   --cpk-paper: #ffffff;
+  --cpk-row: #f7f7f7;
   --cpk-font:
     'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
     system-ui, sans-serif;
@@ -16,6 +17,7 @@
   --cpk-label: #bebebe;
   --cpk-mist: #363636;
   --cpk-paper: #242424;
+  --cpk-row: #2b2b2b;
 }
 
 html,
@@ -122,6 +124,16 @@ body {
 .sbdocs-pre pre,
 .sbdocs-pre .docblock-source {
   border-radius: 12px !important;
+}
+
+/* Storybook stripes a Markdown table in a blue gray. */
+.sbdocs .sbdocs-content table tr:nth-of-type(2n) {
+  background-color: var(--cpk-row) !important;
+}
+
+.sbdocs .sbdocs-content table th,
+.sbdocs .sbdocs-content table td {
+  border-color: var(--cpk-mist) !important;
 }
 
 /* The tables of fields under "Parts of styles" and "Types". */
