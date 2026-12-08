@@ -80,12 +80,16 @@ All notable changes to cpk-ui are documented here.
   controlled `value` with neither `month` nor `defaultMonth` opens on its own
   month, and a later change of `value` does not turn the page. `minDate` and
   `maxDate` stop swiping, the keys and the ref methods, not only the header
-  buttons. Switching to week mode shows the week of the anchor when `month` or
-  `defaultMonth` names a day. When it names only a month, it shows the week of
-  the selected day if the weeks of that month's grid include it, also where
-  `showOutsideDays={false}` hides it, else the week of today if they include
-  it, else the week of the 1st. Week mode shows one week whatever
-  `monthsToShow` is. On the web the arrow keys move focus.
+  buttons. The week view shows the week of the anchor when `month` names a
+  day, or when `defaultMonth` names a day and the calendar opens in the week
+  view. A calendar that opens in the month view keeps only the month of
+  `defaultMonth`. For an anchor that names only a month, switching to the week
+  view shows the week of the selected day if the grid the month view draws
+  includes that day: both months with `monthsToShow={2}`, and also a day that
+  `showOutsideDays={false}` hides. Else it shows the week of today if that
+  grid includes it, else the week of the 1st of the first month in the grid.
+  Week mode shows one week whatever `monthsToShow` is. On the web the arrow
+  keys move focus.
 - `DonutChart`: `trackColor` is the ring behind the segments and `emptyColor`
   the ring when there is no data. `emptyColor` no longer colors the track
   behind segments. `DonutChartDatum.label` is optional.
@@ -267,8 +271,9 @@ All notable changes to cpk-ui are documented here.
   wraps beside the box instead of running past the edge of the parent.
 - `SegmentedControl` in a parent that does not stretch it, such as one that
   centers it, has segments as wide as their labels on iOS and Android. The
-  labels were not drawn there. A label too long for its segment ends in an
-  ellipsis instead of breaking inside a word.
+  labels were not drawn there. A text label too long for its segment ends in
+  an ellipsis instead of breaking inside a word; an element passed as a
+  label is drawn as it is.
 - `Calendar`, `EditText`, `Select` and `Tabs` with `layout="fixed"` keep a
   width of their own on iOS and Android in a parent that is only as wide as
   its content, such as a view inside one that centers its children. There

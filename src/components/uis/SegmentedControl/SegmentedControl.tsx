@@ -8,6 +8,7 @@ import type {
 import {StyleSheet, TouchableOpacity, View} from 'react-native';
 import {css} from 'kstyled';
 
+import {useSizedByContent} from '../../../hooks/useSizedByContent';
 import {useTheme} from '../../../providers/ThemeProvider';
 import {Typography} from '../Typography/Typography';
 import type {CpkTheme} from '../../../utils/theme';
@@ -19,7 +20,6 @@ import {
 } from '../../../utils/touchTarget';
 import {DISABLED_OPACITY} from '../../../utils/disabled';
 import {paddingOf} from '../../../utils/padding';
-import {MIN_LABEL_WIDTH, SIZED_BY_CONTENT} from '../../../utils/sizedByContent';
 
 export type SegmentedControlSizeType = 'small' | 'medium' | 'large' | number;
 export type SegmentedControlColorType =
@@ -224,9 +224,8 @@ function SegmentedControlContainer<
     [theme, color, size, borderRadius, styles],
   );
 
-  // Set once a segment is measured with no room for its label: see
-  // `SIZED_BY_CONTENT`.
-  const [sizedByContent, setSizedByContent] = useState(false);
+  // Set once a segment is measured with no room for its label.
+  const [sizedByContentStyle, reportLabelRoom] = useSizedByContent();
   const segmentPadding = useMemo(
     () => paddingOf(compositeStyles.segment).horizontal,
     [compositeStyles.segment],
@@ -236,7 +235,7 @@ function SegmentedControlContainer<
     (index: number, event: LayoutChangeEvent) => {
       const {width, height} = event.nativeEvent.layout;
 
-      if (width - segmentPadding < MIN_LABEL_WIDTH) setSizedByContent(true);
+      reportLabelRoom(width - segmentPadding);
 
       // The same object for an equal size, so that React does not render
       // again.
@@ -246,7 +245,7 @@ function SegmentedControlContainer<
           : {...known, [index]: {width, height}},
       );
     },
-    [segmentPadding],
+    [reportLabelRoom, segmentPadding],
   );
 
   // Memoize segment press handler
@@ -313,7 +312,7 @@ function SegmentedControlContainer<
           onPress={() => handlePress(item.value)}
           style={[
             compositeStyles.segment,
-            sizedByContent && SIZED_BY_CONTENT,
+            sizedByContentStyle,
             isSelected && compositeStyles.selectedSegment,
             {
               borderTopLeftRadius: isFirst ? cornerRadius : 0,
@@ -362,7 +361,7 @@ function SegmentedControlContainer<
     disabled,
     handlePress,
     handleSegmentLayout,
-    sizedByContent,
+    sizedByContentStyle,
     sizes,
     compositeStyles,
     borderRadius,
