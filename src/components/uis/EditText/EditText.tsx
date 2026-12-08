@@ -40,6 +40,7 @@ import {useTheme} from '../../../providers/ThemeProvider';
 import {Typography} from '../Typography/Typography';
 import {getFontFamilies} from '../Typography/fontFamilies';
 import {getTextInputAccessibilityProps} from '../../../utils/accessibility';
+import {growFromContent} from '../../../utils/flex';
 import {isWeb} from '../../../utils/platform';
 import {useHoverState} from '../../../hooks/useHoverState';
 
@@ -664,7 +665,7 @@ const EditTextContainer: ForwardRefExoticComponent<
                       border-bottom-width: 1px;
                     `,
                 // Beside the label, the field takes the rest of the row.
-                direction === 'row' && {flex: 1},
+                direction === 'row' && growFromContent(styles?.container),
                 styles?.container,
               ]}
             >
@@ -714,9 +715,7 @@ const EditTextContainer: ForwardRefExoticComponent<
         <View
           style={[
             direction === 'row'
-              ? css`
-                  flex: 1;
-                `
+              ? growFromContent(styles?.inputContainer)
               : css`
                   align-self: stretch;
                 `,
@@ -784,7 +783,10 @@ const EditTextContainer: ForwardRefExoticComponent<
               style={[
                 {
                   color: inputColor,
-                  flex: 1,
+                  // Not `flex: 1`, which starts from no width: a field that
+                  // nothing stretches would be narrower than its placeholder
+                  // on iOS and Android.
+                  ...growFromContent(styles?.input),
                   fontFamily: getFontFamilies(false)?.normal,
                   fontSize: inputMetrics.fontSize,
                   includeFontPadding: false,

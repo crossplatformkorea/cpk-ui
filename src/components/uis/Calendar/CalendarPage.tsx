@@ -183,6 +183,11 @@ export type CalendarPagerProps = {
   reduceMotion: boolean;
   /** `delta` is +1 for the next page, -1 for the previous one. */
   onCommit: (delta: number) => void;
+  /**
+   * Called with the width of the pager each time it is laid out: the width
+   * the days of a page share, inside the padding and borders of the calendar.
+   */
+  onWidth?: (width: number) => void;
   /** Identifies the pager in tests. */
   testID?: string;
 };

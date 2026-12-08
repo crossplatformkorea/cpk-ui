@@ -14,6 +14,7 @@ import type {ViewProps, ViewStyle} from 'react-native';
 import {
   AccessibilityInfo,
   Platform,
+  StyleSheet,
   useWindowDimensions,
   View,
 } from 'react-native';
@@ -81,6 +82,8 @@ const CONTAINER = css`
   width: 100%;
 `;
 
+const TWO_UP_GAP = 24;
+
 const TWO_UP_ROW = css`
   flex-direction: row;
   align-items: flex-start;
@@ -132,14 +135,20 @@ const KeyboardView = View as unknown as ComponentType<
   }
 >;
 
-function buildGeometry(metrics: CalendarMetrics): CalendarChrome['geometry'] {
+function buildGeometry(
+  metrics: CalendarMetrics,
+  narrowColumn: number | undefined,
+): CalendarChrome['geometry'] {
+  // The circle of a day fits its column. A day clips what is wider.
+  const pillSize = narrowColumn ?? metrics.numberSize;
+
   return Object.freeze({
     row: {height: metrics.rowHeight},
     cell: {height: metrics.rowHeight, paddingTop: metrics.pillOffset},
     pill: {
-      width: metrics.numberSize,
-      height: metrics.numberSize,
-      borderRadius: metrics.numberSize / 2,
+      width: pillSize,
+      height: pillSize,
+      borderRadius: pillSize / 2,
     },
     dayText: {fontSize: metrics.dayFontSize},
     badgeText: {fontSize: metrics.badgeFontSize},
@@ -407,7 +416,13 @@ function CalendarContainer(
     [fontScale, maxFontSizeMultiplier, resolvedSize],
   );
 
-  const geometry = useMemo(() => buildGeometry(metrics), [metrics]);
+  // The width of a day column, while it is narrower than the day number:
+  // on a narrow phone at a large font scale, or in a narrow parent.
+  const [narrowColumn, setNarrowColumn] = useState<number>();
+  const geometry = useMemo(
+    () => buildGeometry(metrics, narrowColumn),
+    [metrics, narrowColumn],
+  );
 
   // A field passed as undefined keeps its default; a spread would erase it.
   const labels = useMemo<Required<CalendarLabels>>(
@@ -1166,6 +1181,63 @@ function CalendarContainer(
     [metrics.cellSize, monthsToShow, palette.background],
   );
 
+  // The days share the width with `flex: 1`, which gives a calendar that
+  // nothing stretches no width of its own, and its days were drawn over
+  // each other. This empty view is as wide as seven day numbers side by
+  // side, so a parent that is as wide as its content gets that width. In a
+  // narrower parent it is cut to the parent, where a least width on the
+  // calendar would push it past the edge. Its margin takes back the gap a
+  // caller's style puts after it.
+  const ownWidth = useMemo<ViewStyle>(() => {
+    const {gap, rowGap} = StyleSheet.flatten([styles.container, style]) ?? {};
+    const after = rowGap ?? gap;
+
+    return {
+      height: 0,
+      marginBottom: typeof after === 'number' ? -after : 0,
+      maxWidth: '100%',
+      width:
+        (metrics.numberSize * 7 +
+          (showWeekNumbers ? metrics.weekNumberWidth : 0)) *
+          monthsToShow +
+        TWO_UP_GAP * (monthsToShow - 1),
+    };
+  }, [metrics, monthsToShow, showWeekNumbers, style, styles.container]);
+
+  // The width of a day column at a width of the pager, while it is narrower
+  // than the day number. A calendar with room for its day numbers gets
+  // `undefined` every time and does not render again.
+  const narrowColumnAt = useCallback(
+    (width: number): number | undefined => {
+      const month =
+        (width - TWO_UP_GAP * (monthsToShow - 1)) / monthsToShow -
+        (showWeekNumbers ? metrics.weekNumberWidth : 0);
+      const column = month / 7;
+
+      return column < metrics.numberSize ? Math.max(column, 0) : undefined;
+    },
+    [metrics, monthsToShow, showWeekNumbers],
+  );
+
+  // The pager is as wide as the days of a page have together, whatever
+  // padding and borders the calendar has around it.
+  const pagerWidth = useRef<number | undefined>(undefined);
+  const handlePagerWidth = useCallback(
+    (width: number): void => {
+      pagerWidth.current = width;
+      setNarrowColumn(narrowColumnAt(width));
+    },
+    [narrowColumnAt],
+  );
+
+  // The size or the font scale can change while the width stays, and then
+  // no layout is reported.
+  useEffect(() => {
+    if (pagerWidth.current !== undefined) {
+      setNarrowColumn(narrowColumnAt(pagerWidth.current));
+    }
+  }, [narrowColumnAt]);
+
   const weekdayRow = !showWeekdayRow ? null : monthsToShow === 1 ? (
     <CalendarWeekdayRow
       maxFontSizeMultiplier={maxFontSizeMultiplier}
@@ -1205,6 +1277,7 @@ function CalendarContainer(
       style={[CONTAINER, containerStyle, styles.container, style]}
       testID={testID}
     >
+      <View style={ownWidth} testID={`${testID}-own-width`} />
       {showHeader ? (
         <CalendarHeader
           canGoNext={canGoNext}
@@ -1231,6 +1304,7 @@ function CalendarContainer(
         activeRow={activeRow}
         collapse={collapse}
         onCommit={handleSwipeCommit}
+        onWidth={handlePagerWidth}
         reduceMotion={reduceMotion}
         rowCount={rowCount}
         rowHeight={metrics.rowHeight}

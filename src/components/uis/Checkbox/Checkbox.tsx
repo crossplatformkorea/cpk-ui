@@ -9,6 +9,7 @@ import {Typography} from '../Typography/Typography';
 import {useReduceMotion} from '../../../hooks/useReduceMotion';
 import {useTheme} from '../../../providers/ThemeProvider';
 import {moreReadableOn} from '../../../utils/contrast';
+import {growFromContent} from '../../../utils/flex';
 import {pressOnSpace} from '../../../utils/keyboard';
 import {defaultPadding, paddingOf} from '../../../utils/padding';
 import {touchTargetSlop, TouchTargetOverhang} from '../../../utils/touchTarget';
@@ -167,13 +168,11 @@ function CheckboxContainer({
   const containerStyles = useMemo(
     () => [
       css`
-        flex-grow: 1;
-        flex-shrink: 1;
-
         flex-direction: ${direction === 'left' ? 'row-reverse' : 'row'};
         column-gap: 2px;
         align-items: center;
       `,
+      growFromContent(styles?.container),
       defaultPadding(ROW_PADDING, styles?.container),
       styles?.container,
     ],
