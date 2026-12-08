@@ -145,4 +145,20 @@ describe('[Checkbox] web', () => {
 
     expect(onPress).toHaveBeenCalledTimes(1);
   });
+
+  it('extends a row whose padding `styles.container` removes by the full shortfall', async () => {
+    await show(
+      <Checkbox styles={{container: {padding: 0}}} text="Accept terms" />,
+    );
+
+    const row = find('[data-testid="cpk-ui-checkbox"]').parentElement;
+    const target = find(
+      '[role="checkbox"] [data-testid="touch-target-overhang"]',
+    );
+
+    // The row is the 20 point box alone, so 12 points on each side make 44.
+    expect(row && getComputedStyle(row).paddingTop).toBe('0px');
+    expect(target.style.top).toBe('-12px');
+    expect(target.style.bottom).toBe('-12px');
+  });
 });

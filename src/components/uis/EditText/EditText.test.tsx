@@ -346,6 +346,93 @@ describe('[EditText]', () => {
     });
   });
 
+  describe('refs that change or clean up', () => {
+    type Input = ComponentRef<typeof TextInput>;
+
+    it('runs the cleanup a callback ref returns, in place of calling it with null', () => {
+      const cleanup = jest.fn();
+      const callback = jest.fn((input: Input | null) => {
+        void input;
+
+        return cleanup;
+      });
+      const view = render(createComponent(<EditText ref={callback} />));
+
+      expect(callback).toHaveBeenCalledTimes(1);
+      expect(callback.mock.calls[0][0]).not.toBeNull();
+      expect(cleanup).not.toHaveBeenCalled();
+
+      view.unmount();
+
+      expect(cleanup).toHaveBeenCalledTimes(1);
+      expect(callback).toHaveBeenCalledTimes(1);
+    });
+
+    it('calls a callback ref that returns nothing with null on detach', () => {
+      const callback = jest.fn((input: Input | null) => {
+        void input;
+      });
+      const view = render(createComponent(<EditText ref={callback} />));
+
+      view.unmount();
+
+      expect(callback).toHaveBeenCalledTimes(2);
+      expect(callback.mock.calls[1][0]).toBeNull();
+    });
+
+    it('cleans the old callback ref up when the ref changes', () => {
+      const cleanup = jest.fn();
+      const first = jest.fn((input: Input | null) => {
+        void input;
+
+        return cleanup;
+      });
+      const second = jest.fn((input: Input | null) => {
+        void input;
+      });
+      const view = render(createComponent(<EditText ref={first} />));
+
+      view.rerender(createComponent(<EditText ref={second} />));
+
+      expect(cleanup).toHaveBeenCalledTimes(1);
+      expect(first).toHaveBeenCalledTimes(1);
+      expect(second).toHaveBeenCalledTimes(1);
+      expect(second.mock.calls[0][0]).not.toBeNull();
+
+      view.rerender(createComponent(<EditText />));
+
+      expect(second).toHaveBeenCalledTimes(2);
+      expect(second.mock.calls[1][0]).toBeNull();
+    });
+
+    it('moves the input from one `inputRef` to the next', () => {
+      const first = createRef<Input>();
+      const second = createRef<Input>();
+      const cleanup = jest.fn();
+      const callback = (): (() => void) => cleanup;
+      const view = render(
+        createComponent(<EditText inputRef={first} ref={callback} />),
+      );
+      const input = first.current;
+
+      expect(input).not.toBeNull();
+
+      view.rerender(
+        createComponent(<EditText inputRef={second} ref={callback} />),
+      );
+
+      expect(first.current).toBeNull();
+      expect(second.current).toBe(input);
+      // The forwarded ref is attached again with the new `inputRef`.
+      expect(cleanup).toHaveBeenCalledTimes(1);
+
+      view.unmount();
+
+      expect(second.current).toBeNull();
+      expect(cleanup).toHaveBeenCalledTimes(2);
+    });
+  });
+
   describe('status', () => {
     it('ranks focused above hovered in the status and in the color', () => {
       const label = jest.fn((status: string): ReactElement => (

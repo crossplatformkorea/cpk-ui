@@ -1,6 +1,6 @@
 import * as React from 'react';
 import {type ReactElement} from 'react';
-import {Platform, StyleSheet, View} from 'react-native';
+import {Platform, StyleSheet, View, type ViewStyle} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
 import {act, fireEvent, render, waitFor} from '@testing-library/react-native';
 import type {ReactTestInstance} from 'react-test-renderer';
@@ -456,22 +456,163 @@ describe('[RadioButton]', () => {
       });
     });
 
-    it('leaves the width alone when an element widens the row', () => {
+    describe('with an element and no label', () => {
+      const layout = (width: number): void => {
+        fireEvent(testingLib.getByTestId('radio-target'), 'layout', {
+          nativeEvent: {layout: {x: 0, y: 0, width, height: 32}},
+        });
+      };
+
+      const slop = (): unknown =>
+        testingLib.getByTestId('radio-target').props.hitSlop;
+
+      beforeEach(() => {
+        testingLib = render(
+          createComponent(
+            <RadioButton
+              accessibilityLabel="Option 1"
+              endElement={<View />}
+              testID="radio-target"
+            />,
+          ),
+        );
+      });
+
+      it('leaves the width alone until the row is measured', () => {
+        expect(slop()).toEqual({top: 6, bottom: 6, left: 0, right: 0});
+      });
+
+      it('extends a measured row under 44 points wide', () => {
+        // The circle, its margins and the 8 points before the element.
+        layout(40);
+
+        expect(slop()).toEqual({top: 6, bottom: 6, left: 2, right: 2});
+        expect(
+          StyleSheet.flatten(
+            testingLib.getByTestId('touch-target-overhang', {
+              includeHiddenElements: true,
+            }).props.style,
+          ),
+        ).toMatchObject({top: -6, bottom: -6, start: -2, end: -2});
+      });
+
+      it('leaves a measured row that is wide enough alone', () => {
+        layout(40);
+        layout(96);
+
+        expect(slop()).toEqual({top: 6, bottom: 6, left: 0, right: 0});
+      });
+    });
+
+    it('measures nothing with a label or with the circle alone', () => {
+      testingLib = render(
+        createComponent(
+          <>
+            <RadioButton
+              endElement={<View />}
+              label="Option 1"
+              testID="with-label"
+            />
+            <RadioButton accessibilityLabel="Option 2" testID="circle-only" />
+          </>,
+        ),
+      );
+
+      expect(
+        testingLib.getByTestId('with-label').props.onLayout,
+      ).toBeUndefined();
+      expect(
+        testingLib.getByTestId('circle-only').props.onLayout,
+      ).toBeUndefined();
+    });
+
+    it('counts the padding the row really has, not the default', () => {
+      const slopWith = (container: ViewStyle, label?: string): unknown =>
+        render(
+          createComponent(
+            <RadioButton
+              accessibilityLabel="Option 1"
+              label={label}
+              styles={{container}}
+              testID="radio-target"
+            />,
+          ),
+        ).getByTestId('radio-target').props.hitSlop;
+
+      // A 20 point row.
+      expect(slopWith({paddingTop: 0, paddingBottom: 0}, 'Option 1')).toEqual({
+        top: 12,
+        bottom: 12,
+        left: 0,
+        right: 0,
+      });
+      // 20 points and 12 above and below: tall enough.
+      expect(
+        slopWith({paddingTop: 12, paddingBottom: 12}, 'Option 1'),
+      ).toBeUndefined();
+      // Alone, the row is the circle, its margins and this padding.
+      expect(slopWith({paddingLeft: 4, paddingRight: 4})).toEqual({
+        top: 6,
+        bottom: 6,
+        left: 2,
+        right: 2,
+      });
+    });
+
+    /** The style of the row that holds the label: its first host parent. */
+    const rowStyleOf = (label: string): ViewStyle => {
+      let node = testingLib.getByText(label).parent;
+
+      while (node && typeof node.type !== 'string') {
+        node = node.parent;
+      }
+
+      return StyleSheet.flatten<ViewStyle>(node?.props.style) ?? {};
+    };
+
+    it('lets `padding` in `styles.container` replace the default padding', () => {
       testingLib = render(
         createComponent(
           <RadioButton
-            accessibilityLabel="Option 1"
-            endElement={<View />}
+            label="Option 1"
+            styles={{container: {padding: 0}}}
             testID="radio-target"
           />,
         ),
       );
 
+      const rowStyle = rowStyleOf('Option 1');
+
+      // React Native lets an edge win over `padding`, so a default
+      // `paddingTop` would keep the row 32 points tall.
+      expect(rowStyle).toMatchObject({flexDirection: 'row', padding: 0});
+      expect(rowStyle.paddingTop).toBeUndefined();
+      expect(rowStyle.paddingRight).toBeUndefined();
+      // A 20 point row.
       expect(testingLib.getByTestId('radio-target').props.hitSlop).toEqual({
-        top: 6,
-        bottom: 6,
+        top: 12,
+        bottom: 12,
         left: 0,
         right: 0,
+      });
+    });
+
+    it('pads the side of a label or an element by default', () => {
+      testingLib = render(
+        createComponent(
+          <RadioButton
+            label="Option 1"
+            startElement={<View />}
+            testID="radio-target"
+          />,
+        ),
+      );
+
+      expect(rowStyleOf('Option 1')).toMatchObject({
+        paddingTop: 6,
+        paddingBottom: 6,
+        paddingLeft: 8,
+        paddingRight: 8,
       });
     });
 

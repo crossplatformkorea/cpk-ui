@@ -4,6 +4,7 @@ import type {
   MutableRefObject,
   ReactNode,
   RefAttributes,
+  RefCallback,
   RefObject,
 } from 'react';
 import React, {
@@ -147,7 +148,8 @@ export type EditTextProps = {
   /**
    * A ref object that receives the native input, for example to call
    * `focus()`. A `ref` on the component receives the same input, and both can
-   * be set at once.
+   * be set at once. A callback `ref` may return a cleanup function, which is
+   * called when the input goes away or the ref changes.
    */
   inputRef?:
     | MutableRefObject<TextInputInstance | undefined>
@@ -440,21 +442,41 @@ export const EditText: ForwardRefExoticComponent<
     // border can focus it whatever kind of ref the caller passes.
     const ownInputRef = useRef<TextInputInstance | null>(null);
     const setInputRef = useCallback(
-      (instance: TextInputInstance | null): void => {
-        ownInputRef.current = instance;
+      (instance: TextInputInstance | null): (() => void) => {
+        const hold = (value: TextInputInstance | null): void => {
+          ownInputRef.current = value;
 
-        if (inputRef) {
-          const target: {current: TextInputInstance | null | undefined} =
-            inputRef;
+          if (inputRef) {
+            const target: {current: TextInputInstance | null | undefined} =
+              inputRef;
 
-          target.current = instance;
-        }
+            target.current = value;
+          }
+        };
+        // From React 19 a callback ref may return a cleanup, which is then
+        // called on detach in place of the callback with `null`.
+        let cleanup: ReturnType<RefCallback<TextInputInstance>>;
+
+        hold(instance);
 
         if (typeof ref === 'function') {
-          ref(instance);
+          cleanup = ref(instance);
         } else if (ref) {
           ref.current = instance;
         }
+
+        // React calls this on detach and before it attaches a changed ref.
+        return (): void => {
+          hold(null);
+
+          if (typeof cleanup === 'function') {
+            cleanup();
+          } else if (typeof ref === 'function') {
+            ref(null);
+          } else if (ref) {
+            ref.current = null;
+          }
+        };
       },
       [inputRef, ref],
     );

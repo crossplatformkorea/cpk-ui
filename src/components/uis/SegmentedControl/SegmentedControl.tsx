@@ -11,7 +11,12 @@ import {css} from 'kstyled';
 import {useTheme} from '../../../providers/ThemeProvider';
 import {Typography} from '../Typography/Typography';
 import type {CpkTheme} from '../../../utils/theme';
-import {touchTargetSlop, TouchTargetOverhang} from '../../../utils/touchTarget';
+import {isRTL} from '../../../utils/direction';
+import {
+  MIN_TOUCH_TARGET,
+  touchTargetSlop,
+  TouchTargetOverhang,
+} from '../../../utils/touchTarget';
 import {DISABLED_OPACITY} from '../../../utils/disabled';
 
 export type SegmentedControlSizeType = 'small' | 'medium' | 'large' | number;
@@ -58,7 +63,11 @@ export type SegmentedControlProps<T extends string | number = string | number> =
      * `segment-1` and so on.
      */
     testID?: string;
-    /** The segments, in order. They share the width of the control equally. */
+    /**
+     * The segments, in order. They share the width of the control equally.
+     * Keep each one at least 44 points wide where you can: only the first
+     * and the last segment can take presses outside the row.
+     */
     values: SegmentedControlItem<T>[];
     /**
      * The `value` of the selected segment. Keep it in state and update it in
@@ -101,6 +110,13 @@ export type SegmentedControlProps<T extends string | number = string | number> =
      */
     borderRadius?: number;
   };
+
+type SegmentSize = {
+  /** The measured width of the segment, in points. */
+  width: number;
+  /** The measured height of the segment, in points. */
+  height: number;
+};
 
 // Calculate styles based on theme and props
 const calculateStyles = ({
@@ -187,17 +203,23 @@ function SegmentedControlContainer<
   borderRadius = 8,
 }: SegmentedControlProps<T>): ReactElement {
   const {theme} = useTheme();
-  // Every segment is as tall as the row, so the first one stands for all.
-  const [segmentHeight, setSegmentHeight] = useState<number>();
+  // `styles.segment` and `styles.selectedSegment` can give segments different
+  // sizes, so each one is measured, by its place in the row.
+  const [sizes, setSizes] = useState<Readonly<Record<number, SegmentSize>>>({});
 
-  const handleSegmentLayout = useCallback((event: LayoutChangeEvent) => {
-    setSegmentHeight(event.nativeEvent.layout.height);
-  }, []);
+  const handleSegmentLayout = useCallback(
+    (index: number, event: LayoutChangeEvent) => {
+      const {width, height} = event.nativeEvent.layout;
 
-  // What a segment under 44 points tall takes above and below itself.
-  const slop = useMemo(
-    () => touchTargetSlop({height: segmentHeight}),
-    [segmentHeight],
+      // The same object for an equal size, so that React does not render
+      // again.
+      setSizes((known) =>
+        known[index]?.width === width && known[index]?.height === height
+          ? known
+          : {...known, [index]: {width, height}},
+      );
+    },
+    [],
   );
 
   // Memoize styles calculation
@@ -226,11 +248,28 @@ function SegmentedControlContainer<
   // Memoize segments rendering
   const segments = useMemo(() => {
     const cornerRadius = Math.max(borderRadius - 1, 0);
+    // `hitSlop` names physical sides, and the start is on the right in a
+    // right-to-left layout.
+    const rtl = isRTL();
 
     return values.map((item, index) => {
       const isSelected = selectedValue === item.value;
       const isFirst = index === 0;
       const isLast = index === values.length - 1;
+      const size = sizes[index];
+      // What a segment under 44 points tall takes above and below itself.
+      const vertical = touchTargetSlop({height: size?.height})?.top ?? 0;
+      // A segment under 44 points wide is extended away from its neighbors
+      // only: the first one before the row, the last one after it. Beside a
+      // neighbor it would take that segment's touches.
+      const missingWidth = Math.max(
+        0,
+        MIN_TOUCH_TARGET - (size?.width ?? MIN_TOUCH_TARGET),
+      );
+      const outside = isFirst && isLast ? missingWidth / 2 : missingWidth;
+      const before = isFirst ? outside : 0;
+      const after = isLast ? outside : 0;
+      const overhang = <TouchTargetOverhang height={size?.height} />;
 
       return (
         <TouchableOpacity
@@ -246,8 +285,17 @@ function SegmentedControlContainer<
           aria-pressed={isSelected}
           activeOpacity={0.7}
           disabled={disabled}
-          hitSlop={slop}
-          onLayout={isFirst ? handleSegmentLayout : undefined}
+          hitSlop={
+            vertical || before || after
+              ? {
+                  top: vertical,
+                  bottom: vertical,
+                  left: rtl ? after : before,
+                  right: rtl ? before : after,
+                }
+              : undefined
+          }
+          onLayout={(event) => handleSegmentLayout(index, event)}
           onPress={() => handlePress(item.value)}
           style={[
             compositeStyles.segment,
@@ -262,7 +310,19 @@ function SegmentedControlContainer<
             },
           ]}
         >
-          <TouchTargetOverhang height={segmentHeight} />
+          {before || after ? (
+            // The overhang is inside the widened view, so that it reaches
+            // above and below the whole of it.
+            <View
+              aria-hidden
+              style={[baseStyles.edgeTarget, {start: -before, end: -after}]}
+              testID="segment-edge-target"
+            >
+              {overhang}
+            </View>
+          ) : (
+            overhang
+          )}
           {typeof item.text === 'string' ? (
             <Typography.Body2
               style={[
@@ -284,8 +344,7 @@ function SegmentedControlContainer<
     disabled,
     handlePress,
     handleSegmentLayout,
-    segmentHeight,
-    slop,
+    sizes,
     compositeStyles,
     borderRadius,
     theme.bg.disabled,
@@ -314,6 +373,13 @@ function SegmentedControlContainer<
 const baseStyles = StyleSheet.create({
   disabled: {
     opacity: DISABLED_OPACITY,
+  },
+  // As tall as the segment and wider than it. A touch on it is a touch on
+  // the segment.
+  edgeTarget: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
   },
 });
 

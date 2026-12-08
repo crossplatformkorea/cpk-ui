@@ -40,10 +40,25 @@ All notable changes to cpk-ui are documented here.
 
 ### Changed
 
-- A control drawn smaller than 44 points takes touches on 44 points, on iOS,
-  Android and the web, also inside a parent that wraps it tightly: `Avatar`,
-  `Checkbox`, `Chip`, `IconButton`, `RadioButton`, `Rating`,
-  `SegmentedControl`, `SwitchToggle` and the `Calendar` arrows.
+- A control drawn smaller than 44 points takes touches on a larger area, on
+  iOS, Android and the web, also inside a parent that wraps it tightly. A
+  side with room around it reaches 44 points. A side that meets a
+  neighboring target stays as drawn:
+  - A pressable `Avatar`, `IconButton`, `SwitchToggle` and the `Calendar`
+    arrows: width and height.
+  - `Checkbox` and `RadioButton`: height, and width when no text is beside
+    the box or the circle.
+  - `Chip`: height only. Its remove button is narrower than 44 points; on iOS
+    and Android it takes 4 more points before it and 8 after it.
+  - `SegmentedControl`: height. In a control too narrow for 44 point
+    segments, the first and the last segment are also widened, away from the
+    row. A segment between two others is not.
+  - `Rating`: height in a row. In a column a whole step is widened, and a
+    half step, 12 by 24 points at the default size, is not extended.
+- `Checkbox` and `RadioButton`: a `padding`, `paddingVertical` or
+  `paddingHorizontal` in `styles.container` replaces the default padding of
+  the row on every platform. On iOS and Android the default edges used to
+  win, and only `paddingTop` and the other single edges replaced them.
 - Space presses a `Checkbox`, a `RadioButton`, a `SwitchToggle` and a `Menu`
   item on the web. Their root is now a `Pressable`, so the pressed dimming
   applies at once instead of fading.
@@ -55,10 +70,13 @@ All notable changes to cpk-ui are documented here.
 - `IconButton`: `color` colors the icon of `text` and `outlined` buttons, and
   a disabled button looks like a disabled `Button`: `text` stays transparent,
   `outlined` and `solid` take the disabled fill, and the icon is gray.
-- `Calendar`: a controlled `value` opens on its own month; `minDate` and
-  `maxDate` stop swiping, the keys and the ref methods, not only the header
-  buttons; switching to week mode shows the week of the selected day; week
-  mode ignores `monthsToShow`; on the web the arrow keys move focus.
+- `Calendar`: the first page is the one of `month`, else of `defaultMonth`,
+  else the month of `value` or `defaultValue`, else the month of today. So a
+  controlled `value` with neither `month` nor `defaultMonth` opens on its
+  own month, and a later change of `value` does not turn the page. `minDate`
+  and `maxDate` stop swiping, the keys and the ref methods, not only the
+  header buttons; switching to week mode shows the week of the selected day;
+  week mode ignores `monthsToShow`; on the web the arrow keys move focus.
 - `DonutChart`: `trackColor` is the ring behind the segments and `emptyColor`
   the ring when there is no data. `emptyColor` no longer colors the track
   behind segments. `DonutChartDatum.label` is optional.

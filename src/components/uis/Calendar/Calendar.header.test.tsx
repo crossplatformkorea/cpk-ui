@@ -109,6 +109,53 @@ describe('[Calendar] page announcement', () => {
     expect(announce).toHaveBeenCalledWith('Showing September 2026');
   });
 
+  it('keeps the default words for labels passed as undefined', () => {
+    const announce = jest
+      .spyOn(AccessibilityInfo, 'announceForAccessibility')
+      .mockImplementation(() => undefined);
+    const lib = render(
+      make({
+        labels: {
+          nextMonth: undefined,
+          pageAnnouncement: undefined,
+          previousMonth: 'Earlier',
+          today: undefined,
+        },
+      }),
+    );
+
+    expect(lib.getByTestId('calendar-next').props.accessibilityLabel).toBe(
+      'Next month',
+    );
+    expect(lib.getByTestId('calendar-prev').props.accessibilityLabel).toBe(
+      'Earlier',
+    );
+    expect(
+      lib.getByTestId(`calendar-day-${TODAY}`).props.accessibilityLabel,
+    ).toMatch(/, Today$/);
+
+    fireEvent.press(lib.getByTestId('calendar-next'));
+
+    expect(announce).toHaveBeenCalledWith('September 2026');
+  });
+
+  it('keeps the default formatter for one passed as undefined', () => {
+    const lib = render(
+      make({
+        formatters: {
+          monthTitle: undefined,
+          weekdayLabel: (date) => `w${date.getDay()}`,
+        },
+      }),
+    );
+
+    expect(lib.getByTestId('calendar-header-title').props.children).toBe(
+      'August 2026',
+    );
+    expect(lib.getByText('w3', {includeHiddenElements: true})).toBeTruthy();
+    expect(lib.getByText('24')).toBeTruthy();
+  });
+
   it('makes the title a polite live region on the web', () => {
     jest.replaceProperty(Platform, 'OS', 'web');
 

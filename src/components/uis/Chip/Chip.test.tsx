@@ -83,14 +83,22 @@ describe('[Chip]', () => {
       });
     });
 
-    it('extends the press area to a 44 point touch target', () => {
-      render(Component({onPress: jest.fn()}));
+    it.each([
+      ['medium', 7],
+      ['small', 11],
+    ] as const)(
+      'extends the press area of a %s chip to a 44 point touch target',
+      (size, slop) => {
+        render(Component({onPress: jest.fn(), size}));
 
-      expect(screen.getByTestId('chip-press').props.hitSlop).toEqual({
-        top: 6,
-        bottom: 6,
-      });
-    });
+        // The button is the pill without its two 1 point borders: 30 or 22
+        // points tall.
+        expect(screen.getByTestId('chip-press').props.hitSlop).toEqual({
+          top: slop,
+          bottom: slop,
+        });
+      },
+    );
 
     it('extends the pill of a pressable chip by the slop of its buttons', () => {
       render(Component({onPress: jest.fn()}));
@@ -117,8 +125,8 @@ describe('[Chip]', () => {
       screen.rerender(Component({onClose: jest.fn()}));
       expect(screen.getByTestId('chip').props.hitSlop).toBeUndefined();
       expect(screen.getByTestId('chip-close').props.hitSlop).toEqual({
-        top: 6,
-        bottom: 6,
+        top: 7,
+        bottom: 7,
         left: 4,
         right: 8,
       });
@@ -135,8 +143,8 @@ describe('[Chip]', () => {
         left: 8,
       });
       expect(screen.getByTestId('chip-close').props.hitSlop).toEqual({
-        top: 6,
-        bottom: 6,
+        top: 7,
+        bottom: 7,
         left: 8,
         right: 4,
       });
@@ -160,16 +168,17 @@ describe('[Chip]', () => {
         );
 
       // Above and below only: the remove button takes nothing from the chip
-      // body beside it.
+      // body beside it. A button is 30 points tall inside the borders of the
+      // pill, so 7 points on each side make 44.
       expect(overhangOf('chip-press')).toMatchObject({
-        top: -6,
-        bottom: -6,
+        top: -7,
+        bottom: -7,
         start: -0,
         end: -0,
       });
       expect(overhangOf('chip-close')).toMatchObject({
-        top: -6,
-        bottom: -6,
+        top: -7,
+        bottom: -7,
         start: -0,
         end: -0,
       });
@@ -177,7 +186,8 @@ describe('[Chip]', () => {
       screen.rerender(
         Component({onPress: jest.fn(), onClose: jest.fn(), size: 'small'}),
       );
-      expect(overhangOf('chip-press')).toMatchObject({top: -10, bottom: -10});
+      expect(overhangOf('chip-press')).toMatchObject({top: -11, bottom: -11});
+      expect(overhangOf('chip-close')).toMatchObject({top: -11, bottom: -11});
 
       jest.restoreAllMocks();
     });

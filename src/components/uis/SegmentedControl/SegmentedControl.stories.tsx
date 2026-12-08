@@ -45,7 +45,7 @@ const meta = {
         '- The selected segment is reported as selected, and as pressed on the web. A disabled control is dimmed and reports every segment as disabled.',
         '- With `accessibilityLabel` the outer view is a `group` with that name, which says what is being chosen. Without it the control has no role and no name.',
         '- On the web every enabled segment is a tab stop, and Enter or Space presses it. The arrow keys do not move between segments.',
-        '- A segment is as tall as one line of text plus its padding: about 38 points at `medium`, 34 at `small` and 46 at `large`. A segment under 44 points takes presses above and below itself, past the border of the row, so that its target is 44 points tall. A parent that clips its overflow cuts that part off.',
+        '- A segment is as tall as one line of text plus its padding: about 38 points at `medium`, 34 at `small` and 46 at `large`. Each segment is measured. A segment under 44 points tall takes presses above and below itself, past the border of the row, so that its target is 44 points tall. In a control too narrow for 44 point segments, the first segment also takes presses before the row and the last one after it, up to 44 points wide. A segment between two others is not widened, because both sides belong to its neighbors. A parent that clips its overflow cuts these parts off.',
         '- Nothing is animated: the highlight moves at once.',
       ].join('\n'),
     },

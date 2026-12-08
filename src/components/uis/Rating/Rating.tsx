@@ -130,8 +130,12 @@ export function Rating({
           ? 32
           : 24;
   const [rating, setRating] = useState(initialRating);
+  // A field passed as undefined keeps its default; a spread would erase it.
   const labels = useMemo(
-    () => ({...DEFAULT_LABELS, ...labelsProp}),
+    () => ({
+      step: labelsProp?.step ?? DEFAULT_LABELS.step,
+      value: labelsProp?.value ?? DEFAULT_LABELS.value,
+    }),
     [labelsProp],
   );
 

@@ -533,7 +533,9 @@ export type CalendarProps = {
    * `defaultMonth`). An anchor that names only a month, which is also what
    * turning the month leaves, gives the week of the selected day when the
    * month grid shows that day, else the week of today when the grid shows it,
-   * else the week of the 1st.
+   * else the week of the 1st. That week is picked when the calendar opens,
+   * when the anchor changes and when the view becomes `week`. It then stays:
+   * a later change of `value` alone does not turn the page.
    */
   mode?: CalendarViewMode;
   /** The view shown first when `mode` is not set. `month` unless given. */

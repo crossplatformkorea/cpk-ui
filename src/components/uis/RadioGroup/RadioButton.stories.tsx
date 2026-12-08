@@ -20,7 +20,7 @@ const meta = {
         '- It reports whether it is checked and whether it is disabled. A disabled radio button does not respond to presses.',
         '- Radio buttons placed side by side are not a group to assistive technology. Wrap them in a view with `accessibilityRole="radiogroup"` and an `accessibilityLabel` that says what is being chosen.',
         '- On the web an enabled radio button is a tab stop, and the Enter and Space keys press it. The arrow keys do not move between radio buttons.',
-        '- The circle and the label are one press target. The row is about 34 points tall at the `medium` size, and it takes presses above and below itself so that the target is 44 points tall. A radio button with nothing beside its circle takes them to 44 points wide as well.',
+        '- The circle and the label are one press target. The row is about 34 points tall at the `medium` size, and it takes presses above and below itself so that the target is 44 points tall. A radio button without a label takes them to 44 points wide as well: with nothing beside the circle the width is known, and with a `startElement` or an `endElement` it is measured. The height is worked out from the circle and the padding of `styles.container`.',
         '- That target reaches into the space around the radio button, also where a parent view wraps it tightly. A parent that clips its overflow cuts that part off.',
         '- The pop plays only on the radio button that becomes selected, not on the first render and not on the one that loses the selection. It does not play when the system asks for reduced motion, when `selectionAnimation` is `false`, or when the radio button is disabled.',
       ].join('\n'),

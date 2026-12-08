@@ -172,6 +172,67 @@ describe('[Calendar] switching to week mode', () => {
   });
 });
 
+describe('[Calendar] a week anchored on a month', () => {
+  it('stays on its week when only the value changes', () => {
+    const onMonthChange = jest.fn();
+    const props = {mode: 'week', month: '2026-08', onMonthChange} as const;
+    const lib = render(make({...props, value: '2026-08-12'}));
+
+    expect(dayKeys(lib)[0]).toBe('2026-08-09');
+
+    lib.rerender(make({...props, value: '2026-08-19'}));
+
+    expect(dayKeys(lib)[0]).toBe('2026-08-09');
+    expect(onMonthChange).not.toHaveBeenCalled();
+
+    lib.rerender(make({...props, value: null}));
+
+    expect(dayKeys(lib)[0]).toBe('2026-08-09');
+  });
+
+  it('stays on its week when today changes', () => {
+    const props = {mode: 'week', month: '2026-08', value: null} as const;
+    const lib = render(make(props));
+
+    expect(dayKeys(lib)[0]).toBe('2026-08-23');
+
+    lib.rerender(make({...props, today: '2026-08-30'}));
+
+    expect(dayKeys(lib)[0]).toBe('2026-08-23');
+  });
+
+  it('picks the week again when the application changes the month', () => {
+    const lib = render(
+      make({mode: 'week', month: '2026-08', value: '2026-08-12'}),
+    );
+
+    lib.rerender(make({mode: 'week', month: '2026-09', value: '2026-09-17'}));
+
+    expect(dayKeys(lib)[0]).toBe('2026-09-13');
+  });
+
+  it('picks the week again when the mode returns to week', () => {
+    const props = {month: '2026-08'} as const;
+    const lib = render(make({...props, mode: 'week', value: '2026-08-12'}));
+
+    lib.rerender(make({...props, mode: 'week', value: '2026-08-19'}));
+    lib.rerender(make({...props, mode: 'month', value: '2026-08-19'}));
+    lib.rerender(make({...props, mode: 'week', value: '2026-08-19'}));
+
+    expect(dayKeys(lib)[0]).toBe('2026-08-16');
+  });
+
+  it('keeps the same days when the week start changes', () => {
+    const props = {mode: 'week', month: '2026-08'} as const;
+    const lib = render(make({...props, value: '2026-08-12'}));
+
+    lib.rerender(make({...props, value: '2026-08-19', weekStart: 1}));
+
+    // The week of August 12, now from Monday.
+    expect(dayKeys(lib)[0]).toBe('2026-08-10');
+  });
+});
+
 describe('[Calendar] week mode with monthsToShow 2', () => {
   it('shows one week, one weekday row and the title of that week', () => {
     const lib = render(

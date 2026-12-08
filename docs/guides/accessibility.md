@@ -19,12 +19,24 @@ details for that component.
   [theming guide](./theming.md#a-fill-and-its-color-on-the-page) explains what
   to check when you change a color.
 - **Touch targets.** A control drawn smaller than 44 points takes touches on
-  44 points without being drawn larger: `Avatar`, `Checkbox`, `Chip`,
-  `IconButton`, `RadioButton`, `Rating`, `SegmentedControl`, `SwitchToggle`
-  and the arrows of `Calendar`. The target reaches into the space around the
-  control, also where a parent view wraps it tightly; only a parent that clips
-  its overflow cuts it off. This is checked on an iOS simulator and an Android
-  emulator by tapping just outside the drawn control.
+  a larger area without being drawn larger. The area reaches into the space
+  around the control, also where a parent view wraps it tightly; only a parent
+  that clips its overflow cuts it off. This is checked on an iOS simulator and
+  an Android emulator by tapping just outside the drawn control. A side with
+  room around it reaches 44 points. A side that meets a neighboring target
+  stays as drawn, because the touches there belong to the neighbor; a larger
+  `size` or fewer segments in the row give such a control room:
+  - A pressable `Avatar`, `IconButton`, `SwitchToggle` and the arrows of
+    `Calendar`: width and height.
+  - `Checkbox` and `RadioButton`: height, and width when no text is beside
+    the box or the circle.
+  - `Chip`: height only. Its remove button is narrower than 44 points; on iOS
+    and Android it takes 4 more points before it and 8 after it.
+  - `SegmentedControl`: height. In a control too narrow for 44 point
+    segments, the first and the last segment are also widened, away from the
+    row. A segment between two others is not.
+  - `Rating`: height in a row. In a column a whole step is widened, and a
+    half step, 12 by 24 points at the default size, is not extended.
 - **Motion.** Components that animate read the system's reduce-motion setting
   and skip or shorten the animation: `Accordion`, `BottomSheet`, `Calendar`,
   `Checkbox`, `Fab`, `Menu`, `PageIndicator`, `ParallaxHeader`, `ProgressBar`,

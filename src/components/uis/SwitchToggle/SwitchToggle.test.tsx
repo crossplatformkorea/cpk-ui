@@ -328,8 +328,13 @@ describe('[SwitchToggle]', () => {
       );
 
       expect(testingLib.getByRole('switch').props.hitSlop).toEqual(slop);
-      // The overhanging child is for the web only.
-      expect(testingLib.queryByTestId('touch-target-overhang')).toBeNull();
+      // The overhanging child is there on every platform, for a track that
+      // is extended. It is hidden from assistive technology.
+      expect(
+        testingLib.queryAllByTestId('touch-target-overhang', {
+          includeHiddenElements: true,
+        }),
+      ).toHaveLength(slop ? 1 : 0);
     });
 
     it('adds no slop to a track without numeric sides', () => {

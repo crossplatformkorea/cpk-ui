@@ -74,8 +74,11 @@ provider font nor a `setFontFamily` override for that kind of text.
   with no data.
 - **`PinchZoom`** with `minScale` below 1 starts at its original size, not
   shrunk to `minScale`.
-- **`Calendar`**: a controlled `value` without `month` or `defaultMonth`
-  opens on the month of `value`, and `minDate` and `maxDate` now also stop
+- **`Calendar`**: the first page is the one of `month`, else of
+  `defaultMonth`, else the month of `value` or `defaultValue`, else the month
+  of today. So a controlled `value` with neither `month` nor `defaultMonth`
+  now opens on the month of `value`. A later change of `value` does not turn
+  the page: set `month` to follow it. `minDate` and `maxDate` now also stop
   swiping, the keyboard and the ref methods.
 - **`snackbarConfig`** on `CpkProvider` now takes effect. If you passed it
   while it was ignored, its values become the defaults of every snackbar.
@@ -102,15 +105,15 @@ screen.getByTestId('alert-dialog-backdrop', {includeHiddenElements: true});
 
 Each of these did nothing or collided, so the edit is a deletion or a rename.
 
-| Before                                                                                              | After                                                                                                                                        |
-| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `calendarRef.current.next(false)`, and the same argument on `previous`, `goToMonth` and `goToToday` | Drop the argument. It was never read. `setMode(mode, false)` does skip the transition.                                                       |
-| `labels={{selected: ...}}` on `Calendar`                                                            | Delete the key. It was never read.                                                                                                           |
-| `<LoadingIndicator disabled />`                                                                     | Delete the prop. It did nothing.                                                                                                             |
-| `snackbar.open()` or `alertDialog.open()` with no options                                           | Pass the options. A call with nothing to show is ignored.                                                                                    |
-| `getAllByTestId('rating')` for the five stars of `<Rating testID="rating" />`                       | `getByTestId('rating-star-1')` to `rating-star-5`; `rating` is the outer view.                                                               |
-| `getByTestId('calendar-header')` in a `Calendar` with `testID="booking"`                            | `getByTestId('booking-header')`. Every part takes the calendar's `testID` as its prefix; the default `calendar` gives the ids it always had. |
-| `fireEvent.press(getByTestId('alert-dialog-backdrop'))`                                             | `fireEvent(backdrop, 'responderRelease')`. The backdrop is no longer a button.                                                               |
+| Before                                                                                              | After                                                                                                                                                                                  |
+| --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `calendarRef.current.next(false)`, and the same argument on `previous`, `goToMonth` and `goToToday` | Drop the argument. It was never read. `setMode(mode, false)` does skip the calendar's own transition. With `collapseProgress` you drive the transition, and the argument does nothing. |
+| `labels={{selected: ...}}` on `Calendar`                                                            | Delete the key. It was never read.                                                                                                                                                     |
+| `<LoadingIndicator disabled />`                                                                     | Delete the prop. It did nothing.                                                                                                                                                       |
+| `snackbar.open()` or `alertDialog.open()` with no options                                           | Pass the options. A call with nothing to show is ignored.                                                                                                                              |
+| `getAllByTestId('rating')` for the five stars of `<Rating testID="rating" />`                       | `getByTestId('rating-star-1')` to `rating-star-5`; `rating` is the outer view.                                                                                                         |
+| `getByTestId('calendar-header')` in a `Calendar` with `testID="booking"`                            | `getByTestId('booking-header')`. Every part takes the calendar's `testID` as its prefix; the default `calendar` gives the ids it always had.                                           |
+| `fireEvent.press(getByTestId('alert-dialog-backdrop'))`                                             | `fireEvent(getByTestId('alert-dialog-backdrop', {includeHiddenElements: true}), 'responderRelease')`. The backdrop is no longer a button, and it is hidden from queries (section 4).   |
 
 ## 6. Deprecated
 

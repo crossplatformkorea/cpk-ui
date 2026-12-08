@@ -500,6 +500,88 @@ describe('[Checkbox]', () => {
       expect(testingLib.getByRole('checkbox').props.hitSlop).toBeUndefined();
     });
 
+    it('counts the padding the row really has, not the default', () => {
+      const slopWith = (container: ViewStyle, text?: string): unknown =>
+        render(
+          Component({
+            accessibilityLabel: 'Accept terms',
+            styles: {container},
+            text,
+          }),
+        ).getByRole('checkbox').props.hitSlop;
+
+      // A 20 point row.
+      expect(slopWith({paddingTop: 0, paddingBottom: 0}, 'Accept')).toEqual({
+        top: 12,
+        bottom: 12,
+        left: 0,
+        right: 0,
+      });
+      // 20 points and 12 above and below: tall enough.
+      expect(
+        slopWith({paddingTop: 12, paddingBottom: 12}, 'Accept'),
+      ).toBeUndefined();
+      // Without text the row is the box, its margins and this padding.
+      expect(slopWith({paddingLeft: 4, paddingRight: 4})).toEqual({
+        top: 6,
+        bottom: 6,
+        left: 2,
+        right: 2,
+      });
+    });
+
+    it.each<[string, ViewStyle]>([
+      ['padding', {padding: 0}],
+      ['paddingVertical', {paddingVertical: 0}],
+    ])(
+      'lets `%s` in `styles.container` replace the default padding',
+      (_name, container) => {
+        testingLib = render(
+          Component({text: 'Accept terms', styles: {container}}),
+        );
+
+        // The row is the first host parent of the box.
+        let row = testingLib.getByTestId('cpk-ui-checkbox').parent;
+
+        while (row && typeof row.type !== 'string') {
+          row = row.parent;
+        }
+
+        const rowStyle = StyleSheet.flatten<ViewStyle>(row?.props.style) ?? {};
+
+        expect(rowStyle).toMatchObject(container);
+
+        // React Native lets an edge win over an axis and over `padding`, so
+        // a default `paddingTop` would keep the row 32 points tall.
+        expect(rowStyle.paddingTop).toBeUndefined();
+        expect(rowStyle.paddingBottom).toBeUndefined();
+        // A 20 point row.
+        expect(testingLib.getByRole('checkbox').props.hitSlop).toEqual({
+          top: 12,
+          bottom: 12,
+          left: 0,
+          right: 0,
+        });
+      },
+    );
+
+    it('keeps the default padding above and below under `paddingHorizontal`', () => {
+      testingLib = render(
+        Component({
+          accessibilityLabel: 'Accept terms',
+          styles: {container: {paddingHorizontal: 8}},
+        }),
+      );
+
+      // 20 points, 12 of margins and 16 of padding: wide enough.
+      expect(testingLib.getByRole('checkbox').props.hitSlop).toEqual({
+        top: 6,
+        bottom: 6,
+        left: 0,
+        right: 0,
+      });
+    });
+
     it('overhangs the checkbox by the same amount on the web', () => {
       jest.replaceProperty(Platform, 'OS', 'web');
 

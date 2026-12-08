@@ -225,10 +225,23 @@ function CalendarContainer(
   const styles = useShallowStable(stylesProp);
   const formattersInput = useShallowStable(formattersProp);
 
+  // A field passed as undefined keeps its default; a spread would erase it.
   const formatters = useMemo<CalendarFormatters>(
     () =>
       formattersInput
-        ? Object.freeze({...DEFAULT_FORMATTERS, ...formattersInput})
+        ? Object.freeze({
+            monthTitle:
+              formattersInput.monthTitle ?? DEFAULT_FORMATTERS.monthTitle,
+            weekTitle:
+              formattersInput.weekTitle ?? DEFAULT_FORMATTERS.weekTitle,
+            weekdayLabel:
+              formattersInput.weekdayLabel ?? DEFAULT_FORMATTERS.weekdayLabel,
+            dayNumber:
+              formattersInput.dayNumber ?? DEFAULT_FORMATTERS.dayNumber,
+            dayAccessibilityLabel:
+              formattersInput.dayAccessibilityLabel ??
+              DEFAULT_FORMATTERS.dayAccessibilityLabel,
+          })
         : DEFAULT_FORMATTERS,
     [formattersInput],
   );
@@ -282,34 +295,47 @@ function CalendarContainer(
 
   // In week mode an anchor that names only a month resolves to the week of
   // the selected day, else of today, else of the 1st: the row the month grid
-  // collapses to.
+  // collapses to. The day is picked once for that anchor, when the calendar
+  // opens, when the anchor changes and when the mode becomes week, and then
+  // kept. A later change of the selection or of today does not turn the page.
+  const weekAnchorMonth =
+    mode === 'week' && isMonthKey(pageInput) ? pageInput : null;
+  const resolveWeekAnchorDay = (): {
+    month: CalendarPageKey;
+    day: CalendarDateKey;
+  } | null =>
+    weekAnchorMonth === null
+      ? null
+      : {
+          month: weekAnchorMonth,
+          day: resolveWeekAnchor(
+            weekAnchorMonth,
+            selectedKey,
+            todayKey,
+            weekStart,
+            fixedWeeks,
+            monthsToShowProp,
+          ),
+        };
+  const [weekAnchorState, setWeekAnchorState] = useState(resolveWeekAnchorDay);
+  let weekAnchor = weekAnchorState;
+
+  if ((weekAnchor?.month ?? null) !== weekAnchorMonth) {
+    // Derived state: React renders again at once with the new anchor.
+    weekAnchor = resolveWeekAnchorDay();
+    setWeekAnchorState(weekAnchor);
+  }
+
+  const weekAnchorDay = weekAnchor?.day;
   const pageKey = useMemo(
     () =>
       normalizePageKey(
-        mode === 'week' && isMonthKey(pageInput)
-          ? resolveWeekAnchor(
-              pageInput,
-              selectedKey,
-              todayKey,
-              weekStart,
-              fixedWeeks,
-              monthsToShowProp,
-            )
-          : pageInput,
+        weekAnchorDay ?? pageInput,
         mode,
         weekStart,
         monthsToShow,
       ),
-    [
-      fixedWeeks,
-      mode,
-      monthsToShow,
-      monthsToShowProp,
-      pageInput,
-      selectedKey,
-      todayKey,
-      weekStart,
-    ],
+    [mode, monthsToShow, pageInput, weekAnchorDay, weekStart],
   );
 
   const [focusedKey, setFocusedKey] = useState<CalendarDateKey | null>(null);
@@ -376,10 +402,22 @@ function CalendarContainer(
 
   const geometry = useMemo(() => buildGeometry(metrics), [metrics]);
 
+  // A field passed as undefined keeps its default; a spread would erase it.
   const labels = useMemo<Required<CalendarLabels>>(
     () =>
       labelsProp
-        ? Object.freeze({...DEFAULT_LABELS, ...labelsProp})
+        ? Object.freeze({
+            previousMonth:
+              labelsProp.previousMonth ?? DEFAULT_LABELS.previousMonth,
+            nextMonth: labelsProp.nextMonth ?? DEFAULT_LABELS.nextMonth,
+            previousWeek:
+              labelsProp.previousWeek ?? DEFAULT_LABELS.previousWeek,
+            nextWeek: labelsProp.nextWeek ?? DEFAULT_LABELS.nextWeek,
+            today: labelsProp.today ?? DEFAULT_LABELS.today,
+            weekNumber: labelsProp.weekNumber ?? DEFAULT_LABELS.weekNumber,
+            pageAnnouncement:
+              labelsProp.pageAnnouncement ?? DEFAULT_LABELS.pageAnnouncement,
+          })
         : DEFAULT_LABELS,
     [labelsProp],
   );
@@ -460,6 +498,11 @@ function CalendarContainer(
     weekStart,
   ]);
 
+  // The day the keys have just moved to, which takes DOM focus on the web. It
+  // waits for the page that shows the day, which a controlled `month` may
+  // bring in a later render. A newer action replaces or drops it.
+  const focusIntent = useRef<CalendarDateKey | null>(null);
+
   // Every page turn passes through here, so this is where `minDate` and
   // `maxDate` stop the swipe, the buttons, the keys and the ref alike.
   const boundPage = useCallback((key: CalendarPageKey): CalendarPageKey => {
@@ -486,6 +529,11 @@ function CalendarContainer(
     (requestedKey: CalendarPageKey, source: CalendarChangeSource) => {
       const current = stateRef.current;
       const nextKey = boundPage(requestedKey);
+
+      if (source !== 'keyboard') {
+        // A button, a swipe or the ref turns the page without moving focus.
+        focusIntent.current = null;
+      }
 
       if (nextKey !== requestedKey && nextKey === current.pageKey) {
         // Already on the last page the bounds allow.
@@ -545,6 +593,10 @@ function CalendarContainer(
         return false;
       }
 
+      if (source !== 'keyboard') {
+        focusIntent.current = null;
+      }
+
       setFocusedKey(key);
 
       if (targetPage !== current.pageKey) {
@@ -569,6 +621,8 @@ function CalendarContainer(
         setSelectedKeyState(key);
       }
 
+      // The chosen day is the tab stop now, and a pressed day has focus.
+      focusIntent.current = null;
       setFocusedKey(key);
 
       const date = new Date(
@@ -629,18 +683,17 @@ function CalendarContainer(
     if (selectionIntent.current !== selectedKey) selectionIntent.current = null;
   }, [focusedKey, selectedKey]);
 
-  // The day the keys have just moved to, which takes DOM focus on the web.
-  const focusIntent = useRef<CalendarDateKey | null>(null);
   const consumeFocusRequest = useCallback((key: CalendarDateKey): boolean => {
     if (focusIntent.current !== key) return false;
     focusIntent.current = null;
     return true;
   }, []);
   useEffect(() => {
-    // A request no day took in this commit is dropped, so that a later page
-    // turn does not move focus.
+    // The days of the page that has just arrived run their effects first. A
+    // request none of them took is for a day this page does not show, and it
+    // is dropped so that a later page turn does not move focus.
     focusIntent.current = null;
-  });
+  }, [pageKey]);
 
   const chrome = useMemo<CalendarChrome>(
     () =>

@@ -289,10 +289,43 @@ describe('Rating', () => {
       expect(slops({direction: 'vertical'})).toEqual([undefined]);
     });
 
-    test('renders the overhanging pointer target on the web only', () => {
-      const {queryAllByTestId} = render(Component());
+    test.each<[string, RatingProps, number]>([
+      ['every half step in a row', {}, 10],
+      ['every whole step in a row', {allowHalfRating: false}, 5],
+      [
+        'every whole step in a column',
+        {allowHalfRating: false, direction: 'vertical'},
+        5,
+      ],
+      ['no half step in a column', {direction: 'vertical'}, 0],
+      ['no step that is tall enough', {size: 44}, 0],
+    ])('renders an overhang inside %s', (_name, props, count) => {
+      const {queryAllByTestId} = render(Component(props));
 
-      expect(queryAllByTestId('touch-target-overhang')).toHaveLength(0);
+      // The overhang is hidden from assistive technology, so a query that
+      // leaves hidden elements out never finds it.
+      expect(
+        queryAllByTestId('touch-target-overhang', {
+          includeHiddenElements: true,
+        }),
+      ).toHaveLength(count);
+    });
+
+    test('keeps the default words when a label is passed as undefined', () => {
+      const {getAllByRole, getByTestId} = render(
+        Component({
+          initialRating: 2,
+          labels: {step: undefined, value: undefined},
+          testID: 'rating',
+        }),
+      );
+
+      expect(getAllByRole('button')[0].props.accessibilityLabel).toBe(
+        'Rate 0.5 out of 5',
+      );
+      expect(getByTestId('rating').props.accessibilityValue).toEqual({
+        text: '2 out of 5',
+      });
     });
   });
 });

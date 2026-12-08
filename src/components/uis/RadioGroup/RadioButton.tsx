@@ -7,7 +7,6 @@ import type {
   ViewStyle,
 } from 'react-native';
 import {Platform, Pressable, StyleSheet, View} from 'react-native';
-import {css} from 'kstyled';
 
 import {
   ColoredText,
@@ -18,27 +17,28 @@ import {
 import type {RadioButtonType} from './RadioGroup';
 import {SelectionFeedback} from '../SelectionFeedback/SelectionFeedback';
 import {pressOnSpace} from '../../../utils/keyboard';
+import {defaultPadding, paddingOf} from '../../../utils/padding';
 import {touchTargetSlop, TouchTargetOverhang} from '../../../utils/touchTarget';
 
 export type RadioButtonSizeType = 'small' | 'medium' | 'large' | number;
 
-/**
- * The circle with the 6 points on each side of it: the height of the row, and
- * its width when nothing is beside the circle.
- */
-const paddedCircleSize = (size: RadioButtonSizeType): number =>
-  (typeof size === 'number'
+/** The diameter of the circle, in points. */
+const circleSize = (size: RadioButtonSizeType): number =>
+  typeof size === 'number'
     ? size
     : size === 'small'
       ? 16
       : size === 'large'
         ? 24
-        : 20) + 12;
+        : 20;
 
 export type RadioButtonStyles = {
   /**
    * The row inside the pressable that holds the start element, the circle,
-   * the label and the end element.
+   * the label and the end element. It has 6 points of padding above and
+   * below, and 8 points beside a label or an element, unless this style sets
+   * another, as `padding`, an axis or an edge. The touch target counts the
+   * padding set here.
    */
   container?: StyleProp<ViewStyle>;
   /** The label text. */
@@ -121,6 +121,15 @@ export default function RadioButton({
   accessibilityLabel,
 }: RadioButtonProps): ReactElement {
   const [innerLayout, setInnerLayout] = useState<LayoutRectangle>();
+  // Only a radio button with an element and no label is measured: its width
+  // depends on the element, and it can be under 44 points. A label makes the
+  // row wide enough, and a circle alone has a known width.
+  const measuresWidth = !label && !!(startElement || endElement);
+  const [measuredWidth, setMeasuredWidth] = useState<number>();
+
+  const handleWidthLayout = useCallback((e: LayoutChangeEvent) => {
+    setMeasuredWidth(e.nativeEvent.layout.width);
+  }, []);
 
   // Memoize layout handler
   const handleLayout = useCallback((e: LayoutChangeEvent) => {
@@ -130,19 +139,16 @@ export default function RadioButton({
   // Memoize container styles
   const containerStyles = useMemo(
     () => [
-      css`
-        padding-top: 6;
-        padding-bottom: 6;
-        padding-left: ${
-          startElement || (label && labelPosition === 'left') ? 8 : 0
-        };
-        padding-right: ${
-          endElement || (label && labelPosition === 'right') ? 8 : 0
-        };
-
-        flex-direction: row;
-        align-items: center;
-      `,
+      baseStyles.row,
+      defaultPadding(
+        {
+          top: 6,
+          bottom: 6,
+          left: startElement || (label && labelPosition === 'left') ? 8 : 0,
+          right: endElement || (label && labelPosition === 'right') ? 8 : 0,
+        },
+        styles?.container,
+      ),
       styles?.container,
     ],
     [startElement, endElement, label, labelPosition, styles?.container],
@@ -161,19 +167,22 @@ export default function RadioButton({
     [innerLayout, styles?.circle, selected],
   );
 
-  // The row is the circle with 6 points of padding above and below it. With
-  // nothing beside the circle it is only as wide as the circle and its
-  // margins.
-  const touchTarget = useMemo(
-    () => ({
-      height: paddedCircleSize(size),
-      width:
-        label || startElement || endElement
-          ? undefined
-          : paddedCircleSize(size),
-    }),
-    [size, label, startElement, endElement],
-  );
+  // The row is the circle with the padding of the row around it: 6 points
+  // above and below unless `styles.container` sets another. With nothing
+  // beside the circle it is only as wide as the circle, its 6 point margins
+  // and that padding.
+  const touchTarget = useMemo(() => {
+    const padding = paddingOf(containerStyles);
+
+    return {
+      height: circleSize(size) + padding.vertical,
+      width: label
+        ? undefined
+        : measuresWidth
+          ? measuredWidth
+          : circleSize(size) + 12 + padding.horizontal,
+    };
+  }, [containerStyles, size, label, measuresWidth, measuredWidth]);
 
   return (
     <Pressable
@@ -184,6 +193,7 @@ export default function RadioButton({
       aria-disabled={disabled}
       disabled={disabled}
       hitSlop={touchTargetSlop(touchTarget)}
+      onLayout={measuresWidth ? handleWidthLayout : undefined}
       onPress={onPress}
       style={({pressed}) => [
         baseStyles.pressable,
@@ -255,6 +265,10 @@ const baseStyles = StyleSheet.create({
   },
   pressed: {
     opacity: 0.9,
+  },
+  row: {
+    alignItems: 'center',
+    flexDirection: 'row',
   },
 });
 

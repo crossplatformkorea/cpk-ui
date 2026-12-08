@@ -1,6 +1,6 @@
 import * as React from 'react';
 import {type ReactElement} from 'react';
-import {Platform, StyleSheet, View, Text} from 'react-native';
+import {I18nManager, Platform, StyleSheet, View, Text} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
 import type {ReactTestInstance} from 'react-test-renderer';
 import {
@@ -408,21 +408,46 @@ describe('[SegmentedControl] names', () => {
 describe('[SegmentedControl] touch target', () => {
   afterEach(() => jest.restoreAllMocks());
 
-  const renderWithHeight = (height: number): void => {
+  type Item = (typeof values)[number];
+
+  const layout = (index: number, width: number, height: number): void => {
+    fireEvent(testingLib.getByTestId(`segment-${index}`), 'layout', {
+      nativeEvent: {layout: {x: 0, y: 0, width, height}},
+    });
+  };
+
+  /** Renders one segment per size and reports each size, width by height. */
+  const renderMeasured = (
+    sizes: readonly (readonly [number, number])[],
+    items: Item[] = values.slice(0, sizes.length),
+  ): void => {
     testingLib = render(
       createComponent(
         <SegmentedControl
           selectedValue="day"
           testID="control"
-          values={values}
+          values={items}
         />,
       ),
     );
 
-    fireEvent(testingLib.getByTestId('segment-0'), 'layout', {
-      nativeEvent: {layout: {x: 0, y: 0, width: 100, height}},
-    });
+    sizes.forEach(([width, height], index) => layout(index, width, height));
   };
+
+  const renderWithHeight = (height: number): void =>
+    renderMeasured(values.map(() => [100, height]));
+
+  const slop = (index: number): unknown =>
+    testingLib.getByTestId(`segment-${index}`).props.hitSlop;
+
+  const hidden = {includeHiddenElements: true};
+
+  /** The views that extend one segment, by test id. */
+  const targets = (index: number, testID: string): ReactTestInstance[] =>
+    within(testingLib.getByTestId(`segment-${index}`)).queryAllByTestId(
+      testID,
+      hidden,
+    );
 
   // The bordered row that holds the segments.
   const row = (): ReactTestInstance => {
@@ -440,13 +465,49 @@ describe('[SegmentedControl] touch target', () => {
   it('extends every segment to 44 points tall once it is measured', () => {
     renderWithHeight(34);
 
-    const slop = {top: 5, bottom: 5, left: 0, right: 0};
-
     values.forEach((_, index) => {
-      expect(testingLib.getByTestId(`segment-${index}`).props.hitSlop).toEqual(
-        slop,
-      );
+      expect(slop(index)).toEqual({top: 5, bottom: 5, left: 0, right: 0});
+      expect(targets(index, 'touch-target-overhang')).toHaveLength(1);
     });
+  });
+
+  it('extends each segment by its own height', () => {
+    // `styles.selectedSegment` can make one segment taller than the others.
+    renderMeasured([
+      [100, 34],
+      [100, 40],
+      [100, 46],
+    ]);
+
+    expect(slop(0)).toEqual({top: 5, bottom: 5, left: 0, right: 0});
+    expect(slop(1)).toEqual({top: 2, bottom: 2, left: 0, right: 0});
+    expect(slop(2)).toBeUndefined();
+    expect(
+      [0, 1, 2].map((index) => targets(index, 'touch-target-overhang').length),
+    ).toEqual([1, 1, 0]);
+  });
+
+  it('leaves a segment alone until it is measured', () => {
+    renderMeasured([[100, 34]], values);
+
+    expect(slop(0)).toEqual({top: 5, bottom: 5, left: 0, right: 0});
+    expect(slop(1)).toBeUndefined();
+    expect(targets(1, 'touch-target-overhang')).toHaveLength(0);
+  });
+
+  it('does not build the segments again for a size it already has', () => {
+    renderWithHeight(34);
+
+    const built = slop(0);
+
+    layout(0, 100, 34);
+
+    // The same object: the state did not change, so nothing was rebuilt.
+    expect(slop(0)).toBe(built);
+
+    layout(0, 100, 36);
+
+    expect(slop(0)).toEqual({top: 4, bottom: 4, left: 0, right: 0});
   });
 
   it('adds no slop to the views around the segments', () => {
@@ -457,10 +518,112 @@ describe('[SegmentedControl] touch target', () => {
     expect(row().props.hitSlop).toBeUndefined();
   });
 
-  it('adds no slop to segments that are tall enough', () => {
+  it('adds no slop to segments that are tall and wide enough', () => {
     renderWithHeight(46);
 
-    expect(testingLib.getByTestId('segment-0').props.hitSlop).toBeUndefined();
+    values.forEach((_, index) => {
+      expect(slop(index)).toBeUndefined();
+      expect(targets(index, 'touch-target-overhang')).toHaveLength(0);
+      expect(targets(index, 'segment-edge-target')).toHaveLength(0);
+    });
+  });
+
+  describe('in a control too narrow for 44 point segments', () => {
+    const edgeStyle = (index: number): unknown =>
+      StyleSheet.flatten(targets(index, 'segment-edge-target')[0].props.style);
+
+    it('extends the first and the last segment away from their neighbor', () => {
+      // Two segments share 64 points.
+      renderMeasured([
+        [32, 46],
+        [32, 46],
+      ]);
+
+      expect(slop(0)).toEqual({top: 0, bottom: 0, left: 12, right: 0});
+      expect(slop(1)).toEqual({top: 0, bottom: 0, left: 0, right: 12});
+      expect(edgeStyle(0)).toMatchObject({
+        position: 'absolute',
+        top: 0,
+        bottom: 0,
+        start: -12,
+        end: -0,
+      });
+      expect(edgeStyle(1)).toMatchObject({start: -0, end: -12});
+    });
+
+    it('leaves a segment between two others at its width', () => {
+      renderMeasured([
+        [32, 46],
+        [32, 46],
+        [32, 46],
+      ]);
+
+      // Either side belongs to a neighbor.
+      expect(slop(1)).toBeUndefined();
+      expect(targets(1, 'segment-edge-target')).toHaveLength(0);
+      expect(slop(2)).toEqual({top: 0, bottom: 0, left: 0, right: 12});
+    });
+
+    it('extends an only segment on both sides', () => {
+      renderMeasured([[32, 46]]);
+
+      expect(slop(0)).toEqual({top: 0, bottom: 0, left: 6, right: 6});
+      expect(edgeStyle(0)).toMatchObject({start: -6, end: -6});
+    });
+
+    it('extends upward and downward over the whole widened target', () => {
+      renderMeasured([
+        [32, 34],
+        [32, 34],
+      ]);
+
+      expect(slop(0)).toEqual({top: 5, bottom: 5, left: 12, right: 0});
+
+      // The overhang is inside the widened view, so it covers the corners.
+      const overhangs = within(
+        targets(0, 'segment-edge-target')[0],
+      ).getAllByTestId('touch-target-overhang', hidden);
+
+      expect(overhangs).toHaveLength(1);
+      expect(targets(0, 'touch-target-overhang')).toHaveLength(1);
+      expect(StyleSheet.flatten(overhangs[0].props.style)).toMatchObject({
+        top: -5,
+        bottom: -5,
+      });
+    });
+
+    it('takes a press on the widened view as a press on the segment', () => {
+      const onValueChange = jest.fn();
+
+      testingLib = render(
+        createComponent(
+          <SegmentedControl
+            onValueChange={onValueChange}
+            selectedValue="day"
+            values={values.slice(0, 2)}
+          />,
+        ),
+      );
+      layout(1, 32, 46);
+
+      fireEvent.press(targets(1, 'segment-edge-target')[0]);
+
+      expect(onValueChange).toHaveBeenCalledWith('week');
+    });
+
+    it('puts the slop on the other side in a right-to-left layout', () => {
+      jest.replaceProperty(I18nManager, 'isRTL', true);
+
+      renderMeasured([
+        [32, 46],
+        [32, 46],
+      ]);
+
+      // `hitSlop` names physical sides; the view uses logical ones.
+      expect(slop(0)).toEqual({top: 0, bottom: 0, left: 0, right: 12});
+      expect(slop(1)).toEqual({top: 0, bottom: 0, left: 12, right: 0});
+      expect(edgeStyle(0)).toMatchObject({start: -12, end: -0});
+    });
   });
 
   it('overhangs every segment by the same amount on the web, unclipped', () => {
@@ -470,10 +633,7 @@ describe('[SegmentedControl] touch target', () => {
     values.forEach((_, index) => {
       expect(
         StyleSheet.flatten(
-          within(testingLib.getByTestId(`segment-${index}`)).getByTestId(
-            'touch-target-overhang',
-            {includeHiddenElements: true},
-          ).props.style,
+          targets(index, 'touch-target-overhang')[0].props.style,
         ),
       ).toMatchObject({top: -3, bottom: -3, start: -0, end: -0});
     });

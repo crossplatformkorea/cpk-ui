@@ -84,8 +84,11 @@ describe('[Chip] web', () => {
       '[data-testid="chip-close"] [data-testid="touch-target-overhang"]',
     );
 
-    expect(pressTarget.style.top).toBe('-6px');
-    expect(pressTarget.style.bottom).toBe('-6px');
+    // The buttons are 30 points tall inside the borders of the pill.
+    expect(pressTarget.style.top).toBe('-7px');
+    expect(pressTarget.style.bottom).toBe('-7px');
+    expect(closeTarget.style.top).toBe('-7px');
+    expect(closeTarget.style.bottom).toBe('-7px');
     // The remove button takes nothing from the chip body beside it.
     expect(closeTarget.style.left).toBe('0px');
     expect(closeTarget.style.right).toBe('0px');

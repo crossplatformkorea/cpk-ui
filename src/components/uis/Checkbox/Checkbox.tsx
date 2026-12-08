@@ -10,10 +10,16 @@ import {useReduceMotion} from '../../../hooks/useReduceMotion';
 import {useTheme} from '../../../providers/ThemeProvider';
 import {moreReadableOn} from '../../../utils/contrast';
 import {pressOnSpace} from '../../../utils/keyboard';
+import {defaultPadding, paddingOf} from '../../../utils/padding';
 import {touchTargetSlop, TouchTargetOverhang} from '../../../utils/touchTarget';
 
 type Styles = {
-  /** The row inside the pressable that holds the box and the text. */
+  /**
+   * The row inside the pressable that holds the box and the text. It has 6
+   * points of padding above and below unless this style sets another, as
+   * `padding`, `paddingVertical`, `paddingTop` or `paddingBottom`. The touch
+   * target counts the padding set here.
+   */
   container?: StyleProp<ViewStyle>;
   /**
    * The box. A `backgroundColor` here replaces the fill of a checked box, and
@@ -92,6 +98,8 @@ const StyledCheck = styled(Icon)<{$checked?: boolean; $markColor: string}>`
   color: ${({$checked, $markColor}) => ($checked ? $markColor : 'transparent')};
 `;
 
+const ROW_PADDING = {top: 6, bottom: 6, left: 0, right: 0};
+
 export function Checkbox({
   style,
   styles,
@@ -155,31 +163,34 @@ export function Checkbox({
     ]).start();
   }, [fadeAnim, scaleAnim, checked, animationConfig, reduceMotion]);
 
-  // The row is the box with 6 points of padding above and below it. Without
-  // text it is only as wide as the box and its margins.
-  const touchTarget = useMemo(
-    () => ({
-      height: checkboxSize + 12,
-      width: text ? undefined : checkboxSize + 12,
-    }),
-    [checkboxSize, text],
-  );
-
   // Memoize container styles
   const containerStyles = useMemo(
     () => [
       css`
         flex: 1;
-        padding: 6px 0;
 
         flex-direction: ${direction === 'left' ? 'row-reverse' : 'row'};
         column-gap: 2px;
         align-items: center;
       `,
+      defaultPadding(ROW_PADDING, styles?.container),
       styles?.container,
     ],
     [styles?.container, direction],
   );
+
+  // The row is the box with the padding of the row around it: 6 points above
+  // and below unless `styles.container` sets another. Without text it is
+  // only as wide as the box, its 6 point margins and that padding. Reading
+  // the style costs no extra render, which measuring the row would.
+  const touchTarget = useMemo(() => {
+    const padding = paddingOf(containerStyles);
+
+    return {
+      height: checkboxSize + padding.vertical,
+      width: text ? undefined : checkboxSize + 12 + padding.horizontal,
+    };
+  }, [checkboxSize, containerStyles, text]);
 
   // Memoize checkbox size styles
   const checkboxSizeStyles = useMemo(

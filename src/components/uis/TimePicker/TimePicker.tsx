@@ -313,10 +313,16 @@ function TimePickerContainer({
     () => resolveTimePickerPalette(theme, colors),
     [theme, colors],
   );
-  const labels = useMemo(
-    () => ({...defaultLabels(locale), ...labelsProp}),
-    [locale, labelsProp],
-  );
+  // A field passed as undefined keeps its default; a spread would erase it.
+  const labels = useMemo(() => {
+    const defaults = defaultLabels(locale);
+
+    return {
+      hour: labelsProp?.hour ?? defaults.hour,
+      minute: labelsProp?.minute ?? defaults.minute,
+      dayPeriod: labelsProp?.dayPeriod ?? defaults.dayPeriod,
+    };
+  }, [locale, labelsProp]);
   const [focused, setFocused] = useState<TimePickerField | null>(null);
   const [draft, setDraft] = useState('');
   const minuteRef = useRef<ComponentRef<typeof TextInput>>(null);

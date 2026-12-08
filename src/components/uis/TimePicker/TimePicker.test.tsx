@@ -265,6 +265,30 @@ describe('[TimePicker] render', () => {
     );
     expect(screen.getByLabelText('오전/오후')).toBeTruthy();
   });
+
+  it('keeps the default name of a field whose label is passed as undefined', () => {
+    render(
+      createComponent(
+        <TimePicker
+          labels={{hour: undefined, minute: 'Minutes', dayPeriod: undefined}}
+          locale="en-US"
+          value={EVENING}
+        />,
+      ),
+    );
+
+    const defaults = new Intl.DisplayNames(['en-US'], {type: 'dateTimeField'});
+
+    expect(
+      screen.getByTestId('time-picker-hour').props.accessibilityLabel,
+    ).toBe(defaults.of('hour'));
+    expect(
+      screen.getByTestId('time-picker-minute').props.accessibilityLabel,
+    ).toBe('Minutes');
+    expect(
+      screen.getByLabelText(String(defaults.of('dayPeriod'))),
+    ).toBeTruthy();
+  });
 });
 
 describe('[TimePicker] changes', () => {

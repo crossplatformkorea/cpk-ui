@@ -71,6 +71,8 @@ export type ChipProps = {
   styles?: Styles;
 };
 
+const BORDER_WIDTH = 1;
+
 const METRICS = {
   small: {height: 24, paddingHorizontal: 8, fontSize: 12, icon: 12},
   medium: {height: 32, paddingHorizontal: 12, fontSize: 14, icon: 14},
@@ -101,8 +103,12 @@ export function Chip({
       ? fill.text
       : theme.text.basic;
   // Chips are shorter than a comfortable touch target, so presses are accepted
-  // in a 44 point tall band around them.
-  const verticalSlop = (MIN_TOUCH_TARGET - metrics.height) / 2;
+  // in a 44 point tall band around them. The buttons fill the pill inside its
+  // border, so they are shorter than the pill and reach further to the same
+  // band.
+  const buttonHeight = metrics.height - 2 * BORDER_WIDTH;
+  const pillSlop = (MIN_TOUCH_TARGET - metrics.height) / 2;
+  const buttonSlop = (MIN_TOUCH_TARGET - buttonHeight) / 2;
   // The remove button also takes 4 points before it and 8 points past the end
   // of the chip. `hitSlop` names physical sides, and the end is on the left
   // in a right-to-left layout.
@@ -138,8 +144,8 @@ export function Chip({
       hitSlop={
         onPress
           ? {
-              top: verticalSlop,
-              bottom: verticalSlop,
+              top: pillSlop,
+              bottom: pillSlop,
               ...(onClose ? endSlop : null),
             }
           : undefined
@@ -166,7 +172,7 @@ export function Chip({
             ...(selected === undefined ? null : {selected}),
           }}
           disabled={disabled}
-          hitSlop={{top: verticalSlop, bottom: verticalSlop}}
+          hitSlop={{top: buttonSlop, bottom: buttonSlop}}
           onPress={onPress}
           // react-native-web does not map accessibilityState. A toggle
           // button states whether it is on through aria-pressed.
@@ -183,7 +189,7 @@ export function Chip({
           ]}
           testID={`${testID}-press`}
         >
-          <TouchTargetOverhang height={metrics.height} />
+          <TouchTargetOverhang height={buttonHeight} />
           {label}
         </Pressable>
       ) : (
@@ -220,7 +226,7 @@ export function Chip({
           accessibilityRole="button"
           accessibilityState={{disabled}}
           disabled={disabled}
-          hitSlop={{top: verticalSlop, bottom: verticalSlop, ...closeSlop}}
+          hitSlop={{top: buttonSlop, bottom: buttonSlop, ...closeSlop}}
           onPress={onClose}
           style={({pressed}) => [
             baseStyles.close,
@@ -233,7 +239,7 @@ export function Chip({
           testID={`${testID}-close`}
         >
           {/* The band only: on the web the button takes nothing sideways. */}
-          <TouchTargetOverhang height={metrics.height} />
+          <TouchTargetOverhang height={buttonHeight} />
           <Icon color={foreground} name="X" size={metrics.icon} />
         </Pressable>
       ) : null}
@@ -245,7 +251,7 @@ const baseStyles = StyleSheet.create({
   container: {
     alignItems: 'center',
     alignSelf: 'flex-start',
-    borderWidth: 1,
+    borderWidth: BORDER_WIDTH,
     flexDirection: 'row',
     maxWidth: '100%',
   },
