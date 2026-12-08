@@ -5,12 +5,12 @@ appId: ${APP_ID}
 ---
 - openLink: ${BASE}?STORYBOOK_STORY_ID=actions-button--basic
 - tapOn:
-    text: "Continue"
+    text: 'Continue'
     optional: true
 - tapOn:
-    text: "Got it"
+    text: 'Got it'
     optional: true
 - extendedWaitUntil:
-    visible: "Create release"
+    visible: 'Create release'
     timeout: 120000
 - takeScreenshot: warmup
