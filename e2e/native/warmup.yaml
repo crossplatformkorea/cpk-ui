@@ -1,0 +1,16 @@
+# Opens the on-device Storybook once and closes what Expo Go shows over a
+# project the first time it runs: the introduction to its developer menu.
+# After this the interaction flow starts from a clear screen.
+appId: ${APP_ID}
+---
+- openLink: ${BASE}?STORYBOOK_STORY_ID=actions-button--basic
+- tapOn:
+    text: "Continue"
+    optional: true
+- tapOn:
+    text: "Got it"
+    optional: true
+- extendedWaitUntil:
+    visible: "Create release"
+    timeout: 120000
+- takeScreenshot: warmup

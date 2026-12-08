@@ -76,6 +76,12 @@
    bun run e2e:android
    ```
 
+   `bash scripts/native-e2e.sh android` (or `ios`) does the whole run on a
+   booted emulator or simulator: it starts the on-device Storybook in Expo Go
+   and runs the flow. The `Native end-to-end` workflow runs it on both
+   platforms for every commit on main and for pull requests that change the
+   flow.
+
 ---
 
 ### Commit Messages
