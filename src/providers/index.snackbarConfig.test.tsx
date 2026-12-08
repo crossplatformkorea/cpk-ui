@@ -1,4 +1,4 @@
-import React, {type ReactElement} from 'react';
+import React, {useEffect, useLayoutEffect, type ReactElement} from 'react';
 import {StyleSheet, Text} from 'react-native';
 import {act, render, screen} from '@testing-library/react-native';
 import {useFonts} from 'expo-font';
@@ -100,6 +100,41 @@ describe('CpkProvider snackbarConfig', () => {
 
     expect(surfaceColor()).toBe(light.button.info.bg);
   });
+
+  it.each([
+    ['an effect', useEffect],
+    ['a layout effect', useLayoutEffect],
+  ])(
+    'gives the new config to a child that opens from %s in the same commit',
+    (_name, useChildEffect) => {
+      function Opener({text}: {text?: string}): ReactElement {
+        const {snackbar} = useCPK();
+
+        // It runs before the effects of the provider above it.
+        useChildEffect(() => {
+          if (text) snackbar.open({text});
+        }, [snackbar, text]);
+
+        return <Text>opener</Text>;
+      }
+
+      render(
+        <CpkProvider snackbarConfig={{color: 'danger'}}>
+          <Opener />
+        </CpkProvider>,
+      );
+
+      // One commit changes the config and makes the child open.
+      screen.rerender(
+        <CpkProvider snackbarConfig={{color: 'success'}}>
+          <Opener text="Saved" />
+        </CpkProvider>,
+      );
+
+      expect(screen.getByText('Saved')).toBeTruthy();
+      expect(surfaceColor()).toBe(light.button.success.bg);
+    },
+  );
 
   it('shows the theme defaults without a config', () => {
     render(

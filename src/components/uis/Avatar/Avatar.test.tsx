@@ -227,5 +227,78 @@ describe('[Avatar]', () => {
 
       expect(overhangStyle()).toBeUndefined();
     });
+
+    it('measures the target from a width and height set in style', () => {
+      render(
+        Component({
+          name: 'Ada Lovelace',
+          onPress,
+          size: 'large',
+          style: {width: 32, height: 32},
+        }),
+      );
+
+      // Drawn 32 by 32, whatever the preset says.
+      expect(frameStyle()).toMatchObject({width: 32, height: 32});
+      expect(overhangStyle()).toMatchObject({
+        top: -6,
+        bottom: -6,
+        start: -6,
+        end: -6,
+      });
+    });
+
+    it('measures each side by itself, and styles.container last', () => {
+      render(
+        Component({
+          name: 'Ada Lovelace',
+          onPress,
+          size: 'small',
+          style: {width: 20},
+          styles: {container: {width: 60}},
+        }),
+      );
+
+      // 60 wide is enough; the preset's 32 points of height is not.
+      expect(overhangStyle()).toMatchObject({
+        top: -6,
+        bottom: -6,
+        start: -0,
+        end: -0,
+      });
+    });
+
+    it.each([
+      [
+        {width: '100%', height: 48},
+        {top: -0, bottom: -0, start: -6, end: -6},
+      ],
+      [
+        {width: 48, height: '100%'},
+        {top: -6, bottom: -6, start: -0, end: -0},
+      ],
+    ] as const)(
+      'keeps the preset for a side that style gives as a percentage: %p',
+      (style, edges) => {
+        render(
+          Component({name: 'Ada Lovelace', onPress, size: 'small', style}),
+        );
+
+        expect(overhangStyle()).toMatchObject(edges);
+      },
+    );
+
+    it('adds nothing to a small preset that style makes large enough', () => {
+      render(
+        Component({
+          name: 'Ada Lovelace',
+          onPress,
+          size: 'small',
+          style: {width: 48, height: 48},
+        }),
+      );
+
+      expect(overhangStyle()).toBeUndefined();
+    });
   });
 });

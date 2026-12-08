@@ -2,6 +2,7 @@ import React, {
   type MutableRefObject,
   useContext,
   useEffect,
+  useInsertionEffect,
   useMemo,
   useRef,
   useState,
@@ -167,8 +168,11 @@ function AppProvider({
   ) as MutableRefObject<AlertDialogContext>;
 
   // Read when a snackbar opens, so a new config does not change the context.
+  // Updated in an insertion effect: after the commit is certain, and before
+  // any layout or passive effect of a child, which may open a snackbar in
+  // the commit that brings the new config.
   const snackbarDefaults = useRef(snackbarConfig);
-  useEffect(() => {
+  useInsertionEffect(() => {
     snackbarDefaults.current = snackbarConfig;
   }, [snackbarConfig]);
 

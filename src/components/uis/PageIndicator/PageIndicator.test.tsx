@@ -134,4 +134,23 @@ describe('PageIndicator', () => {
     const screen = render(createComponent(<Example count={0} />));
     expect(screen.queryByTestId('pages')).toBeNull();
   });
+  it('does not ask for the value of an empty pager', () => {
+    // A formatter may look the page up, and an empty pager has no page 1.
+    const format = jest.fn((page: number, count: number) =>
+      ['Welcome', 'Sign in'].slice(0, count)[page - 1].toUpperCase(),
+    );
+    const screen = render(
+      createComponent(<Example count={0} formatAccessibilityValue={format} />),
+    );
+    expect(format).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('pages')).toBeNull();
+
+    // The same pager with pages keeps its hooks in order and reads the name.
+    screen.rerender(
+      createComponent(<Example count={2} formatAccessibilityValue={format} />),
+    );
+    expect(screen.getByTestId('pages').props.accessibilityValue.text).toBe(
+      'WELCOME',
+    );
+  });
 });

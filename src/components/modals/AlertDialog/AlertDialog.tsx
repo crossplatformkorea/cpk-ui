@@ -197,6 +197,7 @@ export type AlertDialogContext = {
    * Shows the dialog with these options. The options are kept as passed: to
    * change what an open dialog shows, call `open()` again. A call with
    * nothing to show, no title, body, actions or render slot, does nothing.
+   * An empty `actions` array is no actions.
    */
   open(alertDialogOptions: AlertDialogOptions): void;
   /** Hides the dialog. */
@@ -206,13 +207,14 @@ export type AlertDialogContext = {
 // The area outside takes the touch that starts on it, and nothing else.
 const claimTouch = (): boolean => true;
 
-// The type asks for options, but a JavaScript caller may pass none.
+// The type asks for options, but a JavaScript caller may pass none. An empty
+// list of actions draws nothing, so it is not content.
 const hasContent = (options: AlertDialogOptions | undefined): boolean =>
   !!options &&
   [
     options.title,
     options.body,
-    options.actions,
+    options.actions?.length,
     options.renderHeader,
     options.renderBody,
     options.renderActions,

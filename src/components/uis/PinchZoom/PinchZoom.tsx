@@ -2,7 +2,9 @@ import React, {
   useCallback,
   forwardRef,
   useImperativeHandle,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   type PropsWithChildren,
   type ReactElement,
@@ -187,15 +189,24 @@ function PinchZoomContainer(
   const startScale = useSharedValue(restScale);
   const startTranslateX = useSharedValue(0);
   const startTranslateY = useSharedValue(0);
-  // The settled scale, for the accessibility value. It is kept only for a
-  // labeled view, so an unlabeled one never renders because of a zoom.
+  // The settled scale. The ref has it for every view. The state is the copy
+  // the accessibility value renders from, and follows only for a labeled
+  // view, so an unlabeled one never renders because of a zoom.
+  const settledScale = useRef(restScale);
   const [zoomLevel, setZoomLevel] = useState(restScale);
   const trackZoom = useCallback(
     (nextScale: number): void => {
+      settledScale.current = nextScale;
       if (labeled) setZoomLevel(nextScale);
     },
     [labeled],
   );
+
+  // A view that gets its label after it was zoomed reports the scale it is
+  // at, before the value is read or a zoom action steps from it.
+  useLayoutEffect(() => {
+    if (labeled) setZoomLevel(settledScale.current);
+  }, [labeled]);
 
   const notifySettled = useCallback(
     (nextScale: number, x: number, y: number): void => {

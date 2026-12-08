@@ -85,6 +85,49 @@ describe('[Snackbar] action', () => {
     expect(view.queryByTestId('snackbar-overlay')).toBeNull();
   });
 
+  it('leaves open the message that onActionPress shows', () => {
+    const {view, snackbar} = renderSnackbar();
+
+    act(() =>
+      snackbar.current?.open({
+        actionText: 'Undo',
+        onActionPress: () =>
+          snackbar.current?.open({text: 'Restored', timer: 1000}),
+        text: 'Item removed',
+        timer: 10000,
+      }),
+    );
+    fireEvent.press(view.getByRole('button', {name: 'Undo'}));
+
+    // Long enough for a closed snackbar to fade out and unmount.
+    act(() => jest.advanceTimersByTime(FADE_MS + 50));
+    expect(view.getByText('Restored')).toBeTruthy();
+    expect(view.queryByText('Item removed')).toBeNull();
+
+    // The new message still closes on its own timer.
+    act(() => jest.advanceTimersByTime(1000 - FADE_MS - 50));
+    act(() => jest.advanceTimersByTime(FADE_MS + 50));
+    expect(view.queryByTestId('snackbar-overlay')).toBeNull();
+  });
+
+  it('closes when onActionPress opens a call without a message', () => {
+    const {view, snackbar} = renderSnackbar();
+
+    act(() =>
+      snackbar.current?.open({
+        actionText: 'Undo',
+        // Not a new message: `open()` ignores it.
+        onActionPress: () => snackbar.current?.open({}),
+        text: 'Item removed',
+        timer: 10000,
+      }),
+    );
+    fireEvent.press(view.getByRole('button', {name: 'Undo'}));
+
+    act(() => jest.advanceTimersByTime(FADE_MS + 50));
+    expect(view.queryByTestId('snackbar-overlay')).toBeNull();
+  });
+
   it('does not call onActionPress from the X button', () => {
     const {view, snackbar} = renderSnackbar();
     const onActionPress = jest.fn();
