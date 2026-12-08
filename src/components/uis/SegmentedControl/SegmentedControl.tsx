@@ -18,6 +18,7 @@ import {
   TouchTargetOverhang,
 } from '../../../utils/touchTarget';
 import {DISABLED_OPACITY} from '../../../utils/disabled';
+import {paddingOf} from '../../../utils/padding';
 
 export type SegmentedControlSizeType = 'small' | 'medium' | 'large' | number;
 export type SegmentedControlColorType =
@@ -64,9 +65,11 @@ export type SegmentedControlProps<T extends string | number = string | number> =
      */
     testID?: string;
     /**
-     * The segments, in order. They share the width of the control equally.
-     * Keep each one at least 44 points wide where you can: only the first
-     * and the last segment can take presses outside the row.
+     * The segments, in order. They share the width of the control equally;
+     * in a parent that does not stretch the control, each is as wide as its
+     * label. A text label stays on one line and ends in an ellipsis when it
+     * does not fit. Keep each segment at least 44 points wide where you can:
+     * only the first and the last segment can take presses outside the row.
      */
     values: SegmentedControlItem<T>[];
     /**
@@ -110,6 +113,9 @@ export type SegmentedControlProps<T extends string | number = string | number> =
      */
     borderRadius?: number;
   };
+
+// A segment with less room than this beside its padding shows no letter.
+const MIN_LABEL_WIDTH = 4;
 
 type SegmentSize = {
   /** The measured width of the segment, in points. */
@@ -207,21 +213,6 @@ function SegmentedControlContainer<
   // sizes, so each one is measured, by its place in the row.
   const [sizes, setSizes] = useState<Readonly<Record<number, SegmentSize>>>({});
 
-  const handleSegmentLayout = useCallback(
-    (index: number, event: LayoutChangeEvent) => {
-      const {width, height} = event.nativeEvent.layout;
-
-      // The same object for an equal size, so that React does not render
-      // again.
-      setSizes((known) =>
-        known[index]?.width === width && known[index]?.height === height
-          ? known
-          : {...known, [index]: {width, height}},
-      );
-    },
-    [],
-  );
-
   // Memoize styles calculation
   const compositeStyles = useMemo(
     () =>
@@ -233,6 +224,34 @@ function SegmentedControlContainer<
         styles,
       }),
     [theme, color, size, borderRadius, styles],
+  );
+
+  // The segments share the width of the control equally, starting from
+  // nothing. Where the control is only as wide as its content, as in a parent
+  // that centers it, iOS and Android then leave a segment its padding and no
+  // room for its label. A segment measured that narrow switches the control
+  // to segments as wide as their content, which is what the web draws there.
+  const [sizedByContent, setSizedByContent] = useState(false);
+  const segmentPadding = useMemo(
+    () => paddingOf(compositeStyles.segment).horizontal,
+    [compositeStyles.segment],
+  );
+
+  const handleSegmentLayout = useCallback(
+    (index: number, event: LayoutChangeEvent) => {
+      const {width, height} = event.nativeEvent.layout;
+
+      if (width - segmentPadding < MIN_LABEL_WIDTH) setSizedByContent(true);
+
+      // The same object for an equal size, so that React does not render
+      // again.
+      setSizes((known) =>
+        known[index]?.width === width && known[index]?.height === height
+          ? known
+          : {...known, [index]: {width, height}},
+      );
+    },
+    [segmentPadding],
   );
 
   // Memoize segment press handler
@@ -299,6 +318,7 @@ function SegmentedControlContainer<
           onPress={() => handlePress(item.value)}
           style={[
             compositeStyles.segment,
+            sizedByContent && baseStyles.sizedByContent,
             isSelected && compositeStyles.selectedSegment,
             {
               borderTopLeftRadius: isFirst ? cornerRadius : 0,
@@ -325,6 +345,9 @@ function SegmentedControlContainer<
           )}
           {typeof item.text === 'string' ? (
             <Typography.Body2
+              // A label too long for its segment ends in an ellipsis. On two
+              // lines it would break inside a word.
+              numberOfLines={1}
               style={[
                 compositeStyles.text,
                 isSelected && compositeStyles.selectedText,
@@ -344,6 +367,7 @@ function SegmentedControlContainer<
     disabled,
     handlePress,
     handleSegmentLayout,
+    sizedByContent,
     sizes,
     compositeStyles,
     borderRadius,
@@ -373,6 +397,14 @@ function SegmentedControlContainer<
 const baseStyles = StyleSheet.create({
   disabled: {
     opacity: DISABLED_OPACITY,
+  },
+  // `flex: 0` first: while `flex` is above 0, React Native starts a view from
+  // nothing whatever its `flexBasis` says.
+  sizedByContent: {
+    flex: 0,
+    flexBasis: 'auto',
+    flexGrow: 1,
+    flexShrink: 1,
   },
   // As tall as the segment and wider than it. A touch on it is a touch on
   // the segment.

@@ -51,7 +51,7 @@ describe('[Checkbox]', () => {
 
   describe('text', () => {
     // The row that lays out the box and its text.
-    const rowDirection = (): ViewStyle['flexDirection'] => {
+    const rowStyle = (): ViewStyle => {
       let row = testingLib.getByTestId('cpk-ui-checkbox').parent;
 
       while (row && typeof row.type !== 'string') {
@@ -60,8 +60,27 @@ describe('[Checkbox]', () => {
 
       if (!row) throw new Error('The checkbox box has no host parent');
 
-      return StyleSheet.flatten<ViewStyle>(row.props.style)?.flexDirection;
+      return StyleSheet.flatten<ViewStyle>(row.props.style) ?? {};
     };
+
+    const rowDirection = (): ViewStyle['flexDirection'] =>
+      rowStyle().flexDirection;
+
+    it('is as wide as its box and text where nothing stretches it', () => {
+      testingLib = render(Component({text: 'Remember me'}));
+
+      // `flex: 1` starts from no width. In a row, or in a parent that does
+      // not stretch its children, iOS and Android then leave the row none.
+      expect(rowStyle()).toMatchObject({flexGrow: 1, flexShrink: 1});
+      expect(rowStyle().flex).toBeUndefined();
+      expect(rowStyle().flexBasis).toBeUndefined();
+    });
+
+    it('lets long text wrap beside the box', () => {
+      testingLib = render(Component({text: 'Remember me'}));
+
+      expect(testingLib.getByText('Remember me')).toHaveStyle({flexShrink: 1});
+    });
 
     it('should render a string after the box by default', () => {
       testingLib = render(Component({text: 'Remember me'}));
