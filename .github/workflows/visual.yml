@@ -1,0 +1,103 @@
+name: Visual regression
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+concurrency:
+  group: visual-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Builds the Storybook of the pull request and of its base on this runner,
+  # screenshots every story of both in the light and the dark theme, and
+  # compares them. No image is kept in the repository.
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@v7
+        with:
+          path: head
+          fetch-depth: 2
+
+      # The pull request is checked out as its merge into the base branch, and
+      # the first parent of that merge is the base. `pull_request.base.sha`
+      # does not follow the base branch, so it can be an older commit.
+      - name: Find the base commit
+        id: base
+        working-directory: head
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git rev-parse --verify --quiet 'HEAD^2' > /dev/null; then
+            echo "sha=$(git rev-parse 'HEAD^1')" >> "$GITHUB_OUTPUT"
+          else
+            echo "sha=$BASE_SHA" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out the base
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.base.outputs.sha }}
+          path: base
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22.x
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install modules of the pull request
+        working-directory: head
+        run: bun install --frozen-lockfile
+
+      - name: Install modules of the base
+        working-directory: base
+        run: bun install --frozen-lockfile
+
+      - name: Install the test browser
+        working-directory: head
+        run: bunx playwright install --with-deps chromium
+
+      - name: Build Storybook of the base
+        working-directory: base
+        run: bun run storybook:build
+
+      - name: Build Storybook of the pull request
+        working-directory: head
+        run: bun run storybook:build
+
+      # An intended visual change carries the `🎨 design` label. The report
+      # is still written, and the job passes.
+      - name: Compare the screenshots
+        working-directory: head
+        run: >
+          bun run visual:check --
+          --base ../base/doc-build
+          --head doc-build
+          --out ../visual-report
+          ${{ contains(github.event.pull_request.labels.*.name, '🎨 design') && '--allow-changes' || '' }}
+
+      - name: Add the report to the job summary
+        if: ${{ !cancelled() }}
+        run: |
+          if [ -f visual-report/report.md ]; then
+            cat visual-report/report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload the screenshots of the changed stories
+        if: ${{ !cancelled() && hashFiles('visual-report/**/diff.png') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-report
+          path: visual-report
+          retention-days: 14
