@@ -348,7 +348,7 @@ const OUT_OF_FLOW: ViewStyle = {position: 'absolute'};
 
 // Annotated so the emitted declaration uses the local `TextInputInstance`
 // alias instead of React Native 0.88's private TextInput type path.
-export const EditText: ForwardRefExoticComponent<
+const EditTextContainer: ForwardRefExoticComponent<
   EditTextProps & RefAttributes<TextInputInstance>
 > = forwardRef<TextInputInstance, EditTextProps>(
   (
@@ -974,7 +974,11 @@ export const EditText: ForwardRefExoticComponent<
   },
 );
 
-// Export memoized EditText component for better performance
-EditText.displayName = 'EditText';
+EditTextContainer.displayName = 'EditText';
 
-export default React.memo(EditText) as typeof EditText;
+// Export memoized EditText component for better performance
+export const EditText = React.memo(
+  EditTextContainer,
+) as typeof EditTextContainer;
+
+export default EditText;

@@ -104,7 +104,7 @@ export type RadioButtonProps = {
   accessibilityLabel?: string;
 };
 
-export default function RadioButton({
+function RadioButtonContainer({
   testID,
   style,
   styles,
@@ -266,6 +266,11 @@ const baseStyles = StyleSheet.create({
   },
 });
 
+RadioButtonContainer.displayName = 'RadioButton';
+
 // Export memoized component for better performance
-const MemoizedRadioButton = React.memo(RadioButton);
-export {MemoizedRadioButton as RadioButton};
+export const RadioButton = React.memo(
+  RadioButtonContainer,
+) as typeof RadioButtonContainer;
+
+export default RadioButton;

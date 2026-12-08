@@ -106,7 +106,7 @@ const DEFAULT_LABELS: Required<RatingLabels> = {
   value: (value, max) => `${value} out of ${max}`,
 };
 
-export function Rating({
+function RatingContainer({
   testID,
   accessibilityLabel,
   labels: labelsProp,
@@ -315,4 +315,8 @@ export function Rating({
   );
 }
 
-export default React.memo(Rating) as typeof Rating;
+RatingContainer.displayName = 'Rating';
+
+export const Rating = React.memo(RatingContainer) as typeof RatingContainer;
+
+export default Rating;
