@@ -76,6 +76,36 @@
    bun run e2e:android
    ```
 
+   `bash scripts/native-e2e.sh android` (or `ios`) does the whole run on a
+   booted emulator or simulator: it starts the on-device Storybook in Expo Go
+   and runs the flow. The `Native end-to-end` workflow runs it on both
+   platforms for every commit on main and for pull requests that change the
+   flow.
+
+8. Every pull request is checked for visual changes on the web. The
+   `Visual regression` workflow builds the Storybook of the pull request and
+   of its base on the same runner, screenshots every story of both in the
+   light and the dark theme, and fails when a story differs. Rendering differs
+   between machines, so no screenshot is kept in the repository. The job
+   summary lists the changed stories, and the `visual-report` artifact holds
+   `base.png`, `head.png` and `diff.png` for each of them.
+
+   An intended visual change needs the `🎨 design` label on the pull request.
+   With the label the job still writes the report, and passes.
+
+   To run the comparison locally, build the Storybook of both commits and
+   pass the two directories:
+
+   ```bash
+   bunx playwright install chromium   # once
+   bun run storybook:build            # on the base, for example main
+   mv doc-build ../doc-build-base
+   bun run storybook:build            # on your branch
+   bun run visual:check -- --base ../doc-build-base --head doc-build --out ../visual-report
+   ```
+
+   `--story <id-substring>` limits the run to the stories you are working on.
+
 ---
 
 ### Commit Messages

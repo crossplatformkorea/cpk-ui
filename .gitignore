@@ -31,3 +31,5 @@ coverage
 
 # Storybook
 storybook
+# The logs and screenshots of scripts/native-e2e.sh
+native-e2e-output

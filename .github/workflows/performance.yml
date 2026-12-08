@@ -1,0 +1,108 @@
+name: Performance
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+concurrency:
+  group: performance-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  # Measures mount and update timings of the main components for the pull
+  # request and for its base commit, on this one runner, and fails when the
+  # pull request is slower by more than the threshold of perf-compare.js.
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@v7
+        with:
+          path: head
+          fetch-depth: 2
+          persist-credentials: false
+
+      # The pull request is checked out as its merge into the base branch, and
+      # the first parent of that merge is the base. `pull_request.base.sha`
+      # does not follow the base branch, so it can be an older commit.
+      - name: Find the base commit
+        id: commit
+        working-directory: head
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if git rev-parse --verify --quiet 'HEAD^2' > /dev/null; then
+            echo "sha=$(git rev-parse 'HEAD^1')" >> "$GITHUB_OUTPUT"
+          else
+            echo "sha=$BASE_SHA" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out the base commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.commit.outputs.sha }}
+          path: base
+          persist-credentials: false
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22.x
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - name: Install modules of the pull request
+        working-directory: head
+        run: bun install --frozen-lockfile
+
+      # A base commit from before the measurement existed has nothing to run.
+      - name: Look for the measurement in the base commit
+        id: base
+        run: |
+          if node -e "process.exit(require('./base/package.json').scripts['perf:measure'] ? 0 : 1)"; then
+            echo "measurable=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "measurable=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install modules of the base commit
+        if: steps.base.outputs.measurable == 'true'
+        working-directory: base
+        run: bun install --frozen-lockfile
+
+      # Base and head take turns, so that a slow stretch of the runner does
+      # not fall on one side only. perf-compare.js takes the fastest round of
+      # each side over both runs.
+      - name: Measure base and pull request in turn
+        if: steps.base.outputs.measurable == 'true'
+        run: |
+          for round in 1 2; do
+            (cd base && PERF_OUTPUT="$RUNNER_TEMP/perf/base-$round.json" bun run perf:measure)
+            (cd head && PERF_OUTPUT="$RUNNER_TEMP/perf/head-$round.json" bun run perf:measure)
+          done
+
+      - name: Compare with the base commit
+        if: steps.base.outputs.measurable == 'true'
+        working-directory: head
+        run: |
+          bun run perf:compare -- \
+            --base "$RUNNER_TEMP/perf/base-1.json" \
+            --base "$RUNNER_TEMP/perf/base-2.json" \
+            --head "$RUNNER_TEMP/perf/head-1.json" \
+            --head "$RUNNER_TEMP/perf/head-2.json"
+
+      - name: Measure the pull request only
+        if: steps.base.outputs.measurable != 'true'
+        working-directory: head
+        run: |
+          PERF_OUTPUT="$RUNNER_TEMP/perf/head-1.json" bun run perf:measure
+          echo "The base commit has no render performance measurement, so there is nothing to compare with." >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          bun run perf:compare -- --head "$RUNNER_TEMP/perf/head-1.json"
