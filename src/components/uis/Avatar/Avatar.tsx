@@ -62,9 +62,8 @@ export type AvatarProps = {
    * Called when the user presses the avatar. With it the avatar is
    * announced as a button, so say in `accessibilityLabel` what pressing
    * does. It dims while it is pressed, and an avatar under 44 points takes
-   * touches on 44 points where the view around it leaves that much room. The
-   * target follows a numeric `width` or `height` in `style` or
-   * `styles.container`.
+   * touches on the 44 points around its center. The target follows a numeric
+   * `width` or `height` in `style` or `styles.container`.
    */
   onPress?: () => void;
   /** Style of the frame. `styles.container` is applied after it. */

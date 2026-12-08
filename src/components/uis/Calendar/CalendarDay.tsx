@@ -18,6 +18,7 @@ import type {
   CalendarPalette,
 } from './types';
 import {setDomAttribute} from '../../../utils/dom';
+import {DISABLED_OPACITY} from '../../../utils/disabled';
 import {isSameMarker} from './utils';
 import {
   SelectionFeedback,
@@ -214,7 +215,7 @@ function CalendarDayContainer(props: CalendarDayProps): ReactElement {
         weekday: day.weekday,
         markerTextColor: marker?.textColor,
       }),
-      opacity: isDisabled ? 0.55 : 1,
+      opacity: isDisabled ? DISABLED_OPACITY : 1,
     }),
     [
       day.isOutside,
@@ -261,6 +262,21 @@ function CalendarDayContainer(props: CalendarDayProps): ReactElement {
     }
   }, [isDisabled]);
 
+  // The arrow keys move the tab stop. On the web the browser's focus, and the
+  // focus ring with it, only follows when the new day is focused. The keys
+  // always turn to the month of the day, so the copy a neighboring month
+  // shows of it leaves the request to the day itself.
+  useEffect(() => {
+    if (
+      Platform.OS === 'web' &&
+      isTabbable &&
+      !day.isOutside &&
+      chrome.consumeFocusRequest?.(day.key)
+    ) {
+      cellRef.current?.focus();
+    }
+  }, [chrome.consumeFocusRequest, day.isOutside, day.key, isTabbable]);
+
   const cellStyle = useCallback(
     ({pressed}: {pressed: boolean}) =>
       pressed && !isDisabled
@@ -288,7 +304,7 @@ function CalendarDayContainer(props: CalendarDayProps): ReactElement {
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
         style={[CELL, geometry.cell]}
-        testID={`calendar-day-${day.key}-spacer`}
+        testID={`${chrome.testID}-day-${day.key}-spacer`}
       />
     );
   }
@@ -315,7 +331,7 @@ function CalendarDayContainer(props: CalendarDayProps): ReactElement {
       ref={cellRef}
       style={cellStyle}
       tabIndex={isTabbable ? 0 : -1}
-      testID={`calendar-day-${day.key}`}
+      testID={`${chrome.testID}-day-${day.key}`}
     >
       {chrome.renderDay ? (
         <SelectionFeedback active={isSelected} ref={feedback} variant="pop">

@@ -342,6 +342,63 @@ export const addPages = (
     : toMonthKey(addMonths(first, delta * monthsToShow));
 };
 
+/**
+ * Keeps a page turn inside the pages that hold `minDate` and `maxDate`.
+ * `minPage` and `maxPage` are the keys of those two pages, or `null` without
+ * a bound. A turn past a bound stops on the page of the bound. From a page
+ * that is already past it, a turn may only come back toward it.
+ */
+export const clampPageKey = (
+  target: CalendarPageKey,
+  current: CalendarPageKey,
+  minPage: CalendarPageKey | null,
+  maxPage: CalendarPageKey | null,
+): CalendarPageKey => {
+  if (maxPage !== null && target > maxPage) {
+    return current <= maxPage ? maxPage : target < current ? target : current;
+  }
+
+  if (minPage !== null && target < minPage) {
+    return current >= minPage ? minPage : target > current ? target : current;
+  }
+
+  return target;
+};
+
+/**
+ * The day whose week stands for a month in week mode: the selected day when
+ * the month grid shows it, else today when the grid shows it, else the 1st.
+ * The row that stays while the month collapses is picked in the same order.
+ * With two months side by side the grid runs from the first month to the
+ * second.
+ */
+export const resolveWeekAnchor = (
+  monthKey: CalendarMonthKey,
+  selectedKey: CalendarDateKey | null,
+  todayKey: CalendarDateKey,
+  weekStart: WeekStart,
+  fixedWeeks: boolean,
+  monthsToShow: number,
+): CalendarDateKey => {
+  const first = fromMonthKey(
+    normalizePageKey(monthKey, 'month', weekStart, monthsToShow),
+  );
+  const last = addMonths(first, monthsToShow - 1);
+  const lastRows = fixedWeeks ? 6 : weeksInMonth(last, weekStart);
+  const firstKey = toDayKey(startOfWeek(first, weekStart));
+  const lastKey = toDayKey(
+    addDays(startOfWeek(last, weekStart), lastRows * 7 - 1),
+  );
+  const isShown = (key: CalendarDateKey): boolean =>
+    key >= firstKey && key <= lastKey;
+
+  if (selectedKey !== null && isShown(selectedKey)) {
+    return selectedKey;
+  }
+
+  return isShown(todayKey) ? todayKey : toDayKey(first);
+};
+
 export function buildMonthGrid(
   month: Date,
   weekStart: WeekStart,

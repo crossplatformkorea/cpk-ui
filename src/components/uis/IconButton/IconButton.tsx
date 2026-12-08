@@ -128,8 +128,7 @@ export type IconButtonProps = {
    * The size of the icon: `small` 16, `medium` 24, `large` 32, or a number
    * of points. The padding around it stays at 12 points on every side,
    * unless `styles.container` sets a `padding`. A button under 44 points
-   * across takes touches on 44 points where the views around it leave that
-   * much room.
+   * across takes touches on the 44 points around its center.
    */
   size?: ButtonSizeType | number;
   /**

@@ -1,11 +1,13 @@
 // React import is needed for expo-web
 import React, {useCallback, useMemo, useState, type ReactElement} from 'react';
 import type {StyleProp, ViewStyle} from 'react-native';
-import {Pressable, View} from 'react-native';
+import {Platform, Pressable, View} from 'react-native';
 import {styled, css} from 'kstyled';
 
 import type {IconName} from '../Icon/Icon';
 import {Icon} from '../Icon/Icon';
+import {touchTargetSlop, TouchTargetOverhang} from '../../../utils/touchTarget';
+import {DISABLED_OPACITY} from '../../../utils/disabled';
 
 const Container = styled(View)`
   flex-direction: row;
@@ -19,24 +21,49 @@ const StarContainer = styled(View)`
 
 type Styles = {
   /** The view around each of the five icons. It is as wide as one icon. */
-  starContainer: StyleProp<ViewStyle>;
+  starContainer?: StyleProp<ViewStyle>;
 };
 
 export type RatingSizeType = 'small' | 'medium' | 'large' | number;
 
+/** The words assistive technology reads. Every field left out stays English. */
+export type RatingLabels = {
+  /**
+   * Names one step from its score and the highest score. "Rate 3.5 out of 5"
+   * unless set.
+   */
+  step?: (value: number, max: number) => string;
+  /**
+   * Says the current score of the whole rating, from the score and the
+   * highest score. "3.5 out of 5" unless set.
+   */
+  value?: (value: number, max: number) => string;
+};
+
 export type RatingProps = {
   /**
-   * Given to the view around every icon, so a query by it finds five views,
-   * in order.
+   * Identifies the outer view in tests. The view around each icon gets the
+   * same id with `-star-1` to `-star-5` after it.
    */
   testID?: string;
+  /**
+   * Names the rating as a whole for assistive technology, such as "Order
+   * rating". The current score is read after it.
+   */
+  accessibilityLabel?: string;
+  /**
+   * The words assistive technology reads for a step and for the current
+   * score: `step` and `value`. Pass them to translate the rating.
+   */
+  labels?: RatingLabels;
   /** Styles for each part: `starContainer`. */
   styles?: Styles;
   /** Style of the outer view that lays out the five icons. */
   style?: StyleProp<ViewStyle>;
   /**
    * Size of each icon: `small` is 18, `medium` 24 and `large` 32. A number is
-   * used as the size.
+   * used as the size. In a row, an icon under 44 points takes presses on a
+   * 44 point tall area.
    */
   size?: RatingSizeType;
   /** `star` draws stars. `dooboo` draws the `QuestBox` icon in their place. */
@@ -61,8 +88,8 @@ export type RatingProps = {
    */
   onRatingUpdate?: (score: number) => void;
   /**
-   * Stops the icons from being pressed. They look the same, so use it to show
-   * a score that cannot be changed.
+   * Dims the icons and stops them from being pressed. Assistive technology
+   * reads every step as disabled.
    */
   disabled?: boolean;
   /**
@@ -72,8 +99,17 @@ export type RatingProps = {
   color?: string;
 };
 
+const MAX_RATING = 5;
+
+const DEFAULT_LABELS: Required<RatingLabels> = {
+  step: (value, max) => `Rate ${value} out of ${max}`,
+  value: (value, max) => `${value} out of ${max}`,
+};
+
 export function Rating({
   testID,
+  accessibilityLabel,
+  labels: labelsProp,
   style,
   styles,
   initialRating = 0,
@@ -94,6 +130,14 @@ export function Rating({
           ? 32
           : 24;
   const [rating, setRating] = useState(initialRating);
+  // A field passed as undefined keeps its default; a spread would erase it.
+  const labels = useMemo(
+    () => ({
+      step: labelsProp?.step ?? DEFAULT_LABELS.step,
+      value: labelsProp?.value ?? DEFAULT_LABELS.value,
+    }),
+    [labelsProp],
+  );
 
   const iconPrefix = useMemo(
     () => (iconType === 'star' ? 'Star' : 'QuestBox'),
@@ -105,9 +149,23 @@ export function Rating({
       css`
         flex-direction: ${direction === 'horizontal' ? 'row' : 'column'};
       `,
+      disabled && {opacity: DISABLED_OPACITY},
       style,
     ],
-    [direction, style],
+    [direction, disabled, style],
+  );
+
+  // A step is extended away from its neighbors only. In a row that is up and
+  // down. In a column a whole step is extended sideways, and a half step has
+  // a neighbor on every side.
+  const targetSize = useMemo(
+    () =>
+      direction === 'horizontal'
+        ? {height: iconSize}
+        : allowHalfRating
+          ? {}
+          : {width: iconSize},
+    [allowHalfRating, direction, iconSize],
   );
 
   const starContainerStyles = useMemo(
@@ -128,15 +186,52 @@ export function Rating({
     [onRatingUpdate],
   );
 
+  const renderStep = useCallback(
+    (value: number, width: number): ReactElement => (
+      <Pressable
+        accessibilityLabel={labels.step(value, MAX_RATING)}
+        accessibilityRole="button"
+        accessibilityState={{disabled, selected: rating === value}}
+        aria-disabled={disabled}
+        aria-pressed={rating === value}
+        disabled={disabled}
+        hitSlop={touchTargetSlop(targetSize)}
+        onPress={() => handlePress(value)}
+      >
+        <TouchTargetOverhang {...targetSize} />
+        <View
+          style={{
+            width,
+            height: iconSize,
+            backgroundColor: 'transparent',
+          }}
+        />
+      </Pressable>
+    ),
+    [disabled, handlePress, iconSize, labels, rating, targetSize],
+  );
+
   const renderStarIcon = useCallback(
-    ({key, position}: {key: string; position: number}): ReactElement => {
+    ({
+      key,
+      position,
+      star,
+    }: {
+      key: string;
+      position: number;
+      star: number;
+    }): ReactElement => {
       const filled = rating >= position + (allowHalfRating ? 0.5 : 0);
       const iconName: IconName = filled ? `${iconPrefix}Fill` : `${iconPrefix}`;
       const halfFilled =
         rating >= position && rating < position + (allowHalfRating ? 0.5 : 0);
 
       return (
-        <StarContainer key={key} style={starContainerStyles} testID={testID}>
+        <StarContainer
+          key={key}
+          style={starContainerStyles}
+          testID={testID ? `${testID}-star-${star}` : undefined}
+        >
           {halfFilled && allowHalfRating ? (
             <View style={{position: 'absolute'}}>
               <Icon
@@ -161,62 +256,11 @@ export function Rating({
           )}
           {allowHalfRating ? (
             <>
-              <Pressable
-                accessibilityLabel={`Rate ${position} out of 5`}
-                accessibilityRole="button"
-                accessibilityState={{disabled, selected: rating === position}}
-                aria-disabled={disabled}
-                aria-pressed={rating === position}
-                disabled={disabled}
-                onPress={() => handlePress(position)}
-              >
-                <View
-                  style={{
-                    width: iconSize / 2,
-                    height: iconSize,
-                    backgroundColor: 'transparent',
-                  }}
-                />
-              </Pressable>
-              <Pressable
-                accessibilityLabel={`Rate ${position + 0.5} out of 5`}
-                accessibilityRole="button"
-                accessibilityState={{
-                  disabled,
-                  selected: rating === position + 0.5,
-                }}
-                aria-disabled={disabled}
-                aria-pressed={rating === position + 0.5}
-                disabled={disabled}
-                onPress={() => handlePress(position + 0.5)}
-              >
-                <View
-                  style={{
-                    width: iconSize / 2,
-                    height: iconSize,
-                    backgroundColor: 'transparent',
-                  }}
-                />
-              </Pressable>
+              {renderStep(position, iconSize / 2)}
+              {renderStep(position + 0.5, iconSize / 2)}
             </>
           ) : (
-            <Pressable
-              accessibilityLabel={`Rate ${position} out of 5`}
-              accessibilityRole="button"
-              accessibilityState={{disabled, selected: rating === position}}
-              aria-disabled={disabled}
-              aria-pressed={rating === position}
-              disabled={disabled}
-              onPress={() => handlePress(position)}
-            >
-              <View
-                style={{
-                  width: iconSize,
-                  height: iconSize,
-                  backgroundColor: 'transparent',
-                }}
-              />
-            </Pressable>
+            renderStep(position, iconSize)
           )}
         </StarContainer>
       );
@@ -229,8 +273,7 @@ export function Rating({
       testID,
       color,
       iconSize,
-      disabled,
-      handlePress,
+      renderStep,
     ],
   );
 
@@ -239,12 +282,37 @@ export function Rating({
       [...Array(5)].map((_, index) => {
         const position = index + (allowHalfRating ? 0.5 : 1);
 
-        return renderStarIcon({key: `${_}-${index}`, position});
+        return renderStarIcon({
+          key: `${_}-${index}`,
+          position,
+          star: index + 1,
+        });
       }),
     [allowHalfRating, renderStarIcon],
   );
 
-  return <Container style={containerStyles}>{stars}</Container>;
+  const valueText = labels.value(rating, MAX_RATING);
+
+  return (
+    <Container
+      accessibilityLabel={accessibilityLabel}
+      accessibilityValue={{text: valueText}}
+      // The web has no value text for a group, so the score is read as part
+      // of its name.
+      {...(Platform.OS === 'web'
+        ? {
+            'aria-label': accessibilityLabel
+              ? `${accessibilityLabel}, ${valueText}`
+              : valueText,
+            role: 'group' as const,
+          }
+        : null)}
+      style={containerStyles}
+      testID={testID}
+    >
+      {stars}
+    </Container>
+  );
 }
 
 export default React.memo(Rating) as typeof Rating;

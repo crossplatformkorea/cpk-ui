@@ -64,12 +64,12 @@ const meta = {
           'An on and off switch for a setting that takes effect the moment it changes. Keep `isOn` in state and flip it in `onPress`. The switch has no text of its own: put a label beside it and pass the same words as `accessibilityLabel`. Use Checkbox instead when the choice is saved with the rest of a form, or when several options are chosen together.',
       },
       accessibility: [
-        '- The pressable has the `switch` role and reports whether it is on.',
+        '- The pressable has the `switch` role and reports whether it is on and whether it is disabled.',
         '- Its name comes only from `accessibilityLabel`. The component draws no text, so a switch without one has no name; pass the words of the label beside it.',
-        '- There is no disabled state. A switch that cannot change has to be handled by the application.',
-        '- The press target is the track, with no extra hit area: 56 by 30 points at `medium`, 40 by 24 at `small` and 80 by 40 at `large`. Add padding through `style` to reach 44 points.',
-        '- On the web the switch is a tab stop and the Enter key presses it.',
-        '- The thumb slides and the colors change over `duration`, 300 milliseconds by default. The animation does not follow the reduced-motion setting of the system.',
+        '- With `disabled` the switch takes no press, the track is dimmed, and on the web it is not a tab stop.',
+        '- The track is 56 by 30 points at `medium`, 40 by 24 at `small` and 80 by 40 at `large`. A side under 44 points takes presses on a 44 point area around the track. That area reaches into the space around the switch, also where a parent view wraps it tightly. A parent that clips its overflow cuts that part off.',
+        '- On the web the switch is a tab stop, and the Enter key or the Space key presses it.',
+        '- The thumb slides and the colors change over `duration`, 300 milliseconds by default. When the system asks for reduced motion they change at once.',
       ].join('\n'),
     },
   },
@@ -126,5 +126,19 @@ export const SizesAndStates: Story = {
         </StoryRow>
       </StorySection>
     </StoryCanvas>
+  ),
+};
+
+/**
+ * A switch that cannot be changed, on and off. The track is dimmed and a
+ * press does nothing. Use it for a setting that depends on another one.
+ */
+export const Disabled: Story = {
+  args: {},
+  render: () => (
+    <StoryRow style={{alignItems: 'flex-start'}}>
+      <SwitchToggle accessibilityLabel="Email digest" disabled isOn />
+      <SwitchToggle accessibilityLabel="Weekly report" disabled isOn={false} />
+    </StoryRow>
   ),
 };

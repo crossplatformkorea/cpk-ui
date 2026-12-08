@@ -60,14 +60,14 @@ const meta = {
         '- Each day is a button named by its full date with the weekday, written by `Intl` in the `locale` (or by `formatters.dayAccessibilityLabel`). The name of today ends with `labels.today`, and a marker adds its `accessibilityHint`. Dots and badges are not announced, so the hint has to say what they stand for.',
         '- A day reports `selected` and `disabled` in its accessibility state. On the web the selected day has `aria-pressed` and a disabled day `aria-disabled`.',
         '- A disabled day still takes a press, so that `onDisabledDayPress` can say why it is not available. It is never selected, by press or by keyboard.',
-        '- The calendar is named by `accessibilityLabel`, or by the title of the page. The default title is a header and a polite live region, and every page change is announced with `labels.pageAnnouncement`.',
-        '- The previous and next buttons are named by `labels` (`previousMonth`, `nextMonth`, `previousWeek`, `nextWeek`) and are disabled at `minDate` and `maxDate`.',
+        '- The calendar is named by `accessibilityLabel`, or by the title of the page. The default title is a header. A page change is announced once: on iOS and Android the calendar announces `labels.pageAnnouncement`, and on the web the default title is a polite live region.',
+        '- The previous and next buttons are named by `labels` (`previousMonth`, `nextMonth`, `previousWeek`, `nextWeek`) and are disabled on the pages that hold `minDate` and `maxDate`. A swipe, the keys and the ref methods stop on the same pages.',
         '- The row of weekday initials is hidden from assistive technology, because every day names its weekday. An empty cell left by `showOutsideDays={false}` is hidden too, and a week number is named `labels.weekNumber` and its number.',
-        '- One day per page is in the tab order: the day the keys last moved to, else the selected day, else today, else the first day of the month. The arrow keys move it by a day or a week, Home and End go to the start and the end of the week, Page Up and Page Down move a month (a week in week mode) and a year with Shift, and Enter or Space selects it. Moving past the edge turns the page. The keys work on the web and, from React Native 0.88, with a hardware keyboard. They move the tab stop; the calendar does not call `focus()` on the day.',
-        '- A day is as tall as its row and one seventh of the calendar wide: 50 points tall at `regular`, 64 at `expanded` and 40 at `compact`. The previous and next arrows are about 28 points at `regular`, smaller than a 44 point target.',
+        '- One day per page is in the tab order: the day the keys last moved to, else the selected day, else today, else the first day of the month. The arrow keys move it by a day or a week, Home and End go to the start and the end of the week, Page Up and Page Down move a month (a week in week mode) and a year with Shift, and Enter or Space selects it. Moving past the edge turns the page. The left and right arrows are swapped in a right-to-left layout. The keys work on the web and, from React Native 0.88, with a hardware keyboard. On the web the day they reach also takes focus, also when a controlled `month` brings its page in a later render; on native they move the tab stop only.',
+        '- A day is as tall as its row and one seventh of the calendar wide: 50 points tall at `regular`, 64 at `expanded` and 40 at `compact`. The previous and next arrows are drawn about 28 points wide at `regular`, and each takes touches in a 44 point square centered on it. The square fits the height of the header at the three presets and reaches about 8 points past the side of the calendar, so a parent that clips its overflow cuts that part off.',
         '- Text follows the system font size up to `maxFontSizeMultiplier` and the rows grow with it. Above a font scale of 1.3 the badge captions are hidden, and above 1.5 a day shows one dot.',
         '- With reduced motion on, the switch between month and week has no transition, the selection pop does not play, and on iOS and Android a swipe settles without the spring.',
-        '- `labels` are English unless you pass localized ones. With `renderHeader` the default title, its header role and its live region are not drawn, so the custom header needs its own.',
+        '- `labels` are English unless you pass localized ones. With `renderHeader` the default title, its header role and its live region on the web are not drawn, so the custom header needs its own.',
       ].join('\n'),
     },
   },
@@ -273,7 +273,8 @@ export const WeekMode: Story = {
 
 /**
  * Days before `minDate`, after `maxDate` and in `disabledDates` are dimmed and
- * cannot be selected. The arrows are disabled at the two boundaries.
+ * cannot be selected. The arrows are disabled at the two boundaries, and a
+ * swipe and the keys stop there too.
  */
 export const DisabledRanges: Story = {
   args: {},
@@ -286,7 +287,7 @@ export const DisabledRanges: Story = {
     return (
       <StoryCanvas>
         <StoryHeader
-          description="Precedence runs marker.disabled, then disabledDates, then the min and max range, then the predicate. Navigation buttons disable themselves at the boundary."
+          description="Precedence runs marker.disabled, then disabledDates, then the min and max range, then the predicate. Navigation buttons disable themselves at the boundary, and a swipe stops there."
           title="Blocked days"
         />
         <StorySection label="Constraints">
