@@ -36,28 +36,41 @@ esac
 
 mkdir -p "$output"
 
-# `expo start --<platform>` installs Expo Go when the device has none, then
-# opens the project in it.
-EXPO_PUBLIC_STORYBOOK_ENABLED=true EXPO_NO_TELEMETRY=1 \
-  npx expo start "--$platform" --port "$port" >"$output/metro.log" 2>&1 &
-metro=$!
-trap 'kill "$metro" 2>/dev/null || true' EXIT
+metro=""
+trap '[ -n "$metro" ] && kill "$metro" 2>/dev/null || true' EXIT
 
-echo "Waiting for the first bundle..."
-for _ in $(seq 1 180); do
-  if grep -q "Bundled" "$output/metro.log"; then
-    bundled=1
+# `expo start --<platform>` installs Expo Go when the device has none, then
+# opens the project in it. On a fresh simulator the first launch of Expo Go
+# can outlast the time the command waits for it, and the command then exits;
+# the next attempt finds Expo Go installed and warm.
+for attempt in 1 2 3; do
+  EXPO_PUBLIC_STORYBOOK_ENABLED=true EXPO_NO_TELEMETRY=1 \
+    npx expo start "--$platform" --port "$port" >"$output/metro-$attempt.log" 2>&1 &
+  metro=$!
+
+  echo "Waiting for the first bundle (attempt $attempt)..."
+  for _ in $(seq 1 180); do
+    if grep -q "Bundled" "$output/metro-$attempt.log"; then
+      bundled=1
+      break
+    fi
+    if ! kill -0 "$metro" 2>/dev/null; then
+      break
+    fi
+    sleep 5
+  done
+
+  if [ -n "${bundled:-}" ]; then
     break
   fi
-  if ! kill -0 "$metro" 2>/dev/null; then
-    break
-  fi
-  sleep 5
+
+  echo "Metro stopped before it served a bundle. The end of its log:" >&2
+  tail -n 20 "$output/metro-$attempt.log" >&2
+  kill "$metro" 2>/dev/null || true
+  metro=""
 done
 
 if [ -z "${bundled:-}" ]; then
-  echo "Metro did not serve a bundle. The end of its log:" >&2
-  tail -n 60 "$output/metro.log" >&2
   exit 1
 fi
 

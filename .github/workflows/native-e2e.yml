@@ -66,8 +66,13 @@ jobs:
         with:
           api-level: 34
           arch: x86_64
-          target: google_apis
+          # The plain system image: Expo Go needs no Google services, and
+          # its launcher starts faster on a runner without a GPU.
+          target: default
           profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash scripts/native-e2e.sh android
 
       - name: Upload the screenshots and logs
