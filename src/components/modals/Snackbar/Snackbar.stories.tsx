@@ -77,7 +77,10 @@ function SnackbarBasicStory({
           )}
         </StoryRow>
         {pattern === 'undo' ? (
-          <Typography.Body2>
+          // The result of Undo is on the page, not in the snackbar, so the
+          // page announces it. react-native-web renders this prop as
+          // `aria-live`.
+          <Typography.Body2 accessibilityLiveRegion="polite">
             {`Components in the release: ${components}`}
           </Typography.Body2>
         ) : null}
@@ -137,6 +140,7 @@ const meta = {
         '- On Android and the web it is a polite live region (`accessibilityLiveRegion="polite"`), which a screen reader announces without moving focus.',
         '- It is not a modal. Focus stays where it was, and the screen behind keeps taking touches and keys.',
         '- Without `actionText`, the X button is a button named "Dismiss notification". The name is fixed English text. With `actionText`, the button is named by that text.',
+        '- The snackbar announces its own message only. When its action changes something on the page, as Undo does, make what changed a polite live region (`accessibilityLiveRegion="polite"`), or say it in a new message, so a screen reader user hears the result. iOS has no live regions: there, call `AccessibilityInfo.announceForAccessibility()` from `onActionPress`.',
         '- It closes by itself after `timer` milliseconds, 2000 by default, and the timer does not wait for a screen reader. Give a message that matters, or one with an action, a longer `timer`. Do not put information in a snackbar that the user cannot find anywhere else, and do not make its action the only way to undo a change.',
         '- When the system asks for reduced motion, it appears and disappears without fading.',
       ].join('\n'),
@@ -186,7 +190,8 @@ export const StatusMessages: Story = {
 /**
  * `actionText` puts a text button in place of the X. Pressing it calls
  * `onActionPress`, which here puts the removed component back, and then
- * closes the snackbar.
+ * closes the snackbar. The count under the button is a polite live region,
+ * so a screen reader reads the new count after Undo.
  */
 export const UndoAction: Story = {
   args: {

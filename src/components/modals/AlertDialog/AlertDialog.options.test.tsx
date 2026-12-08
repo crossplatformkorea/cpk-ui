@@ -122,6 +122,15 @@ describe('[AlertDialog] open with nothing to show', () => {
     expect(isOpen(view)).toBe(false);
   });
 
+  it('stays closed for an empty list of actions', () => {
+    const dialog = React.createRef<AlertDialogContext>();
+    const view = render(createComponent(<AlertDialog ref={dialog} />));
+
+    act(() => openWith(dialog, {actions: [], showCloseButton: false}));
+
+    expect(isOpen(view)).toBe(false);
+  });
+
   it('does not bring back the dialog that was just closed', () => {
     const dialog = React.createRef<AlertDialogContext>();
     const view = render(createComponent(<AlertDialog ref={dialog} />));

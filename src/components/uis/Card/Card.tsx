@@ -23,8 +23,12 @@ export type CardProps = {
   /**
    * Names the card for assistive technology. A pressable card without it is
    * announced by the text inside it. A card without `onPress` becomes one
-   * labeled group with it, and a screen reader then reads the label in place
-   * of the content, so label a passive card only when it holds no controls.
+   * labeled group with it. On iOS a screen reader then reads the label in
+   * place of the content and cannot reach a control inside. Android reads
+   * the label for the card and still reaches a control inside. On the web
+   * the label names the group and the content stays readable. So word the
+   * label to stand for the content, and label a passive card only when it
+   * holds no controls.
    */
   accessibilityLabel?: string;
   /** What the card holds. */

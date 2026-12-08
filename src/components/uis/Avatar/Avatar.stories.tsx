@@ -31,7 +31,7 @@ const meta = {
         '- With `onPress` the avatar has the `button` role and the same name. Give it an `accessibilityLabel` that says what pressing does, such as "Open your profile".',
         '- On the web a pressable avatar with a name lays its button over the picture or the initials instead of around them, so the visible initials are not text of a button whose name does not contain them. Without a `name` and a label the button is named by the `fallback` it shows.',
         '- On the web a pressable avatar takes focus with Tab and is pressed with Enter or Space.',
-        '- A pressable avatar under 44 points takes touches on 44 points without being drawn larger: `small` (32 points) reaches 6 points past each edge and `medium` (40 points) reaches 2. The target reaches into the space around the avatar, also where a parent view wraps it tightly. A parent that clips its overflow cuts that part off.',
+        '- A pressable avatar under 44 points takes touches on 44 points without being drawn larger: `small` (32 points) reaches 6 points past each edge and `medium` (40 points) reaches 2. A numeric `width` or `height` in `style` or `styles.container` replaces the preset here too, so the target is measured from the size that is drawn. The target reaches into the space around the avatar, also where a parent view wraps it tightly. A parent that clips its overflow cuts that part off.',
         '- The avatar has no animation. A pressable avatar dims to 60% opacity while it is pressed.',
       ].join('\n'),
     },

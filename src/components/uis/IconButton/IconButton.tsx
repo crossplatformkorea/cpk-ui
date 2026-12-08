@@ -1,6 +1,7 @@
-import React, {useCallback, useMemo, type ReactElement} from 'react';
+import React, {useCallback, useMemo, useState, type ReactElement} from 'react';
 import type {
   GestureResponderEvent,
+  LayoutChangeEvent,
   StyleProp,
   TouchableHighlightProps,
   ViewStyle,
@@ -152,7 +153,8 @@ export type IconButtonProps = {
   /**
    * An element to show instead of `icon`, for an image or a custom glyph.
    * The button does not color or size it, and it needs an
-   * `accessibilityLabel`.
+   * `accessibilityLabel`. The touch target is measured from the surface the
+   * element draws, not from `size`.
    */
   iconElement?: ReactElement;
   /**
@@ -172,8 +174,10 @@ export type IconButtonProps = {
   /**
    * Props passed to the pressable. On iOS and the web they are applied last,
    * so they can replace the label, the test id or the `underlayColor`. On
-   * Android the button's own values win. A `hitSlop` given here replaces the
-   * button's own on every platform.
+   * Android the button's own values win. A `hitSlop` given here, anything
+   * but `undefined`, replaces the button's own touch target on every
+   * platform: the button then reaches no further than that slop. As with
+   * any `hitSlop`, a parent view that wraps the button tightly cuts it off.
    */
   touchableHighlightProps?: Omit<TouchableHighlightProps, 'onPress' | 'style'>;
   /**
@@ -209,6 +213,23 @@ export function IconButton({
 }: IconButtonProps): ReactElement {
   const {hovered, hoverProps} = useHoverState();
   const {theme} = useTheme();
+  // What a custom element draws is known only once it is laid out.
+  const [measured, setMeasured] = useState<{width: number; height: number}>();
+  const customIcon = !!iconElement;
+
+  // The default icon has a known size, and a later element must not start
+  // from the size of an earlier one.
+  if (!customIcon && measured) setMeasured(undefined);
+
+  const onSurfaceLayout = useCallback((event: LayoutChangeEvent): void => {
+    const {width, height} = event.nativeEvent.layout;
+
+    setMeasured((previous) =>
+      previous?.width === width && previous.height === height
+        ? previous
+        : {width, height},
+    );
+  }, []);
 
   // Memoize button styles
   const buttonStylesConfig = useMemo(
@@ -358,12 +379,24 @@ export function IconButton({
     [borderRadiusStr, compositeStyles, hovered, disabled],
   );
 
-  // The surface inside the border, which the web overhang is measured from.
   const padding = StyleSheet.flatten(compositeStyles.container)?.padding;
-  const innerSide =
-    iconSize + (typeof padding === 'number' ? padding : DEFAULT_PADDING) * 2;
-  const side = innerSide + buttonStylesConfig.borderWidth * 2;
-  const targetSlop = touchTargetSlop({width: side, height: side});
+  const border = buttonStylesConfig.borderWidth * 2;
+  // The size of the surface with the default icon, and with a custom
+  // element until its first layout.
+  const side =
+    iconSize +
+    (typeof padding === 'number' ? padding : DEFAULT_PADDING) * 2 +
+    border;
+  const surface = (customIcon ? measured : undefined) ?? {
+    width: side,
+    height: side,
+  };
+  // A hit slop from the caller replaces the whole target: nothing of the
+  // button's own may reach further than it.
+  const callerSlop = touchableHighlightProps?.hitSlop;
+  const targetSlop =
+    callerSlop === undefined ? touchTargetSlop(surface) : undefined;
+  const onLayout = customIcon ? onSurfaceLayout : undefined;
 
   if (Platform.OS === 'android') {
     // The pressable clips its ripple, so nothing inside it can overhang it,
@@ -371,11 +404,20 @@ export function IconButton({
     // parent: it is as large as the target and overflows the outer view by
     // the same amount, so the slop has room where the caller's layout has
     // none.
-    const reach = targetSlop?.top ?? 0;
+    const vertical = targetSlop?.top ?? 0;
+    const horizontal = targetSlop?.left ?? 0;
 
     return (
       <View style={containerStyles}>
-        <View style={{margin: -reach, padding: reach}} testID="touch-target">
+        <View
+          style={{
+            marginVertical: -vertical,
+            marginHorizontal: -horizontal,
+            paddingVertical: vertical,
+            paddingHorizontal: horizontal,
+          }}
+          testID="touch-target"
+        >
           <CustomPressable
             {...touchableHighlightProps}
             accessibilityLabel={accessibilityLabel ?? icon}
@@ -389,10 +431,12 @@ export function IconButton({
             // The pressable's default reach already brings the named sizes to
             // 44 points. Only a smaller button needs a slop of its own.
             hitSlop={
-              touchableHighlightProps?.hitSlop ??
-              (side < MIN_TOUCH_TARGET - ANDROID_DEFAULT_REACH * 2
-                ? targetSlop
-                : undefined)
+              callerSlop !== undefined
+                ? callerSlop
+                : Math.min(surface.width, surface.height) <
+                    MIN_TOUCH_TARGET - ANDROID_DEFAULT_REACH * 2
+                  ? targetSlop
+                  : undefined
             }
             onPress={handlePress}
             style={{borderRadius: 99}}
@@ -400,6 +444,7 @@ export function IconButton({
           >
             <View
               collapsable={false}
+              onLayout={onLayout}
               style={innerContainerStyles}
               testID={loading ? 'loading-view' : 'button-container'}
             >
@@ -421,7 +466,6 @@ export function IconButton({
         activeOpacity={activeOpacity}
         delayPressIn={50}
         disabled={disabled || loading}
-        hitSlop={targetSlop}
         onPress={handlePress}
         style={css`
           border-radius: ${borderRadiusStr};
@@ -429,6 +473,9 @@ export function IconButton({
         testID={testID}
         underlayColor={theme.role.underlay}
         {...touchableHighlightProps}
+        // After the caller's props: a `hitSlop` of undefined there keeps the
+        // button's own.
+        hitSlop={callerSlop === undefined ? targetSlop : callerSlop}
         accessibilityState={{
           ...touchableHighlightProps?.accessibilityState,
           busy: loading,
@@ -437,11 +484,18 @@ export function IconButton({
         {...hoverProps}
       >
         <View
+          onLayout={onLayout}
           style={innerContainerStyles}
           testID={loading ? 'loading-view' : 'button-container'}
         >
           {loading ? LoadingView : IconView}
-          <TouchTargetOverhang height={innerSide} width={innerSide} />
+          {/* It starts inside the border, so it is measured from there. */}
+          {callerSlop === undefined ? (
+            <TouchTargetOverhang
+              height={surface.height - border}
+              width={surface.width - border}
+            />
+          ) : null}
         </View>
       </TouchableHighlight>
     </View>

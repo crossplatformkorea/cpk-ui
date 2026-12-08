@@ -1,6 +1,6 @@
 import '@testing-library/jest-native/extend-expect';
 
-import React, {act, createRef, type ReactElement} from 'react';
+import React, {act, createRef, Profiler, type ReactElement} from 'react';
 import {Platform, Text, View} from 'react-native';
 import {
   PointerType,
@@ -620,6 +620,75 @@ describe('[PinchZoom]', () => {
         act(() => pinchTo(2));
 
         expect(valueText(lib)).toBe('200%');
+      });
+
+      it('reads the scale it was pinched to before it had a label', () => {
+        const onScaleChanged = jest.fn();
+        const {lib, ref} = renderZoom();
+        const labeled = (): ReactElement =>
+          createComponent(
+            <PinchZoom
+              accessibilityLabel={LABEL}
+              onScaleChanged={onScaleChanged}
+              ref={ref}
+            >
+              <View />
+            </PinchZoom>,
+          );
+
+        act(() => pinchTo(2));
+        lib.rerender(labeled());
+
+        expect(valueText(lib)).toBe('200%');
+        expect(lib.getByTestId('pinch-zoom-container')).toHaveProp(
+          'aria-valuenow',
+          200,
+        );
+
+        // One step up from where the content is, not from the original size.
+        act11y(lib, 'increment');
+        expect(onScaleChanged).toHaveBeenLastCalledWith(2.5);
+        expect(valueText(lib)).toBe('250%');
+      });
+
+      it('reads a scale set through the ref before it had a label', () => {
+        const {lib, ref} = renderZoom();
+
+        act(() => ref.current?.setValues({scale: 3}));
+        lib.rerender(
+          createComponent(
+            <PinchZoom accessibilityLabel={LABEL} ref={ref}>
+              <View />
+            </PinchZoom>,
+          ),
+        );
+
+        expect(valueText(lib)).toBe('300%');
+      });
+
+      it('does not render an unlabeled view because of a zoom', () => {
+        const onRender = jest.fn();
+        const ref = createRef<PinchZoomRef>();
+        const lib = render(
+          createComponent(
+            <Profiler id="zoom" onRender={onRender}>
+              <PinchZoom ref={ref}>
+                <View />
+              </PinchZoom>
+            </Profiler>,
+          ),
+        );
+
+        fireEvent(lib.getByTestId('pinch-zoom-container'), 'layout', {
+          nativeEvent: {layout: {x: 0, y: 0, width: SIZE, height: SIZE}},
+        });
+        const commits = onRender.mock.calls.length;
+
+        act(() => pinchTo(2));
+        act(() => panBy(10));
+        act(() => ref.current?.setValues({scale: 3}));
+
+        expect(onRender).toHaveBeenCalledTimes(commits);
       });
 
       it('zooms with the slider keys on the web', () => {

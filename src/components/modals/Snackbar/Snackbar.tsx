@@ -114,7 +114,8 @@ export type SnackbarOptions = {
   actionText?: string;
   /**
    * Called when the `actionText` button is pressed, before the snackbar
-   * closes: undo the change here. The X button and the timer do not call it.
+   * closes: undo the change here. A message it opens with `open()` replaces
+   * this one and stays. The X button and the timer do not call it.
    */
   onActionPress?: () => void;
   /**
@@ -155,6 +156,9 @@ function Snackbar(
   const opacity = useRef(new Animated.Value(0)).current;
   // One timer for each snackbar: a second instance must not cancel this one.
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // Counts the messages shown, so a press can tell whether the message it
+  // belongs to is still the one on screen.
+  const generation = useRef(0);
   // React Native's own setting. Reanimated's hook would pull that whole
   // library into every app, because the provider always mounts a snackbar.
   const reducedMotion = useReduceMotion();
@@ -209,6 +213,7 @@ function Snackbar(
       if (!(snackbarOptions as SnackbarOptions | undefined)?.text) return;
 
       clearTimer();
+      generation.current += 1;
       setOptions(snackbarOptions);
       setVisible(true);
 
@@ -315,8 +320,12 @@ function Snackbar(
     // then must not act again.
     if (!visible) return;
 
+    const pressed = generation.current;
+
     onActionPress?.();
-    handleClose();
+    // The callback may have opened a new message, such as "Restored". That
+    // one stays, with its own timer.
+    if (generation.current === pressed) handleClose();
   }, [visible, onActionPress, handleClose]);
 
   // Only the snackbar surface takes touches; the screen behind stays interactive.

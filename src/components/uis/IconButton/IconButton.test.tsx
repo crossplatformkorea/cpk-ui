@@ -383,7 +383,7 @@ describe('[IconButton]', () => {
       expect(overhang()).toBeTruthy();
     });
 
-    it('lets a hitSlop in touchableHighlightProps win', () => {
+    it('lets a hitSlop in touchableHighlightProps replace the target', () => {
       testingLib = render(
         Component({
           size: 'small',
@@ -393,6 +393,181 @@ describe('[IconButton]', () => {
       );
 
       expect(hitSlop()).toBe(20);
+      // Nothing of the automatic target is left to reach past the slop.
+      expect(overhang()).toBeNull();
+    });
+
+    it.each([0, {top: 1}])('adds no overhang to a hitSlop of %p', (given) => {
+      testingLib = render(
+        Component({
+          size: 'small',
+          testID: 'icon-button',
+          touchableHighlightProps: {hitSlop: given},
+        }),
+      );
+
+      expect(hitSlop()).toBe(given);
+      expect(overhang()).toBeNull();
+    });
+
+    it('keeps its own target for a hitSlop that is undefined', () => {
+      testingLib = render(
+        Component({
+          size: 'small',
+          testID: 'icon-button',
+          touchableHighlightProps: {hitSlop: undefined},
+        }),
+      );
+
+      expect(hitSlop()).toEqual({top: 2, bottom: 2, left: 2, right: 2});
+      expect(overhang()).toBeTruthy();
+    });
+
+    describe('with an iconElement', () => {
+      const element = <Icon name="Plus" size={10} />;
+      const overhangStyle = (): unknown =>
+        StyleSheet.flatten(overhang()?.props.style);
+      const layOut = (width: number, height: number): void => {
+        fireEvent(testingLib.getByTestId('button-container'), 'layout', {
+          nativeEvent: {layout: {x: 0, y: 0, width, height}},
+        });
+      };
+
+      it('assumes the icon size until the surface is laid out', () => {
+        testingLib = render(
+          Component({
+            iconElement: element,
+            size: 'small',
+            testID: 'icon-button',
+          }),
+        );
+
+        expect(hitSlop()).toEqual({top: 2, bottom: 2, left: 2, right: 2});
+      });
+
+      it('measures a surface that is smaller than the icon size gives', () => {
+        testingLib = render(
+          Component({iconElement: element, testID: 'icon-button'}),
+        );
+
+        // `medium` would be 48 points across, with nothing to add.
+        expect(hitSlop()).toBeUndefined();
+        expect(overhang()).toBeNull();
+
+        // A 10 point element and 12 points of padding on each side.
+        layOut(34, 34);
+
+        expect(hitSlop()).toEqual({top: 5, bottom: 5, left: 5, right: 5});
+        expect(overhangStyle()).toMatchObject({
+          top: -5,
+          bottom: -5,
+          start: -5,
+          end: -5,
+        });
+      });
+
+      it('measures a surface that is larger than the icon size gives', () => {
+        testingLib = render(
+          Component({
+            iconElement: element,
+            size: 'small',
+            testID: 'icon-button',
+          }),
+        );
+
+        layOut(64, 64);
+
+        expect(hitSlop()).toBeUndefined();
+        expect(overhang()).toBeNull();
+      });
+
+      it('measures each side by itself', () => {
+        testingLib = render(
+          Component({iconElement: element, testID: 'icon-button'}),
+        );
+
+        layOut(60, 30);
+
+        expect(hitSlop()).toEqual({top: 7, bottom: 7, left: 0, right: 0});
+        expect(overhangStyle()).toMatchObject({top: -7, bottom: -7});
+      });
+
+      it('starts the overhang inside the border of an outlined button', () => {
+        testingLib = render(
+          Component({
+            iconElement: element,
+            testID: 'icon-button',
+            type: 'outlined',
+          }),
+        );
+
+        // The layout counts the border: 34 points inside it.
+        layOut(36, 36);
+
+        expect(hitSlop()).toEqual({top: 4, bottom: 4, left: 4, right: 4});
+        expect(overhangStyle()).toMatchObject({
+          top: -5,
+          bottom: -5,
+          start: -5,
+          end: -5,
+        });
+      });
+
+      it('follows a surface that changes size', () => {
+        testingLib = render(
+          Component({iconElement: element, testID: 'icon-button'}),
+        );
+
+        layOut(34, 34);
+        layOut(40, 40);
+        // The same size again changes nothing.
+        layOut(40, 40);
+
+        expect(hitSlop()).toEqual({top: 2, bottom: 2, left: 2, right: 2});
+      });
+
+      it('forgets the measurement when the default icon returns', () => {
+        testingLib = render(
+          Component({iconElement: element, testID: 'icon-button'}),
+        );
+        layOut(34, 34);
+
+        testingLib.rerender(Component({icon: 'Plus', testID: 'icon-button'}));
+
+        expect(hitSlop()).toBeUndefined();
+        expect(overhang()).toBeNull();
+
+        // A new element starts from the icon size again, not from the size
+        // of the one before it.
+        testingLib.rerender(
+          Component({iconElement: element, testID: 'icon-button'}),
+        );
+
+        expect(hitSlop()).toBeUndefined();
+      });
+
+      it('does not measure the default icon', () => {
+        testingLib = render(Component({icon: 'Plus', testID: 'icon-button'}));
+
+        expect(
+          testingLib.getByTestId('button-container').props.onLayout,
+        ).toBeUndefined();
+      });
+
+      it('lets a hitSlop replace the measured target too', () => {
+        testingLib = render(
+          Component({
+            iconElement: element,
+            testID: 'icon-button',
+            touchableHighlightProps: {hitSlop: 3},
+          }),
+        );
+
+        layOut(34, 34);
+
+        expect(hitSlop()).toBe(3);
+        expect(overhang()).toBeNull();
+      });
     });
   });
 

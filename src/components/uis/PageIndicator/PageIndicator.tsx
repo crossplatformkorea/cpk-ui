@@ -34,7 +34,7 @@ export interface PageIndicatorProps {
   /**
    * Words the value for assistive technology from the page, counted from 1,
    * and the number of pages. The default reads "2 / 5". Pass a translated
-   * sentence, such as "Page 2 of 5".
+   * sentence, such as "Page 2 of 5". It is not called while `count` is 0.
    */
   formatAccessibilityValue?: (page: number, count: number) => string;
   /**
@@ -97,8 +97,11 @@ export function PageIndicator({
   const selected = pageIndicatorOffset(currentIndex, pageCount) / 28;
   // A whole page from 1 to the count. `selected` is already held in range.
   const page = Math.round(selected) + 1;
-  // With a text, a screen reader reads it in place of a percentage.
-  const valueText = formatAccessibilityValue(page, pageCount);
+  // With a text, a screen reader reads it in place of a percentage. An empty
+  // pager renders nothing and has no page to word, so the formatter, which
+  // may look the page up, is not called for it.
+  const valueText =
+    pageCount === 0 ? '' : formatAccessibilityValue(page, pageCount);
   const slots = useMemo(
     () => Array.from({length: pageCount}, (_, i) => i),
     [pageCount],

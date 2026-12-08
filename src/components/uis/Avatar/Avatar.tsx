@@ -62,7 +62,9 @@ export type AvatarProps = {
    * Called when the user presses the avatar. With it the avatar is
    * announced as a button, so say in `accessibilityLabel` what pressing
    * does. It dims while it is pressed, and an avatar under 44 points takes
-   * touches on 44 points where the view around it leaves that much room.
+   * touches on 44 points where the view around it leaves that much room. The
+   * target follows a numeric `width` or `height` in `style` or
+   * `styles.container`.
    */
   onPress?: () => void;
   /** Style of the frame. `styles.container` is applied after it. */
@@ -145,7 +147,14 @@ export function Avatar({
   );
 
   if (onPress) {
-    const borderRadius = StyleSheet.flatten(containerStyle)?.borderRadius;
+    const frame = StyleSheet.flatten(containerStyle);
+    const borderRadius = frame?.borderRadius;
+    // The size that is drawn: `style` and `styles.container` can replace the
+    // preset. A side given in another unit keeps the preset.
+    const drawnWidth =
+      typeof frame?.width === 'number' ? frame.width : dimension;
+    const drawnHeight =
+      typeof frame?.height === 'number' ? frame.height : dimension;
     // The frame cannot clip here: the touch target reaches past its edge, on
     // every platform, so that a parent that wraps the avatar tightly does
     // not cut the target down to the drawn circle.
@@ -181,7 +190,7 @@ export function Avatar({
         >
           {/* Without a label the button is named by what it shows. */}
           {label ? null : clipped}
-          <TouchTargetOverhang height={dimension} width={dimension} />
+          <TouchTargetOverhang height={drawnHeight} width={drawnWidth} />
         </Pressable>
       </View>
     );
