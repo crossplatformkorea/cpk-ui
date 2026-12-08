@@ -61,6 +61,8 @@ describe('useSizedByContent', () => {
 
   it('shares the width again when the window changes its width', () => {
     act(() => report(0));
+    // The parts as wide as their content.
+    act(() => report(36));
 
     setWindow(844, 390);
     screen.rerender(<Probe />);
@@ -69,6 +71,18 @@ describe('useSizedByContent', () => {
 
     // Still in a parent as wide as its content: measured again, chosen again.
     act(() => report(0));
+
+    expect(style()).not.toBeNull();
+  });
+
+  it('waits for the content-sized parts to be measured before it shares again', () => {
+    act(() => report(0));
+
+    // The window settles before the new layout is reported. Sharing the
+    // width now would give the same layout as the last one reported, and
+    // nothing would say that the parts have no room.
+    setWindow(393, 852);
+    screen.rerender(<Probe />);
 
     expect(style()).not.toBeNull();
   });
