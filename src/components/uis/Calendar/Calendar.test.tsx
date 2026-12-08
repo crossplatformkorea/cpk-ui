@@ -243,6 +243,51 @@ describe('[Calendar] a column narrower than the day number', () => {
   it('counts both months and the gap between them', () => {
     expect(pillOf(280 * 2 + 24, {monthsToShow: 2})).toMatchObject({width: 40});
   });
+
+  it('leaves the borders of the calendar out', () => {
+    // The width React Native reports includes them.
+    expect(pillOf(308, {styles: {container: {borderWidth: 14}}})).toMatchObject(
+      {width: 40},
+    );
+    expect(
+      pillOf(300, {style: {borderLeftWidth: 4, borderRightWidth: 16}}),
+    ).toMatchObject({width: 40});
+  });
+
+  it('follows the font scale when the width stays the same', () => {
+    const tree = (maxFontSizeMultiplier: number): ReactElement =>
+      createComponent(
+        <Calendar
+          defaultMonth="2026-08"
+          maxFontSizeMultiplier={maxFontSizeMultiplier}
+          paging="none"
+          size="regular"
+          today={TODAY}
+        />,
+      );
+    const lib = render(tree(1.6));
+    const pillWidth = (): unknown => {
+      let pill = within(lib.getByTestId('calendar-day-2026-08-12')).getByText(
+        '12',
+      ).parent;
+
+      while (pill && typeof pill.type !== 'string') pill = pill.parent;
+
+      return StyleSheet.flatten(pill?.props.style)?.width;
+    };
+
+    fireEvent(lib.getByTestId('calendar'), 'layout', {
+      nativeEvent: {layout: {x: 0, y: 0, width: 280, height: 400}},
+    });
+    expect(pillWidth()).toBe(40);
+
+    // No layout is reported: the calendar is as wide as before.
+    lib.rerender(tree(1));
+    expect(pillWidth()).toBe(resolveMetrics('regular', 2, 1).numberSize);
+
+    lib.rerender(tree(1.6));
+    expect(pillWidth()).toBe(40);
+  });
 });
 
 describe('[Calendar] render', () => {

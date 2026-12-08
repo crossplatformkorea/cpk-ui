@@ -1205,24 +1205,49 @@ function CalendarContainer(
     };
   }, [metrics, monthsToShow, showWeekNumbers, style, styles.container]);
 
-  const handleLayout = useCallback(
-    (event: LayoutChangeEvent): void => {
-      const inner =
-        event.nativeEvent.layout.width -
-        paddingOf([styles.container, style]).horizontal;
+  // The width of a day column at a width of the calendar, while it is
+  // narrower than the day number. A calendar with room for its day numbers
+  // gets `undefined` every time and does not render again.
+  const narrowColumnAt = useCallback(
+    (width: number): number | undefined => {
+      const outer = StyleSheet.flatten([styles.container, style]) ?? {};
+      // The width React Native reports includes the borders.
+      const borders =
+        (outer.borderLeftWidth ??
+          outer.borderStartWidth ??
+          outer.borderWidth ??
+          0) +
+        (outer.borderRightWidth ??
+          outer.borderEndWidth ??
+          outer.borderWidth ??
+          0);
+      const inner = width - borders - paddingOf(outer).horizontal;
       const month =
         (inner - TWO_UP_GAP * (monthsToShow - 1)) / monthsToShow -
         (showWeekNumbers ? metrics.weekNumberWidth : 0);
       const column = month / 7;
 
-      // Kept only while it is the narrower of the two, so that a calendar
-      // with room for its day numbers does not render again.
-      setNarrowColumn(
-        column > 0 && column < metrics.numberSize ? column : undefined,
-      );
+      return column > 0 && column < metrics.numberSize ? column : undefined;
     },
     [metrics, monthsToShow, showWeekNumbers, style, styles.container],
   );
+
+  const laidOutWidth = useRef<number | undefined>(undefined);
+  const handleLayout = useCallback(
+    (event: LayoutChangeEvent): void => {
+      laidOutWidth.current = event.nativeEvent.layout.width;
+      setNarrowColumn(narrowColumnAt(laidOutWidth.current));
+    },
+    [narrowColumnAt],
+  );
+
+  // The size, the font scale or the padding can change while the width
+  // stays, and then no layout is reported.
+  useEffect(() => {
+    if (laidOutWidth.current !== undefined) {
+      setNarrowColumn(narrowColumnAt(laidOutWidth.current));
+    }
+  }, [narrowColumnAt]);
 
   const weekdayRow = !showWeekdayRow ? null : monthsToShow === 1 ? (
     <CalendarWeekdayRow
