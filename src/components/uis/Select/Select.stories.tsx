@@ -6,6 +6,7 @@ import {withThemeProvider} from '../../../../.storybook/decorators';
 import {StoryCanvas, StorySection} from '../../../../.storybook/story-ui';
 
 import {Select, type SelectProps} from './Select';
+import CountryField from './Select.example';
 
 const countries = [
   {value: 'kr', text: 'South Korea'},
@@ -25,6 +26,12 @@ const meta = {
         component:
           'A field that opens a list to choose one value from. Keep `selectedValue` in state and update it in `onValueChange`. The list opens in a bottom sheet, which suits touch screens and long lists; for two to five choices that should stay visible, use RadioGroup or SegmentedControl instead.',
       },
+      accessibility: [
+        '- The field has the `combobox` role. Its name is the `label`, or the `accessibilityLabel` when there is no label; give it one of the two.',
+        '- The field reports the selected text, or the placeholder, as its value, and whether the list is open.',
+        '- The list is a `radiogroup` and each option a `radio`: the chosen option is checked, and a disabled option is reported as disabled and cannot be chosen.',
+        '- The field and every option are at least 44 points tall.',
+      ].join('\n'),
     },
   },
   args: {
@@ -49,10 +56,24 @@ function StatefulSelect(props: SelectProps) {
   );
 }
 
+/** The selected value lives in your state: pass it back in `onValueChange`. */
+export const Usage: Story = {
+  render: () => (
+    <View style={{maxWidth: 360}}>
+      <CountryField />
+    </View>
+  ),
+};
+
+/** Change a control to see the field respond. */
 export const Playground: Story = {
   render: (args) => <StatefulSelect {...args} />,
 };
 
+/**
+ * The field as it is empty, filled, in error and disabled. A disabled option
+ * stays in the list, dimmed, and cannot be chosen.
+ */
 export const States: Story = {
   render: () => (
     <StoryCanvas>

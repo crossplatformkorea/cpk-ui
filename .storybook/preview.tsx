@@ -1,5 +1,6 @@
 import type {Preview} from '@storybook/react';
 
+import {ComponentPage} from './ComponentPage';
 import {cpkStorybookTheme} from './theme';
 import './preview.css';
 
@@ -49,11 +50,12 @@ const preview: Preview = {
     },
 
     docs: {
+      page: ComponentPage,
       source: {
         state: 'closed',
       },
       theme: cpkStorybookTheme,
-      toc: true,
+      toc: {headingSelector: 'h2, h3'},
     },
 
     layout: 'fullscreen',

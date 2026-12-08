@@ -1,10 +1,25 @@
 #!/usr/bin/env node
 
+/**
+ * Story Coverage
+ *
+ * Every public component has a story file, and every story file has what its
+ * documentation page is built from: a description of the component, a `Usage`
+ * story that renders the `<Name>.example.tsx` beside it, a comment above each
+ * story, and the accessibility notes.
+ *
+ * Usage: node scripts/check-story-coverage.js
+ */
+
 const fs = require('fs');
 const path = require('path');
 const ts = require('typescript');
 
+const {asConsumerSource} = require('./example-source');
+const publicApi = require('./public-api.json');
+
 const root = path.resolve(__dirname, '..');
+const publicNames = new Set([...publicApi.values, ...publicApi.types]);
 const indexPath = path.join(root, 'src', 'index.tsx');
 const sourceText = fs.readFileSync(indexPath, 'utf8');
 const sourceFile = ts.createSourceFile(
@@ -64,17 +79,69 @@ function getNestedProperty(object, pathSegments) {
 const qualityFailures = [];
 let storyCount = 0;
 
+function hasDescription(statement, declaration) {
+  if (ts.getJSDocCommentsAndTags(statement).length > 0) return true;
+
+  const story = declaration.initializer
+    ? unwrapExpression(declaration.initializer)
+    : undefined;
+
+  return Boolean(
+    story &&
+    ts.isObjectLiteralExpression(story) &&
+    getNestedProperty(story, ['parameters', 'docs', 'description', 'story']),
+  );
+}
+
+function checkExample(storyPath, relativePath) {
+  const examplePath = storyPath.replace(/\.stories\.tsx$/, '.example.tsx');
+  const exampleName = path.basename(examplePath);
+
+  if (!fs.existsSync(examplePath)) {
+    qualityFailures.push(`${relativePath}: add ${exampleName} beside it`);
+
+    return;
+  }
+
+  const source = fs.readFileSync(examplePath, 'utf8');
+
+  if (!/^export default function [A-Z]\w*\(/m.test(source)) {
+    qualityFailures.push(
+      `${exampleName}: export the example as a named default function`,
+    );
+  }
+
+  try {
+    const privateNames = asConsumerSource(source, exampleName).names.filter(
+      (name) => !publicNames.has(name),
+    );
+
+    if (privateNames.length > 0) {
+      qualityFailures.push(
+        `${exampleName}: ${privateNames.join(', ')} cannot be imported from the package`,
+      );
+    }
+  } catch (error) {
+    qualityFailures.push(error.message);
+  }
+}
+
 const missingStories = componentExports.filter((modulePath) => {
   const componentDirectory = path.dirname(
     path.resolve(path.dirname(indexPath), modulePath),
   );
-  const storyFile = fs
+  const storyFiles = fs
     .readdirSync(componentDirectory)
-    .find((file) => /\.stories\.(js|jsx|ts|tsx)$/.test(file));
+    .filter((file) => /\.stories\.(js|jsx|ts|tsx)$/.test(file));
 
-  if (!storyFile) return true;
+  for (const storyFile of storyFiles) {
+    checkStoryFile(path.join(componentDirectory, storyFile));
+  }
 
-  const storyPath = path.join(componentDirectory, storyFile);
+  return storyFiles.length === 0;
+});
+
+function checkStoryFile(storyPath) {
   const storySource = fs.readFileSync(storyPath, 'utf8');
   const storyAst = ts.createSourceFile(
     storyPath,
@@ -97,7 +164,7 @@ const missingStories = componentExports.filter((modulePath) => {
 
   if (!metaValue || !ts.isObjectLiteralExpression(metaValue)) {
     qualityFailures.push(`${relativePath}: missing structured meta object`);
-    return false;
+    return;
   }
 
   const titleValue = getNestedProperty(metaValue, ['title']);
@@ -143,6 +210,12 @@ const missingStories = componentExports.filter((modulePath) => {
     );
   }
 
+  if (!getNestedProperty(metaValue, ['parameters', 'docs', 'accessibility'])) {
+    qualityFailures.push(
+      `${relativePath}: missing parameters.docs.accessibility`,
+    );
+  }
+
   const exportedStories = storyAst.statements
     .filter(ts.isVariableStatement)
     .filter((statement) =>
@@ -150,21 +223,44 @@ const missingStories = componentExports.filter((modulePath) => {
         (modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword,
       ),
     )
-    .flatMap((statement) => [...statement.declarationList.declarations])
-    .filter((declaration) => ts.isIdentifier(declaration.name));
+    .flatMap((statement) =>
+      statement.declarationList.declarations
+        .filter((declaration) => ts.isIdentifier(declaration.name))
+        .map((declaration) => ({
+          name: declaration.name.text,
+          described: hasDescription(statement, declaration),
+        })),
+    );
   storyCount += exportedStories.length;
 
-  if (exportedStories.length < 2) {
-    qualityFailures.push(`${relativePath}: add at least two visual states`);
+  // The Usage story and one more: a component with a single state still has
+  // something to compare it with.
+  if (exportedStories.length < 3) {
+    qualityFailures.push(
+      `${relativePath}: add the Usage story and at least two visual states`,
+    );
   }
+  if (exportedStories[0]?.name !== 'Usage') {
+    qualityFailures.push(`${relativePath}: the first story must be Usage`);
+  }
+
+  const undescribed = exportedStories
+    .filter((story) => !story.described)
+    .map((story) => story.name);
+
+  if (undescribed.length > 0) {
+    qualityFailures.push(
+      `${relativePath}: no comment above ${undescribed.join(', ')}`,
+    );
+  }
+
+  checkExample(storyPath, relativePath);
 
   const genericCopy = /## Features|\bA (?:flexible|versatile|powerful)\b/i;
   if (genericCopy.test(storySource)) {
     qualityFailures.push(`${relativePath}: replace generic feature-list copy`);
   }
-
-  return false;
-});
+}
 
 if (missingStories.length > 0) {
   console.error('Public components without a colocated Storybook story:');

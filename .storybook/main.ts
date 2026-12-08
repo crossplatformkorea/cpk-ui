@@ -7,6 +7,10 @@ import webpack from 'webpack';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
+const root = path.resolve(__dirname, '..');
+const {exampleSources} = require('../scripts/example-source.js') as {
+  exampleSources: (root: string) => Record<string, string>;
+};
 
 const config: StorybookConfig = {
   stories: [
@@ -76,6 +80,11 @@ const config: StorybookConfig = {
     config.plugins.push(
       new webpack.DefinePlugin({
         'process.env.EXPO_OS': JSON.stringify('web'),
+        // The component page prints the source of each `*.example.tsx`.
+        __CPK_EXAMPLE_SOURCES__: webpack.DefinePlugin.runtimeValue(
+          () => JSON.stringify(exampleSources(root)),
+          {contextDependencies: [path.join(root, 'src', 'components')]},
+        ),
       }),
       // @storybook/addon-react-native-web compiles project code with
       // @react-native/babel-preset, whose async transform calls a global
