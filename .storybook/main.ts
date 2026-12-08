@@ -28,7 +28,7 @@ const config: StorybookConfig = {
         'Getting started',
         ['Overview', 'Installation', 'Usage', 'Supported versions'],
         'Customization',
-        ['Customizing a component', 'Theming'],
+        ['Customizing a component', 'Theming', 'Responsive layout'],
         'Guides',
         [
           'Accessibility',
@@ -108,6 +108,12 @@ const config: StorybookConfig = {
       new webpack.ContextReplacementPlugin(
         /src[\\/]components$/,
         /^\.\/.*\.stories\.(?:js|jsx|ts|tsx)$/,
+      ),
+      // The tests beside the pages are not part of the site, and one of them
+      // imports a test renderer that needs Node's `util`.
+      new webpack.ContextReplacementPlugin(
+        /src[\\/]docs$/,
+        /^\.\/.*\.(?:mdx|stories\.(?:js|jsx|ts|tsx))$/,
       ),
     );
 
