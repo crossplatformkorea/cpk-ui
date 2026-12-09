@@ -43,7 +43,7 @@ npx expo install cpk-ui@alpha kstyled @expo/vector-icons react-native-gesture-ha
 is a complete Expo app set up this way; every pull request installs the packed
 package into it on each supported Expo SDK. Copy it to start from a working
 setup, and add the package itself, which the test installs from its own
-build: `npx expo install cpk-ui`.
+build: `npx expo install cpk-ui@alpha`.
 
 Wrap the app once and use a component:
 
