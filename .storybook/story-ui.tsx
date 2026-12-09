@@ -281,9 +281,10 @@ const styles = StyleSheet.create({
   specimen: {
     borderRadius: 12,
     borderWidth: 1,
-    flexBasis: 220,
+    // Wide enough that a control in a specimen keeps its labels whole.
+    flexBasis: 300,
     flexGrow: 1,
-    minWidth: 200,
+    minWidth: 260,
     overflow: 'hidden',
   },
   specimenContent: {
