@@ -44,6 +44,9 @@ import {growFromContent} from '../../../utils/flex';
 import {isWeb} from '../../../utils/platform';
 import {useHoverState} from '../../../hooks/useHoverState';
 
+// A one-line input on the web clips its text and placeholder.
+const webSingleLineInput = {overflow: 'hidden' as const};
+
 export type EditTextStyles = {
   /**
    * The underlined or boxed view around the input and its start and end
@@ -800,13 +803,14 @@ const EditTextContainer: ForwardRefExoticComponent<
                 },
                 // A browser keeps an input from shrinking below its own width
                 // unless its minimum is 0, and Safari paints the placeholder
-                // past the box of an input that does not clip.
+                // past the box of a one-line input that does not clip. A
+                // multiline field is a textarea, which has to keep scrolling.
                 isWeb() &&
                   css`
                     outline-width: 0;
                     min-width: 0;
-                    overflow: hidden;
                   `,
+                isWeb() && !multiline && webSingleLineInput,
                 styles?.input,
               ]}
               testID={testID}

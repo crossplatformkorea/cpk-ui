@@ -579,6 +579,21 @@ describe('[EditText]', () => {
         overflow: 'hidden',
       });
     });
+
+    it('lets a multiline field scroll its text', () => {
+      testingLib = render(
+        Component({
+          testID: 'INPUT_TEST',
+          multiline: true,
+        }),
+      );
+
+      const style = StyleSheet.flatten(
+        testingLib.getByTestId('INPUT_TEST').props.style,
+      );
+      expect(style.minWidth).toBe(0);
+      expect(style.overflow).not.toBe('hidden');
+    });
   });
 
   describe('input', () => {

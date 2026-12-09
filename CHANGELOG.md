@@ -343,8 +343,8 @@ All notable changes to cpk-ui are documented here.
   document on the web, where `I18nManager.isRTL` does not exist.
 - A one-line `Button` label on the web ends in an ellipsis inside the
   button. A label longer than the button overflowed it on both sides.
-- `EditText` on the web clips a placeholder longer than the field. Safari
-  drew it past the border of a boxed field.
+- `EditText` on the web clips a placeholder longer than a one-line field.
+  Safari drew it past the border of a boxed field.
 - `Tooltip` shows on a long press on a touch screen on the web, as it does
   on iOS and Android. A phone's browser never showed it.
 - `Calendar` mirrors its previous and next arrows in right-to-left layouts,
