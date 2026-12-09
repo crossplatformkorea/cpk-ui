@@ -2,7 +2,9 @@
 
 All notable changes to cpk-ui are documented here.
 
-## 1.0.0 - 2026-12-09
+## 1.0.0-alpha.0 - 2026-12-09
+
+The first prerelease of 1.0.0, published under the `alpha` tag.
 
 ### Breaking
 

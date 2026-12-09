@@ -32,8 +32,11 @@ Three things hold for every one of them:
 
 In an Expo app, install the package and its peers:
 
+1.0.0 is in alpha and this README describes it: install `cpk-ui@alpha`.
+Plain `cpk-ui` installs 0.9.4 until 1.0.0 is published.
+
 ```bash
-npx expo install cpk-ui kstyled @expo/vector-icons react-native-gesture-handler react-native-svg react-native-reanimated react-native-worklets @shopify/flash-list expo-haptics expo-font react-native-safe-area-context
+npx expo install cpk-ui@alpha kstyled @expo/vector-icons react-native-gesture-handler react-native-svg react-native-reanimated react-native-worklets @shopify/flash-list expo-haptics expo-font react-native-safe-area-context
 ```
 
 [`examples/consumer`](https://github.com/crossplatformkorea/cpk-ui/tree/main/examples/consumer)
@@ -97,7 +100,7 @@ module.exports = {
 ```
 
 Put kstyled before plugins that must run last, and keep `kstyled` and
-`babel-plugin-kstyled` on the same version. `cpk-ui@1.0.0` pairs with
+`babel-plugin-kstyled` on the same version. `cpk-ui` 1.0 pairs with
 `kstyled@0.4.1`.
 
 ## Bundle size
@@ -191,7 +194,7 @@ Install Expo modules first, then the same packages:
 
 ```bash
 npx install-expo-modules@latest
-bun add cpk-ui kstyled @expo/vector-icons react-native-gesture-handler react-native-svg react-native-reanimated react-native-worklets @shopify/flash-list expo-haptics expo-font react-native-safe-area-context
+bun add cpk-ui@alpha kstyled @expo/vector-icons react-native-gesture-handler react-native-svg react-native-reanimated react-native-worklets @shopify/flash-list expo-haptics expo-font react-native-safe-area-context
 ```
 
 ## Compatibility

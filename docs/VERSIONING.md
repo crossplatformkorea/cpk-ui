@@ -46,5 +46,6 @@ working until the next major release at the earliest.
 
 Releases are published only from the `main` branch by the publish workflow,
 with npm provenance. Every change is listed in the
-[changelog](../CHANGELOG.md). Prereleases are versions ending in `-beta.N`,
-published under the `beta` tag on npm and never under `latest`.
+[changelog](../CHANGELOG.md). Prereleases are versions ending in `-alpha.N`
+or `-beta.N`, published under the `alpha` or `beta` tag on npm and never
+under `latest`.
