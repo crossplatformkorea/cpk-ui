@@ -67,9 +67,12 @@ keys:
 
 ## Right to left
 
-`Calendar`, `Menu`, `ProgressBar`, `Slider`, `Tabs` and `Tooltip` follow the
-layout direction: what fills, slides or opens from the left in English does so
-from the right in Arabic or Hebrew, and the arrow keys swap with it. Native reads
+`Calendar`, `Menu`, `PageIndicator`, `ProgressBar`, `Slider`, `SwitchToggle`,
+`Tabs` and `Tooltip` follow the layout direction: what fills, slides or opens
+from the left in English does so from the right in Arabic or Hebrew, and the
+arrow keys swap with it. Give `PageIndicator` its `progress` counted from the
+first page; a horizontal `ScrollView` on Android reports its offset from the
+left edge in a right-to-left layout. Native reads
 `I18nManager.isRTL`; the web reads the direction of the document, or of the
 element where a subtree has its own.
 

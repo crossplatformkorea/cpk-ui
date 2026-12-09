@@ -51,6 +51,12 @@ All notable changes to cpk-ui are documented here.
   (`UNSAFE_getByType(Button)`) finds nothing now, except `EditText`; the
   [migration guide](./docs/guides/migrating-to-1.0.md) has what to query
   instead.
+- `PageIndicator` reports its page to assistive technology from 1 to
+  `count`, with the text of `formatAccessibilityValue` ("2 / 5" by default).
+  It reported the range from 0 and no text.
+- `ParallaxHeader` hides the content that has faded out, expanded or
+  collapsed, from assistive technology. A test that looks inside it passes
+  `includeHiddenElements`.
 - A control drawn smaller than 44 points takes touches on a larger area, on
   iOS, Android and the web, also inside a parent that wraps it tightly. A
   side with room around it reaches 44 points. A side that meets a
@@ -314,6 +320,11 @@ All notable changes to cpk-ui are documented here.
   which carried row and column-header roles outside any grid, are hidden
   from assistive technology, as they already were on native.
 - `LineChart` on the web states the selected point through `aria-pressed`.
+- `SwitchToggle` in a right-to-left layout moves its thumb toward the left,
+  where the end of the track is. It moved toward the right, out of the track
+  and over what was beside it.
+- `PageIndicator` in a right-to-left layout moves its pill from the first
+  dot, on the right, toward the left.
 - `Tabs` keeps its indicator under the selected tab in right-to-left
   layouts, where React Native swaps `left` and `right`.
 - `Slider`, `Tabs` and `ProgressBar` read the layout direction from the

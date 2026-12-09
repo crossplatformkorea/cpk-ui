@@ -1,7 +1,13 @@
 import '@testing-library/jest-native/extend-expect';
 
 import React, {type ReactElement} from 'react';
-import {AccessibilityInfo, Animated, StyleSheet, Text} from 'react-native';
+import {
+  AccessibilityInfo,
+  Animated,
+  I18nManager,
+  StyleSheet,
+  Text,
+} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
 import {act, fireEvent, render, waitFor} from '@testing-library/react-native';
 import {createComponent} from '../../../../test/testUtils';
@@ -203,6 +209,30 @@ describe('[SwitchToggle]', () => {
     });
   });
 
+  describe('in a right-to-left layout', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('moves the thumb toward the left, where the end of the track is', async () => {
+      jest.replaceProperty(I18nManager, 'isRTL', true);
+      jest
+        .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
+        .mockResolvedValue(true);
+
+      testingLib = render(createComponent(<SwitchToggle isOn={false} />));
+      await act(async () => {});
+
+      // At rest the layout puts the thumb at the start, on the right.
+      expect(flat(thumb()).transform).toEqual([{translateX: 0}]);
+
+      testingLib.rerender(createComponent(<SwitchToggle isOn={true} />));
+
+      // 26 points of travel. Toward the right it left the track.
+      expect(flat(thumb()).transform).toEqual([{translateX: -26}]);
+    });
+  });
+
   describe('reduced motion', () => {
     afterEach(() => {
       jest.restoreAllMocks();
@@ -263,8 +293,8 @@ describe('[SwitchToggle]', () => {
 
   describe('on and off elements', () => {
     it.each([
-      ['on', true, {alignItems: 'flex-start', paddingLeft: 5}],
-      ['off', false, {alignItems: 'flex-end', paddingRight: 5}],
+      ['on', true, {alignItems: 'flex-start', paddingStart: 5}],
+      ['off', false, {alignItems: 'flex-end', paddingEnd: 5}],
     ] as const)(
       'lays the %s element over the track, out of the row of the thumb',
       (text, isOn, side) => {

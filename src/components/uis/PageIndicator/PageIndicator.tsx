@@ -7,6 +7,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import {useTheme} from '../../../providers/ThemeProvider';
+import {isRTL} from '../../../utils/direction';
 
 type DotStyle = Pick<
   ViewStyle,
@@ -122,13 +123,16 @@ export function PageIndicator({
     ],
     [theme.role.primary, styles?.activeDot],
   );
+  // The pill rests on the first dot, which is on the right in a
+  // right-to-left layout. A translation is not mirrored with the layout, so
+  // there the later pages are toward the left.
+  const direction = isRTL() ? -1 : 1;
   const motionStyle = useAnimatedStyle(() => ({
     transform: [
       {
-        translateX: pageIndicatorOffset(
-          reduce ? selected : progress.get(),
-          pageCount,
-        ),
+        translateX:
+          direction *
+          pageIndicatorOffset(reduce ? selected : progress.get(), pageCount),
       },
     ],
   }));
@@ -183,7 +187,9 @@ const layout = StyleSheet.create({
     height: 8,
     width: 20,
     position: 'absolute',
-    left: 0,
+    // The first dot, on either side. `left` is the left side on the web in
+    // every direction.
+    start: 0,
     top: 0,
   },
 });

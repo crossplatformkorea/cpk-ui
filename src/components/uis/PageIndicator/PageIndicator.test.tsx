@@ -1,4 +1,5 @@
 import React from 'react';
+import {I18nManager} from 'react-native';
 import {render} from '@testing-library/react-native';
 import {useReducedMotion, useSharedValue} from 'react-native-reanimated';
 
@@ -116,6 +117,18 @@ describe('PageIndicator', () => {
       'aria-valuetext',
       'Page 2 of 3',
     );
+  });
+  it('moves toward the left for later pages in a right-to-left layout', () => {
+    jest.replaceProperty(I18nManager, 'isRTL', true);
+
+    const screen = render(createComponent(<Example />));
+
+    // Half a page: 14 points from the first dot, which is on the right.
+    expect(screen.getByTestId('pages-active')).toHaveStyle({
+      transform: [{translateX: -14}],
+    });
+
+    jest.restoreAllMocks();
   });
   it('keeps the indicator at the committed page with reduced motion', () => {
     const screen = render(createComponent(<Example reducedMotion />));

@@ -11,6 +11,7 @@ import {Animated, Platform, Pressable, View} from 'react-native';
 import {styled} from 'kstyled';
 import {useReduceMotion} from '../../../hooks/useReduceMotion';
 import {useTheme} from '../../../providers/ThemeProvider';
+import {isRTL} from '../../../utils/direction';
 import {pressOnSpace} from '../../../utils/keyboard';
 import {touchTargetSlop, TouchTargetOverhang} from '../../../utils/touchTarget';
 import {DISABLED_OPACITY} from '../../../utils/disabled';
@@ -261,10 +262,14 @@ function SwitchToggleContainer({
   // Memoize position calculations
   const positions = useMemo(() => {
     const circlePosXStart = 0;
-    const circlePosXEnd =
+    const travel =
       ((switchStyles.container.width ?? mediumContainer.width) as number) -
       ((switchStyles.circle.width ?? mediumCircle.width) as number) -
       (padding.paddingRight + padding.paddingLeft);
+    // The thumb rests at the start of the track, which is the right side in
+    // a right-to-left layout. A translation is not mirrored with the layout,
+    // so there it has to move toward the left.
+    const circlePosXEnd = isRTL() ? -travel : travel;
 
     return {circlePosXStart, circlePosXEnd};
   }, [
@@ -341,7 +346,7 @@ function SwitchToggleContainer({
       <Animated.View
         style={[
           elementContainer,
-          {alignItems: 'flex-start', paddingLeft: padding.paddingLeft},
+          {alignItems: 'flex-start', paddingStart: padding.paddingLeft},
           {opacity: animXValue},
           switchStyles.onElementContainer,
         ]}
@@ -357,7 +362,7 @@ function SwitchToggleContainer({
       <Animated.View
         style={[
           elementContainer,
-          {alignItems: 'flex-end', paddingRight: padding.paddingRight},
+          {alignItems: 'flex-end', paddingEnd: padding.paddingRight},
           {
             opacity: animXValue.interpolate({
               inputRange: [0, 1],

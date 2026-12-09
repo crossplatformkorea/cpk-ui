@@ -80,6 +80,16 @@ provider font nor a `setFontFamily` override for that kind of text.
   now opens on the month of `value`. A later change of `value` does not turn
   the page: set `month` to follow it. `minDate` and `maxDate` now also stop
   swiping, the keyboard and the ref methods.
+- **`themeType`** from `useCPK()` and `useTheme()` is typed with cpk-ui's
+  own `ThemeTypeState` (`'light' | 'dark' | null | undefined`), where it was
+  React Native's `ColorSchemeName`. React Native 0.88 narrowed that type to
+  `'light' | 'dark'`, so a function that takes a `ColorSchemeName` does not
+  accept `themeType` there. Type its parameter as `ThemeTypeState`, or pass
+  `themeType ?? 'light'`.
+- **`PageIndicator`** reports its page to assistive technology from 1 to
+  `count`, with a text such as "2 / 5". It reported the range from 0 and no
+  text. A test that reads `accessibilityValue` expects
+  `{min: 1, max, now, text}`.
 - **`snackbarConfig`** on `CpkProvider` now takes effect. If you passed it
   while it was ignored, its values become the defaults of every snackbar.
 - **`AlertDialog` `style`** styles the full-window layer behind the dialog.
@@ -113,6 +123,18 @@ ref, and such a component is still found. Query what the user sees:
 screen.UNSAFE_getByType(Button);
 // after
 screen.getByRole('button', {name: 'Save'});
+```
+
+`ParallaxHeader` hides the content that has faded out from assistive
+technology: the expanded content of a collapsed header, and the collapsed
+content of an expanded one. A query for something inside it needs the same
+option:
+
+```tsx
+// before
+screen.getByTestId('profile-collapsed-title');
+// after
+screen.getByTestId('profile-collapsed-title', {includeHiddenElements: true});
 ```
 
 `StatusBarBrightness` draws nothing to query. Look up the `StatusBar` of
