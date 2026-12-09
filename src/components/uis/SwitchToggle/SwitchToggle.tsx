@@ -11,7 +11,7 @@ import {Animated, Platform, Pressable, View} from 'react-native';
 import {styled} from 'kstyled';
 import {useReduceMotion} from '../../../hooks/useReduceMotion';
 import {useTheme} from '../../../providers/ThemeProvider';
-import {isRTL} from '../../../utils/direction';
+import {isRTL, isRTLAt} from '../../../utils/direction';
 import {pressOnSpace} from '../../../utils/keyboard';
 import {touchTargetSlop, TouchTargetOverhang} from '../../../utils/touchTarget';
 import {DISABLED_OPACITY} from '../../../utils/disabled';
@@ -259,6 +259,10 @@ function SwitchToggleContainer({
     return {paddingLeft, paddingRight};
   }, [switchStyles.container]);
 
+  // The direction at the switch itself. On the web a subtree can have its
+  // own, which the first layout reports.
+  const [rtl, setRtl] = useState(isRTL);
+
   // Memoize position calculations
   const positions = useMemo(() => {
     const circlePosXStart = 0;
@@ -269,10 +273,11 @@ function SwitchToggleContainer({
     // The thumb rests at the start of the track, which is the right side in
     // a right-to-left layout. A translation is not mirrored with the layout,
     // so there it has to move toward the left.
-    const circlePosXEnd = isRTL() ? -travel : travel;
+    const circlePosXEnd = rtl ? -travel : travel;
 
     return {circlePosXStart, circlePosXEnd};
   }, [
+    rtl,
     switchStyles.container.width,
     switchStyles.circle.width,
     padding,
@@ -415,6 +420,9 @@ function SwitchToggleContainer({
       aria-checked={isOn}
       disabled={disabled}
       hitSlop={touchTargetSlop(trackSize)}
+      onLayout={(event) =>
+        setRtl(isRTLAt((event.nativeEvent as {target?: unknown}).target))
+      }
       onPress={onPress}
       style={({pressed}) => [style, pressed && {opacity: PRESSED_OPACITY}]}
       testID={testID}

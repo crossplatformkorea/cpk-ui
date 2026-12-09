@@ -1,6 +1,6 @@
 import React from 'react';
-import {I18nManager} from 'react-native';
-import {render} from '@testing-library/react-native';
+import {I18nManager, Platform} from 'react-native';
+import {fireEvent, render} from '@testing-library/react-native';
 import {useReducedMotion, useSharedValue} from 'react-native-reanimated';
 
 import {createComponent} from '../../../../test/testUtils';
@@ -129,6 +129,42 @@ describe('PageIndicator', () => {
     });
 
     jest.restoreAllMocks();
+  });
+  it('follows the direction of its own subtree on the web', () => {
+    type WebGlobals = {
+      document?: {documentElement?: {dir?: string}};
+      getComputedStyle?: (node: unknown) => {direction?: string};
+    };
+    const web = globalThis as WebGlobals;
+
+    jest.replaceProperty(Platform, 'OS', 'web');
+    // A right-to-left document with a left-to-right subtree.
+    web.document = {documentElement: {dir: 'rtl'}};
+    web.getComputedStyle = () => ({direction: 'ltr'});
+
+    try {
+      const screen = render(createComponent(<Example />));
+
+      // From the document: on the right, moving left.
+      expect(screen.getByTestId('pages-active')).toHaveStyle({
+        right: 0,
+        transform: [{translateX: -14}],
+      });
+
+      fireEvent(screen.getByTestId('pages'), 'layout', {
+        nativeEvent: {layout: {x: 0, y: 0, width: 76, height: 8}, target: {}},
+      });
+
+      // From the indicator itself: on the left, moving right.
+      expect(screen.getByTestId('pages-active')).toHaveStyle({
+        left: 0,
+        transform: [{translateX: 14}],
+      });
+    } finally {
+      delete web.document;
+      delete web.getComputedStyle;
+      jest.restoreAllMocks();
+    }
   });
   it('keeps the indicator at the committed page with reduced motion', () => {
     const screen = render(createComponent(<Example reducedMotion />));

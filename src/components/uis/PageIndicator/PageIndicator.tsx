@@ -1,4 +1,4 @@
-import React, {useMemo, type ReactElement} from 'react';
+import React, {useMemo, useState, type ReactElement} from 'react';
 import {StyleSheet, View, type StyleProp, type ViewStyle} from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -7,7 +7,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import {useTheme} from '../../../providers/ThemeProvider';
-import {isRTL} from '../../../utils/direction';
+import {inlineStart, isRTL, isRTLAt} from '../../../utils/direction';
 
 type DotStyle = Pick<
   ViewStyle,
@@ -115,18 +115,23 @@ export function PageIndicator({
     ],
     [theme.bg.basic, theme.role.border, styles?.inactiveDot],
   );
+  // The direction at the indicator itself. On the web a subtree can have its
+  // own, which the first layout reports.
+  const [rtl, setRtl] = useState(isRTL);
   const activeStyle = useMemo(
     () => [
       layout.active,
+      // On the first dot, on either side.
+      inlineStart(0, rtl),
       {backgroundColor: theme.role.primary},
       styles?.activeDot,
     ],
-    [theme.role.primary, styles?.activeDot],
+    [rtl, theme.role.primary, styles?.activeDot],
   );
-  // The pill rests on the first dot, which is on the right in a
-  // right-to-left layout. A translation is not mirrored with the layout, so
-  // there the later pages are toward the left.
-  const direction = isRTL() ? -1 : 1;
+  // The first dot is on the right in a right-to-left layout. A translation
+  // is not mirrored with the layout, so there the later pages are toward
+  // the left.
+  const direction = rtl ? -1 : 1;
   const motionStyle = useAnimatedStyle(() => ({
     transform: [
       {
@@ -154,6 +159,9 @@ export function PageIndicator({
       aria-valuemax={pageCount}
       aria-valuenow={page}
       aria-valuetext={valueText}
+      onLayout={(event) =>
+        setRtl(isRTLAt((event.nativeEvent as {target?: unknown}).target))
+      }
       pointerEvents="none"
       style={style}
       testID={testID}
@@ -187,9 +195,6 @@ const layout = StyleSheet.create({
     height: 8,
     width: 20,
     position: 'absolute',
-    // The first dot, on either side. `left` is the left side on the web in
-    // every direction.
-    start: 0,
     top: 0,
   },
 });

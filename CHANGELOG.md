@@ -173,9 +173,10 @@ All notable changes to cpk-ui are documented here.
 - The development app, tests and Storybook now run on Expo SDK 58
   (React Native 0.88, React 19.3, Reanimated 4.7, Worklets 0.13, Gesture
   Handler 3) and Storybook 11. Building Storybook needs Node 22.12 or later.
-- `ThemeContext` types `themeType` and `changeThemeType` with the new public
-  `ThemeTypeState` (`ThemeType | null | undefined`) instead of React Native's
-  `ColorSchemeName`, which React Native 0.88 narrowed to `'light' | 'dark'`.
+- `themeType` and `changeThemeType` are typed
+  `'light' | 'dark' | null | undefined`, which the package exports as
+  `ThemeType`, instead of React Native's `ColorSchemeName`, which React
+  Native 0.88 narrowed to `'light' | 'dark'`.
 - `EditText` refs are typed `ComponentRef<typeof TextInput>`, since
   `TextInput` is a function component in React Native 0.88.
 
@@ -184,7 +185,9 @@ All notable changes to cpk-ui are documented here.
 - `$fontWeight` on every `Typography` and `TypographyInverted` component
   sets the weight of the text: `normal`, `bold` or `thin`, exported as
   `TypographyWeight`. With a configured font it picks the file of that
-  weight, and with the platform font it sets `fontWeight`. The prop was in
+  weight, and with the platform font it sets `fontWeight`. A configured font
+  needs a file for the weight: without a `bold` or `thin` name in its
+  `families`, that weight is drawn with the `normal` file. The prop was in
   the types since 0.8 and ignored: the weight of the variant replaced it.
   Text that passed it is drawn at the weight it asked for now.
 - Words a component says by itself can be translated: `labels` on
@@ -327,8 +330,8 @@ All notable changes to cpk-ui are documented here.
   from assistive technology, as they already were on native.
 - `LineChart` on the web states the selected point through `aria-pressed`.
 - `Typography` on Android: a title and a heading use the `bold` file of a
-  configured font. They stayed on the regular file unless the font was
-  Pretendard.
+  configured font that names one. They stayed on the regular file unless
+  the font was Pretendard.
 - `SwitchToggle` in a right-to-left layout moves its thumb toward the left,
   where the end of the track is. It moved toward the right, out of the track
   and over what was beside it.

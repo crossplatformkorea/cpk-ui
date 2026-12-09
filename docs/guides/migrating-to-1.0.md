@@ -56,7 +56,9 @@ provider font nor a `setFontFamily` override for that kind of text.
 - **`$fontWeight` on `Typography`** takes effect. The types have accepted it
   since 0.8, but the weight of the variant replaced it, so
   `<Typography.Body1 $fontWeight="bold">` was drawn regular. It is drawn bold
-  now: look once over the text that passes the prop.
+  now: look once over the text that passes the prop. With a font you
+  configured, bold needs a `bold` file in that font; without one the text
+  stays on the `normal` file. The platform font needs nothing.
 - **`Calendar` on the web** states a selected day through `aria-pressed`
   instead of `aria-selected`, and no longer exposes the short weekday labels to
   assistive technology. If you pass your own `dayAccessibilityLabel`
@@ -85,12 +87,12 @@ provider font nor a `setFontFamily` override for that kind of text.
   now opens on the month of `value`. A later change of `value` does not turn
   the page: set `month` to follow it. `minDate` and `maxDate` now also stop
   swiping, the keyboard and the ref methods.
-- **`themeType`** from `useCPK()` and `useTheme()` is typed with cpk-ui's
-  own `ThemeTypeState` (`'light' | 'dark' | null | undefined`), where it was
-  React Native's `ColorSchemeName`. React Native 0.88 narrowed that type to
-  `'light' | 'dark'`, so a function that takes a `ColorSchemeName` does not
-  accept `themeType` there. Type its parameter as `ThemeTypeState`, or pass
-  `themeType ?? 'light'`.
+- **`themeType`** from `useCPK()` and `useTheme()` is typed
+  `'light' | 'dark' | null | undefined`, which `cpk-ui` exports as
+  `ThemeType`, where it was React Native's `ColorSchemeName`. React Native
+  0.88 narrowed that type to `'light' | 'dark'`, so a function that takes a
+  `ColorSchemeName` does not accept `themeType` there. Type its parameter as
+  `ThemeType`, or pass `themeType ?? 'light'`.
 - **`PageIndicator`** reports its page to assistive technology from 1 to
   `count`, with a text such as "2 / 5". It reported the range from 0 and no
   text. A test that reads `accessibilityValue` expects

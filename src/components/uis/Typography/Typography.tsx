@@ -58,8 +58,9 @@ export type TypographyProps = ComponentProps<typeof Text> & {
    * and a heading are bold and body text is normal. With a font from
    * `CpkProvider` or `setFontFamily` it picks the file of that weight, which
    * a `fontWeight` in `style` cannot do: on Android a font file has one
-   * weight, and the system only thickens it. With the platform font it sets
-   * the `fontWeight` of the text.
+   * weight, and the system only thickens it. A font that names no file for
+   * the weight is drawn with its `normal` file. With the platform font it
+   * sets the `fontWeight` of the text.
    */
   $fontWeight?: TypographyWeight;
 };

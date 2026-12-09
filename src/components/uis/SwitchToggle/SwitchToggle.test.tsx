@@ -5,6 +5,7 @@ import {
   AccessibilityInfo,
   Animated,
   I18nManager,
+  Platform,
   StyleSheet,
   Text,
 } from 'react-native';
@@ -230,6 +231,43 @@ describe('[SwitchToggle]', () => {
 
       // 26 points of travel. Toward the right it left the track.
       expect(flat(thumb()).transform).toEqual([{translateX: -26}]);
+    });
+
+    it('follows the direction of its own subtree on the web', async () => {
+      type WebGlobals = {
+        document?: {documentElement?: {dir?: string}};
+        getComputedStyle?: (node: unknown) => {direction?: string};
+      };
+      const web = globalThis as WebGlobals;
+
+      jest.replaceProperty(Platform, 'OS', 'web');
+      jest
+        .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
+        .mockResolvedValue(true);
+      // A right-to-left document with a left-to-right subtree.
+      web.document = {documentElement: {dir: 'rtl'}};
+      web.getComputedStyle = () => ({direction: 'ltr'});
+
+      try {
+        testingLib = render(
+          createComponent(<SwitchToggle isOn={true} testID="switch" />),
+        );
+        await act(async () => {});
+
+        expect(flat(thumb()).transform).toEqual([{translateX: -26}]);
+
+        fireEvent(testingLib.getByTestId('switch'), 'layout', {
+          nativeEvent: {
+            layout: {x: 0, y: 0, width: 56, height: 30},
+            target: {},
+          },
+        });
+
+        expect(flat(thumb()).transform).toEqual([{translateX: 26}]);
+      } finally {
+        delete web.document;
+        delete web.getComputedStyle;
+      }
     });
   });
 
