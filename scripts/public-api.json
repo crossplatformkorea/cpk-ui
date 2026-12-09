@@ -227,6 +227,7 @@
     "TooltipPlacement",
     "TooltipProps",
     "TypographyProps",
+    "TypographyWeight",
     "WeekStart"
   ]
 }

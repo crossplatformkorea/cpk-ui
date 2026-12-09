@@ -14,11 +14,14 @@ import {
 export {getFontFamilies};
 export type {CpkFont} from './fontFamilies';
 
+/** The weights a `Typography` component can be drawn in. */
+export type TypographyWeight = 'normal' | 'bold' | 'thin';
+
 const createBaseText = (
   colorResolver: (theme: CpkTheme) => string,
   fallbackColor: string,
   isHeading: boolean,
-) => styled(Text)<{theme?: CpkTheme; $fontWeight?: 'normal' | 'bold' | 'thin'}>`
+) => styled(Text)<{theme?: CpkTheme; $fontWeight?: TypographyWeight}>`
   font-family: ${({$fontWeight}) => {
     const {
       normal,
@@ -46,10 +49,20 @@ type TextComponentType = ReturnType<typeof createBaseText>;
 
 /**
  * The props of every `Typography` component: those of React Native's `Text`,
- * `ref` included. The component sets the size, the line height, the weight
- * and the color; `style` is applied after them.
+ * `ref` included, and `$fontWeight`. The component sets the size, the line
+ * height, the weight and the color; `style` is applied after them.
  */
-export type TypographyProps = ComponentProps<typeof Text>;
+export type TypographyProps = ComponentProps<typeof Text> & {
+  /**
+   * The weight of the text: `normal`, `bold` or `thin`. Without it a title
+   * and a heading are bold and body text is normal. With a font from
+   * `CpkProvider` or `setFontFamily` it picks the file of that weight, which
+   * a `fontWeight` in `style` cannot do: on Android a font file has one
+   * weight, and the system only thickens it. With the platform font it sets
+   * the `fontWeight` of the text.
+   */
+  $fontWeight?: TypographyWeight;
+};
 
 const PLATFORM_FONT_WEIGHTS = {
   normal: 'normal',
@@ -67,24 +80,18 @@ const createTextComponent = ({
   BaseText: TextComponentType;
   fontSize: number;
   lineHeight: number;
-  fontWeight?: 'normal' | 'bold' | 'thin';
+  fontWeight?: TypographyWeight;
   isHeading: boolean;
 }) =>
-  React.memo(({style, children, ...props}: TypographyProps) => {
+  React.memo(({style, children, $fontWeight, ...props}: TypographyProps) => {
     const fontFamilies = getFontFamilies(isHeading);
-    const isCustomFont =
-      Platform?.OS === 'android' &&
-      !!fontFamilies &&
-      fontFamilies.normal !== 'Pretendard';
-
-    // On Android, remove fontWeight when custom font is applied
-    const effectiveFontWeight = isCustomFont ? undefined : fontWeight;
-    // A font file carries its weight in its family name. The platform font
-    // has no such name, so it needs the weight as a style.
+    // The weight the caller asks for, else the one of this component.
+    const weight = $fontWeight ?? fontWeight;
+    // A font file carries its weight in its family name, which the styled
+    // text picks from `$fontWeight`. The platform font has no such name, so
+    // it needs the weight as a style.
     const platformFontWeight =
-      fontFamilies || !fontWeight
-        ? undefined
-        : PLATFORM_FONT_WEIGHTS[fontWeight];
+      fontFamilies || !weight ? undefined : PLATFORM_FONT_WEIGHTS[weight];
 
     // Memoize style calculation
     const textStyle = useMemo(
@@ -107,7 +114,7 @@ const createTextComponent = ({
         // ("있어 / 요"); native labels keep Korean words whole.
         lineBreakStrategyIOS="hangul-word"
         {...props}
-        $fontWeight={effectiveFontWeight}
+        $fontWeight={weight}
         style={textStyle}
       >
         {children}

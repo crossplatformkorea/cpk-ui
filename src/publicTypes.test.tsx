@@ -26,6 +26,7 @@ import {
   type SwitchToggleProps,
   type TabsProps,
   type TypographyProps,
+  type TypographyWeight,
 } from '.';
 
 /** True only when the two types are the same type. */
@@ -57,6 +58,21 @@ describe('public types', () => {
     const hr: HrProps = {testID: 'divider'};
 
     expect(<Hr {...hr} />).toBeTruthy();
+  });
+
+  it('takes a weight on a Typography component', () => {
+    const weight: TypographyProps['$fontWeight'] = 'bold';
+
+    assert<
+      Same<NonNullable<TypographyProps['$fontWeight']>, TypographyWeight>
+    >();
+    expect(
+      <Typography.Body1 $fontWeight={weight}>Body</Typography.Body1>,
+    ).toBeTruthy();
+    expect(
+      // @ts-expect-error 'heavy' is not a weight.
+      <Typography.Body1 $fontWeight="heavy">Body</Typography.Body1>,
+    ).toBeTruthy();
   });
 
   it('takes a ref on a Typography component, as Text does', () => {

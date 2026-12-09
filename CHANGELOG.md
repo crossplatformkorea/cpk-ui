@@ -181,6 +181,12 @@ All notable changes to cpk-ui are documented here.
 
 ### Added
 
+- `$fontWeight` on every `Typography` and `TypographyInverted` component
+  sets the weight of the text: `normal`, `bold` or `thin`, exported as
+  `TypographyWeight`. With a configured font it picks the file of that
+  weight, and with the platform font it sets `fontWeight`. The prop was in
+  the types since 0.8 and ignored: the weight of the variant replaced it.
+  Text that passed it is drawn at the weight it asked for now.
 - Words a component says by itself can be translated: `labels` on
   `Accordion`, `EditText`, `Fab` and `Rating`, `accessibilityLabel` and
   `closeAccessibilityLabel` on `AlertDialog`, and `formatAccessibilityValue`
@@ -320,6 +326,9 @@ All notable changes to cpk-ui are documented here.
   which carried row and column-header roles outside any grid, are hidden
   from assistive technology, as they already were on native.
 - `LineChart` on the web states the selected point through `aria-pressed`.
+- `Typography` on Android: a title and a heading use the `bold` file of a
+  configured font. They stayed on the regular file unless the font was
+  Pretendard.
 - `SwitchToggle` in a right-to-left layout moves its thumb toward the left,
   where the end of the track is. It moved toward the right, out of the track
   and over what was beside it.

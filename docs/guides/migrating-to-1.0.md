@@ -51,7 +51,12 @@ provider font nor a `setFontFamily` override for that kind of text.
   checkbox color. Since 0.7 a checked box looked empty. If you worked around
   that through `styles.checkbox`, you can remove the workaround.
 - **Typography headings** are bold in the platform font. Before, they were
-  only bold when Pretendard was loaded.
+  only bold when Pretendard was loaded. On Android they also use the `bold`
+  file of any configured font, not only of Pretendard.
+- **`$fontWeight` on `Typography`** takes effect. The types have accepted it
+  since 0.8, but the weight of the variant replaced it, so
+  `<Typography.Body1 $fontWeight="bold">` was drawn regular. It is drawn bold
+  now: look once over the text that passes the prop.
 - **`Calendar` on the web** states a selected day through `aria-pressed`
   instead of `aria-selected`, and no longer exposes the short weekday labels to
   assistive technology. If you pass your own `dayAccessibilityLabel`
