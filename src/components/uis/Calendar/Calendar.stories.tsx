@@ -1,5 +1,5 @@
 import {useMemo, useState, type ComponentProps, type ReactElement} from 'react';
-import {View} from 'react-native';
+import {ScrollView, View} from 'react-native';
 import type {Meta, StoryObj} from '@storybook/react';
 
 import {withThemeProvider} from '../../../../.storybook/decorators';
@@ -459,27 +459,33 @@ export const TabletLayout: Story = {
         title="Tablet frame"
       />
       <StorySection label="1024 pt frame">
-        <View style={{maxWidth: '100%', width: 1024}}>
-          <Calendar
-            defaultMonth="2026-08"
-            defaultValue="2026-08-24"
-            markers={LEDGER_MARKERS}
-            monthsToShow={2}
-            size="expanded"
-            today={TODAY}
-          />
-        </View>
+        {/* At its real width: a narrower screen scrolls it sideways. */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <View style={{width: 1024}}>
+            <Calendar
+              defaultMonth="2026-08"
+              defaultValue="2026-08-24"
+              markers={LEDGER_MARKERS}
+              monthsToShow={2}
+              size="expanded"
+              today={TODAY}
+            />
+          </View>
+        </ScrollView>
       </StorySection>
       <StorySection label="768 pt frame">
-        <View style={{maxWidth: '100%', width: 768}}>
-          <Calendar
-            defaultMonth="2026-08"
-            defaultValue="2026-08-24"
-            markers={LEDGER_MARKERS}
-            size="expanded"
-            today={TODAY}
-          />
-        </View>
+        {/* At its real width: a narrower screen scrolls it sideways. */}
+        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <View style={{width: 768}}>
+            <Calendar
+              defaultMonth="2026-08"
+              defaultValue="2026-08-24"
+              markers={LEDGER_MARKERS}
+              size="expanded"
+              today={TODAY}
+            />
+          </View>
+        </ScrollView>
       </StorySection>
     </StoryCanvas>
   ),
