@@ -798,9 +798,14 @@ const EditTextContainer: ForwardRefExoticComponent<
                   paddingTop: inputMetrics.paddingTop,
                   textAlignVertical: multiline ? 'top' : 'center',
                 },
+                // A browser keeps an input from shrinking below its own width
+                // unless its minimum is 0, and Safari paints the placeholder
+                // past the box of an input that does not clip.
                 isWeb() &&
                   css`
                     outline-width: 0;
+                    min-width: 0;
+                    overflow: hidden;
                   `,
                 styles?.input,
               ]}

@@ -57,8 +57,12 @@ provider font nor a `setFontFamily` override for that kind of text.
   since 0.8, but the weight of the variant replaced it, so
   `<Typography.Body1 $fontWeight="bold">` was drawn regular. It is drawn bold
   now: look once over the text that passes the prop. With a font you
-  configured, bold needs a `bold` file in that font; without one the text
-  stays on the `normal` file. The platform font needs nothing.
+  configured, each weight takes its family from the font given to
+  `CpkProvider`, overridden per weight by `setFontFamily`. A
+  `setFontFamily({body: {normal: 'Inter'}})` over `pretendard` therefore
+  draws bold body text in `Pretendard-Bold`: set `bold` as well to change it.
+  Only when neither names a `bold` family does the text stay on the `normal`
+  file. The platform font needs nothing.
 - **`Calendar` on the web** states a selected day through `aria-pressed`
   instead of `aria-selected`, and no longer exposes the short weekday labels to
   assistive technology. If you pass your own `dayAccessibilityLabel`

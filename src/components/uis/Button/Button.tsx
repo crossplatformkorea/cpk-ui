@@ -268,7 +268,9 @@ const calculateStyles = ({
         opacity: ${loading ? '0' : '1'};
         gap: 8px;
       `,
-      wraps && wrapStyles.content,
+      wraps
+        ? wrapStyles.content
+        : Platform.OS === 'web' && oneLineWebStyles.content,
       styles?.content,
     ],
     loading: [
@@ -282,7 +284,7 @@ const calculateStyles = ({
       css`
         color: ${textColor};
       `,
-      wraps && wrapStyles.text,
+      wraps ? wrapStyles.text : Platform.OS === 'web' && oneLineWebStyles.text,
       styles?.text,
       disabled && styles?.disabledText,
     ],
@@ -319,6 +321,15 @@ const calculateStyles = ({
 const wrapStyles = StyleSheet.create({
   content: {flexShrink: 1},
   text: {flexShrink: 1, textAlign: 'center'},
+});
+
+// A one-line label on the web: a browser does not shrink a box below the
+// width of its unbroken text, so the label overflowed the button on both
+// sides instead of ending in an ellipsis. Native measures the text within the
+// button already.
+const oneLineWebStyles = StyleSheet.create({
+  content: {flexShrink: 1, minWidth: 0},
+  text: {flexShrink: 1, minWidth: 0},
 });
 
 // Memoize button state hook

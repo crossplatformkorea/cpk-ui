@@ -341,6 +341,19 @@ All notable changes to cpk-ui are documented here.
   layouts, where React Native swaps `left` and `right`.
 - `Slider`, `Tabs` and `ProgressBar` read the layout direction from the
   document on the web, where `I18nManager.isRTL` does not exist.
+- A one-line `Button` label on the web ends in an ellipsis inside the
+  button. A label longer than the button overflowed it on both sides.
+- `EditText` on the web clips a placeholder longer than the field. Safari
+  drew it past the border of a boxed field.
+- `Tooltip` shows on a long press on a touch screen on the web, as it does
+  on iOS and Android. A phone's browser never showed it.
+- `Calendar` mirrors its previous and next arrows in right-to-left layouts,
+  where the previous button sits on the right. Both pointed the
+  left-to-right way.
+- On the web `Slider`, `ProgressBar`, `SwitchToggle` and `PageIndicator`
+  read the direction where they sit, so a subtree with its own `dir` is
+  followed, and they follow a `dir` that changes while they are mounted,
+  such as a language switch, without a new layout.
 - `getTextInputAccessibilityProps` no longer sets `accessibilityRole: 'text'`,
   which made screen readers announce a text input as static text, and no
   longer maps `required` and `invalid` to the unrelated `busy` and `selected`

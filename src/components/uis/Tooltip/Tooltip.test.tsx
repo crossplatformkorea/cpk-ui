@@ -179,6 +179,73 @@ describe('[Tooltip]', () => {
       expect(bubble()).toBeNull();
     });
 
+    it('shows on a long touch, not on a touch passing over', () => {
+      render(Component());
+      const touch = {nativeEvent: {pointerType: 'touch'}};
+
+      anchor().props.onPointerEnter(touch);
+      advance(1000);
+      expect(bubble()).toBeNull();
+
+      anchor().props.onPointerDown(touch);
+      advance(499);
+      expect(bubble()).toBeNull();
+
+      advance(1);
+      expect(bubble()).not.toBeNull();
+
+      // The finger leaving does not hide it; it stays for touchDuration.
+      act(() => {
+        anchor().props.onPointerLeave(touch);
+        anchor().props.onPointerUp(touch);
+      });
+      advance(1499);
+      expect(bubble()).not.toBeNull();
+
+      advance(1);
+      expect(bubble()).toBeNull();
+    });
+
+    it('does not show for a short touch', () => {
+      render(Component());
+      const touch = {nativeEvent: {pointerType: 'touch'}};
+
+      anchor().props.onPointerDown(touch);
+      advance(200);
+      act(() => {
+        anchor().props.onPointerUp(touch);
+      });
+      advance(1000);
+
+      expect(bubble()).toBeNull();
+    });
+
+    it('hides when the browser takes the touch over', () => {
+      render(Component());
+      const touch = {nativeEvent: {pointerType: 'touch'}};
+
+      anchor().props.onPointerDown(touch);
+      advance(500);
+      expect(bubble()).not.toBeNull();
+
+      act(() => {
+        anchor().props.onPointerCancel(touch);
+      });
+      expect(bubble()).toBeNull();
+    });
+
+    it('leaves a mouse press to the pointer', () => {
+      render(Component());
+      const mouse = {nativeEvent: {pointerType: 'mouse'}};
+
+      anchor().props.onPointerDown(mouse);
+      anchor().props.onPointerUp(mouse);
+      anchor().props.onPointerCancel(mouse);
+      advance(1000);
+
+      expect(bubble()).toBeNull();
+    });
+
     it('appears at once on keyboard focus and hides on blur', () => {
       render(Component());
 

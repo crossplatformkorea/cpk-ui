@@ -1,8 +1,14 @@
 import * as React from 'react';
-import {AccessibilityInfo, Platform, StyleSheet} from 'react-native';
+import {
+  AccessibilityInfo,
+  I18nManager,
+  Platform,
+  StyleSheet,
+} from 'react-native';
 import {fireEvent, render, within} from '@testing-library/react-native';
 
 import {createComponent} from '../../../../test/testUtils';
+import {Icon} from '../Icon/Icon';
 import {Calendar} from './Calendar';
 import type {CalendarProps} from './types';
 
@@ -29,6 +35,25 @@ afterEach(() => {
 });
 
 describe('[Calendar] header arrows', () => {
+  const arrow = (lib: ReturnType<typeof render>, id: string): unknown =>
+    within(lib.getByTestId(id)).UNSAFE_getByType(Icon).props.name;
+
+  it('points the arrows the way the page turns', () => {
+    const lib = render(make());
+
+    expect(arrow(lib, 'calendar-prev')).toBe('CaretLeft');
+    expect(arrow(lib, 'calendar-next')).toBe('CaretRight');
+  });
+
+  it('mirrors the arrows in a right-to-left layout', () => {
+    jest.replaceProperty(I18nManager, 'isRTL', true);
+    const lib = render(make());
+
+    // The previous button sits on the right there, and points right.
+    expect(arrow(lib, 'calendar-prev')).toBe('CaretRight');
+    expect(arrow(lib, 'calendar-next')).toBe('CaretLeft');
+  });
+
   it('extends the 28 point arrows to a 44 point target', () => {
     const lib = render(make());
     const slop = {top: 8, bottom: 8, left: 8, right: 8};

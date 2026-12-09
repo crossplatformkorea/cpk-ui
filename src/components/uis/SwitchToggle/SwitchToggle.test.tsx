@@ -179,6 +179,14 @@ describe('[SwitchToggle]', () => {
 
   const track = (): TestInstance | undefined => hostViews()[0];
   const thumb = (): TestInstance | undefined => hostViews().at(-1);
+  // The flattened style of the view that holds a label.
+  const labelBox = (testID: string): Record<string, unknown> => {
+    let node = testingLib.getByTestId(testID).parent;
+
+    while (node && typeof node.type !== 'string') node = node.parent;
+
+    return flat(node ?? undefined);
+  };
 
   describe('disabled', () => {
     it('takes no press, dims the track and reports the disabled state', () => {
@@ -237,10 +245,19 @@ describe('[SwitchToggle]', () => {
       type WebGlobals = {
         document?: {documentElement?: {dir?: string}};
         getComputedStyle?: (node: unknown) => {direction?: string};
+        MutationObserver?: unknown;
       };
       const web = globalThis as WebGlobals;
+      const changes: (() => void)[] = [];
 
       jest.replaceProperty(Platform, 'OS', 'web');
+      web.MutationObserver = class {
+        constructor(callback: () => void) {
+          changes.push(callback);
+        }
+        observe(): void {}
+        disconnect(): void {}
+      };
       jest
         .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
         .mockResolvedValue(true);
@@ -250,11 +267,20 @@ describe('[SwitchToggle]', () => {
 
       try {
         testingLib = render(
-          createComponent(<SwitchToggle isOn={true} testID="switch" />),
+          createComponent(
+            <SwitchToggle
+              isOn={true}
+              onElement={<Text testID="on-label">On</Text>}
+              testID="switch"
+            />,
+          ),
         );
         await act(async () => {});
 
         expect(flat(thumb()).transform).toEqual([{translateX: -26}]);
+        // The label is inset from the side where the track starts: a
+        // physical side on the web, for the direction it is told.
+        expect(labelBox('on-label')).toMatchObject({paddingRight: 5});
 
         fireEvent(testingLib.getByTestId('switch'), 'layout', {
           nativeEvent: {
@@ -264,9 +290,18 @@ describe('[SwitchToggle]', () => {
         });
 
         expect(flat(thumb()).transform).toEqual([{translateX: 26}]);
+        expect(labelBox('on-label')).toMatchObject({paddingLeft: 5});
+
+        // The subtree turns right to left later, with no new layout.
+        web.getComputedStyle = () => ({direction: 'rtl'});
+        act(() => changes.forEach((notify) => notify()));
+
+        expect(flat(thumb()).transform).toEqual([{translateX: -26}]);
+        expect(labelBox('on-label')).toMatchObject({paddingRight: 5});
       } finally {
         delete web.document;
         delete web.getComputedStyle;
+        delete web.MutationObserver;
       }
     });
   });

@@ -1,4 +1,4 @@
-import React, {useMemo, useState, type ReactElement} from 'react';
+import React, {useMemo, type ReactElement} from 'react';
 import {StyleSheet, View, type StyleProp, type ViewStyle} from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -7,7 +7,8 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import {useTheme} from '../../../providers/ThemeProvider';
-import {inlineStart, isRTL, isRTLAt} from '../../../utils/direction';
+import {inlineStart} from '../../../utils/direction';
+import {useLayoutDirection} from '../../../hooks/useLayoutDirection';
 
 type DotStyle = Pick<
   ViewStyle,
@@ -115,9 +116,9 @@ export function PageIndicator({
     ],
     [theme.bg.basic, theme.role.border, styles?.inactiveDot],
   );
-  // The direction at the indicator itself. On the web a subtree can have its
-  // own, which the first layout reports.
-  const [rtl, setRtl] = useState(isRTL);
+  // The direction at the indicator itself: on the web a subtree can have its
+  // own, and it can change while the indicator is mounted.
+  const [rtl, onLayout] = useLayoutDirection();
   const activeStyle = useMemo(
     () => [
       layout.active,
@@ -159,9 +160,7 @@ export function PageIndicator({
       aria-valuemax={pageCount}
       aria-valuenow={page}
       aria-valuetext={valueText}
-      onLayout={(event) =>
-        setRtl(isRTLAt((event.nativeEvent as {target?: unknown}).target))
-      }
+      onLayout={onLayout}
       pointerEvents="none"
       style={style}
       testID={testID}

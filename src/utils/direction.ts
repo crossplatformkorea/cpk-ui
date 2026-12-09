@@ -3,6 +3,13 @@ import {I18nManager, Platform} from 'react-native';
 type DirectionGlobals = {
   document?: {documentElement?: {dir?: string}};
   getComputedStyle?: (node: unknown) => {direction?: string};
+  MutationObserver?: new (callback: () => void) => {
+    disconnect: () => void;
+    observe: (
+      target: unknown,
+      options: {attributeFilter: string[]; subtree: boolean},
+    ) => void;
+  };
 };
 
 /**
@@ -76,4 +83,69 @@ export function inlineStart(
   }
 
   return rtl ? {right: value} : {left: value};
+}
+
+/**
+ * Padding on the side where content starts and the side where it ends. Native
+ * resolves `paddingStart` and `paddingEnd` itself; on the web they are
+ * resolved from react-native-web's locale context, which can disagree with
+ * the direction the browser lays the element out in, so the web gets the
+ * physical sides for the direction it is told.
+ */
+export function paddingInline(
+  {end, start}: {end?: number; start?: number},
+  rtl: boolean,
+):
+  | {paddingEnd?: number; paddingStart?: number}
+  | {
+      paddingLeft?: number;
+      paddingRight?: number;
+    } {
+  if (Platform.OS !== 'web') {
+    return {paddingEnd: end, paddingStart: start};
+  }
+
+  return rtl
+    ? {paddingLeft: end, paddingRight: start}
+    : {paddingLeft: start, paddingRight: end};
+}
+
+const directionListeners = new Set<() => void>();
+let directionObserver: {disconnect: () => void} | undefined;
+
+/**
+ * Calls `listener` when a `dir` attribute changes anywhere in the document,
+ * which can turn a mounted element around without a new layout. Native has
+ * no such change while the app runs, so nothing is called there. Returns the
+ * function that stops it.
+ */
+export function subscribeToDirectionChanges(listener: () => void): () => void {
+  const {MutationObserver, document} = globalThis as DirectionGlobals;
+
+  if (Platform.OS !== 'web' || !MutationObserver || !document) {
+    return () => {};
+  }
+
+  directionListeners.add(listener);
+
+  if (!directionObserver && document.documentElement) {
+    const observer = new MutationObserver(() => {
+      directionListeners.forEach((notify) => notify());
+    });
+
+    observer.observe(document.documentElement, {
+      attributeFilter: ['dir'],
+      subtree: true,
+    });
+    directionObserver = observer;
+  }
+
+  return () => {
+    directionListeners.delete(listener);
+
+    if (directionListeners.size === 0) {
+      directionObserver?.disconnect();
+      directionObserver = undefined;
+    }
+  };
 }

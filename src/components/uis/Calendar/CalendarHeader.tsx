@@ -2,6 +2,7 @@ import React, {type ReactElement, type ReactNode} from 'react';
 import {Platform, Text, View} from 'react-native';
 import {css} from 'kstyled';
 
+import {useLayoutDirection} from '../../../hooks/useLayoutDirection';
 import {
   MIN_TOUCH_TARGET,
   touchTargetSlop,
@@ -105,6 +106,10 @@ function CalendarHeaderContainer({
   headerContext,
   testID,
 }: CalendarHeaderProps): ReactElement {
+  // The arrows point the way the page turns. In a right-to-left layout the
+  // previous page is to the right, where its button sits.
+  const [rtl, onLayout] = useLayoutDirection();
+
   if (renderHeader) {
     return (
       <View testID={`${testID}-header`}>{renderHeader(headerContext)}</View>
@@ -133,6 +138,7 @@ function CalendarHeaderContainer({
 
   return (
     <View
+      onLayout={onLayout}
       style={[HEADER, {height: metrics.headerHeight}, styles.header]}
       testID={`${testID}-header`}
     >
@@ -142,7 +148,11 @@ function CalendarHeaderContainer({
           disabled={!canGoPrevious}
           iconElement={
             <>
-              <Icon color={palette.navIcon} name="CaretLeft" size={iconSize} />
+              <Icon
+                color={palette.navIcon}
+                name={rtl ? 'CaretRight' : 'CaretLeft'}
+                size={iconSize}
+              />
               {navTarget}
             </>
           }
@@ -184,7 +194,11 @@ function CalendarHeaderContainer({
           disabled={!canGoNext}
           iconElement={
             <>
-              <Icon color={palette.navIcon} name="CaretRight" size={iconSize} />
+              <Icon
+                color={palette.navIcon}
+                name={rtl ? 'CaretLeft' : 'CaretRight'}
+                size={iconSize}
+              />
               {navTarget}
             </>
           }

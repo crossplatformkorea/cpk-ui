@@ -1,6 +1,6 @@
 import React from 'react';
 import {I18nManager, Platform} from 'react-native';
-import {fireEvent, render} from '@testing-library/react-native';
+import {act, fireEvent, render} from '@testing-library/react-native';
 import {useReducedMotion, useSharedValue} from 'react-native-reanimated';
 
 import {createComponent} from '../../../../test/testUtils';
@@ -134,13 +134,22 @@ describe('PageIndicator', () => {
     type WebGlobals = {
       document?: {documentElement?: {dir?: string}};
       getComputedStyle?: (node: unknown) => {direction?: string};
+      MutationObserver?: unknown;
     };
     const web = globalThis as WebGlobals;
+    const changes: (() => void)[] = [];
 
     jest.replaceProperty(Platform, 'OS', 'web');
     // A right-to-left document with a left-to-right subtree.
     web.document = {documentElement: {dir: 'rtl'}};
     web.getComputedStyle = () => ({direction: 'ltr'});
+    web.MutationObserver = class {
+      constructor(callback: () => void) {
+        changes.push(callback);
+      }
+      observe(): void {}
+      disconnect(): void {}
+    };
 
     try {
       const screen = render(createComponent(<Example />));
@@ -160,9 +169,19 @@ describe('PageIndicator', () => {
         left: 0,
         transform: [{translateX: 14}],
       });
+
+      // The subtree turns right to left later, with no new layout.
+      web.getComputedStyle = () => ({direction: 'rtl'});
+      act(() => changes.forEach((notify) => notify()));
+
+      expect(screen.getByTestId('pages-active')).toHaveStyle({
+        right: 0,
+        transform: [{translateX: -14}],
+      });
     } finally {
       delete web.document;
       delete web.getComputedStyle;
+      delete web.MutationObserver;
       jest.restoreAllMocks();
     }
   });

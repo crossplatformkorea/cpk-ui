@@ -135,13 +135,15 @@ describe('[Button]', () => {
           ).UNSAFE_getAllByType(View)[0].props.style,
         );
 
-      it('keeps string labels on one line without shrink styles by default', () => {
+      it('keeps string labels on one line, ending in an ellipsis inside the button', () => {
+        // This file runs as the web, where a box does not shrink below its
+        // unbroken text unless its minimum width is 0.
         testingLib = render(Component({props: {text: longLabel}}));
 
         const label = testingLib.getByText(longLabel);
         expect(label.props.numberOfLines).toBe(1);
-        expect(label).not.toHaveStyle({flexShrink: 1});
-        expect(contentStyle()?.flexShrink).toBeUndefined();
+        expect(label).toHaveStyle({flexShrink: 1, minWidth: 0});
+        expect(contentStyle()).toMatchObject({flexShrink: 1, minWidth: 0});
       });
 
       it.each([0, 2])(
