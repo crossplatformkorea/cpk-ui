@@ -1,5 +1,6 @@
 import React from 'react';
-import {render} from '@testing-library/react-native';
+import {I18nManager, Platform} from 'react-native';
+import {act, fireEvent, render} from '@testing-library/react-native';
 import {useReducedMotion, useSharedValue} from 'react-native-reanimated';
 
 import {createComponent} from '../../../../test/testUtils';
@@ -116,6 +117,73 @@ describe('PageIndicator', () => {
       'aria-valuetext',
       'Page 2 of 3',
     );
+  });
+  it('moves toward the left for later pages in a right-to-left layout', () => {
+    jest.replaceProperty(I18nManager, 'isRTL', true);
+
+    const screen = render(createComponent(<Example />));
+
+    // Half a page: 14 points from the first dot, which is on the right.
+    expect(screen.getByTestId('pages-active')).toHaveStyle({
+      transform: [{translateX: -14}],
+    });
+
+    jest.restoreAllMocks();
+  });
+  it('follows the direction of its own subtree on the web', () => {
+    type WebGlobals = {
+      document?: {documentElement?: {dir?: string}};
+      getComputedStyle?: (node: unknown) => {direction?: string};
+      MutationObserver?: unknown;
+    };
+    const web = globalThis as WebGlobals;
+    const changes: (() => void)[] = [];
+
+    jest.replaceProperty(Platform, 'OS', 'web');
+    // A right-to-left document with a left-to-right subtree.
+    web.document = {documentElement: {dir: 'rtl'}};
+    web.getComputedStyle = () => ({direction: 'ltr'});
+    web.MutationObserver = class {
+      constructor(callback: () => void) {
+        changes.push(callback);
+      }
+      observe(): void {}
+      disconnect(): void {}
+    };
+
+    try {
+      const screen = render(createComponent(<Example />));
+
+      // From the document: on the right, moving left.
+      expect(screen.getByTestId('pages-active')).toHaveStyle({
+        right: 0,
+        transform: [{translateX: -14}],
+      });
+
+      fireEvent(screen.getByTestId('pages'), 'layout', {
+        nativeEvent: {layout: {x: 0, y: 0, width: 76, height: 8}, target: {}},
+      });
+
+      // From the indicator itself: on the left, moving right.
+      expect(screen.getByTestId('pages-active')).toHaveStyle({
+        left: 0,
+        transform: [{translateX: 14}],
+      });
+
+      // The subtree turns right to left later, with no new layout.
+      web.getComputedStyle = () => ({direction: 'rtl'});
+      act(() => changes.forEach((notify) => notify()));
+
+      expect(screen.getByTestId('pages-active')).toHaveStyle({
+        right: 0,
+        transform: [{translateX: -14}],
+      });
+    } finally {
+      delete web.document;
+      delete web.getComputedStyle;
+      delete web.MutationObserver;
+      jest.restoreAllMocks();
+    }
   });
   it('keeps the indicator at the committed page with reduced motion', () => {
     const screen = render(createComponent(<Example reducedMotion />));

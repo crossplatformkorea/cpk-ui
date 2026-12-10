@@ -51,7 +51,18 @@ provider font nor a `setFontFamily` override for that kind of text.
   checkbox color. Since 0.7 a checked box looked empty. If you worked around
   that through `styles.checkbox`, you can remove the workaround.
 - **Typography headings** are bold in the platform font. Before, they were
-  only bold when Pretendard was loaded.
+  only bold when Pretendard was loaded. On Android they also use the `bold`
+  file of any configured font, not only of Pretendard.
+- **`$fontWeight` on `Typography`** takes effect. The types have accepted it
+  since 0.8, but the weight of the variant replaced it, so
+  `<Typography.Body1 $fontWeight="bold">` was drawn regular. It is drawn bold
+  now: look once over the text that passes the prop. With a font you
+  configured, each weight takes its family from the font given to
+  `CpkProvider`, overridden per weight by `setFontFamily`. A
+  `setFontFamily({body: {normal: 'Inter'}})` over `pretendard` therefore
+  draws bold body text in `Pretendard-Bold`: set `bold` as well to change it.
+  Only when neither names a `bold` family does the text stay on the `normal`
+  file. The platform font needs nothing.
 - **`Calendar` on the web** states a selected day through `aria-pressed`
   instead of `aria-selected`, and no longer exposes the short weekday labels to
   assistive technology. If you pass your own `dayAccessibilityLabel`
@@ -80,6 +91,16 @@ provider font nor a `setFontFamily` override for that kind of text.
   now opens on the month of `value`. A later change of `value` does not turn
   the page: set `month` to follow it. `minDate` and `maxDate` now also stop
   swiping, the keyboard and the ref methods.
+- **`themeType`** from `useCPK()` and `useTheme()` is typed
+  `'light' | 'dark' | null | undefined`, which `cpk-ui` exports as
+  `ThemeType`, where it was React Native's `ColorSchemeName`. React Native
+  0.88 narrowed that type to `'light' | 'dark'`, so a function that takes a
+  `ColorSchemeName` does not accept `themeType` there. Type its parameter as
+  `ThemeType`, or pass `themeType ?? 'light'`.
+- **`PageIndicator`** reports its page to assistive technology from 1 to
+  `count`, with a text such as "2 / 5". It reported the range from 0 and no
+  text. A test that reads `accessibilityValue` expects
+  `{min: 1, max, now, text}`.
 - **`snackbarConfig`** on `CpkProvider` now takes effect. If you passed it
   while it was ignored, its values become the defaults of every snackbar.
 - **`AlertDialog` `style`** styles the full-window layer behind the dialog.
@@ -115,6 +136,18 @@ screen.UNSAFE_getByType(Button);
 screen.getByRole('button', {name: 'Save'});
 ```
 
+`ParallaxHeader` hides the content that has faded out from assistive
+technology: the expanded content of a collapsed header, and the collapsed
+content of an expanded one. A query for something inside it needs the same
+option:
+
+```tsx
+// before
+screen.getByTestId('profile-collapsed-title');
+// after
+screen.getByTestId('profile-collapsed-title', {includeHiddenElements: true});
+```
+
 `StatusBarBrightness` draws nothing to query. Look up the `StatusBar` of
 React Native that it renders:
 
@@ -147,8 +180,8 @@ Each of these did nothing or collided, so the edit is a deletion or a rename.
 ## Worth doing while you are here
 
 - **Import from subpaths** where bundle size matters. A screen with a
-  provider, a heading and a button adds 337 kB to a web bundle from
-  `cpk-ui/Button` and `cpk-ui/providers`, against 1,769 kB from the package
+  provider, a heading and a button adds 340 kB to a web bundle from
+  `cpk-ui/Button` and `cpk-ui/providers`, against 1,787 kB from the package
   root. See [Performance](../PERFORMANCE.md).
 - **New components**: Avatar, Badge, BottomSheet, Chip, Menu, ProgressBar,
   Select, Skeleton, Slider, Tabs and Tooltip.

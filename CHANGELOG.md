@@ -2,7 +2,9 @@
 
 All notable changes to cpk-ui are documented here.
 
-## Unreleased
+## 1.0.0-alpha.0 - 2026-12-09
+
+The first prerelease of 1.0.0, published under the `alpha` tag.
 
 ### Breaking
 
@@ -51,6 +53,12 @@ All notable changes to cpk-ui are documented here.
   (`UNSAFE_getByType(Button)`) finds nothing now, except `EditText`; the
   [migration guide](./docs/guides/migrating-to-1.0.md) has what to query
   instead.
+- `PageIndicator` reports its page to assistive technology from 1 to
+  `count`, with the text of `formatAccessibilityValue` ("2 / 5" by default).
+  It reported the range from 0 and no text.
+- `ParallaxHeader` hides the content that has faded out, expanded or
+  collapsed, from assistive technology. A test that looks inside it passes
+  `includeHiddenElements`.
 - A control drawn smaller than 44 points takes touches on a larger area, on
   iOS, Android and the web, also inside a parent that wraps it tightly. A
   side with room around it reaches 44 points. A side that meets a
@@ -167,14 +175,23 @@ All notable changes to cpk-ui are documented here.
 - The development app, tests and Storybook now run on Expo SDK 58
   (React Native 0.88, React 19.3, Reanimated 4.7, Worklets 0.13, Gesture
   Handler 3) and Storybook 11. Building Storybook needs Node 22.12 or later.
-- `ThemeContext` types `themeType` and `changeThemeType` with the new public
-  `ThemeTypeState` (`ThemeType | null | undefined`) instead of React Native's
-  `ColorSchemeName`, which React Native 0.88 narrowed to `'light' | 'dark'`.
+- `themeType` and `changeThemeType` are typed
+  `'light' | 'dark' | null | undefined`, which the package exports as
+  `ThemeType`, instead of React Native's `ColorSchemeName`, which React
+  Native 0.88 narrowed to `'light' | 'dark'`.
 - `EditText` refs are typed `ComponentRef<typeof TextInput>`, since
   `TextInput` is a function component in React Native 0.88.
 
 ### Added
 
+- `$fontWeight` on every `Typography` and `TypographyInverted` component
+  sets the weight of the text: `normal`, `bold` or `thin`, exported as
+  `TypographyWeight`. With a configured font it picks the file of that
+  weight, and with the platform font it sets `fontWeight`. A configured font
+  needs a file for the weight: without a `bold` or `thin` name in its
+  `families`, that weight is drawn with the `normal` file. The prop was in
+  the types since 0.8 and ignored: the weight of the variant replaced it.
+  Text that passed it is drawn at the weight it asked for now.
 - Words a component says by itself can be translated: `labels` on
   `Accordion`, `EditText`, `Fab` and `Rating`, `accessibilityLabel` and
   `closeAccessibilityLabel` on `AlertDialog`, and `formatAccessibilityValue`
@@ -314,10 +331,31 @@ All notable changes to cpk-ui are documented here.
   which carried row and column-header roles outside any grid, are hidden
   from assistive technology, as they already were on native.
 - `LineChart` on the web states the selected point through `aria-pressed`.
+- `Typography` on Android: a title and a heading use the `bold` file of a
+  configured font that names one. They stayed on the regular file unless
+  the font was Pretendard.
+- `SwitchToggle` in a right-to-left layout moves its thumb toward the left,
+  where the end of the track is. It moved toward the right, out of the track
+  and over what was beside it.
+- `PageIndicator` in a right-to-left layout moves its pill from the first
+  dot, on the right, toward the left.
 - `Tabs` keeps its indicator under the selected tab in right-to-left
   layouts, where React Native swaps `left` and `right`.
 - `Slider`, `Tabs` and `ProgressBar` read the layout direction from the
   document on the web, where `I18nManager.isRTL` does not exist.
+- A one-line `Button` label on the web ends in an ellipsis inside the
+  button. A label longer than the button overflowed it on both sides.
+- `EditText` on the web clips a placeholder longer than a one-line field.
+  Safari drew it past the border of a boxed field.
+- `Tooltip` shows on a long press on a touch screen on the web, as it does
+  on iOS and Android. A phone's browser never showed it.
+- `Calendar` mirrors its previous and next arrows in right-to-left layouts,
+  where the previous button sits on the right. Both pointed the
+  left-to-right way.
+- On the web `Slider`, `ProgressBar`, `SwitchToggle` and `PageIndicator`
+  read the direction where they sit, so a subtree with its own `dir` is
+  followed, and they follow a `dir` that changes while they are mounted,
+  such as a language switch, without a new layout.
 - `getTextInputAccessibilityProps` no longer sets `accessibilityRole: 'text'`,
   which made screen readers announce a text input as static text, and no
   longer maps `required` and `invalid` to the unrelated `busy` and `selected`
@@ -351,6 +389,11 @@ All notable changes to cpk-ui are documented here.
 - README shows the `GestureHandlerRootView` that Gesture Handler 3 requires
   above `Calendar`, `PinchZoom` and `ReorderableList`, and notes that Expo
   SDK 58 apps install `@expo/vector-icons` themselves.
+- [A benchmark](./docs/BENCHMARK.md) builds the same three screens with
+  cpk-ui and with React Native Paper, React Native Elements, Tamagui and
+  gluestack-ui v1, and reports bundle size, mount time and update time, with
+  the cases where cpk-ui is larger or slower. `bun run benchmark` reproduces
+  it.
 - Every component page on the [documentation site](https://ui.crossplatformkorea.com)
   now has the import, a complete usage example that is type-checked and
   rendered in the tests, a note above each variant, the accessibility notes,

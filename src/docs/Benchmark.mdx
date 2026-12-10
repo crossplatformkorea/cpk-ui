@@ -1,0 +1,8 @@
+import {Markdown, Meta} from '@storybook/addon-docs/blocks';
+
+import guide from '../../docs/BENCHMARK.md?raw';
+import {onSite} from './onSite';
+
+<Meta title="Guides/Benchmark" />
+
+<Markdown>{onSite(guide, 'docs/')}</Markdown>

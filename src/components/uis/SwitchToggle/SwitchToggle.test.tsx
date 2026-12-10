@@ -1,7 +1,14 @@
 import '@testing-library/jest-native/extend-expect';
 
 import React, {type ReactElement} from 'react';
-import {AccessibilityInfo, Animated, StyleSheet, Text} from 'react-native';
+import {
+  AccessibilityInfo,
+  Animated,
+  I18nManager,
+  Platform,
+  StyleSheet,
+  Text,
+} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
 import {act, fireEvent, render, waitFor} from '@testing-library/react-native';
 import {createComponent} from '../../../../test/testUtils';
@@ -172,6 +179,14 @@ describe('[SwitchToggle]', () => {
 
   const track = (): TestInstance | undefined => hostViews()[0];
   const thumb = (): TestInstance | undefined => hostViews().at(-1);
+  // The flattened style of the view that holds a label.
+  const labelBox = (testID: string): Record<string, unknown> => {
+    let node = testingLib.getByTestId(testID).parent;
+
+    while (node && typeof node.type !== 'string') node = node.parent;
+
+    return flat(node ?? undefined);
+  };
 
   describe('disabled', () => {
     it('takes no press, dims the track and reports the disabled state', () => {
@@ -200,6 +215,94 @@ describe('[SwitchToggle]', () => {
       );
 
       expect(flat(track()).opacity).toBeUndefined();
+    });
+  });
+
+  describe('in a right-to-left layout', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('moves the thumb toward the left, where the end of the track is', async () => {
+      jest.replaceProperty(I18nManager, 'isRTL', true);
+      jest
+        .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
+        .mockResolvedValue(true);
+
+      testingLib = render(createComponent(<SwitchToggle isOn={false} />));
+      await act(async () => {});
+
+      // At rest the layout puts the thumb at the start, on the right.
+      expect(flat(thumb()).transform).toEqual([{translateX: 0}]);
+
+      testingLib.rerender(createComponent(<SwitchToggle isOn={true} />));
+
+      // 26 points of travel. Toward the right it left the track.
+      expect(flat(thumb()).transform).toEqual([{translateX: -26}]);
+    });
+
+    it('follows the direction of its own subtree on the web', async () => {
+      type WebGlobals = {
+        document?: {documentElement?: {dir?: string}};
+        getComputedStyle?: (node: unknown) => {direction?: string};
+        MutationObserver?: unknown;
+      };
+      const web = globalThis as WebGlobals;
+      const changes: (() => void)[] = [];
+
+      jest.replaceProperty(Platform, 'OS', 'web');
+      web.MutationObserver = class {
+        constructor(callback: () => void) {
+          changes.push(callback);
+        }
+        observe(): void {}
+        disconnect(): void {}
+      };
+      jest
+        .spyOn(AccessibilityInfo, 'isReduceMotionEnabled')
+        .mockResolvedValue(true);
+      // A right-to-left document with a left-to-right subtree.
+      web.document = {documentElement: {dir: 'rtl'}};
+      web.getComputedStyle = () => ({direction: 'ltr'});
+
+      try {
+        testingLib = render(
+          createComponent(
+            <SwitchToggle
+              isOn={true}
+              onElement={<Text testID="on-label">On</Text>}
+              testID="switch"
+            />,
+          ),
+        );
+        await act(async () => {});
+
+        expect(flat(thumb()).transform).toEqual([{translateX: -26}]);
+        // The label is inset from the side where the track starts: a
+        // physical side on the web, for the direction it is told.
+        expect(labelBox('on-label')).toMatchObject({paddingRight: 5});
+
+        fireEvent(testingLib.getByTestId('switch'), 'layout', {
+          nativeEvent: {
+            layout: {x: 0, y: 0, width: 56, height: 30},
+            target: {},
+          },
+        });
+
+        expect(flat(thumb()).transform).toEqual([{translateX: 26}]);
+        expect(labelBox('on-label')).toMatchObject({paddingLeft: 5});
+
+        // The subtree turns right to left later, with no new layout.
+        web.getComputedStyle = () => ({direction: 'rtl'});
+        act(() => changes.forEach((notify) => notify()));
+
+        expect(flat(thumb()).transform).toEqual([{translateX: -26}]);
+        expect(labelBox('on-label')).toMatchObject({paddingRight: 5});
+      } finally {
+        delete web.document;
+        delete web.getComputedStyle;
+        delete web.MutationObserver;
+      }
     });
   });
 
@@ -263,8 +366,8 @@ describe('[SwitchToggle]', () => {
 
   describe('on and off elements', () => {
     it.each([
-      ['on', true, {alignItems: 'flex-start', paddingLeft: 5}],
-      ['off', false, {alignItems: 'flex-end', paddingRight: 5}],
+      ['on', true, {alignItems: 'flex-start', paddingStart: 5}],
+      ['off', false, {alignItems: 'flex-end', paddingEnd: 5}],
     ] as const)(
       'lays the %s element over the track, out of the row of the thumb',
       (text, isOn, side) => {

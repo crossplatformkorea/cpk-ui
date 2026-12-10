@@ -1,0 +1,8 @@
+{
+  "expo": {
+    "name": "cpk-ui-benchmark",
+    "slug": "cpk-ui-benchmark",
+    "platforms": ["web"],
+    "web": {"bundler": "metro"}
+  }
+}

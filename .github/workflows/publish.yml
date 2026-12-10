@@ -9,6 +9,7 @@ on:
         type: choice
         default: beta
         options:
+          - alpha
           - beta
           - latest
       dry_run:
@@ -65,7 +66,9 @@ jobs:
         id: version
         run: |
           VERSION=$(node -p "require('./lib/package.json').version")
-          if [ "${{ inputs.tag }}" = "beta" ]; then
+          if [ "${{ inputs.tag }}" = "alpha" ]; then
+            node -e "if (!/-alpha\\.\\d+$/.test(process.argv[1])) process.exit(1)" "$VERSION"
+          elif [ "${{ inputs.tag }}" = "beta" ]; then
             node -e "if (!/-beta\\.\\d+$/.test(process.argv[1])) process.exit(1)" "$VERSION"
           else
             node -e "if (process.argv[1].includes('-')) process.exit(1)" "$VERSION"

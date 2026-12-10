@@ -117,7 +117,7 @@ function ArtifactPreview({
           </View>
           <View style={styles.artifactBody}>
             <Text style={styles.artifactTitle}>cpk-ui</Text>
-            <Text style={styles.artifactVersion}>0.7.0-rc.1</Text>
+            <Text style={styles.artifactVersion}>1.0.0</Text>
           </View>
           <Text style={styles.artifactFooter}>iOS · Android · Web</Text>
         </View>

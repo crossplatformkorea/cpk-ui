@@ -237,6 +237,8 @@ export const Sizes: Story = {
           <StorySpecimen
             key={String(size)}
             label={typeof size === 'number' ? 'Custom' : size}
+            // One size to a row, at a width where every label fits.
+            style={{flexBasis: '100%'}}
             value={String(size)}
           >
             <View style={{width: '100%'}}>

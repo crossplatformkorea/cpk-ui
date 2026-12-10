@@ -572,8 +572,27 @@ describe('[EditText]', () => {
       );
 
       const input = testingLib.getByTestId('INPUT_TEST');
-      expect(input).toBeTruthy();
-      // No need to check for outlineWidth: 0 since we handle this dynamically now
+      // The input shrinks with its box and clips a long placeholder, which
+      // Safari otherwise paints past the border.
+      expect(StyleSheet.flatten(input.props.style)).toMatchObject({
+        minWidth: 0,
+        overflow: 'hidden',
+      });
+    });
+
+    it('lets a multiline field scroll its text', () => {
+      testingLib = render(
+        Component({
+          testID: 'INPUT_TEST',
+          multiline: true,
+        }),
+      );
+
+      const style = StyleSheet.flatten(
+        testingLib.getByTestId('INPUT_TEST').props.style,
+      );
+      expect(style.minWidth).toBe(0);
+      expect(style.overflow).not.toBe('hidden');
     });
   });
 
@@ -877,7 +896,8 @@ describe('[EditText]', () => {
       expect(style.paddingTop).toBe(metrics.paddingTop);
       expect(style.paddingBottom).toBe(metrics.paddingBottom);
       expect(style.includeFontPadding).toBe(false);
-      expect(style.overflow).toBe('visible');
+      // This file runs as the web, where the input clips its text.
+      expect(style.overflow).toBe('hidden');
       expect(style.paddingTop + style.lineHeight + style.paddingBottom).toBe(
         metrics.paddingTop + metrics.lineHeight + metrics.paddingBottom,
       );

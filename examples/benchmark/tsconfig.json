@@ -1,0 +1,10 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "bench-implementation": ["./src/impls/plain"]
+    }
+  },
+  "include": ["index.ts", "App.tsx", "src", "tamagui.config.ts"]
+}

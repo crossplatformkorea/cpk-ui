@@ -11,6 +11,8 @@ import {Animated, Platform, Pressable, View} from 'react-native';
 import {styled} from 'kstyled';
 import {useReduceMotion} from '../../../hooks/useReduceMotion';
 import {useTheme} from '../../../providers/ThemeProvider';
+import {paddingInline} from '../../../utils/direction';
+import {useLayoutDirection} from '../../../hooks/useLayoutDirection';
 import {pressOnSpace} from '../../../utils/keyboard';
 import {touchTargetSlop, TouchTargetOverhang} from '../../../utils/touchTarget';
 import {DISABLED_OPACITY} from '../../../utils/disabled';
@@ -258,16 +260,25 @@ function SwitchToggleContainer({
     return {paddingLeft, paddingRight};
   }, [switchStyles.container]);
 
+  // The direction at the switch itself: on the web a subtree can have its
+  // own, and it can change while the switch is mounted.
+  const [rtl, onLayout] = useLayoutDirection();
+
   // Memoize position calculations
   const positions = useMemo(() => {
     const circlePosXStart = 0;
-    const circlePosXEnd =
+    const travel =
       ((switchStyles.container.width ?? mediumContainer.width) as number) -
       ((switchStyles.circle.width ?? mediumCircle.width) as number) -
       (padding.paddingRight + padding.paddingLeft);
+    // The thumb rests at the start of the track, which is the right side in
+    // a right-to-left layout. A translation is not mirrored with the layout,
+    // so there it has to move toward the left.
+    const circlePosXEnd = rtl ? -travel : travel;
 
     return {circlePosXStart, circlePosXEnd};
   }, [
+    rtl,
     switchStyles.container.width,
     switchStyles.circle.width,
     padding,
@@ -341,7 +352,8 @@ function SwitchToggleContainer({
       <Animated.View
         style={[
           elementContainer,
-          {alignItems: 'flex-start', paddingLeft: padding.paddingLeft},
+          {alignItems: 'flex-start'},
+          paddingInline({start: padding.paddingLeft}, rtl),
           {opacity: animXValue},
           switchStyles.onElementContainer,
         ]}
@@ -349,7 +361,7 @@ function SwitchToggleContainer({
         {onElement}
       </Animated.View>
     ),
-    [animXValue, padding, switchStyles.onElementContainer, onElement],
+    [animXValue, padding, rtl, switchStyles.onElementContainer, onElement],
   );
 
   const OffElement = useMemo(
@@ -357,7 +369,8 @@ function SwitchToggleContainer({
       <Animated.View
         style={[
           elementContainer,
-          {alignItems: 'flex-end', paddingRight: padding.paddingRight},
+          {alignItems: 'flex-end'},
+          paddingInline({end: padding.paddingRight}, rtl),
           {
             opacity: animXValue.interpolate({
               inputRange: [0, 1],
@@ -370,7 +383,7 @@ function SwitchToggleContainer({
         {offElement}
       </Animated.View>
     ),
-    [animXValue, padding, switchStyles.offElementContainer, offElement],
+    [animXValue, padding, rtl, switchStyles.offElementContainer, offElement],
   );
 
   // Memoize container styles
@@ -410,6 +423,7 @@ function SwitchToggleContainer({
       aria-checked={isOn}
       disabled={disabled}
       hitSlop={touchTargetSlop(trackSize)}
+      onLayout={onLayout}
       onPress={onPress}
       style={({pressed}) => [style, pressed && {opacity: PRESSED_OPACITY}]}
       testID={testID}

@@ -171,6 +171,17 @@ together, as hex.
 `TypographyInverted` has the same steps in `text.contrast`, for text on a
 surface of the opposite tone.
 
+`$fontWeight` changes the weight of one text: `normal`, `bold` or `thin`.
+
+```tsx
+<Typography.Body1 $fontWeight="bold">Total</Typography.Body1>
+```
+
+With a font from the provider it picks the file of that weight, so the font
+has to name one: without a `bold` or `thin` name in `families`, that weight
+is drawn with the `normal` file. A `fontWeight` in `style` picks no file: on
+Android a font file has one weight, and the system only thickens it.
+
 Text uses the platform font unless you pass a font to the provider; see
 [Fonts](../../README.md#fonts).
 

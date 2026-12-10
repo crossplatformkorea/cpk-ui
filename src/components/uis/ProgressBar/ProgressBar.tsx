@@ -9,7 +9,7 @@ import {Animated, Easing, Platform, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {onSurfaceColor} from '../../../utils/theme';
-import {isRTL, isRTLAt} from '../../../utils/direction';
+import {useLayoutDirection} from '../../../hooks/useLayoutDirection';
 import {useReduceMotion} from '../Calendar/useCalendarState';
 import {clampProgress} from './utils';
 
@@ -70,7 +70,7 @@ export function ProgressBar({
   const {theme} = useTheme();
   const reduceMotion = useReduceMotion();
   const [trackWidth, setTrackWidth] = useState(0);
-  const [rtl, setRtl] = useState(isRTL);
+  const [rtl, onDirectionLayout] = useLayoutDirection();
 
   const indeterminate = value === undefined;
   const fraction = indeterminate ? 0 : clampProgress(value);
@@ -169,7 +169,7 @@ export function ProgressBar({
       aria-valuenow={indeterminate ? undefined : Math.round(fraction * 100)}
       onLayout={(event) => {
         setTrackWidth(event.nativeEvent.layout.width);
-        setRtl(isRTLAt((event.nativeEvent as {target?: unknown}).target));
+        onDirectionLayout(event);
       }}
       style={[
         {

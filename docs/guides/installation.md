@@ -5,13 +5,16 @@ needs React 19, React Native on the New Architecture, Reanimated 4 and
 FlashList 2. The tested range is in
 [supported versions](../SUPPORT.md).
 
+1.0.0 is in alpha, and this guide describes it: install `cpk-ui@alpha`. Plain
+`cpk-ui` installs 0.9.4 until 1.0.0 is published.
+
 ## Expo
 
 Install the package with its peers. `expo install` picks the version of each
 peer that matches your SDK.
 
 ```bash
-npx expo install cpk-ui kstyled @expo/vector-icons react-native-gesture-handler react-native-svg react-native-reanimated react-native-worklets @shopify/flash-list expo-haptics expo-font react-native-safe-area-context
+npx expo install cpk-ui@alpha kstyled @expo/vector-icons react-native-gesture-handler react-native-svg react-native-reanimated react-native-worklets @shopify/flash-list expo-haptics expo-font react-native-safe-area-context
 ```
 
 Expo SDK 58 no longer installs `@expo/vector-icons` for you, so keep it in the
@@ -23,7 +26,7 @@ Install Expo modules first, then the same packages:
 
 ```bash
 npx install-expo-modules@latest
-bun add cpk-ui kstyled @expo/vector-icons react-native-gesture-handler react-native-svg react-native-reanimated react-native-worklets @shopify/flash-list expo-haptics expo-font react-native-safe-area-context
+bun add cpk-ui@alpha kstyled @expo/vector-icons react-native-gesture-handler react-native-svg react-native-reanimated react-native-worklets @shopify/flash-list expo-haptics expo-font react-native-safe-area-context
 ```
 
 ## What each peer is for

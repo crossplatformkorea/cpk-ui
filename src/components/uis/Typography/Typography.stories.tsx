@@ -17,7 +17,7 @@ const meta = {
     docs: {
       description: {
         component:
-          'Text in the sizes the library uses: `Title`, `Heading1` to `Heading5` and `Body1` to `Body4`. Each variant is a React Native `Text` with a set size, line height and weight and the text color of the theme, and it takes every `Text` prop. Use a variant in place of `Text` so that type stays consistent and follows the theme and the configured font, and add local `style` overrides on top of it. `TypographyInverted` has the same variants in the contrast color, for text on a filled surface.',
+          'Text in the sizes the library uses: `Title`, `Heading1` to `Heading5` and `Body1` to `Body4`. Each variant is a React Native `Text` with a set size, line height and weight and the text color of the theme, and it takes every `Text` prop. `$fontWeight` changes the weight: `normal`, `bold` or `thin`. Use a variant in place of `Text` so that type stays consistent and follows the theme and the configured font, and add local `style` overrides on top of it. `TypographyInverted` has the same variants in the contrast color, for text on a filled surface.',
       },
       accessibility: [
         '- Every variant renders a React Native `Text`, so it is read as text and passes on any `Text` prop, such as `accessibilityLabel` or `numberOfLines`.',
@@ -71,6 +71,24 @@ export const AllTypography: Story = {
   args: {
     children: 'Build once. Ship everywhere.',
   },
+};
+
+/**
+ * The three weights of `$fontWeight` on body text, and a heading made
+ * regular. With a font from `CpkProvider` each weight is its own file, so
+ * pass the prop where you would have written `fontWeight` in `style`.
+ */
+export const Weights: Story = {
+  render: () => (
+    <View style={{gap: 8}}>
+      <Typography.Body1 $fontWeight="thin">Thin body text</Typography.Body1>
+      <Typography.Body1>Body text as it is</Typography.Body1>
+      <Typography.Body1 $fontWeight="bold">Bold body text</Typography.Body1>
+      <Typography.Heading3 $fontWeight="normal">
+        A heading at the regular weight
+      </Typography.Heading3>
+    </View>
+  ),
 };
 
 /**

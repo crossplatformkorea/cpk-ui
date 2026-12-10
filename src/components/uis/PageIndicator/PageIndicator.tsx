@@ -7,6 +7,8 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import {useTheme} from '../../../providers/ThemeProvider';
+import {inlineStart} from '../../../utils/direction';
+import {useLayoutDirection} from '../../../hooks/useLayoutDirection';
 
 type DotStyle = Pick<
   ViewStyle,
@@ -114,21 +116,29 @@ export function PageIndicator({
     ],
     [theme.bg.basic, theme.role.border, styles?.inactiveDot],
   );
+  // The direction at the indicator itself: on the web a subtree can have its
+  // own, and it can change while the indicator is mounted.
+  const [rtl, onLayout] = useLayoutDirection();
   const activeStyle = useMemo(
     () => [
       layout.active,
+      // On the first dot, on either side.
+      inlineStart(0, rtl),
       {backgroundColor: theme.role.primary},
       styles?.activeDot,
     ],
-    [theme.role.primary, styles?.activeDot],
+    [rtl, theme.role.primary, styles?.activeDot],
   );
+  // The first dot is on the right in a right-to-left layout. A translation
+  // is not mirrored with the layout, so there the later pages are toward
+  // the left.
+  const direction = rtl ? -1 : 1;
   const motionStyle = useAnimatedStyle(() => ({
     transform: [
       {
-        translateX: pageIndicatorOffset(
-          reduce ? selected : progress.get(),
-          pageCount,
-        ),
+        translateX:
+          direction *
+          pageIndicatorOffset(reduce ? selected : progress.get(), pageCount),
       },
     ],
   }));
@@ -150,6 +160,7 @@ export function PageIndicator({
       aria-valuemax={pageCount}
       aria-valuenow={page}
       aria-valuetext={valueText}
+      onLayout={onLayout}
       pointerEvents="none"
       style={style}
       testID={testID}
@@ -183,7 +194,6 @@ const layout = StyleSheet.create({
     height: 8,
     width: 20,
     position: 'absolute',
-    left: 0,
     top: 0,
   },
 });

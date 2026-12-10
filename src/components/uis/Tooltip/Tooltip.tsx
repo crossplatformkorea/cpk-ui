@@ -64,9 +64,15 @@ export type TooltipProps = {
    * only; keyboard focus shows it at once.
    */
   hoverDelay?: number;
-  /** Milliseconds a touch is held before it appears, on iOS and Android. */
+  /**
+   * Milliseconds a touch is held before it appears, on iOS, Android and a
+   * touch screen on the web.
+   */
   longPressDelay?: number;
-  /** Milliseconds it stays after a touch ends, on iOS and Android. */
+  /**
+   * Milliseconds it stays after a touch ends, on iOS, Android and a touch
+   * screen on the web.
+   */
   touchDuration?: number;
   /**
    * Style of the wrapper around the element. `styles.container` is applied
@@ -122,6 +128,12 @@ function descriptionIds(element: DomElement): string[] {
   return (element.getAttribute?.(DESCRIBED_BY) ?? '')
     .split(/\s+/)
     .filter(Boolean);
+}
+
+type PointerEventLike = {nativeEvent?: {pointerType?: string}};
+
+function isTouch(event: PointerEventLike | undefined): boolean {
+  return event?.nativeEvent?.pointerType === 'touch';
 }
 
 export function Tooltip({
@@ -229,8 +241,38 @@ export function Tooltip({
   const interaction =
     Platform.OS === 'web'
       ? {
-          onPointerEnter: () => after(hoverDelay, show),
-          onPointerLeave: hide,
+          // A finger has no hover. On a touch screen the tooltip shows on a
+          // long press and stays for `touchDuration` after the finger
+          // lifts, as on iOS and Android.
+          onPointerEnter: (event?: PointerEventLike) => {
+            if (!isTouch(event)) {
+              after(hoverDelay, show);
+            }
+          },
+          onPointerLeave: (event?: PointerEventLike) => {
+            if (!isTouch(event)) {
+              hide();
+            }
+          },
+          onPointerDown: (event?: PointerEventLike) => {
+            if (isTouch(event)) {
+              after(longPressDelay, show);
+            }
+          },
+          onPointerUp: (event?: PointerEventLike) => {
+            if (isTouch(event)) {
+              if (visible) {
+                after(touchDuration, hide);
+              } else {
+                cancel();
+              }
+            }
+          },
+          onPointerCancel: (event?: PointerEventLike) => {
+            if (isTouch(event)) {
+              hide();
+            }
+          },
           // Focus events bubble from the element inside.
           onFocus: () => {
             show();

@@ -1,13 +1,47 @@
-import React, {type ReactNode} from 'react';
-import type {StyleProp, ViewStyle} from 'react-native';
-import {ScrollView, StyleSheet, Text, View} from 'react-native';
+import React, {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  type ReactNode,
+} from 'react';
+import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
+import {ScrollView, StyleSheet, View} from 'react-native';
 
+import {Typography} from '../src/components/uis/Typography/Typography';
 import {useTheme} from '../src/providers/ThemeProvider';
+
+/**
+ * Set by the frame around every story: a story that lays out its own page
+ * with `StoryCanvas` calls it, and the frame then draws no stage around it.
+ */
+export const StoryPageContext = createContext<(() => void) | undefined>(
+  undefined,
+);
 
 type StoryChildrenProps = {
   children: ReactNode;
   style?: StyleProp<ViewStyle>;
 };
+
+/** Small capitals above a title: the group of a component, a category. */
+export function StoryEyebrow({
+  children,
+  style,
+}: {
+  children: ReactNode;
+  style?: StyleProp<TextStyle>;
+}) {
+  const {theme} = useTheme();
+
+  return (
+    <Typography.Body4
+      $fontWeight="bold"
+      style={[styles.eyebrow, {color: theme.text.label}, style]}
+    >
+      {children}
+    </Typography.Body4>
+  );
+}
 
 export function StoryHeader({
   description,
@@ -20,16 +54,26 @@ export function StoryHeader({
 
   return (
     <View style={styles.header}>
-      <Text style={[styles.title, {color: theme.text.basic}]}>{title}</Text>
-      <Text style={[styles.description, {color: theme.text.label}]}>
+      <Typography.Heading4
+        accessibilityRole="header"
+        style={[styles.title, {color: theme.text.basic}]}
+      >
+        {title}
+      </Typography.Heading4>
+      <Typography.Body2 style={[styles.description, {color: theme.text.label}]}>
         {description}
-      </Text>
+      </Typography.Body2>
     </View>
   );
 }
 
 export function StoryCanvas({children, style}: StoryChildrenProps) {
   const {theme} = useTheme();
+  const markAsPage = useContext(StoryPageContext);
+
+  useLayoutEffect(() => {
+    markAsPage?.();
+  }, [markAsPage]);
   return (
     <ScrollView
       contentContainerStyle={[
@@ -57,24 +101,45 @@ export function StoryGrid({children, style}: StoryChildrenProps) {
   return <View style={[styles.grid, style]}>{children}</View>;
 }
 
+/**
+ * One case of a story: a label and a line on what to look at, above a
+ * bordered panel that holds the components.
+ */
 export function StorySection({
   children,
   description,
   label,
+  style,
 }: StoryChildrenProps & {description?: string; label: string}) {
   const {theme} = useTheme();
 
   return (
     <View style={styles.section}>
       <View style={styles.sectionHeading}>
-        <Text style={[styles.label, {color: theme.text.basic}]}>{label}</Text>
+        <Typography.Body2
+          $fontWeight="bold"
+          accessibilityRole="header"
+          style={[styles.label, {color: theme.text.basic}]}
+        >
+          {label}
+        </Typography.Body2>
         {description ? (
-          <Text style={[styles.sectionDescription, {color: theme.text.label}]}>
+          <Typography.Body3
+            style={[styles.sectionDescription, {color: theme.text.label}]}
+          >
             {description}
-          </Text>
+          </Typography.Body3>
         ) : null}
       </View>
-      {children}
+      <View
+        style={[
+          styles.panel,
+          {backgroundColor: theme.bg.basic, borderColor: theme.role.border},
+          style,
+        ]}
+      >
+        {children}
+      </View>
     </View>
   );
 }
@@ -100,13 +165,18 @@ export function StorySpecimen({
     >
       <View style={styles.specimenContent}>{children}</View>
       <View style={[styles.specimenMeta, {borderTopColor: theme.role.border}]}>
-        <Text style={[styles.specimenLabel, {color: theme.text.basic}]}>
+        <Typography.Body3
+          $fontWeight="bold"
+          style={[styles.specimenLabel, {color: theme.text.basic}]}
+        >
           {label}
-        </Text>
+        </Typography.Body3>
         {value ? (
-          <Text style={[styles.specimenValue, {color: theme.text.label}]}>
+          <Typography.Body4
+            style={[styles.specimenValue, {color: theme.text.label}]}
+          >
             {value}
-          </Text>
+          </Typography.Body4>
         ) : null}
       </View>
     </View>
@@ -143,34 +213,36 @@ export function StoryText({
   const {theme} = useTheme();
 
   return (
-    <Text style={[styles.text, {color: color ?? theme.text.basic}]}>
+    <Typography.Body2 style={[styles.text, {color: color ?? theme.text.basic}]}>
       {children}
-    </Text>
+    </Typography.Body2>
   );
 }
 
 const styles = StyleSheet.create({
   canvas: {
     flexGrow: 1,
-    gap: 36,
+    gap: 32,
     paddingBottom: 40,
     width: '100%',
   },
   scrollView: {
     width: '100%',
   },
+  eyebrow: {
+    letterSpacing: 0.8,
+    lineHeight: 16,
+    textTransform: 'uppercase',
+  },
   header: {
     gap: 8,
     maxWidth: 680,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '700',
-    lineHeight: 31,
+    letterSpacing: -0.4,
   },
   description: {
-    fontSize: 15,
-    lineHeight: 23,
+    lineHeight: 24,
   },
   stack: {
     gap: 16,
@@ -188,26 +260,31 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   section: {
-    gap: 14,
+    gap: 12,
   },
   sectionHeading: {
-    gap: 4,
+    gap: 2,
+    maxWidth: 680,
   },
   label: {
-    fontSize: 15,
-    fontWeight: '700',
-    lineHeight: 21,
+    letterSpacing: -0.2,
   },
   sectionDescription: {
-    fontSize: 13,
-    lineHeight: 19,
+    lineHeight: 20,
+  },
+  panel: {
+    borderRadius: 16,
+    borderWidth: 1,
+    gap: 16,
+    padding: 20,
   },
   specimen: {
-    borderRadius: 6,
-    borderWidth: StyleSheet.hairlineWidth,
-    flexBasis: 220,
+    borderRadius: 12,
+    borderWidth: 1,
+    // Wide enough that a control in a specimen keeps its labels whole.
+    flexBasis: 300,
     flexGrow: 1,
-    minWidth: 200,
+    minWidth: 260,
     overflow: 'hidden',
   },
   specimenContent: {
@@ -217,28 +294,24 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   specimenMeta: {
-    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopWidth: 1,
     gap: 2,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 10,
   },
   specimenLabel: {
-    fontSize: 13,
-    fontWeight: '600',
     lineHeight: 18,
   },
   specimenValue: {
-    fontSize: 12,
     lineHeight: 17,
   },
   surface: {
-    borderRadius: 6,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 12,
+    borderWidth: 1,
     gap: 12,
     padding: 20,
   },
   text: {
-    fontSize: 15,
     lineHeight: 22,
   },
 });

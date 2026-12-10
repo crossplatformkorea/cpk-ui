@@ -32,9 +32,18 @@ Three things hold for every one of them:
 
 In an Expo app, install the package and its peers:
 
+1.0.0 is in alpha and this README describes it: install `cpk-ui@alpha`.
+Plain `cpk-ui` installs 0.9.4 until 1.0.0 is published.
+
 ```bash
-npx expo install cpk-ui kstyled @expo/vector-icons react-native-gesture-handler react-native-svg react-native-reanimated react-native-worklets @shopify/flash-list expo-haptics expo-font react-native-safe-area-context
+npx expo install cpk-ui@alpha kstyled @expo/vector-icons react-native-gesture-handler react-native-svg react-native-reanimated react-native-worklets @shopify/flash-list expo-haptics expo-font react-native-safe-area-context
 ```
+
+[`examples/consumer`](https://github.com/crossplatformkorea/cpk-ui/tree/main/examples/consumer)
+is a complete Expo app set up this way; every pull request installs the packed
+package into it on each supported Expo SDK. Copy it to start from a working
+setup, and add the package itself, which the test installs from its own
+build: `npx expo install cpk-ui@alpha`.
 
 Wrap the app once and use a component:
 
@@ -91,7 +100,7 @@ module.exports = {
 ```
 
 Put kstyled before plugins that must run last, and keep `kstyled` and
-`babel-plugin-kstyled` on the same version. `cpk-ui@0.9.4` pairs with
+`babel-plugin-kstyled` on the same version. `cpk-ui` 1.0 pairs with
 `kstyled@0.4.1`.
 
 ## Bundle size
@@ -111,8 +120,8 @@ button) with Expo SDK 54, against the app without cpk-ui:
 
 | Import                                       | Added to the bundle |
 | -------------------------------------------- | ------------------: |
-| everything `from 'cpk-ui'`                   |            1,769 kB |
-| `cpk-ui/Button`, `/Typography`, `/providers` |              337 kB |
+| everything `from 'cpk-ui'`                   |            1,787 kB |
+| `cpk-ui/Button`, `/Typography`, `/providers` |              340 kB |
 
 Both numbers are checked on every pull request against
 `scripts/bundle-budget.json`.
@@ -185,7 +194,7 @@ Install Expo modules first, then the same packages:
 
 ```bash
 npx install-expo-modules@latest
-bun add cpk-ui kstyled @expo/vector-icons react-native-gesture-handler react-native-svg react-native-reanimated react-native-worklets @shopify/flash-list expo-haptics expo-font react-native-safe-area-context
+bun add cpk-ui@alpha kstyled @expo/vector-icons react-native-gesture-handler react-native-svg react-native-reanimated react-native-worklets @shopify/flash-list expo-haptics expo-font react-native-safe-area-context
 ```
 
 ## Compatibility
@@ -216,6 +225,7 @@ and every prop, and these guides:
 - [Supported versions](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/SUPPORT.md)
 - [Versioning](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/VERSIONING.md)
 - [Performance](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/PERFORMANCE.md), with the bundle measurements
+- [Benchmark](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/BENCHMARK.md), against other component libraries
 - [Changelog](https://github.com/crossplatformkorea/cpk-ui/blob/main/CHANGELOG.md)
 - Release notes: [0.8.0](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/releases/0.8.0.md), [0.7 engineering notes](https://github.com/crossplatformkorea/cpk-ui/blob/main/docs/blog/2026-07-11-cpk-ui-0.7.0.md)
 - [Roadmap to 1.0.0](https://github.com/crossplatformkorea/cpk-ui/issues/47)

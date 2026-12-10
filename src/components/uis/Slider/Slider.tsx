@@ -13,7 +13,8 @@ import {PanResponder, Platform, StyleSheet, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {onSurfaceColor} from '../../../utils/theme';
-import {inlineStart, isRTL, isRTLAt} from '../../../utils/direction';
+import {inlineStart} from '../../../utils/direction';
+import {useLayoutDirection} from '../../../hooks/useLayoutDirection';
 import {keyOf, type KeyEventLike} from '../../../utils/keyboard';
 import {sliderValueAt, snapSliderValue, THUMB_SIZE} from './utils';
 
@@ -97,7 +98,7 @@ export function Slider({
   const [width, setWidth] = useState(0);
   // One source for the direction: it maps positions to values, picks the
   // arrow keys and places the thumb.
-  const [rtl, setRtl] = useState(isRTL);
+  const [rtl, onDirectionLayout] = useLayoutDirection();
 
   const current = snapSliderValue(value, minimumValue, maximumValue, step);
   const range = maximumValue - minimumValue;
@@ -243,7 +244,7 @@ export function Slider({
       onAccessibilityAction={onAccessibilityAction}
       onLayout={(event) => {
         setWidth(event.nativeEvent.layout.width);
-        setRtl(isRTLAt((event.nativeEvent as {target?: unknown}).target));
+        onDirectionLayout(event);
       }}
       style={[baseStyles.container, style]}
       tabIndex={disabled ? -1 : 0}

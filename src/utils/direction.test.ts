@@ -1,10 +1,18 @@
 import {I18nManager, Platform} from 'react-native';
 
-import {inlineStart, isRTL, isRTLAt, physicalLeft} from './direction';
+import {
+  inlineStart,
+  isRTL,
+  isRTLAt,
+  paddingInline,
+  physicalLeft,
+  subscribeToDirectionChanges,
+} from './direction';
 
 type WithDocument = {
   document?: {documentElement?: {dir?: string}};
   getComputedStyle?: (node: unknown) => {direction?: string};
+  MutationObserver?: unknown;
 };
 
 describe('direction', () => {
@@ -12,6 +20,7 @@ describe('direction', () => {
     jest.restoreAllMocks();
     delete (globalThis as WithDocument).document;
     delete (globalThis as WithDocument).getComputedStyle;
+    delete (globalThis as WithDocument).MutationObserver;
   });
 
   describe('isRTL', () => {
@@ -115,6 +124,102 @@ describe('direction', () => {
       jest.replaceProperty(I18nManager, 'isRTL', true);
 
       expect(physicalLeft(24)).toEqual({left: 24});
+    });
+  });
+
+  describe('paddingInline', () => {
+    it('is logical on native, which resolves it itself', () => {
+      expect(paddingInline({start: 4, end: 8}, true)).toEqual({
+        paddingEnd: 8,
+        paddingStart: 4,
+      });
+    });
+
+    it('names the physical sides on the web', () => {
+      jest.replaceProperty(Platform, 'OS', 'web');
+
+      expect(paddingInline({start: 4, end: 8}, false)).toEqual({
+        paddingLeft: 4,
+        paddingRight: 8,
+      });
+      expect(paddingInline({start: 4, end: 8}, true)).toEqual({
+        paddingLeft: 8,
+        paddingRight: 4,
+      });
+    });
+  });
+
+  describe('subscribeToDirectionChanges', () => {
+    const observers: {
+      callback: () => void;
+      disconnected: boolean;
+      options?: unknown;
+    }[] = [];
+
+    beforeEach(() => {
+      observers.length = 0;
+      (globalThis as WithDocument).MutationObserver = class {
+        record: (typeof observers)[number];
+        constructor(callback: () => void) {
+          this.record = {callback, disconnected: false};
+          observers.push(this.record);
+        }
+        observe(_target: unknown, options: unknown): void {
+          this.record.options = options;
+        }
+        disconnect(): void {
+          this.record.disconnected = true;
+        }
+      };
+    });
+
+    it('calls nothing on native, where the direction is fixed', () => {
+      (globalThis as WithDocument).document = {documentElement: {}};
+      const listener = jest.fn();
+
+      subscribeToDirectionChanges(listener)();
+
+      expect(observers).toHaveLength(0);
+    });
+
+    it('does nothing on the web without a document', () => {
+      jest.replaceProperty(Platform, 'OS', 'web');
+
+      subscribeToDirectionChanges(jest.fn())();
+
+      expect(observers).toHaveLength(0);
+    });
+
+    it('shares one observer of `dir` and stops it with the last listener', () => {
+      jest.replaceProperty(Platform, 'OS', 'web');
+      (globalThis as WithDocument).document = {documentElement: {}};
+      const first = jest.fn();
+      const second = jest.fn();
+
+      const stopFirst = subscribeToDirectionChanges(first);
+      const stopSecond = subscribeToDirectionChanges(second);
+
+      expect(observers).toHaveLength(1);
+      expect(observers[0].options).toEqual({
+        attributeFilter: ['dir'],
+        subtree: true,
+      });
+
+      observers[0].callback();
+
+      expect(first).toHaveBeenCalledTimes(1);
+      expect(second).toHaveBeenCalledTimes(1);
+
+      stopFirst();
+      observers[0].callback();
+
+      expect(first).toHaveBeenCalledTimes(1);
+      expect(second).toHaveBeenCalledTimes(2);
+      expect(observers[0].disconnected).toBe(false);
+
+      stopSecond();
+
+      expect(observers[0].disconnected).toBe(true);
     });
   });
 });

@@ -109,7 +109,7 @@ function AlertDialogBasicStory({
         <Button
           key="publish"
           onPress={() => alertDialog.close()}
-          text="Publish release"
+          text="Publish"
         />,
       ],
     });
