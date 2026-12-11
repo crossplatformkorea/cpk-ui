@@ -40,12 +40,14 @@ once: body text, rows of a list, and the labels it hands to buttons as
 elements. In an app of some size that is dozens of texts, so find them
 before you look at a screen:
 
+Run them from the app's root; both skip `node_modules`.
+
 ```sh
 # every text that passes the prop
-grep -rn --include='*.tsx' '\$fontWeight' src app
+grep -rn --include='*.tsx' --exclude-dir=node_modules '\$fontWeight' .
 
-# body text only, also where the prop is on a later line
-rg -U --glob '*.tsx' 'Typography(Inverted)?\.Body[1-4]\b[^>]*\$fontWeight' src app
+# body text only, also where the prop is on a later line or follows an arrow function
+rg -U --glob '*.tsx' 'Typography(Inverted)?\.Body[1-4]\b(?:=>|[^>])*?\$fontWeight' .
 ```
 
 For each one, decide:
@@ -278,24 +280,24 @@ screen.UNSAFE_getByType(StatusBar).props.barStyle;
 
 What a test reads from a component changed in these places:
 
-| Component                             | Before                                                           | After                                                                                                                                          |
-| ------------------------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `EditText`                            | `getByTestId('container')`                                       | The bordered view is `container-touch`; `container` is gone. The outer view is `edit-text`.                                                    |
-| `EditText`                            | No hint on the input                                             | `accessibilityHint` is "Required" or "Invalid" for a required field or one with an error, and the error sits in a view that is always mounted. |
-| `SwitchToggle`                        | `accessibilityState` equal to `{checked}`                        | `{checked, disabled}`. Match it with `toMatchObject`.                                                                                          |
-| `Rating`                              | No `accessibilityValue` on the outer view                        | `{text: '3 out of 5'}`.                                                                                                                        |
-| `RadioGroup`                          | The view around the options has no role                          | It is a `radiogroup` named by `accessibilityLabel`, else by `title`.                                                                           |
-| `TimePicker`                          | `accessibilityState.checked` on AM and PM                        | `props['aria-checked']`.                                                                                                                       |
-| `ReorderableList`                     | `accessibilityValue` on the handle                               | `aria-valuemin`, `aria-valuemax` and `aria-valuenow`.                                                                                          |
-| `Calendar`                            | `aria-selected` and `aria-disabled` on a day, on iOS and Android | `accessibilityState` only. The title is a live region on the web only.                                                                         |
-| `PageIndicator`                       | `accessibilityValue.now` could be a fraction during a swipe      | A whole number.                                                                                                                                |
-| `AlertDialog` on the web              | `role="alert"`                                                   | `role="alertdialog"`.                                                                                                                          |
-| `ErrorBoundary`                       | The default panel has no role                                    | It is an `alert`.                                                                                                                              |
-| `LineChart`, interactive, native      | `getByLabelText(summary)` returns the outer view                 | It returns the view `${testID}-drawing` inside it.                                                                                             |
-| `Fab`                                 | The first button in the tree is the first action                 | It is the main button.                                                                                                                         |
-| `LoadingIndicator` without a `testID` | Inner ids `undefined-image` and `undefined-activity-indicator`   | No ids.                                                                                                                                        |
-| `Typography` with a configured font   | A heading has `fontWeight: 'bold'` in its style                  | The weight is in the family name alone, such as `Pretendard-Bold`.                                                                             |
-| `FontLoadTimeoutError`                | A message that starts "bundled fonts did not load"               | "fonts did not load".                                                                                                                          |
+| Component                             | Before                                                           | After                                                                                                                                                                                        |
+| ------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `EditText`                            | `getByTestId('container')`                                       | The bordered view is `container-touch`; `container` is gone. The outer view is `edit-text`.                                                                                                  |
+| `EditText`                            | No hint on the input                                             | `accessibilityHint` joins the placeholder, "Required" and "Invalid" with ". ", so a required field with an error reads "Required. Invalid". The error sits in a view that is always mounted. |
+| `SwitchToggle`                        | `accessibilityState` equal to `{checked}`                        | `{checked, disabled}`. Match it with `toMatchObject`.                                                                                                                                        |
+| `Rating`                              | No `accessibilityValue` on the outer view                        | `{text: '3 out of 5'}`.                                                                                                                                                                      |
+| `RadioGroup`                          | The view around the options has no role                          | It is a `radiogroup` named by `accessibilityLabel`, else by `title`.                                                                                                                         |
+| `TimePicker`                          | `accessibilityState.checked` on AM and PM                        | `props['aria-checked']`.                                                                                                                                                                     |
+| `ReorderableList`                     | `accessibilityValue` on the handle                               | `aria-valuemin`, `aria-valuemax` and `aria-valuenow`.                                                                                                                                        |
+| `Calendar`                            | `aria-selected` and `aria-disabled` on a day, on iOS and Android | `accessibilityState` only. The title is a live region on the web only.                                                                                                                       |
+| `PageIndicator`                       | `accessibilityValue.now` could be a fraction during a swipe      | A whole number.                                                                                                                                                                              |
+| `AlertDialog` on the web              | `role="alert"`                                                   | `role="alertdialog"`.                                                                                                                                                                        |
+| `ErrorBoundary`                       | The default panel has no role                                    | It is an `alert`.                                                                                                                                                                            |
+| `LineChart`, interactive, native      | `getByLabelText(summary)` returns the outer view                 | It returns the view `${testID}-drawing` inside it.                                                                                                                                           |
+| `Fab`                                 | The first button in the tree is the first action                 | It is the main button.                                                                                                                                                                       |
+| `LoadingIndicator` without a `testID` | Inner ids `undefined-image` and `undefined-activity-indicator`   | No ids.                                                                                                                                                                                      |
+| `Typography` with a configured font   | A heading has `fontWeight: 'bold'` in its style                  | The weight is in the family name alone, such as `Pretendard-Bold`.                                                                                                                           |
+| `FontLoadTimeoutError`                | A message that starts "bundled fonts did not load"               | "fonts did not load".                                                                                                                                                                        |
 
 Controls under 44 points take touches outside what they draw. That adds a
 view to the tree of `IconButton`, `Checkbox`, `RadioButton`, `SwitchToggle`,
