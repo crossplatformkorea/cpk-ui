@@ -3,20 +3,25 @@
  *
  * A field that opens a list to choose one value from.
  */
-import React, {useState, type ReactElement} from 'react';
+import React, {useCallback, useState, type ReactElement} from 'react';
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
-import {FlatList, Platform, Pressable, StyleSheet, View} from 'react-native';
+import {Platform, Pressable, StyleSheet, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {growFromContent} from '../../../utils/flex';
 import {BottomSheet} from '../../modals/BottomSheet/BottomSheet';
+import {Button} from '../Button/Button';
 import {Icon} from '../Icon/Icon';
+import {OptionRows} from '../OptionList/OptionRows';
 import {Typography} from '../Typography/Typography';
 
 export type SelectItem<T extends string | number = string | number> = {
   /** What `onValueChange` reports when this option is chosen. */
   value: T;
-  /** The option as it reads in the list and, once chosen, in the field. */
+  /**
+   * The option as it reads in the list and, once chosen, in the field. A
+   * search compares it.
+   */
   text: string;
   /** Keeps the option in the list, dimmed, and stops it being chosen. */
   disabled?: boolean;
@@ -37,12 +42,18 @@ type Styles = {
   option?: StyleProp<ViewStyle>;
   /** The text of one row of the list. */
   optionText?: StyleProp<TextStyle>;
+  /** The search field above the list. */
+  search?: StyleProp<ViewStyle>;
+  /** The text shown when no option matches the search. */
+  empty?: StyleProp<TextStyle>;
 };
 
 export type SelectProps<T extends string | number = string | number> = {
   /**
    * Identifies the component in tests. The field, the sheet and each option
    * derive theirs from it: `select-field`, `select-sheet`, `select-option-kr`.
+   * So do the search field, the empty text and the button of `confirmText`:
+   * `select-search`, `select-empty`, `select-confirm`.
    */
   testID?: string;
   /** The options, in the order the list shows them. */
@@ -57,6 +68,29 @@ export type SelectProps<T extends string | number = string | number> = {
    * closes. Choosing the option that is already selected does not call it.
    */
   onValueChange?: (value: T) => void;
+  /**
+   * Shows a search field above the list, for a list too long to scan.
+   * Typing keeps the options whose `text` or `value` contains the words,
+   * whatever their case.
+   */
+  searchable?: boolean;
+  /**
+   * Placeholder of the search field, which is also its name for assistive
+   * technology. Pass a translated string in an application that is not in
+   * English.
+   */
+  searchPlaceholder?: string;
+  /**
+   * Shown in place of the list when no option matches the search. Pass a
+   * translated string in an application that is not in English.
+   */
+  emptyText?: string;
+  /**
+   * The text of a button below the list. With it, pressing an option only
+   * marks it: the button closes the list and reports the marked option, and
+   * closing the list any other way keeps the value there was.
+   */
+  confirmText?: string;
   /** Shown above the field and as the title of the list. */
   label?: string;
   /** Shown in the field while nothing is selected. */
@@ -71,7 +105,7 @@ export type SelectProps<T extends string | number = string | number> = {
   style?: StyleProp<ViewStyle>;
   /**
    * Styles for each part: `container`, `label`, `field`, `text`, `error`,
-   * `option` and `optionText`.
+   * `option`, `optionText`, `search` and `empty`.
    */
   styles?: Styles;
 };
@@ -81,6 +115,10 @@ export function Select<T extends string | number = string | number>({
   values,
   selectedValue,
   onValueChange,
+  searchable = false,
+  searchPlaceholder = 'Search',
+  emptyText = 'No results',
+  confirmText,
   label,
   placeholder,
   error,
@@ -91,17 +129,36 @@ export function Select<T extends string | number = string | number>({
 }: SelectProps<T>): ReactElement {
   const {theme} = useTheme();
   const [open, setOpen] = useState(false);
+  // The option marked in an open list that has a confirm button.
+  const [marked, setMarked] = useState(selectedValue);
 
   const selected = values.find((item) => item.value === selectedValue);
   const name = accessibilityLabel ?? label;
+  const confirms = confirmText !== undefined;
 
-  const choose = (item: SelectItem<T>): void => {
-    setOpen(false);
+  const choose = useCallback(
+    (value: T | undefined): void => {
+      setOpen(false);
 
-    if (item.value !== selectedValue) {
-      onValueChange?.(item.value);
-    }
-  };
+      if (value !== undefined && value !== selectedValue) {
+        onValueChange?.(value);
+      }
+    },
+    [onValueChange, selectedValue],
+  );
+
+  const pressOption = useCallback(
+    (item: SelectItem<T>): void => {
+      if (confirms) {
+        setMarked(item.value);
+
+        return;
+      }
+
+      choose(item.value);
+    },
+    [choose, confirms],
+  );
 
   return (
     <View style={[style, styles?.container]} testID={testID}>
@@ -130,7 +187,11 @@ export function Select<T extends string | number = string | number>({
         aria-expanded={open}
         aria-haspopup="dialog"
         disabled={disabled}
-        onPress={() => setOpen(true)}
+        onPress={() => {
+          // Every opening starts from the value there is.
+          setMarked(selectedValue);
+          setOpen(true);
+        }}
         style={({pressed}) => [
           baseStyles.field,
           {
@@ -187,50 +248,28 @@ export function Select<T extends string | number = string | number>({
             {label}
           </Typography.Heading5>
         ) : null}
-        <FlatList
+        <OptionRows
           accessibilityLabel={name}
-          data={values}
-          keyExtractor={(item) => String(item.value)}
-          renderItem={({item}) => {
-            const checked = item.value === selectedValue;
-
-            return (
-              <Pressable
-                accessibilityLabel={item.text}
-                accessibilityRole="radio"
-                accessibilityState={{checked, disabled: !!item.disabled}}
-                aria-checked={checked}
-                disabled={item.disabled}
-                onPress={() => choose(item)}
-                style={({pressed}) => [
-                  baseStyles.option,
-                  pressed && {backgroundColor: theme.role.underlay},
-                  styles?.option,
-                ]}
-                testID={`${testID}-option-${item.value}`}
-              >
-                <Typography.Body2
-                  numberOfLines={1}
-                  style={[
-                    {
-                      color: item.disabled
-                        ? theme.text.disabled
-                        : theme.text.basic,
-                    },
-                    growFromContent(styles?.optionText),
-                    styles?.optionText,
-                  ]}
-                >
-                  {item.text}
-                </Typography.Body2>
-                {checked ? (
-                  <Icon color={theme.role.primary} name="Check" size={18} />
-                ) : null}
-              </Pressable>
-            );
-          }}
-          role="radiogroup"
+          divided={false}
+          emptyText={emptyText}
+          idPrefix={testID}
+          indicator="check"
+          onPressOption={pressOption}
+          scrollEnabled
+          searchable={searchable}
+          searchPlaceholder={searchPlaceholder}
+          selectedValue={confirms ? marked : selectedValue}
+          styles={styles}
+          values={values}
         />
+        {confirms ? (
+          <Button
+            onPress={() => choose(marked)}
+            style={baseStyles.confirm}
+            testID={`${testID}-confirm`}
+            text={confirmText}
+          />
+        ) : null}
       </BottomSheet>
     </View>
   );
@@ -253,13 +292,8 @@ const baseStyles = StyleSheet.create({
   title: {
     marginBottom: 8,
   },
-  option: {
-    alignItems: 'center',
-    borderRadius: 8,
-    columnGap: 12,
-    flexDirection: 'row',
-    minHeight: 48,
-    paddingHorizontal: 8,
+  confirm: {
+    marginTop: 12,
   },
 });
 

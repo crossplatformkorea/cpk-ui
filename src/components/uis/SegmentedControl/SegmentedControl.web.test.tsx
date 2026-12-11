@@ -90,6 +90,53 @@ describe('[SegmentedControl] web', () => {
     expect(segments[1].getAttribute('aria-label')).toBe('Week');
   });
 
+  it('is a tab list of tabs with `role="tablist"`', async () => {
+    await show(
+      <SegmentedControl
+        accessibilityLabel="Period"
+        role="tablist"
+        selectedValue="day"
+        testID="control"
+        values={values}
+        variant="capsule"
+      />,
+    );
+
+    const control = find('[data-testid="control"]');
+    const tabs = control.querySelectorAll<HTMLElement>('[role="tab"]');
+
+    expect(control.getAttribute('role')).toBe('tablist');
+    expect(control.getAttribute('aria-label')).toBe('Period');
+    expect(tabs).toHaveLength(2);
+    expect(tabs[0].getAttribute('aria-selected')).toBe('true');
+    expect(tabs[1].getAttribute('aria-selected')).toBe('false');
+    // A tab is selected, not pressed.
+    expect(tabs[0].hasAttribute('aria-pressed')).toBe(false);
+    expect(control.querySelectorAll('[role="button"]')).toHaveLength(0);
+  });
+
+  it('draws the selected capsule inside its segment', async () => {
+    await show(
+      <SegmentedControl
+        selectedValue="day"
+        testID="control"
+        values={values}
+        variant="capsule"
+      />,
+    );
+
+    const selected = find('[data-testid="segment-capsule-0"]');
+
+    expect(getComputedStyle(selected).height).toBe('36px');
+    expect(getComputedStyle(selected).backgroundColor).not.toBe(
+      getComputedStyle(find('[data-testid="segment-capsule-1"]'))
+        .backgroundColor,
+    );
+    expect(find('[data-testid="segment-0"]').getAttribute('aria-pressed')).toBe(
+      'true',
+    );
+  });
+
   it('has no role without a label', async () => {
     await show(
       <SegmentedControl selectedValue="day" testID="control" values={values} />,

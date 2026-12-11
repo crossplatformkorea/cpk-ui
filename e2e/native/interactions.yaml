@@ -123,3 +123,70 @@ appId: ${APP_ID}
     duration: 800
 - takeScreenshot: slider
 - assertNotVisible: "40 (released at 40)"
+# SegmentedControl, capsule: a press moves the capsule.
+- openLink: ${BASE}?STORYBOOK_STORY_ID=inputs-segmentedcontrol--capsule
+- extendedWaitUntil:
+    visible: "Theme color"
+    timeout: 30000
+- tapOn:
+    text: "Income"
+    index: 0
+- takeScreenshot: capsule
+# Select with a search field: the sheet stays above the keyboard, the list
+# is filtered, and the button reports the marked option.
+- openLink: ${BASE}?STORYBOOK_STORY_ID=inputs-select--search-and-confirm
+# Closes a sheet an interrupted run left open.
+- tapOn:
+    text: "Apply"
+    optional: true
+- extendedWaitUntil:
+    visible: "Korean won"
+    timeout: 30000
+- tapOn: "Korean won"
+- assertVisible: "Apply"
+- tapOn: "Search currencies"
+- inputText: "yen"
+- assertVisible: "Japanese yen"
+- assertNotVisible: "US dollar"
+- assertVisible: "Search currencies"
+- takeScreenshot: select-search
+- tapOn: "Japanese yen"
+- tapOn: "Apply"
+- assertVisible: "Japanese yen"
+- assertNotVisible: "Apply"
+- takeScreenshot: select-confirmed
+# OptionList: a press chooses in place.
+- openLink: ${BASE}?STORYBOOK_STORY_ID=inputs-optionlist--indicators
+- extendedWaitUntil:
+    visible: "Radio, divided"
+    timeout: 30000
+- tapOn:
+    text: "US dollar"
+    index: 0
+- takeScreenshot: option-list
+# ColorIconPicker in a sheet: the presses change a draft, Apply reports it.
+- openLink: ${BASE}?STORYBOOK_STORY_ID=inputs-coloriconpicker--modal
+- tapOn:
+    text: "Cancel"
+    optional: true
+- extendedWaitUntil:
+    visible: "Choose an icon"
+    timeout: 30000
+- assertVisible: "Applied: Gift in purple"
+- tapOn: "Choose an icon"
+- assertVisible: "Category icon"
+- tapOn: "Cafe"
+- tapOn: "Red"
+- takeScreenshot: icon-picker-sheet
+- tapOn: "Apply"
+- assertVisible: "Applied: Coffee in red"
+- assertNotVisible: "Category icon"
+- takeScreenshot: icon-picker-applied
+# ColorIconPicker in place: every press reports at once.
+- openLink: ${BASE}?STORYBOOK_STORY_ID=inputs-coloriconpicker--live-editing
+- extendedWaitUntil:
+    visible: "Salary in teal"
+    timeout: 30000
+- tapOn: "Rent"
+- assertVisible: "Rent in teal"
+- takeScreenshot: icon-picker-inline

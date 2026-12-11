@@ -9,6 +9,7 @@ import React, {
   useMemo,
   useRef,
   useState,
+  type ComponentRef,
   type ReactElement,
   type ReactNode,
 } from 'react';
@@ -16,6 +17,7 @@ import type {StyleProp, ViewStyle} from 'react-native';
 import {
   Animated,
   Easing,
+  Keyboard,
   Modal,
   PanResponder,
   Platform,
@@ -63,7 +65,8 @@ export type BottomSheetProps = {
   /**
    * The content of the sheet. The sheet grows with it up to 90% of the
    * window height and does not scroll: put a long list in a list or scroll
-   * view of its own.
+   * view of its own. While the keyboard is open the sheet sits above it, and
+   * 90% is of the room that is left.
    */
   children?: ReactNode;
   /**
@@ -126,6 +129,9 @@ export function BottomSheet({
   const progress = useRef(new Animated.Value(visible ? 1 : 0)).current;
   const dragY = useRef(new Animated.Value(0)).current;
   const sheetHeight = useRef(windowHeight);
+  const root = useRef<ComponentRef<typeof View>>(null);
+  // How much of the modal the keyboard covers, in points.
+  const [keyboardInset, setKeyboardInset] = useState(0);
 
   const latest = useRef({dismissible, onDismiss});
   latest.current = {dismissible, onDismiss};
@@ -166,6 +172,41 @@ export function BottomSheet({
 
     return () => transition.stop();
   }, [dragY, mounted, progress, reduceMotion, visible]);
+
+  useEffect(() => {
+    // A browser moves its own viewport for the keyboard.
+    if (!mounted || Platform.OS === 'web') {
+      return;
+    }
+
+    const ios = Platform.OS === 'ios';
+    const shown = Keyboard.addListener(
+      ios ? 'keyboardWillShow' : 'keyboardDidShow',
+      (event) => {
+        const keyboardTop = event.endCoordinates.screenY;
+
+        // Measured, not taken from the event: a window that the system has
+        // resized for the keyboard ends above it already.
+        root.current?.measureInWindow((_x, y, _width, height) => {
+          if (ios) Keyboard.scheduleLayoutAnimation(event);
+          setKeyboardInset(Math.max(0, y + height - keyboardTop));
+        });
+      },
+    );
+    const hidden = Keyboard.addListener(
+      ios ? 'keyboardWillHide' : 'keyboardDidHide',
+      (event) => {
+        if (ios) Keyboard.scheduleLayoutAnimation(event);
+        setKeyboardInset(0);
+      },
+    );
+
+    return () => {
+      shown.remove();
+      hidden.remove();
+      setKeyboardInset(0);
+    };
+  }, [mounted]);
 
   const panResponder = useMemo(
     () =>
@@ -220,7 +261,11 @@ export function BottomSheet({
       transparent
       visible
     >
-      <View style={baseStyles.root} testID={testID}>
+      <View
+        ref={root}
+        style={[baseStyles.root, {paddingBottom: keyboardInset}]}
+        testID={testID}
+      >
         <Animated.View
           style={[
             StyleSheet.absoluteFill,
@@ -270,8 +315,9 @@ export function BottomSheet({
             baseStyles.sheet,
             {
               backgroundColor: theme.bg.basic,
-              maxHeight: windowHeight * MAX_HEIGHT,
-              paddingBottom: 16 + bottomInset,
+              maxHeight: (windowHeight - keyboardInset) * MAX_HEIGHT,
+              // The keyboard covers the home indicator.
+              paddingBottom: 16 + (keyboardInset > 0 ? 0 : bottomInset),
               transform: [
                 {
                   translateY: Animated.add(

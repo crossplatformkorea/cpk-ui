@@ -2,6 +2,31 @@
 
 All notable changes to cpk-ui are documented here.
 
+## Unreleased
+
+### Added
+
+- `SegmentedControl` takes `variant="capsule"`: a rounded track of a fixed
+  height on which the selected segment is a shorter capsule, for a compact
+  filter above a list. `colors` sets the track, the selected fill and the
+  text, for a color that is data. `role="tablist"` makes the segments tabs,
+  and `maxFontSizeMultiplier` limits how far their text grows (1.25 by
+  default for a capsule, whose height is fixed).
+- `OptionList`: a list of options to choose one from, shown in place, with
+  an optional search field, a `check` or `radio` mark, and dividers.
+- `ColorIconPicker`: a row of color swatches and a grid of grouped icons,
+  with an optional search field. `presentation="modal"` opens it in a sheet
+  whose Apply button reports the draft.
+- `Select` takes `searchable`, `searchPlaceholder` and `emptyText` for a long
+  list, and `confirmText` for a button that reports the marked option.
+
+### Fixed
+
+- `BottomSheet` sits above the keyboard, so a search field in a sheet is not
+  covered while it is typed in.
+- An option, a swatch or an icon under a search field takes the first tap
+  while the keyboard is open, also in a sheet opened from a scroll view.
+
 ## 1.0.0-alpha.0 - 2026-12-09
 
 The first prerelease of 1.0.0, published under the `alpha` tag.

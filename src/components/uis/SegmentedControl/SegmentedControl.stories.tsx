@@ -19,6 +19,7 @@ import {
   type SegmentedControlItem,
   type SegmentedControlProps,
   type SegmentedControlSizeType,
+  type SegmentedControlVariantType,
 } from './SegmentedControl';
 import {Typography} from '../Typography/Typography';
 import ActivityPeriod from './SegmentedControl.example';
@@ -41,11 +42,13 @@ const meta = {
           'A row of segments for choosing one, with every choice visible, usually to switch the view or the mode of what is below it. Keep `selectedValue` in state and update it in `onValueChange`. The segments share the width equally, so use two to four with short labels. For an answer in a form use RadioGroup, for a longer list Select, and for the sections of a screen Tabs.',
       },
       accessibility: [
+        '- With `role="tablist"` the control is a tab list and each segment a `tab`, reported as selected. Use it when the control switches the content below it; the default suits a choice that is not a set of views.',
         '- Each segment is a pressable with the `button` role. Its name is the `accessibilityLabel` of its item, or its `text` when that is a string. An element as `text` gives no name, so set `accessibilityLabel` on that item.',
         '- The selected segment is reported as selected, and as pressed on the web. A disabled control is dimmed and reports every segment as disabled.',
         '- With `accessibilityLabel` the outer view is a `group` with that name, which says what is being chosen. Without it the control has no role and no name.',
         '- On the web every enabled segment is a tab stop, and Enter or Space presses it. The arrow keys do not move between segments.',
         '- A segment is as tall as one line of text plus its padding: about 38 points at `medium`, 34 at `small` and 46 at `large`. Each segment is measured. A segment under 44 points tall takes presses above and below itself, past the border of the row, so that its target is 44 points tall. In a control too narrow for 44 point segments, the first segment also takes presses before the row and the last one after it, up to 44 points wide. A segment between two others is not widened, because both sides belong to its neighbors. A parent that clips its overflow cuts these parts off.',
+        '- A `capsule` has a fixed height, so its labels stop growing at 125% of the system text size; `maxFontSizeMultiplier` changes the limit. An `outlined` control grows with its text.',
         '- Nothing is animated: the highlight moves at once.',
       ].join('\n'),
     },
@@ -53,12 +56,22 @@ const meta = {
   args: {
     values: releaseChannels,
     selectedValue: 'beta',
+    variant: 'outlined',
     color: 'primary',
     size: 'medium',
+    role: 'group',
     disabled: false,
     borderRadius: 6,
   },
   argTypes: {
+    variant: {
+      control: 'radio',
+      options: ['outlined', 'capsule'] satisfies SegmentedControlVariantType[],
+    },
+    role: {
+      control: 'radio',
+      options: ['group', 'tablist'],
+    },
     color: {
       control: 'select',
       options: [
@@ -243,6 +256,80 @@ export const Sizes: Story = {
           >
             <View style={{width: '100%'}}>
               <SizePreview size={size} />
+            </View>
+          </StorySpecimen>
+        ))}
+      </StoryGrid>
+    </StoryCanvas>
+  ),
+};
+
+const entryTypes: SegmentedControlItem[] = [
+  {value: 'all', text: 'All'},
+  {value: 'expense', text: 'Expense'},
+  {value: 'income', text: 'Income'},
+];
+
+function CapsulePreview(
+  props: Partial<SegmentedControlProps> & {label: string},
+) {
+  const [selectedValue, setSelectedValue] = useState<string | number>(
+    'expense',
+  );
+
+  return (
+    <SegmentedControl
+      accessibilityLabel={props.label}
+      onValueChange={setSelectedValue}
+      role="tablist"
+      selectedValue={selectedValue}
+      values={entryTypes}
+      variant="capsule"
+      {...props}
+    />
+  );
+}
+
+/**
+ * `variant="capsule"`: a rounded track 44 points tall, on which the selected
+ * segment is a 36 point capsule of its own. It is a compact filter for the
+ * list below it, so here it is a tab list. `colors` takes a fill that is
+ * data, such as the color of the list being filtered; `size` sets the height
+ * of the track.
+ */
+export const Capsule: Story = {
+  args: {},
+  render: () => (
+    <StoryCanvas>
+      <StoryHeader
+        description="A fixed-height track with an independent selected capsule, for a filter above a list."
+        title="Capsule"
+      />
+      <StorySection label="Theme color">
+        <View style={{maxWidth: 420}}>
+          <CapsulePreview label="Entry type" />
+        </View>
+      </StorySection>
+      <StorySection label="A color of your own">
+        <View style={{maxWidth: 420}}>
+          <CapsulePreview
+            colors={{selected: '#0A7B62', selectedText: '#FFFFFF'}}
+            label="Entry type, in the color of the list"
+          />
+        </View>
+      </StorySection>
+      <StoryGrid>
+        {(['small', 'medium', 'large'] as const).map((size) => (
+          <StorySpecimen
+            key={size}
+            label={size}
+            style={{flexBasis: '100%'}}
+            value={
+              {small: '36 / 28', medium: '44 / 36', large: '52 / 44'}[size]
+            }
+          >
+            <View style={{width: '100%'}}>
+              <CapsulePreview label={`Entry type, ${size}`} size={size} />
             </View>
           </StorySpecimen>
         ))}

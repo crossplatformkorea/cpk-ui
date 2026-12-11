@@ -184,6 +184,150 @@ describe('[Select]', () => {
     });
   });
 
+  describe('search', () => {
+    const hidden = {includeHiddenElements: true};
+    const search = (text: string): void => {
+      fireEvent.changeText(screen.getByTestId('select-search', hidden), text);
+    };
+
+    it('has no search field by default', async () => {
+      await renderSelect();
+      open();
+
+      expect(screen.queryByTestId('select-search', hidden)).toBeNull();
+    });
+
+    it('keeps the options that contain the words', async () => {
+      await renderSelect({searchable: true});
+      open();
+      search('jap');
+
+      expect(option('jp')).toBeTruthy();
+      expect(screen.queryByTestId('select-option-kr', hidden)).toBeNull();
+    });
+
+    it('says so when nothing matches, in the words it is given', async () => {
+      await renderSelect({
+        emptyText: 'No country by that name',
+        searchPlaceholder: 'Search countries',
+        searchable: true,
+      });
+      open();
+
+      expect(
+        screen.getByTestId('select-search', hidden).props.placeholder,
+      ).toBe('Search countries');
+
+      search('atlantis');
+
+      expect(screen.getByTestId('select-empty', hidden).props.children).toBe(
+        'No country by that name',
+      );
+    });
+
+    it('starts every opening with an empty search', async () => {
+      await renderSelect({searchable: true});
+      open();
+      search('jap');
+      fireEvent.press(option('jp'));
+      open();
+
+      expect(screen.getByTestId('select-search', hidden).props.value).toBe('');
+      expect(option('kr')).toBeTruthy();
+    });
+  });
+
+  describe('confirmText', () => {
+    const hidden = {includeHiddenElements: true};
+    const confirm = (): ReturnType<typeof screen.getByTestId> =>
+      screen.getByTestId('select-confirm', hidden);
+
+    it('has no button without it', async () => {
+      await renderSelect();
+      open();
+
+      expect(screen.queryByTestId('select-confirm', hidden)).toBeNull();
+    });
+
+    it('marks the pressed option and keeps the list open', async () => {
+      const onValueChange = jest.fn();
+
+      await renderSelect({
+        confirmText: 'Apply',
+        onValueChange,
+        selectedValue: 'kr',
+      });
+      open();
+      fireEvent.press(option('jp'));
+
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(option('jp').props.accessibilityState.checked).toBe(true);
+      expect(option('kr').props.accessibilityState.checked).toBe(false);
+      expect(screen.getByText('Apply', hidden)).toBeTruthy();
+    });
+
+    it('reports the marked option when the button is pressed', async () => {
+      const onValueChange = jest.fn();
+
+      await renderSelect({
+        confirmText: 'Apply',
+        onValueChange,
+        selectedValue: 'kr',
+      });
+      open();
+      fireEvent.press(option('jp'));
+      fireEvent.press(confirm());
+
+      expect(onValueChange).toHaveBeenCalledWith('jp');
+      expect(screen.queryByTestId('select-option-jp', hidden)).toBeNull();
+    });
+
+    it('closes without a report when nothing else was marked', async () => {
+      const onValueChange = jest.fn();
+
+      await renderSelect({
+        confirmText: 'Apply',
+        onValueChange,
+        selectedValue: 'kr',
+      });
+      open();
+      fireEvent.press(confirm());
+
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(screen.queryByTestId('select-option-kr', hidden)).toBeNull();
+    });
+
+    it('closes without a report when nothing was ever chosen', async () => {
+      const onValueChange = jest.fn();
+
+      await renderSelect({confirmText: 'Apply', onValueChange});
+      open();
+      fireEvent.press(confirm());
+
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it('drops the mark when the list is dismissed', async () => {
+      const onValueChange = jest.fn();
+
+      await renderSelect({
+        confirmText: 'Apply',
+        onValueChange,
+        selectedValue: 'kr',
+      });
+      open();
+      fireEvent.press(option('jp'));
+      fireEvent.press(screen.getByTestId('select-sheet-backdrop', hidden));
+
+      expect(onValueChange).not.toHaveBeenCalled();
+
+      open();
+
+      expect(option('kr').props.accessibilityState.checked).toBe(true);
+      expect(option('jp').props.accessibilityState.checked).toBe(false);
+    });
+  });
+
   describe('accessibility', () => {
     it('is a combobox named by its label, with its value and state', async () => {
       await renderSelect({selectedValue: 'jp'});

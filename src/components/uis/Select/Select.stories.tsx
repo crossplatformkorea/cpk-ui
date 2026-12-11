@@ -30,6 +30,8 @@ const meta = {
         '- The field has the `combobox` role. Its name is the `label`, or the `accessibilityLabel` when there is no label; give it one of the two.',
         '- The field reports the selected text, or the placeholder, as its value, and whether the list is open.',
         '- The list is a `radiogroup` and each option a `radio`: the chosen option is checked, and a disabled option is reported as disabled and cannot be chosen.',
+        '- With `searchable`, the search field is named by `searchPlaceholder`, and `emptyText` takes the place of the list when nothing matches. Both default to English.',
+        '- With `confirmText`, pressing an option checks it and leaves the list open; the button reports it. Closing the list any other way keeps the value there was.',
         '- The field and every option are at least 44 points tall.',
       ].join('\n'),
     },
@@ -101,6 +103,52 @@ export const States: Story = {
           label="Country"
           selectedValue="kr"
           values={countries}
+        />
+      </StorySection>
+    </StoryCanvas>
+  ),
+};
+
+const currencies = [
+  {value: 'krw', text: 'Korean won'},
+  {value: 'jpy', text: 'Japanese yen'},
+  {value: 'usd', text: 'US dollar'},
+  {value: 'eur', text: 'Euro'},
+  {value: 'gbp', text: 'Pound sterling'},
+  {value: 'cny', text: 'Chinese yuan'},
+  {value: 'aud', text: 'Australian dollar'},
+  {value: 'cad', text: 'Canadian dollar'},
+  {value: 'chf', text: 'Swiss franc'},
+  {value: 'idr', text: 'Indonesian rupiah'},
+  {value: 'vnd', text: 'Vietnamese dong'},
+];
+
+/**
+ * `searchable` puts a search field above a long list. `confirmText` adds a
+ * button: an option is then only marked when pressed, and the button reports
+ * it, so a slip of the finger changes nothing.
+ */
+export const SearchAndConfirm: Story = {
+  render: () => (
+    <StoryCanvas>
+      <StorySection label="Searchable">
+        <StatefulSelect
+          emptyText="No currency by that name"
+          label="Currency"
+          placeholder="Choose a currency"
+          searchPlaceholder="Search currencies"
+          searchable
+          values={currencies}
+        />
+      </StorySection>
+      <StorySection label="Searchable, with a confirm button">
+        <StatefulSelect
+          confirmText="Apply"
+          label="Currency"
+          searchPlaceholder="Search currencies"
+          searchable
+          selectedValue="krw"
+          values={currencies}
         />
       </StorySection>
     </StoryCanvas>

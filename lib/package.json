@@ -52,6 +52,10 @@
       "types": "./components/uis/Chip/Chip.d.ts",
       "default": "./components/uis/Chip/Chip.js"
     },
+    "./ColorIconPicker": {
+      "types": "./components/uis/ColorIconPicker/ColorIconPicker.d.ts",
+      "default": "./components/uis/ColorIconPicker/ColorIconPicker.js"
+    },
     "./CustomPressable": {
       "types": "./components/uis/CustomPressable/CustomPressable.d.ts",
       "default": "./components/uis/CustomPressable/CustomPressable.js"
@@ -95,6 +99,10 @@
     "./Menu": {
       "types": "./components/modals/Menu/Menu.d.ts",
       "default": "./components/modals/Menu/Menu.js"
+    },
+    "./OptionList": {
+      "types": "./components/uis/OptionList/OptionList.d.ts",
+      "default": "./components/uis/OptionList/OptionList.js"
     },
     "./PageIndicator": {
       "types": "./components/uis/PageIndicator/PageIndicator.d.ts",
