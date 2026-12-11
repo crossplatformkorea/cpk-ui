@@ -19,6 +19,7 @@ export const SITE_PAGES: Record<string, string> = {
   'docs/guides/migrating-to-1.0.md': 'Guides/Migrating from 0.9 to 1.0',
   'docs/VERSIONING.md': 'Guides/Versioning',
   'docs/releases/1.0.0-alpha.0.md': 'Releases/1.0.0 alpha 0',
+  'docs/releases/1.0.0-alpha.1.md': 'Releases/1.0.0 alpha 1',
 };
 
 /** The address of a documentation page, from its title, as Storybook derives it. */

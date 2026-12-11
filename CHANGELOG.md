@@ -2,7 +2,10 @@
 
 All notable changes to cpk-ui are documented here.
 
-## Unreleased
+## 1.0.0-alpha.1 - 2026-12-12
+
+The second prerelease of 1.0.0, published under the `alpha` tag. An app on
+1.0.0-alpha.0 needs no change to update.
 
 ### Added
 
@@ -26,6 +29,12 @@ All notable changes to cpk-ui are documented here.
   covered while it is typed in.
 - An option, a swatch or an icon under a search field takes the first tap
   while the keyboard is open, also in a sheet opened from a scroll view.
+
+### Documentation
+
+- The migration guide lists every default that is drawn differently from
+  0.9 and how to get the 0.9 look back, and removing `$fontWeight` from body
+  text is a step of its own.
 
 ## 1.0.0-alpha.0 - 2026-12-09
 
