@@ -24,6 +24,19 @@ import {paddingOf} from '../../../utils/padding';
 export type SegmentedControlSizeType = 'small' | 'medium' | 'large' | number;
 export type SegmentedControlColorType =
   'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'light';
+export type SegmentedControlVariantType = 'outlined' | 'capsule';
+export type SegmentedControlRoleType = 'group' | 'tablist';
+
+export type SegmentedControlColors = {
+  /** The surface behind the segments. */
+  track?: string;
+  /** The fill of the selected segment. Set `selectedText` with it. */
+  selected?: string;
+  /** The text of the selected segment. */
+  selectedText?: string;
+  /** The text of the other segments. */
+  text?: string;
+};
 
 export type SegmentedControlItem<T extends string | number = string | number> =
   {
@@ -46,9 +59,12 @@ export type SegmentedControlItem<T extends string | number = string | number> =
   };
 
 type Styles = {
-  /** The bordered row that holds the segments. */
+  /** The row that holds the segments: bordered, or the track of a capsule. */
   container?: StyleProp<ViewStyle>;
-  /** Every segment. */
+  /**
+   * Every segment. In the `capsule` variant it is the capsule drawn inside
+   * the segment, which is shorter than the track.
+   */
   segment?: StyleProp<ViewStyle>;
   /** The selected segment, on top of `segment`. */
   selectedSegment?: StyleProp<ViewStyle>;
@@ -83,14 +99,41 @@ export type SegmentedControlProps<T extends string | number = string | number> =
      * it is already selected.
      */
     onValueChange?: (value: T) => void;
+    /**
+     * `outlined` is a bordered row whose selected segment is filled from edge
+     * to edge. `capsule` is a rounded track of a fixed height, on which the
+     * selected segment is a shorter capsule of its own, for a compact filter
+     * above a list.
+     */
+    variant?: SegmentedControlVariantType;
     /** The theme color that fills the selected segment. */
     color?: SegmentedControlColorType;
     /**
-     * Padding of each segment, vertical by horizontal: `small` is 6 by 8,
-     * `medium` 8 by 12 and `large` 12 by 16. A number gives 0.4 and 0.8 times
-     * itself. The text size stays the same.
+     * Colors of single parts, over those of the theme and of `color`: `track`,
+     * `selected`, `selectedText` and `text`. Use it for a color that is data,
+     * such as the color of the list being filtered.
+     */
+    colors?: SegmentedControlColors;
+    /**
+     * `outlined`: padding of each segment, vertical by horizontal: `small` is
+     * 6 by 8, `medium` 8 by 12 and `large` 12 by 16. A number gives 0.4 and
+     * 0.8 times itself. `capsule`: height of the track, with a capsule 8
+     * points shorter: `small` is 36, `medium` 44 and `large` 52, and a number
+     * is the height itself. The text size stays the same.
      */
     size?: SegmentedControlSizeType;
+    /**
+     * How far the text of a segment grows with the text size of the system:
+     * 1.25 stops at 125%. `capsule` has a fixed height and defaults to 1.25;
+     * `outlined` grows with its text and has no limit.
+     */
+    maxFontSizeMultiplier?: number;
+    /**
+     * What the control is to assistive technology. `group`, the default:
+     * buttons, in a group when there is an `accessibilityLabel`. `tablist`:
+     * tabs in a tab list, for a control that switches the content below it.
+     */
+    role?: SegmentedControlRoleType;
     /**
      * Stops every segment from being pressed and dims the control. The
      * selected segment stays highlighted.
@@ -110,7 +153,8 @@ export type SegmentedControlProps<T extends string | number = string | number> =
     styles?: Styles;
     /**
      * Corner radius of the control. The first and last segments round their
-     * outer corners to match.
+     * outer corners to match. It is 8 by default; a `capsule` is fully
+     * rounded by default, and its inner capsule follows the track.
      */
     borderRadius?: number;
   };
@@ -122,20 +166,78 @@ type SegmentSize = {
   height: number;
 };
 
+/** How much shorter than its track a capsule is, in points. */
+const CAPSULE_INSET = 8;
+
+const capsuleTrackHeight = (size: SegmentedControlSizeType): number =>
+  typeof size === 'number'
+    ? size
+    : size === 'large'
+      ? 52
+      : size === 'small'
+        ? 36
+        : 44;
+
 // Calculate styles based on theme and props
 const calculateStyles = ({
   theme,
+  variant,
   color,
+  colors,
   size,
   borderRadius,
   styles,
 }: {
   theme: CpkTheme;
+  variant: SegmentedControlVariantType;
   color: SegmentedControlColorType;
+  colors?: SegmentedControlColors;
   size: SegmentedControlSizeType;
-  borderRadius: number;
+  borderRadius?: number;
   styles?: Styles;
 }) => {
+  const selectedSegment = [
+    {backgroundColor: colors?.selected ?? theme.button[color].bg},
+    styles?.selectedSegment,
+  ];
+  const selectedText = [
+    css`
+      color: ${colors?.selectedText ?? theme.button[color].text};
+      font-weight: 600;
+    `,
+    styles?.selectedText,
+  ];
+
+  if (variant === 'capsule') {
+    const height = capsuleTrackHeight(size);
+    const capsuleHeight = Math.max(height - CAPSULE_INSET, 0);
+    const radius = borderRadius ?? height / 2;
+
+    return {
+      wrapper: [
+        baseStyles.track,
+        {
+          backgroundColor: colors?.track ?? theme.bg.paper,
+          borderRadius: radius,
+          height,
+        },
+      ],
+      container: styles?.container,
+      segment: [baseStyles.capsuleSegment, {minHeight: height}],
+      capsule: [
+        baseStyles.capsule,
+        {
+          borderRadius: Math.max(radius - CAPSULE_INSET / 2, 0),
+          height: capsuleHeight,
+        },
+        styles?.segment,
+      ],
+      selectedSegment,
+      text: [{color: colors?.text ?? theme.text.label}, styles?.text],
+      selectedText,
+    };
+  }
+
   const padding =
     typeof size === 'number'
       ? `${size * 0.4}px ${size * 0.8}px`
@@ -149,13 +251,13 @@ const calculateStyles = ({
     wrapper: [
       css`
         flex-direction: row;
-        background-color: ${theme.bg.paper};
+        background-color: ${colors?.track ?? theme.bg.paper};
         border-top-color: ${theme.bg.disabled};
         border-bottom-color: ${theme.bg.disabled};
         border-left-color: ${theme.bg.disabled};
         border-right-color: ${theme.bg.disabled};
         border-width: 1px;
-        border-radius: ${borderRadius}px;
+        border-radius: ${borderRadius ?? 8}px;
       `,
     ],
     container: styles?.container,
@@ -169,25 +271,10 @@ const calculateStyles = ({
       `,
       styles?.segment,
     ],
-    selectedSegment: [
-      css`
-        background-color: ${theme.button[color].bg};
-      `,
-      styles?.selectedSegment,
-    ],
-    text: [
-      css`
-        color: ${theme.text.basic};
-      `,
-      styles?.text,
-    ],
-    selectedText: [
-      css`
-        color: ${theme.button[color].text};
-        font-weight: 600;
-      `,
-      styles?.selectedText,
-    ],
+    capsule: undefined,
+    selectedSegment,
+    text: [{color: colors?.text ?? theme.text.basic}, styles?.text],
+    selectedText,
   };
 };
 
@@ -198,13 +285,17 @@ function SegmentedControlContainer<
   values,
   selectedValue,
   onValueChange,
+  variant = 'outlined',
   color = 'primary',
+  colors,
   size = 'medium',
+  maxFontSizeMultiplier,
+  role = 'group',
   disabled = false,
   accessibilityLabel,
   style,
   styles,
-  borderRadius = 8,
+  borderRadius,
 }: SegmentedControlProps<T>): ReactElement {
   const {theme} = useTheme();
   // `styles.segment` and `styles.selectedSegment` can give segments different
@@ -216,19 +307,31 @@ function SegmentedControlContainer<
     () =>
       calculateStyles({
         theme,
+        variant,
         color,
+        colors,
         size,
         borderRadius,
         styles,
       }),
-    [theme, color, size, borderRadius, styles],
+    [theme, variant, color, colors, size, borderRadius, styles],
   );
+
+  const isCapsule = variant === 'capsule';
+  const isTabList = role === 'tablist';
+  // A capsule cannot grow with its text, so the text stops growing.
+  const fontScaleLimit =
+    maxFontSizeMultiplier ?? (isCapsule ? 1.25 : undefined);
 
   // Set once a segment is measured with no room for its label.
   const [sizedByContentStyle, reportLabelRoom] = useSizedByContent();
   const segmentPadding = useMemo(
-    () => paddingOf(compositeStyles.segment).horizontal,
-    [compositeStyles.segment],
+    () =>
+      paddingOf(compositeStyles.segment).horizontal +
+      (compositeStyles.capsule
+        ? paddingOf(compositeStyles.capsule).horizontal
+        : 0),
+    [compositeStyles.segment, compositeStyles.capsule],
   );
 
   const handleSegmentLayout = useCallback(
@@ -260,10 +363,11 @@ function SegmentedControlContainer<
 
   // Memoize segments rendering
   const segments = useMemo(() => {
-    const cornerRadius = Math.max(borderRadius - 1, 0);
+    const cornerRadius = Math.max((borderRadius ?? 8) - 1, 0);
     // `hitSlop` names physical sides, and the start is on the right in a
     // right-to-left layout.
     const rtl = isRTL();
+    const TextOfSegment = isCapsule ? Typography.Body3 : Typography.Body2;
 
     return values.map((item, index) => {
       const isSelected = selectedValue === item.value;
@@ -284,6 +388,24 @@ function SegmentedControlContainer<
       const after = isLast ? outside : 0;
       const overhang = <TouchTargetOverhang height={size?.height} />;
 
+      const label =
+        typeof item.text === 'string' ? (
+          <TextOfSegment
+            // A label too long for its segment ends in an ellipsis. On two
+            // lines it would break inside a word.
+            maxFontSizeMultiplier={fontScaleLimit}
+            numberOfLines={1}
+            style={[
+              compositeStyles.text,
+              isSelected && compositeStyles.selectedText,
+            ]}
+          >
+            {item.text}
+          </TextOfSegment>
+        ) : (
+          item.text
+        );
+
       return (
         <TouchableOpacity
           key={`segment-${index}`}
@@ -292,10 +414,13 @@ function SegmentedControlContainer<
             item.accessibilityLabel ??
             (typeof item.text === 'string' ? item.text : undefined)
           }
-          accessibilityRole="button"
+          accessibilityRole={isTabList ? 'tab' : 'button'}
           accessibilityState={{selected: isSelected}}
           aria-disabled={disabled}
-          aria-pressed={isSelected}
+          // A tab is selected; a button is pressed.
+          {...(isTabList
+            ? {'aria-selected': isSelected}
+            : {'aria-pressed': isSelected})}
           activeOpacity={0.7}
           disabled={disabled}
           hitSlop={
@@ -313,8 +438,8 @@ function SegmentedControlContainer<
           style={[
             compositeStyles.segment,
             sizedByContentStyle,
-            isSelected && compositeStyles.selectedSegment,
-            {
+            !isCapsule && isSelected && compositeStyles.selectedSegment,
+            !isCapsule && {
               borderTopLeftRadius: isFirst ? cornerRadius : 0,
               borderBottomLeftRadius: isFirst ? cornerRadius : 0,
               borderTopRightRadius: isLast ? cornerRadius : 0,
@@ -337,20 +462,18 @@ function SegmentedControlContainer<
           ) : (
             overhang
           )}
-          {typeof item.text === 'string' ? (
-            <Typography.Body2
-              // A label too long for its segment ends in an ellipsis. On two
-              // lines it would break inside a word.
-              numberOfLines={1}
+          {isCapsule ? (
+            <View
               style={[
-                compositeStyles.text,
-                isSelected && compositeStyles.selectedText,
+                compositeStyles.capsule,
+                isSelected && compositeStyles.selectedSegment,
               ]}
+              testID={`segment-capsule-${index}`}
             >
-              {item.text}
-            </Typography.Body2>
+              {label}
+            </View>
           ) : (
-            item.text
+            label
           )}
         </TouchableOpacity>
       );
@@ -365,6 +488,9 @@ function SegmentedControlContainer<
     sizes,
     compositeStyles,
     borderRadius,
+    fontScaleLimit,
+    isCapsule,
+    isTabList,
     theme.bg.disabled,
   ]);
 
@@ -377,9 +503,11 @@ function SegmentedControlContainer<
       style={[disabled && baseStyles.disabled, style]}
       testID={testID}
       // A label needs a role to be valid on the web.
-      {...(accessibilityLabel
-        ? {accessibilityLabel, role: 'group' as const}
-        : null)}
+      {...(isTabList
+        ? {accessibilityLabel, role: 'tablist' as const}
+        : accessibilityLabel
+          ? {accessibilityLabel, role: 'group' as const}
+          : null)}
     >
       <View style={[compositeStyles.wrapper, compositeStyles.container]}>
         {segments}
@@ -391,6 +519,25 @@ function SegmentedControlContainer<
 const baseStyles = StyleSheet.create({
   disabled: {
     opacity: DISABLED_OPACITY,
+  },
+  track: {
+    alignItems: 'center',
+    columnGap: 2,
+    flexDirection: 'row',
+    paddingHorizontal: 4,
+  },
+  // As tall as the track, so that the whole of it takes the press.
+  capsuleSegment: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: 2,
+  },
+  capsule: {
+    alignItems: 'center',
+    alignSelf: 'stretch',
+    justifyContent: 'center',
+    paddingHorizontal: 6,
   },
   // As tall as the segment and wider than it. A touch on it is a touch on
   // the segment.

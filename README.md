@@ -175,14 +175,14 @@ current window. Every token and its default is in the
 
 ## Components
 
-| Area             | Components                                                                                                                   |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Actions          | Button, CustomPressable, Fab, IconButton                                                                                     |
-| Inputs           | Calendar, Checkbox, Chip, EditText, RadioGroup, Rating, SegmentedControl, Select, Slider, SwitchToggle, TimePicker           |
-| Feedback         | AlertDialog, BottomSheet, ErrorBoundary, LoadingIndicator, Menu, ProgressBar, SelectionFeedback, Skeleton, Snackbar, Tooltip |
-| Display          | Accordion, Avatar, Badge, Card, Hr, Icon, PageIndicator, ParallaxHeader, ReorderableList, Tabs, Typography                   |
-| Charts           | DonutChart, LineChart                                                                                                        |
-| Media and system | PinchZoom, StatusBarBrightness                                                                                               |
+| Area             | Components                                                                                                                                      |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Actions          | Button, CustomPressable, Fab, IconButton                                                                                                        |
+| Inputs           | Calendar, Checkbox, Chip, ColorIconPicker, EditText, OptionList, RadioGroup, Rating, SegmentedControl, Select, Slider, SwitchToggle, TimePicker |
+| Feedback         | AlertDialog, BottomSheet, ErrorBoundary, LoadingIndicator, Menu, ProgressBar, SelectionFeedback, Skeleton, Snackbar, Tooltip                    |
+| Display          | Accordion, Avatar, Badge, Card, Hr, Icon, PageIndicator, ParallaxHeader, ReorderableList, Tabs, Typography                                      |
+| Charts           | DonutChart, LineChart                                                                                                                           |
+| Media and system | PinchZoom, StatusBarBrightness                                                                                                                  |
 
 Each public component has automated tests and Storybook coverage for its main
 states. Use the [live Storybook](https://ui.crossplatformkorea.com) to inspect
