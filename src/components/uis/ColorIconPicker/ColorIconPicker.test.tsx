@@ -382,6 +382,10 @@ describe('[ColorIconPicker] inline', () => {
       StyleSheet.flatten(screen.getByTestId('color-icon-picker').props.style)
         .opacity,
     ).toBe(0.55);
+    expect(screen.getByTestId('color-icon-picker')).toHaveProp(
+      'aria-disabled',
+      true,
+    );
     expect(byId('color-navy').props.accessibilityState.disabled).toBe(true);
     expect(byId('icon-Wallet').props.accessibilityState.disabled).toBe(true);
     expect(byId('search').props.editable).toBe(false);

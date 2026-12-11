@@ -471,6 +471,8 @@ function Fields<C extends string, I extends string>({
 
   return (
     <View
+      // Dimmed text is not meant to be read; this says so to the web too.
+      aria-disabled={disabled || undefined}
       onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       style={[
         baseStyles.container,
