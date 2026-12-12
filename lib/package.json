@@ -1,6 +1,6 @@
 {
   "name": "cpk-ui",
-  "version": "1.0.0-alpha.1",
+  "version": "1.0.0",
   "main": "index",
   "react-native": "index",
   "module": "index",

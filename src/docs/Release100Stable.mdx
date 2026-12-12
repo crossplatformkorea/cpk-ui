@@ -1,0 +1,8 @@
+import {Markdown, Meta} from '@storybook/addon-docs/blocks';
+
+import notes from '../../docs/releases/1.0.0.md?raw';
+import {onSite} from './onSite';
+
+<Meta title="Releases/1.0.0" />
+
+<Markdown>{onSite(notes, 'docs/releases/')}</Markdown>
