@@ -2,6 +2,13 @@
 
 All notable changes to cpk-ui are documented here.
 
+## 1.0.0 - 2026-12-12
+
+The first stable major, published under `latest`. It is the same code as
+1.0.0-alpha.1; the install lines in the README, the installation guide and
+the site no longer ask for the `alpha` tag. Everything since 0.9.4 is in the
+two alpha entries below.
+
 ## 1.0.0-alpha.1 - 2026-12-12
 
 The second prerelease of 1.0.0, published under the `alpha` tag. An app on

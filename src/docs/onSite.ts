@@ -20,6 +20,7 @@ export const SITE_PAGES: Record<string, string> = {
   'docs/VERSIONING.md': 'Guides/Versioning',
   'docs/releases/1.0.0-alpha.0.md': 'Releases/1.0.0 alpha 0',
   'docs/releases/1.0.0-alpha.1.md': 'Releases/1.0.0 alpha 1',
+  'docs/releases/1.0.0.md': 'Releases/1.0.0',
 };
 
 /** The address of a documentation page, from its title, as Storybook derives it. */
