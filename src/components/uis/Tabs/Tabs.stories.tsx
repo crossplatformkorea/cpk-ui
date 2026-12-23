@@ -32,7 +32,7 @@ const meta = {
       accessibility: [
         '- The bar has the `tablist` role and is named by `accessibilityLabel`; give it one.',
         '- Each tab has the `tab` role and is named by its `text`, so an icon in `startElement` is not announced. A tab reports whether it is selected and whether it is disabled.',
-        '- On the web only the selected tab is in the tab order. The Left and Right arrow keys move to the previous and the next enabled tab and wrap around, and Home and End go to the first and the last. The tab the keys reach is selected and focused at once. The arrows swap in a right-to-left layout.',
+        '- On the web only the selected tab is in the tab order, or the first enabled one when the selected tab is disabled or missing; Space selects it. The Left and Right arrow keys move to the previous and the next enabled tab and wrap around, and Home and End go to the first and the last. The tab the keys reach is selected and focused at once. The arrows swap in a right-to-left layout.',
         '- A tab is at least 44 points tall.',
         '- A scrollable bar scrolls to keep the selected tab in view.',
         '- The indicator slides to the selected tab in 200 ms. With reduced motion on it moves without a transition, and a scrollable bar jumps to the tab.',

@@ -929,8 +929,17 @@ function CalendarContainer(
 
   // ── roving focus target ─────────────────────────────────────────────────────
   const tabbableKey = useMemo<CalendarDateKey>(() => {
+    // An outside day that is not drawn cannot be focused. The month after this
+    // one draws its own days when it is shown beside it.
     const inPage = (key: CalendarDateKey): boolean =>
-      key >= currentGrid.firstKey && key <= currentGrid.lastKey;
+      key >= currentGrid.firstKey &&
+      key <= currentGrid.lastKey &&
+      (showOutsideDays ||
+        currentGrid.days.some(
+          (day) =>
+            day.key === key &&
+            (!day.isOutside || (monthsToShow > 1 && key > pageKey)),
+        ));
 
     if (focusedKey !== null && inPage(focusedKey)) {
       return focusedKey;
@@ -951,7 +960,15 @@ function CalendarContainer(
     }
 
     return currentGrid.firstKey;
-  }, [currentGrid, focusedKey, selectedKey, todayKey]);
+  }, [
+    currentGrid,
+    focusedKey,
+    monthsToShow,
+    pageKey,
+    selectedKey,
+    showOutsideDays,
+    todayKey,
+  ]);
 
   const handleKeyDown = useCallback(
     (event: KeyboardEventLike) => {
@@ -1083,7 +1100,8 @@ function CalendarContainer(
           selectedKey={selectedKey}
           showOutsideDays={showOutsideDays}
           showWeekNumbers={showWeekNumbers}
-          tabbableKey={tabbableKey}
+          // One day of the calendar is in the tab order, and it is in sight.
+          tabbableKey={isVisibleSlot ? tabbableKey : null}
           testID={gridTestID}
           todayKey={todayKey}
         />

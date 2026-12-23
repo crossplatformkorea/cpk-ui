@@ -1,5 +1,5 @@
 import {act, renderHook} from '@testing-library/react-native';
-import {Animated, Easing} from 'react-native';
+import {Animated, Easing, Platform} from 'react-native';
 
 import {
   useFadeAnimation,
@@ -100,5 +100,21 @@ describe('[hooks] useAnimations', () => {
       useNativeDriver: false,
     });
     expect(valueOf(result.current)).toBe(1);
+  });
+
+  it('leaves the native driver out on the web, which has none', () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+
+    for (const useAnimation of [
+      useFadeAnimation,
+      useSlideAnimation,
+      useRotateAnimation,
+    ]) {
+      timing.mockClear();
+      renderHook(() => useAnimation(true));
+
+      expect(timing).toHaveBeenCalled();
+      expect(lastConfig().useNativeDriver).toBe(false);
+    }
   });
 });

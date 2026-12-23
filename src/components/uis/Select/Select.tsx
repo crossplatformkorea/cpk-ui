@@ -3,12 +3,13 @@
  *
  * A field that opens a list to choose one value from.
  */
-import React, {useCallback, useState, type ReactElement} from 'react';
+import React, {useCallback, useRef, useState, type ReactElement} from 'react';
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
 import {Platform, Pressable, StyleSheet, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {growFromContent} from '../../../utils/flex';
+import {keyOf, type KeyEventLike} from '../../../utils/keyboard';
 import {BottomSheet} from '../../modals/BottomSheet/BottomSheet';
 import {Button} from '../Button/Button';
 import {Icon} from '../Icon/Icon';
@@ -160,6 +161,41 @@ export function Select<T extends string | number = string | number>({
     [choose, confirms],
   );
 
+  const openList = (): void => {
+    if (disabled) {
+      return;
+    }
+
+    // Every opening starts from the value there is.
+    setMarked(selectedValue);
+    setOpen(true);
+  };
+
+  // react-native-web opens the field on Enter only. A combobox also opens on
+  // Space and on the up and down arrows. Space opens it when it is let go: the
+  // list takes the focus, and a Space still held down would press what it
+  // lands on.
+  const spaceIsDown = useRef(false);
+  const onKeyDown = (event: KeyEventLike): void => {
+    const key = keyOf(event);
+
+    if (key === ' ' || key === 'ArrowDown' || key === 'ArrowUp') {
+      event.preventDefault?.();
+
+      if (key === ' ') {
+        spaceIsDown.current = true;
+      } else {
+        openList();
+      }
+    }
+  };
+  const onKeyUp = (event: KeyEventLike): void => {
+    if (keyOf(event) === ' ' && spaceIsDown.current) {
+      spaceIsDown.current = false;
+      openList();
+    }
+  };
+
   return (
     <View style={[style, styles?.container]} testID={testID}>
       {label ? (
@@ -187,11 +223,7 @@ export function Select<T extends string | number = string | number>({
         aria-expanded={open}
         aria-haspopup="dialog"
         disabled={disabled}
-        onPress={() => {
-          // Every opening starts from the value there is.
-          setMarked(selectedValue);
-          setOpen(true);
-        }}
+        onPress={openList}
         style={({pressed}) => [
           baseStyles.field,
           {
@@ -203,6 +235,9 @@ export function Select<T extends string | number = string | number>({
           styles?.field,
         ]}
         testID={`${testID}-field`}
+        {...(Platform.OS === 'web'
+          ? {'aria-invalid': error ? true : undefined, onKeyDown, onKeyUp}
+          : null)}
       >
         <Typography.Body2
           numberOfLines={1}

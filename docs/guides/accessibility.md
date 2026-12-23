@@ -59,18 +59,20 @@ keys:
 | `Calendar`        | Arrow keys move focus by day and by week, Home and End to the ends of the week, Page Up and Page Down by month |
 | `Menu`            | Up and Down move between items, Home and End to the first and last, Escape closes                              |
 | `ReorderableList` | Up and Down on the handle move the item, without dragging                                                      |
+| `Select`          | Enter, Space, Up and Down open the list                                                                        |
 | `Slider`          | Arrow keys change the value by a step, Home and End set the minimum and maximum                                |
-| `Tabs`            | Left and Right move between tabs, Home and End to the first and last                                           |
+| `Tabs`            | Left and Right move between tabs, Home and End to the first and last, Space selects the focused tab            |
 | `TimePicker`      | The AM and PM options are one tab stop; an arrow key moves to the other option and chooses it                  |
 | `PinchZoom`       | With an `accessibilityLabel`: arrow keys zoom in and out, Home and End go to the smallest and largest scale    |
 | `Tooltip`         | Opens on focus, closes on blur or Escape                                                                       |
 
 ## Right to left
 
-`Calendar`, `Menu`, `PageIndicator`, `ProgressBar`, `Slider`, `SwitchToggle`,
-`Tabs` and `Tooltip` follow the layout direction: what fills, slides or opens
-from the left in English does so from the right in Arabic or Hebrew, and the
-arrow keys swap with it. Give `PageIndicator` its `progress` counted from the
+`Calendar`, `Menu`, `PageIndicator`, `ProgressBar`, `Rating`,
+`SegmentedControl`, `Slider`, `SwitchToggle`, `Tabs` and `Tooltip` follow the
+layout direction: what fills, slides or opens from the left in English does so
+from the right in Arabic or Hebrew, and the arrow keys swap with it. A
+`LineChart` keeps its first point on the left, and a `TimePicker` its hour. Give `PageIndicator` its `progress` counted from the
 first page; a horizontal `ScrollView` on Android reports its offset from the
 left edge in a right-to-left layout. Native reads
 `I18nManager.isRTL`; the web reads the direction of the document, or of the
@@ -108,9 +110,9 @@ TalkBack.
   the language of the device, and on an engine without `Intl.DisplayNames` the
   names are English. The other words a component says by itself are English
   until you pass them: `labels` on `Accordion`, `Calendar`, `EditText`, `Fab`
-  and `Rating`, `closeAccessibilityLabel` on `AlertDialog`, `BottomSheet` and
-  `Chip`, and `formatAccessibilityValue` on `PageIndicator`. `labels` on
-  `TimePicker` replaces the names it found.
+  and `Rating`, `closeAccessibilityLabel` on `AlertDialog`, `BottomSheet`,
+  `Chip` and `Snackbar`, and `formatAccessibilityValue` on `PageIndicator`.
+  `labels` on `TimePicker` replaces the names it found.
 - **Text for a chart.** A chart is a drawing. Give `DonutChart` and
   `LineChart` an `accessibilityLabel` that says what the data shows.
 - **Meaning that is not color alone.** `success` and `danger` are colors. Add

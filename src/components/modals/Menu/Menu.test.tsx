@@ -2,6 +2,7 @@ import React, {type ReactElement} from 'react';
 import {
   AccessibilityInfo,
   Animated,
+  Dimensions,
   I18nManager,
   Modal,
   Platform,
@@ -258,6 +259,34 @@ describe('[Menu]', () => {
       screen.rerender(Component({visible: true}));
 
       expect(MockNativeMethods.measureInWindow).toHaveBeenCalledTimes(2);
+    });
+
+    it('follows the anchor when the window changes size while it is open', () => {
+      const deviceScreen = Dimensions.get('screen');
+      const window = Dimensions.get('window');
+
+      render(Component());
+      layoutMenu();
+      // The device is turned: the same button is somewhere else now.
+      MockNativeMethods.measureInWindow.mockImplementation(
+        (callback: (...rect: number[]) => void) => callback(500, 60, 40, 40),
+      );
+
+      try {
+        act(() => {
+          Dimensions.set({
+            screen: deviceScreen,
+            window: {width: 844, height: 390, scale: 2, fontScale: 1},
+          });
+        });
+
+        expect(StyleSheet.flatten(menu().props.style)).toMatchObject({
+          left: 500,
+          top: 104,
+        });
+      } finally {
+        act(() => Dimensions.set({screen: deviceScreen, window}));
+      }
     });
   });
 

@@ -320,6 +320,32 @@ describe('[Accordion] event test', () => {
   });
 });
 
+describe('[Accordion] rows', () => {
+  const rows = [{title: 'Meal', items: ['Edit']}];
+
+  it('tells assistive technology that a row can be pressed', () => {
+    const onPressItem = jest.fn();
+    const screen = render(
+      createComponent(
+        <Accordion data={rows} expandAllOnStart onPressItem={onPressItem} />,
+      ),
+    );
+
+    fireEvent.press(screen.getByRole('button', {name: 'Edit'}));
+
+    expect(onPressItem).toHaveBeenCalledWith('Meal', 'Edit');
+  });
+
+  it('has no button for a row that does nothing', () => {
+    const screen = render(
+      createComponent(<Accordion data={rows} expandAllOnStart />),
+    );
+
+    expect(screen.getByText('Edit')).toBeTruthy();
+    expect(screen.queryByRole('button', {name: 'Edit'})).toBeNull();
+  });
+});
+
 describe('[Accordion] sizes', () => {
   it('should render with small size', () => {
     props = createTestProps({
@@ -535,5 +561,16 @@ describe('[Accordion] memoized sections', () => {
     act(() => setSize('large'));
 
     expect(renderTitle).toHaveBeenCalledTimes(data.length * 2);
+  });
+});
+
+describe('[Accordion] testID', () => {
+  it('identifies the outer view, and leaves the ids of the sections alone', () => {
+    const screen = render(
+      createComponent(<Accordion data={data} testID="faq" />),
+    );
+
+    expect(screen.getAllByTestId('faq')).toHaveLength(1);
+    expect(screen.getByTestId('title-0')).toBeTruthy();
   });
 });

@@ -3,7 +3,7 @@
  *
  * See the style guide: https://github.com/hyochan/style-guide/blob/main/docs/REACT.md
  */
-import React from 'react';
+import React, {type ReactElement} from 'react';
 import type {StyleProp, ViewStyle} from 'react-native';
 import {View} from 'react-native';
 import {styled} from 'kstyled';
@@ -72,7 +72,7 @@ export default function Card({
   style,
   styles,
   onPress,
-}: CardProps): JSX.Element {
+}: CardProps): ReactElement {
   const {theme} = useTheme();
 
   const shadowStyle = React.useMemo(

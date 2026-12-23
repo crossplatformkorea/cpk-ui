@@ -80,6 +80,9 @@ function PagerPage({
 
   return (
     <Animated.View
+      // Mounted ahead of a swipe, and out of sight until then.
+      accessibilityElementsHidden={offset !== 0}
+      importantForAccessibility={offset === 0 ? 'auto' : 'no-hide-descendants'}
       pointerEvents={offset === 0 ? 'auto' : 'none'}
       style={[PAGE, {height}, animatedStyle]}
     >

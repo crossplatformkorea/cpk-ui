@@ -1,7 +1,7 @@
 import '@testing-library/jest-native/extend-expect';
 
 import React from 'react';
-import {Platform, StyleSheet} from 'react-native';
+import {I18nManager, Platform, StyleSheet} from 'react-native';
 import {Circle, Text as SvgText} from 'react-native-svg';
 import {fireEvent, render} from '@testing-library/react-native';
 
@@ -349,5 +349,134 @@ describe('[LineChart]', () => {
 
     expect(screen.getByTestId('line-chart')).toHaveStyle({height: 160});
     expect(screen.getByTestId('line-chart-point-23')).toBeTruthy();
+  });
+});
+
+describe('[LineChart] layout', () => {
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  const days = Array.from({length: 30}, (_, index) => ({
+    key: `day-${index + 1}`,
+    label: `Day ${index + 1}`,
+    value: index,
+  }));
+
+  type Label = {text: string; x: number};
+
+  const labelsOf = (view: ReturnType<typeof render>): Label[] =>
+    view
+      .UNSAFE_getAllByType(SvgText)
+      .filter((node) => node.props.fontSize === 10)
+      .map((node) => ({text: node.props.children, x: node.props.x}));
+
+  it('keeps each press target over its point in a right-to-left layout', () => {
+    // React Native swaps left and right there, and the drawing stays as it is.
+    jest.replaceProperty(I18nManager, 'isRTL', true);
+
+    const view = render(
+      createComponent(<LineChart data={data} onSelect={jest.fn()} />),
+    );
+    const style = StyleSheet.flatten(
+      view.getByTestId('line-chart-point-2').props.style,
+    );
+
+    // The last point is drawn on the right: 230 to 320 from the left edge.
+    expect(style.end).toBe(230);
+    expect(style.left).toBeUndefined();
+  });
+
+  it('draws every label while they fit', () => {
+    const view = render(createComponent(<LineChart data={data} />));
+
+    expect(labelsOf(view).map(({text}) => text)).toEqual(['Jan', 'Feb', 'Mar']);
+    expect(labelsOf(view).map(({x}) => x)).toEqual([20, 160, 300]);
+  });
+
+  it.each([
+    ['dates', (index: number) => `12/${String(index + 1).padStart(2, '0')}`],
+    ['times', (index: number) => `${String(index + 8).padStart(2, '0')}:00`],
+  ])('draws every one of twelve %s across a phone', (_, label) => {
+    const view = render(
+      createComponent(
+        <LineChart
+          data={Array.from({length: 12}, (__, index) => ({
+            key: String(index),
+            label: label(index),
+            value: index,
+          }))}
+        />,
+      ),
+    );
+
+    fireEvent(view.getByTestId('line-chart'), 'layout', {
+      nativeEvent: {layout: {width: 343, height: 220}},
+    });
+
+    expect(labelsOf(view)).toHaveLength(12);
+  });
+
+  it('draws the only label among empty ones', () => {
+    const view = render(
+      createComponent(
+        <LineChart
+          data={Array.from({length: 9}, (_, index) => ({
+            key: String(index),
+            label: index === 3 ? 'September 15' : '',
+            value: index,
+          }))}
+        />,
+      ),
+    );
+
+    expect(labelsOf(view).map(({text}) => text)).toEqual(['September 15']);
+  });
+
+  it('leaves labels out rather than drawing them over each other', () => {
+    const view = render(createComponent(<LineChart data={days} />));
+    const labels = labelsOf(view);
+
+    expect(labels.length).toBeGreaterThan(3);
+    expect(labels.length).toBeLessThan(12);
+    expect(labels[0].text).toBe('Day 1');
+    // Every point is still drawn.
+    expect(view.UNSAFE_getAllByType(Circle)).toHaveLength(30);
+
+    // "Day 30" is about 30 points wide at this size.
+    for (let index = 1; index < labels.length; index += 1) {
+      expect(labels[index].x - labels[index - 1].x).toBeGreaterThan(30);
+    }
+  });
+
+  it('always draws the label of the selected point', () => {
+    const view = render(
+      createComponent(<LineChart data={days} selectedKey="day-12" />),
+    );
+    const labels = labelsOf(view);
+
+    expect(labels.map(({text}) => text)).toContain('Day 12');
+
+    for (let index = 1; index < labels.length; index += 1) {
+      expect(labels[index].x - labels[index - 1].x).toBeGreaterThan(30);
+    }
+  });
+
+  it('keeps long labels at the ends inside the chart', () => {
+    const view = render(
+      createComponent(
+        <LineChart
+          data={[
+            {key: 'a', label: 'First quarter', value: 1},
+            {key: 'b', label: 'Fourth quarter', value: 2},
+          ]}
+        />,
+      ),
+    );
+    const [first, last] = labelsOf(view);
+
+    // Half of about 70 points, on both sides of the middle of the label.
+    expect(first.x).toBeGreaterThanOrEqual(32);
+    expect(last.x).toBeLessThanOrEqual(320 - 32);
   });
 });

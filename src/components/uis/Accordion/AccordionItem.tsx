@@ -8,7 +8,9 @@ import Animated, {
   ReduceMotion,
   useReducedMotion,
 } from 'react-native-reanimated';
+import {useLayoutDirection} from '../../../hooks/useLayoutDirection';
 import {useTheme} from '../../../providers/ThemeProvider';
+import {mirroredMargins} from '../../../utils/direction';
 import {Icon} from '../Icon/Icon';
 import {Typography} from '../Typography/Typography';
 import type {AccordionBaseProps} from './Accordion';
@@ -59,6 +61,7 @@ function AccordionItemContainer<T, K>({
 }: Props<T, K>): ReactElement {
   const {theme} = useTheme();
   const reducedMotion = useReducedMotion();
+  const [rtl, onTitleLayout] = useLayoutDirection();
   const [localExpanded, setLocalExpanded] = useState(!collapseOnStart);
   const expanded = controlledExpanded ?? localExpanded;
   const duration = shouldAnimate && !reducedMotion ? animDuration : 0;
@@ -128,7 +131,10 @@ function AccordionItemContainer<T, K>({
     <Animated.View
       style={[
         {
-          marginRight: toggleElementPosition === 'left' ? horizontal : 0,
+          ...mirroredMargins(
+            {right: toggleElementPosition === 'left' ? horizontal : 0},
+            rtl,
+          ),
           transform: [{rotate: expanded ? '180deg' : '0deg'}],
           transitionProperty: 'transform',
           transitionDuration: duration,
@@ -168,6 +174,7 @@ function AccordionItemContainer<T, K>({
               ? (labels?.collapseHint ?? 'Double tap to collapse')
               : (labels?.expandHint ?? 'Double tap to expand')
           }
+          onLayout={onTitleLayout}
           onPress={toggle}
           style={[
             layout.title,
@@ -248,6 +255,7 @@ function AccordionItemContainer<T, K>({
               // Do not wrap custom controls in a second pressable.
               return onPressItem ? (
                 <TouchableOpacity
+                  accessibilityRole="button"
                   key={index}
                   activeOpacity={activeOpacity}
                   disabled={!expanded}

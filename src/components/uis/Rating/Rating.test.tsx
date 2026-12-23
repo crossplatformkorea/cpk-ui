@@ -1,16 +1,43 @@
 import '@testing-library/jest-native/extend-expect';
 
 import React, {type ReactElement} from 'react';
+import {I18nManager, StyleSheet} from 'react-native';
 import {fireEvent, render} from '@testing-library/react-native';
 
 import type {RatingProps} from './Rating';
 import {Rating} from './Rating';
+import {Icon} from '../Icon/Icon';
 import {createComponent} from '../../../../test/testUtils';
 
 const Component = (props?: RatingProps): ReactElement =>
   createComponent(<Rating {...props} />);
 
 describe('Rating', () => {
+  test('fills the half that was pressed in a right-to-left layout', () => {
+    const halfIcon = (view: ReturnType<typeof render>): unknown =>
+      StyleSheet.flatten(
+        view
+          .UNSAFE_getAllByType(Icon)
+          .find((icon) => icon.props.name === 'StarHalfFill')?.props.style,
+      )?.transform;
+
+    const view = render(Component({initialRating: 2.5}));
+
+    expect(halfIcon(view)).toBeUndefined();
+    view.unmount();
+
+    // The row starts on the right there, so the first half is the right one.
+    jest.replaceProperty(I18nManager, 'isRTL', true);
+
+    try {
+      expect(halfIcon(render(Component({initialRating: 2.5})))).toEqual([
+        {scaleX: -1},
+      ]);
+    } finally {
+      jest.restoreAllMocks();
+    }
+  });
+
   const STAR_IDS = [1, 2, 3, 4, 5].map((star) => `rating-star-${star}`);
 
   test('renders five stars, each with its own test id', () => {

@@ -226,6 +226,9 @@ const CLOCK = css`
   gap: 4px;
 `;
 
+/** A time reads hour, then minute, from the left in every script: 8:30. */
+const LEFT_TO_RIGHT: ViewStyle = {direction: 'ltr'};
+
 const FIELD = css`
   min-height: 44px;
   padding: 6px 8px;
@@ -473,7 +476,7 @@ function TimePickerContainer({
   };
 
   const clock = (
-    <View key="clock" style={CLOCK}>
+    <View key="clock" style={[CLOCK, LEFT_TO_RIGHT]}>
       {format.order
         .filter((segment) => segment !== 'dayPeriod')
         .map((segment, index) => (

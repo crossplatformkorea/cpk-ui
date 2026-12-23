@@ -2,7 +2,7 @@ import '@testing-library/jest-native/extend-expect';
 
 import React, {type ReactElement, useRef} from 'react';
 import type {RenderAPI} from '@testing-library/react-native';
-import {fireEvent, render, waitFor} from '@testing-library/react-native';
+import {act, fireEvent, render, waitFor} from '@testing-library/react-native';
 import {KeyboardAvoidingView, Platform, StyleSheet, View} from 'react-native';
 
 import {createComponent, renderedContent} from '../../../../test/testUtils';
@@ -299,37 +299,20 @@ describe('[AlertDialog]', () => {
   });
 
   describe('Close functionality', () => {
-    it('should close dialog when close is called', async () => {
-      const TestWithClose = (): ReactElement => {
-        const alertDialogRef = useRef<AlertDialogContext>(null);
+    it('should close dialog when close is called', () => {
+      const alertDialogRef = React.createRef<AlertDialogContext>();
 
-        React.useEffect(() => {
-          alertDialogRef.current?.open({
-            title: 'Test Title',
-            body: 'Test Body',
-            size: 'medium',
-          });
-
-          setTimeout(() => {
-            alertDialogRef.current?.close();
-          }, 100);
-        }, []);
-
-        return createComponent(<AlertDialog ref={alertDialogRef} />);
-      };
-
-      testingLib = render(<TestWithClose />);
-
-      await waitFor(() => {
-        expect(testingLib.getByText('Test Title')).toBeTruthy();
-      });
-
-      await waitFor(
-        () => {
-          expect(testingLib.queryByText('Test Title')).toBeNull();
-        },
-        {timeout: 500},
+      testingLib = render(
+        createComponent(<AlertDialog ref={alertDialogRef} />),
       );
+
+      act(() => {
+        alertDialogRef.current?.open({title: 'Test Title', body: 'Test Body'});
+      });
+      expect(testingLib.getByText('Test Title')).toBeTruthy();
+
+      act(() => alertDialogRef.current?.close());
+      expect(testingLib.queryByText('Test Title')).toBeNull();
     });
   });
 

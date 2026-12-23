@@ -1,4 +1,10 @@
-import {I18nManager, Platform} from 'react-native';
+import {
+  I18nManager,
+  Platform,
+  StyleSheet,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 type DirectionGlobals = {
   document?: {documentElement?: {dir?: string}};
@@ -85,6 +91,18 @@ export function inlineStart(
   return rtl ? {right: value} : {left: value};
 }
 
+/** As `inlineStart`, from the edge where the parent's content ends. */
+export function inlineEnd(
+  value: number,
+  rtl: boolean,
+): {end: number} | {left: number} | {right: number} {
+  if (Platform.OS !== 'web') {
+    return {end: value};
+  }
+
+  return rtl ? {left: value} : {right: value};
+}
+
 /**
  * Padding on the side where content starts and the side where it ends. Native
  * resolves `paddingStart` and `paddingEnd` itself; on the web they are
@@ -108,6 +126,60 @@ export function paddingInline(
   return rtl
     ? {paddingLeft: end, paddingRight: start}
     : {paddingLeft: start, paddingRight: end};
+}
+
+/**
+ * Margins for the left and the right side of a left-to-right layout. Native
+ * swaps them in a right-to-left layout; the web does not, so they are swapped
+ * here for the direction it is told. A physical side a caller sets over them
+ * still replaces them, which it does not with `marginStart` and `marginEnd`.
+ */
+export function mirroredMargins(
+  {left, right}: {left?: number; right?: number},
+  rtl: boolean,
+): {marginLeft?: number; marginRight?: number} {
+  const [marginLeft, marginRight] =
+    Platform.OS === 'web' && rtl ? [right, left] : [left, right];
+
+  // A side without a margin is left out: set to 0, it would win over the
+  // `margin` or `marginHorizontal` of a caller.
+  return {
+    ...(marginLeft === undefined ? null : {marginLeft}),
+    ...(marginRight === undefined ? null : {marginRight}),
+  };
+}
+
+const LOGICAL_SIDES = [
+  ['start', 'right'],
+  ['end', 'left'],
+  ['paddingStart', 'paddingRight'],
+  ['paddingEnd', 'paddingLeft'],
+] as const;
+
+/**
+ * A style whose `start`, `end`, `paddingStart` and `paddingEnd` follow the
+ * direction it is told, in the defaults and in what a caller sets over them.
+ *
+ * Only a right-to-left layout on the web needs a change: native resolves these
+ * sides itself, and react-native-web takes them as left to right.
+ */
+export function mirroredSides(
+  style: StyleProp<ViewStyle>,
+  rtl: boolean,
+): StyleProp<ViewStyle> {
+  if (Platform.OS !== 'web' || !rtl) return style;
+
+  const mirrored: Record<string, unknown> = {...StyleSheet.flatten(style)};
+
+  for (const [logical, physical] of LOGICAL_SIDES) {
+    if (mirrored[logical] === undefined) continue;
+
+    // A physical side wins over a logical one, as it does elsewhere.
+    mirrored[physical] ??= mirrored[logical];
+    delete mirrored[logical];
+  }
+
+  return mirrored as ViewStyle;
 }
 
 const directionListeners = new Set<() => void>();

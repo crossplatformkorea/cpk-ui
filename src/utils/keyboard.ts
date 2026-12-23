@@ -7,6 +7,8 @@
 export type KeyEventLike = {
   key?: string;
   nativeEvent?: {key?: string};
+  /** Whether the key is held down and this event repeats it. Web only. */
+  repeat?: boolean;
   preventDefault?: () => void;
   /** The focused element on the web, for reading its writing direction. */
   currentTarget?: unknown;
@@ -43,7 +45,9 @@ export function pressOnSpace(
 
       // Space scrolls the page unless the control takes it.
       event.preventDefault?.();
-      onPress();
+
+      // A key that is held down sends more events. The first one is the press.
+      if (!event.repeat) onPress();
     },
   };
 }

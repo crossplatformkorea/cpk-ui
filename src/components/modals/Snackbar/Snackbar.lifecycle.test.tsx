@@ -128,6 +128,23 @@ describe('[Snackbar] action', () => {
     expect(view.queryByTestId('snackbar-overlay')).toBeNull();
   });
 
+  it('names the X button with closeAccessibilityLabel', () => {
+    const {view, snackbar} = renderSnackbar();
+
+    act(() =>
+      snackbar.current?.open({
+        closeAccessibilityLabel: '알림 닫기',
+        text: '저장했습니다',
+        timer: 10000,
+      }),
+    );
+
+    expect(view.getByRole('button', {name: '알림 닫기'})).toBeTruthy();
+    expect(
+      view.queryByRole('button', {name: 'Dismiss notification'}),
+    ).toBeNull();
+  });
+
   it('does not call onActionPress from the X button', () => {
     const {view, snackbar} = renderSnackbar();
     const onActionPress = jest.fn();
@@ -187,6 +204,22 @@ describe('[Snackbar] timer', () => {
         <Snackbar ref={second} />
       </View>,
     );
+
+  // `setTimeout` runs at once for a delay it cannot hold.
+  it.each([Infinity, 2 ** 31])('stays open with a timer of %p', (timer) => {
+    const {view, snackbar} = renderSnackbar();
+
+    act(() => snackbar.current?.open({text: 'Offline', timer}));
+    act(() => jest.advanceTimersByTime(60_000));
+    act(() => jest.advanceTimersByTime(FADE_MS + 50));
+
+    expect(view.getByText('Offline')).toBeTruthy();
+
+    act(() => snackbar.current?.close());
+    act(() => jest.advanceTimersByTime(FADE_MS + 50));
+
+    expect(view.queryByText('Offline')).toBeNull();
+  });
 
   it('runs one timer for each snackbar', () => {
     const first = React.createRef<SnackbarContext>();

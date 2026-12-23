@@ -65,10 +65,38 @@ describe('[Avatar]', () => {
       expect(screen.getByTestId('avatar-image').props.source).toBe(otherPhoto);
     });
 
+    it('keeps the initials when the same source is written inline again', () => {
+      const inline = (uri: string): ReactElement =>
+        Component({source: {uri}, name: 'Ada Lovelace'});
+
+      render(inline('https://example.com/gone.png'));
+      fireEvent(screen.getByTestId('avatar-image'), 'error');
+      // The parent renders again, with a new object for the same image.
+      screen.rerender(inline('https://example.com/gone.png'));
+
+      expect(screen.queryByTestId('avatar-image')).toBeNull();
+
+      screen.rerender(inline('https://example.com/new.png'));
+
+      expect(screen.getByTestId('avatar-image')).toBeTruthy();
+
+      // The first image may load by now.
+      screen.rerender(inline('https://example.com/gone.png'));
+
+      expect(screen.getByTestId('avatar-image')).toBeTruthy();
+    });
+
     it('shows initials when there is no source', () => {
       render(Component({name: 'Grace Hopper'}));
 
       expect(initials()).toHaveTextContent('GH');
+    });
+
+    it('keeps the initials inside the frame when the system text is larger', () => {
+      // The frame has a size in points, and the text is a share of it.
+      render(Component({name: 'Grace Hopper'}));
+
+      expect(initials()?.props.allowFontScaling).toBe(false);
     });
 
     it('prefers a custom fallback over the initials', () => {

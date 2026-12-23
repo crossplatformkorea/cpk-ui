@@ -18,7 +18,7 @@ import type {AlertDialogSizeType} from './AlertDialog';
 import DeleteDraftButton from './AlertDialog.example';
 
 type AlertDialogBasicStoryProps = {
-  pattern: 'confirmation' | 'destructive' | 'blocking' | 'spacious';
+  pattern: 'confirmation' | 'destructive' | 'blocking' | 'spacious' | 'long';
   size: AlertDialogSizeType;
 };
 
@@ -139,6 +139,30 @@ function AlertDialogBasicStory({
       ],
     });
 
+  const openLong = () =>
+    alertDialog.open({
+      title: 'Accept the terms?',
+      body: Array.from(
+        {length: 24},
+        (_, index) =>
+          `${index + 1}. The workspace keeps a copy of each release, and its members can read it until the workspace is closed.`,
+      ).join('\n\n'),
+      size,
+      actions: [
+        <Button
+          color="light"
+          key="decline"
+          onPress={() => alertDialog.close()}
+          text="Decline"
+        />,
+        <Button
+          key="accept"
+          onPress={() => alertDialog.close()}
+          text="Accept"
+        />,
+      ],
+    });
+
   return (
     <StoryCanvas>
       <StoryHeader
@@ -151,6 +175,8 @@ function AlertDialogBasicStory({
             <Button onPress={openSpacious} text="Review ownership" />
           ) : pattern === 'confirmation' ? (
             <Button onPress={openConfirmation} text="Review publication" />
+          ) : pattern === 'long' ? (
+            <Button onPress={openLong} text="Read the terms" />
           ) : pattern === 'destructive' ? (
             <Button
               color="danger"
@@ -207,8 +233,9 @@ const meta = {
         '- The close button is a button named by `closeAccessibilityLabel`, "Close dialog" by default. Pass both labels translated in an application that is not in English.',
         '- It closes on the close button, a press outside it, the Android back button, Escape on the web and the VoiceOver escape gesture. `closeOnTouchOutside: false` turns off only the press outside.',
         '- The area outside the dialog is a target for the pointer only. It has no role and no name, assistive technology does not reach it, and it is not a tab stop.',
-        '- On the web, focus moves into the dialog when it opens: to the close button, or to the first action when `showCloseButton` is `false`. Tab stays inside the dialog while it is open, and focus returns to the element that had it when the dialog closes.',
+        '- On the web, focus moves into the dialog when it opens: to the close button, or, when `showCloseButton` is `false`, to the first action, or to a body that scrolls. Tab stays inside the dialog while it is open, and focus returns to the element that had it when the dialog closes.',
         '- On iOS and Android the dialog moves up when the keyboard opens, so a field and the actions below it stay in view.',
+        '- A string `body` taller than the window scrolls between the title and the actions, which stay in view. On the web that text is then a tab stop, and the arrow keys scroll it.',
         '- The actions are yours: give each button a text label, and close the dialog in its `onPress`.',
       ].join('\n'),
     },
@@ -216,7 +243,7 @@ const meta = {
   argTypes: {
     pattern: {
       control: 'radio',
-      options: ['confirmation', 'destructive', 'blocking', 'spacious'],
+      options: ['confirmation', 'destructive', 'blocking', 'spacious', 'long'],
     },
     size: {
       control: 'radio',
@@ -288,4 +315,14 @@ export const SpaciousDecision: Story = {
  */
 export const BlockingWithField: Story = {
   args: {pattern: 'blocking', size: 'medium'},
+};
+
+/**
+ * A `body` taller than the window. The card stops at 90% of the height and
+ * the text scrolls inside it, so the title and the actions stay in view. Only
+ * a string `body` scrolls by itself; put a scroll view in `renderBody` for
+ * content of your own.
+ */
+export const LongBody: Story = {
+  args: {pattern: 'long', size: 'medium'},
 };

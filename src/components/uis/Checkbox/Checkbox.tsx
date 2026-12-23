@@ -39,6 +39,8 @@ export type CheckboxColor =
 export type CheckboxSizeType = 'small' | 'medium' | 'large' | number;
 
 export interface CheckboxProps {
+  /** Identifies the checkbox in tests. */
+  testID?: string;
   /**
    * Called when the user presses the box or its text. The component does not
    * change `checked` itself, so flip your state here.
@@ -102,6 +104,7 @@ const StyledCheck = styled(Icon)<{$checked?: boolean; $markColor: string}>`
 const ROW_PADDING = {top: 6, bottom: 6, left: 0, right: 0};
 
 function CheckboxContainer({
+  testID,
   style,
   styles,
   text,
@@ -269,6 +272,7 @@ function CheckboxContainer({
         style,
         pressed && baseStyles.pressed,
       ]}
+      testID={testID}
       // react-native-web presses a checkbox on Enter only.
       {...pressOnSpace(Platform.OS === 'web', disabled ? undefined : onPress)}
     >

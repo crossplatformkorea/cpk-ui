@@ -1,9 +1,11 @@
 import React from 'react';
-import {I18nManager, Platform} from 'react-native';
+import {I18nManager, Platform, StyleSheet} from 'react-native';
 import {act, fireEvent, render} from '@testing-library/react-native';
 import {useReducedMotion, useSharedValue} from 'react-native-reanimated';
 
 import {createComponent} from '../../../../test/testUtils';
+import {dark, light} from '../../../utils/colors';
+import {contrastRatio} from '../../../utils/contrast';
 import {PageIndicator, pageIndicatorOffset} from './PageIndicator';
 
 jest.mock('react-native-reanimated', () => ({
@@ -64,6 +66,25 @@ describe('PageIndicator', () => {
       });
     },
   );
+  it.each([
+    ['light', light],
+    ['dark', dark],
+  ] as const)('draws dots that show on the %s page', (name, colors) => {
+    const screen = render(createComponent(<Example />, name));
+    const [dot] = screen
+      .getByTestId('pages')
+      .findAll(
+        (node) =>
+          typeof node.type === 'string' &&
+          StyleSheet.flatten(node.props.style)?.borderWidth === 1,
+      );
+    const {borderColor} = StyleSheet.flatten(dot.props.style);
+
+    // The outline is all there is to a dot. WCAG 1.4.11 asks for 3 to 1.
+    expect(
+      contrastRatio(String(borderColor), colors.bg.basic),
+    ).toBeGreaterThanOrEqual(3);
+  });
   it.each([1, 3])(
     'reports the last of %i pages as a page, not as a percentage',
     (count) => {

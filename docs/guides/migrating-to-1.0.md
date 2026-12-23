@@ -101,7 +101,7 @@ differently, and how to bring the 0.9 look back where an app may want it.
   they can be pressed. They are visibly darker. For the 0.9 look:
 
   ```tsx
-  const {theme} = useTheme();
+  const {theme} = useCPK();
 
   <Calendar
     colors={{
@@ -209,7 +209,7 @@ differently, and how to bring the 0.9 look back where an app may want it.
   component without a `CpkProvider` above it could throw.
 - **`media.isTablet`** in a desktop-first layout starts above 767 points,
   where it started at 768.
-- **`themeType`** from `useCPK()` and `useTheme()` is typed
+- **`themeType`** from `useCPK()` is typed
   `'light' | 'dark' | null | undefined`, which `cpk-ui` exports as
   `ThemeType`, where it was React Native's `ColorSchemeName`. React Native
   0.88 narrowed that type to `'light' | 'dark'`, so a function that takes a

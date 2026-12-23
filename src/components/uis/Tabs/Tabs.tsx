@@ -32,7 +32,7 @@ import {useSizedByContent} from '../../../hooks/useSizedByContent';
 import {useTheme} from '../../../providers/ThemeProvider';
 import {onSurfaceColor} from '../../../utils/theme';
 import {isRTLAt, physicalLeft} from '../../../utils/direction';
-import {keyOf, type KeyEventLike} from '../../../utils/keyboard';
+import {keyOf, pressOnSpace, type KeyEventLike} from '../../../utils/keyboard';
 import {useReduceMotion} from '../Calendar/useCalendarState';
 import {Typography} from '../Typography/Typography';
 import {nextEnabledIndex} from './utils';
@@ -215,6 +215,9 @@ export function Tabs<T extends string | number = string | number>({
   };
 
   const onKeyDown = (index: number, event: KeyEventLike): void => {
+    // A tab that is focused and not selected takes Space, like a button.
+    pressOnSpace(true, () => select(index)).onKeyDown?.(event);
+
     const key = keyOf(event);
     const rtl = isRTLAt(event.currentTarget);
     const forward = rtl ? 'ArrowLeft' : 'ArrowRight';
@@ -237,6 +240,15 @@ export function Tabs<T extends string | number = string | number>({
     event.preventDefault?.();
     select(target);
   };
+
+  // Only one tab is in the tab order, and arrows reach the rest. It is the
+  // selected tab, or the first one that can be pressed when the selection is
+  // disabled or matches no tab.
+  const selectedIndex = values.findIndex(
+    (item) => item.value === selectedValue && !item.disabled,
+  );
+  const tabStop =
+    selectedIndex === -1 ? nextEnabledIndex(values, -1, 1) : selectedIndex;
 
   const onLabelLayout = (event: LayoutChangeEvent): void =>
     reportLabelRoom(event.nativeEvent.layout.width);
@@ -270,8 +282,7 @@ export function Tabs<T extends string | number = string | number>({
           {opacity: pressed ? 0.6 : 1},
           styles?.tab,
         ]}
-        // Only the selected tab is in the tab order; arrows reach the rest.
-        tabIndex={selected ? 0 : -1}
+        tabIndex={index === tabStop ? 0 : -1}
         testID={`${testID}-tab-${item.value}`}
         {...(Platform.OS === 'web'
           ? {

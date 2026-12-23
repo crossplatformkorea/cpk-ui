@@ -130,6 +130,8 @@ export function BottomSheet({
   const dragY = useRef(new Animated.Value(0)).current;
   const sheetHeight = useRef(windowHeight);
   const root = useRef<ComponentRef<typeof View>>(null);
+  // Counts the drags that asked to close the sheet.
+  const [releases, setReleases] = useState(0);
   // How much of the modal the keyboard covers, in points.
   const [keyboardInset, setKeyboardInset] = useState(0);
 
@@ -172,6 +174,26 @@ export function BottomSheet({
 
     return () => transition.stop();
   }, [dragY, mounted, progress, reduceMotion, visible]);
+
+  // A sheet that is open rests in place. It may not be there yet: when a drag
+  // asked to close it and the app kept it open, and when it is shown again
+  // while it was still sliding out from where a drag had left it.
+  useEffect(() => {
+    if (!mounted || !visible) {
+      return;
+    }
+
+    const settle = Animated.timing(dragY, {
+      toValue: 0,
+      duration: reduceMotion ? 0 : CLOSE_MS,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: Platform.OS !== 'web',
+    });
+
+    settle.start();
+
+    return () => settle.stop();
+  }, [dragY, mounted, reduceMotion, releases, visible]);
 
   useEffect(() => {
     // A browser moves its own viewport for the keyboard.
@@ -226,6 +248,8 @@ export function BottomSheet({
         onPanResponderRelease: (_event, gesture) => {
           if (shouldDismissSheet(gesture.dy, gesture.vy, sheetHeight.current)) {
             latest.current.onDismiss();
+            // Rendered together with the answer of the app.
+            setReleases((count) => count + 1);
 
             return;
           }

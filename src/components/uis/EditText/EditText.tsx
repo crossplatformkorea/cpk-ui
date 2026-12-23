@@ -40,9 +40,11 @@ import {useTheme} from '../../../providers/ThemeProvider';
 import {Typography} from '../Typography/Typography';
 import {getFontFamilies} from '../Typography/fontFamilies';
 import {getTextInputAccessibilityProps} from '../../../utils/accessibility';
+import {mirroredMargins} from '../../../utils/direction';
 import {growFromContent} from '../../../utils/flex';
 import {isWeb} from '../../../utils/platform';
 import {useHoverState} from '../../../hooks/useHoverState';
+import {useLayoutDirection} from '../../../hooks/useLayoutDirection';
 
 // A one-line input on the web clips its text and placeholder.
 const webSingleLineInput = {overflow: 'hidden' as const};
@@ -395,6 +397,7 @@ const EditTextContainer: ForwardRefExoticComponent<
     const {theme} = useTheme();
 
     // Calculate sizes based on size prop
+    const [rtl, onInputLayout] = useLayoutDirection();
     const sizeConfig = useMemo(() => {
       if (typeof size === 'number') {
         return {
@@ -606,9 +609,9 @@ const EditTextContainer: ForwardRefExoticComponent<
             style={[
               css`
                 color: ${defaultColor};
-                margin-right: 4px;
                 font-size: ${sizeConfig.labelFontSize}px;
               `,
+              mirroredMargins({left: 0, right: 4}, rtl),
               styles?.label,
             ]}
           >
@@ -626,6 +629,7 @@ const EditTextContainer: ForwardRefExoticComponent<
       focused,
       label,
       required,
+      rtl,
       sizeConfig,
       status,
       styles?.label,
@@ -716,6 +720,8 @@ const EditTextContainer: ForwardRefExoticComponent<
     const renderInput = useCallback((): ReactElement | null => {
       return (
         <View
+          // Native has one direction for the whole app, and needs no event.
+          onLayout={isWeb() ? onInputLayout : undefined}
           style={[
             direction === 'row'
               ? growFromContent(styles?.inputContainer)
@@ -742,10 +748,7 @@ const EditTextContainer: ForwardRefExoticComponent<
               ? cloneElemWithDefaultColors({
                   element: startElement,
                   color: defaultColor,
-                  style: css`
-                    margin-left: -4px;
-                    margin-right: 4px;
-                  `,
+                  style: mirroredMargins({left: -4, right: 4}, rtl),
                 })
               : startElement?.({color: defaultColor, status})}
             <TextInput
@@ -821,10 +824,10 @@ const EditTextContainer: ForwardRefExoticComponent<
               ? cloneElemWithDefaultColors({
                   element: endElement,
                   color: defaultColor,
-                  style: css`
-                    margin-left: 4px;
-                    margin-right: ${decoration === 'boxed' ? '-8px' : '-4px'};
-                  `,
+                  style: mirroredMargins(
+                    {left: 4, right: decoration === 'boxed' ? -8 : -4},
+                    rtl,
+                  ),
                 })
               : endElement?.({color: defaultColor, status})}
           </>
@@ -848,6 +851,7 @@ const EditTextContainer: ForwardRefExoticComponent<
       multiline,
       numberOfLines,
       onBlur,
+      onInputLayout,
       onChange,
       onChangeText,
       onFocus,
@@ -858,6 +862,7 @@ const EditTextContainer: ForwardRefExoticComponent<
       secureTextEntry,
       selectionColors,
       setInputRef,
+      rtl,
       sizeConfig,
       startElement,
       status,

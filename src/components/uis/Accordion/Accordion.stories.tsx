@@ -16,7 +16,7 @@ const ACCORDION_ACCESSIBILITY = [
   '- On the web the title rows are in the tab order, and Enter or Space opens and closes the focused section.',
   '- The body of a closed section is not rendered and is hidden from assistive technology.',
   '- A header drawn by `renderHeader` gets none of this. Give your control the button role, a name and the expanded state, and call `toggle` from it.',
-  '- Rows made pressable with `onPressItem` have no role of their own; they are announced by their content.',
+  '- With `onPressItem` each row is a button named by its content, and on the web a tab stop that Enter or Space presses.',
   '- The title row is at least 40 points tall at `small`, 48 at `medium` and 56 at `large`.',
   '- Opening and closing are not animated when the device asks for reduced motion.',
 ].join('\n');

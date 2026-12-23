@@ -139,7 +139,7 @@ const meta = {
         '- The snackbar has the `alert` role and takes its name from `text`.',
         '- On Android and the web it is a polite live region (`accessibilityLiveRegion="polite"`), which a screen reader announces without moving focus.',
         '- It is not a modal. Focus stays where it was, and the screen behind keeps taking touches and keys.',
-        '- Without `actionText`, the X button is a button named "Dismiss notification". The name is fixed English text. With `actionText`, the button is named by that text.',
+        '- Without `actionText`, the X button is a button named by `closeAccessibilityLabel`, "Dismiss notification" by default. Pass it translated in an application that is not in English. With `actionText`, the button is named by that text.',
         '- The snackbar announces its own message only. When its action changes something on the page, as Undo does, make what changed a polite live region (`accessibilityLiveRegion="polite"`), or say it in a new message, so a screen reader user hears the result. iOS has no live regions: there, call `AccessibilityInfo.announceForAccessibility()` from `onActionPress`.',
         '- It closes by itself after `timer` milliseconds, 2000 by default, and the timer does not wait for a screen reader. Give a message that matters, or one with an action, a longer `timer`. Do not put information in a snackbar that the user cannot find anywhere else, and do not make its action the only way to undo a change.',
         '- When the system asks for reduced motion, it appears and disappears without fading.',

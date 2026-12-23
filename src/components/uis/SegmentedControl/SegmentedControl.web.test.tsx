@@ -115,6 +115,54 @@ describe('[SegmentedControl] web', () => {
     expect(control.querySelectorAll('[role="button"]')).toHaveLength(0);
   });
 
+  it('selects a tab with Space, as it does a button', async () => {
+    const onValueChange = jest.fn();
+
+    await show(
+      <SegmentedControl
+        onValueChange={onValueChange}
+        role="tablist"
+        selectedValue="day"
+        values={values}
+      />,
+    );
+    const space = new KeyboardEvent('keydown', {
+      bubbles: true,
+      cancelable: true,
+      key: ' ',
+    });
+
+    act(() => {
+      find('[data-testid="segment-1"]').dispatchEvent(space);
+    });
+
+    expect(onValueChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledWith('week');
+    // Space scrolls the page unless the tab takes it.
+    expect(space.defaultPrevented).toBe(true);
+  });
+
+  it('rounds the outer corners in a right-to-left document', async () => {
+    document.documentElement.dir = 'rtl';
+
+    try {
+      await show(<SegmentedControl selectedValue="day" values={values} />);
+      const first = getComputedStyle(find('[data-testid="segment-0"]'));
+      const last = getComputedStyle(find('[data-testid="segment-1"]'));
+
+      // The first segment is the rightmost one there.
+      expect(first.borderTopRightRadius).toBe('7px');
+      expect(first.borderTopLeftRadius).toBe('0px');
+      expect(last.borderTopLeftRadius).toBe('7px');
+      expect(last.borderTopRightRadius).toBe('0px');
+      // The line sits between the two, not on the edge of the control.
+      expect(first.borderLeftWidth).toBe('1px');
+      expect(first.borderRightWidth).toBe('0px');
+    } finally {
+      document.documentElement.dir = '';
+    }
+  });
+
   it('draws the selected capsule inside its segment', async () => {
     await show(
       <SegmentedControl

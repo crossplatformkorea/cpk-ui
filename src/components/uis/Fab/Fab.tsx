@@ -7,7 +7,7 @@ import React, {
   type ReactElement,
 } from 'react';
 import type {LayoutChangeEvent, StyleProp, ViewStyle} from 'react-native';
-import {Animated, Easing, View} from 'react-native';
+import {Animated, Easing, Platform, View} from 'react-native';
 import type {IconName} from '../Icon/Icon';
 import type {ButtonSizeType} from '../Button/Button';
 import {IconButton} from '../IconButton/IconButton';
@@ -137,6 +137,11 @@ function FloatingActionButtons({
 
   const spinValue = useRef(new Animated.Value(0));
   const positionValue = useRef(new Animated.Value(0));
+  // True from the start of the way out to the end of the way back. The actions
+  // take no press as soon as they start back, but they look disabled only once
+  // the main button covers them.
+  const [uncovered, setUncovered] = useState(isActive);
+  const inert = !isActive && !uncovered;
   // State, not a ref: the offsets below have to follow the measurement.
   const [fabHeight, setFabHeight] = useState(0);
 
@@ -146,12 +151,14 @@ function FloatingActionButtons({
       // With reduced motion the actions appear and disappear in place.
       duration: reduceMotion ? 0 : animationDuration,
       easing: Easing.linear,
-      useNativeDriver: true,
+      useNativeDriver: Platform.OS !== 'web',
     }),
     [animationDuration, reduceMotion],
   );
 
   useLayoutEffect(() => {
+    if (isActive) setUncovered(true);
+
     const config = {
       toValue: isActive ? 1 : 0,
       ...animationConfig,
@@ -160,7 +167,9 @@ function FloatingActionButtons({
     Animated.parallel([
       Animated.timing(spinValue.current, config),
       Animated.timing(positionValue.current, config),
-    ]).start();
+    ]).start(({finished}) => {
+      if (finished && !isActive) setUncovered(false);
+    });
   }, [isActive, animationConfig]);
 
   // Memoize offsets calculation
@@ -255,9 +264,9 @@ function FloatingActionButtons({
             accessibilityLabel={
               accessibilityLabel ?? iconButtonProps?.accessibilityLabel
             }
-            disabled={!isActive || iconButtonProps?.disabled}
+            disabled={inert || iconButtonProps?.disabled}
             icon={icon}
-            onPress={() => handleItemPress(icon)}
+            onPress={isActive ? () => handleItemPress(icon) : undefined}
             size={buttonSize}
             testID={icon}
           />
@@ -270,6 +279,7 @@ function FloatingActionButtons({
       handleItemPress,
       buttonSize,
       iconButtonProps,
+      inert,
       isActive,
     ],
   );

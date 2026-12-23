@@ -152,18 +152,21 @@ export function ThemeProvider({
     initialThemeType ?? colorScheme,
   );
 
+  // With `initialThemeType` the system has no say: a change of its scheme must
+  // not undo the theme the user chose with `changeThemeType`.
+  const givenThemeType = initialThemeType ?? colorScheme;
+
   useEffect(() => {
-    if (initialThemeType) {
-      setThemeType(initialThemeType);
-    } else {
-      setThemeType(colorScheme);
-    }
-  }, [colorScheme, initialThemeType]);
+    setThemeType(givenThemeType);
+    // `initialThemeType` is listed too: adding or removing it starts over,
+    // also when the system asks for the same theme.
+  }, [givenThemeType, initialThemeType]);
 
   const changeThemeType = useCallback(
     (themeTypeProp?: ThemeTypeState): void => {
       setThemeType((current) =>
-        themeTypeProp ? themeTypeProp : current === 'light' ? 'dark' : 'light',
+        // Without a scheme from the system the light theme is on screen.
+        themeTypeProp ? themeTypeProp : current === 'dark' ? 'light' : 'dark',
       );
     },
     [],

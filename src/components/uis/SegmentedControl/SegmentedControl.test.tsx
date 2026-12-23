@@ -671,6 +671,28 @@ describe('[SegmentedControl] touch target', () => {
       expect(onValueChange).toHaveBeenCalledWith('week');
     });
 
+    it('widens away from the neighbor in a right-to-left document', () => {
+      type WebGlobals = {document?: {documentElement?: {dir?: string}}};
+      const web = globalThis as WebGlobals;
+      const {document} = web;
+
+      jest.replaceProperty(Platform, 'OS', 'web');
+      web.document = {documentElement: {dir: 'rtl'}};
+
+      try {
+        renderMeasured([
+          [32, 46],
+          [32, 46],
+        ]);
+
+        // The first segment is on the right, and its neighbor on its left.
+        expect(edgeStyle(0)).toMatchObject({right: -12, left: -0});
+        expect(edgeStyle(1)).toMatchObject({right: -0, left: -12});
+      } finally {
+        web.document = document;
+      }
+    });
+
     it('puts the slop on the other side in a right-to-left layout', () => {
       jest.replaceProperty(I18nManager, 'isRTL', true);
 

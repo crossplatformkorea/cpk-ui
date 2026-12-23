@@ -1,7 +1,7 @@
 import React, {
-  useCallback,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactElement,
   type ReactNode,
@@ -289,28 +289,32 @@ function SwitchToggleContainer({
 
   const [animXValue] = useState(new Animated.Value(isOn ? 1 : 0));
 
-  // Memoize animation function
-  const runAnimation = useCallback(() => {
+  // The state the thumb rests in or slides to.
+  const shownRef = useRef(isOn);
+
+  useEffect(() => {
     if (reduceMotion) {
       // No slide and no fade: the switch shows its new state at once.
+      shownRef.current = isOn;
       animXValue.setValue(isOn ? 1 : 0);
 
       return;
     }
 
-    const option = {
-      fromValue: isOn ? 0 : 1,
+    // Only a change of state slides: not the mount, which starts in the right
+    // place, and not a new `duration`.
+    if (shownRef.current === isOn) {
+      return;
+    }
+
+    shownRef.current = isOn;
+    // From where the thumb is, so a switch turned back halfway does not jump.
+    Animated.timing(animXValue, {
       toValue: isOn ? 1 : 0,
       duration,
       useNativeDriver: false,
-    };
-
-    Animated.timing(animXValue, option).start();
+    }).start();
   }, [animXValue, isOn, duration, reduceMotion]);
-
-  useEffect(() => {
-    runAnimation();
-  }, [runAnimation]);
 
   // Memoize animated components
   const CircleButton = useMemo(

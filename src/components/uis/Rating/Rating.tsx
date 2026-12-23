@@ -8,6 +8,7 @@ import type {IconName} from '../Icon/Icon';
 import {Icon} from '../Icon/Icon';
 import {touchTargetSlop, TouchTargetOverhang} from '../../../utils/touchTarget';
 import {DISABLED_OPACITY} from '../../../utils/disabled';
+import {useLayoutDirection} from '../../../hooks/useLayoutDirection';
 
 const Container = styled(View)`
   flex-direction: row;
@@ -130,6 +131,7 @@ function RatingContainer({
           ? 32
           : 24;
   const [rating, setRating] = useState(initialRating);
+  const [rtl, onLayout] = useLayoutDirection();
   // A field passed as undefined keeps its default; a spread would erase it.
   const labels = useMemo(
     () => ({
@@ -244,6 +246,9 @@ function RatingContainer({
                 color={color}
                 name={`${iconPrefix}HalfFill` as IconName}
                 size={iconSize}
+                // The icon fills its left half, and in a right-to-left row
+                // the first half of a star is the right one.
+                style={rtl ? {transform: [{scaleX: -1}]} : undefined}
               />
             </View>
           ) : (
@@ -274,6 +279,7 @@ function RatingContainer({
       color,
       iconSize,
       renderStep,
+      rtl,
     ],
   );
 
@@ -307,6 +313,7 @@ function RatingContainer({
             role: 'group' as const,
           }
         : null)}
+      onLayout={onLayout}
       style={containerStyles}
       testID={testID}
     >
