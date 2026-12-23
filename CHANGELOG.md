@@ -2,13 +2,17 @@
 
 All notable changes to cpk-ui are documented here.
 
-## Unreleased
+## 1.1.0 - 2026-12-23
+
+Fixes for the keyboard, screen readers, large text and right-to-left layouts,
+and a `testID` on three more components. No code needs to change.
 
 ### Added
 
 - `Accordion`, `Checkbox` and `RadioGroup` take a `testID`.
 - `snackbar.open()` takes `closeAccessibilityLabel`, which names the X button
   for a screen reader. The name was fixed English text.
+- kstyled 0.5 is accepted next to 0.4.1.
 - `snackbar.open()` with `timer: Infinity` keeps the message until its button
   is pressed or `close()` is called. It closed at once.
 
@@ -40,7 +44,9 @@ On every platform:
   The initials of an `Avatar` keep the size of the avatar.
 - `StatusBarBrightness` shows dark icons on the light theme an app gets when
   the system reports no color scheme.
-- `Accordion` rows with `onPressItem` are buttons for a screen reader.
+- `Accordion` rows with `onPressItem` are buttons for a screen reader. Leave
+  `onPressItem` out when `renderItem` draws a control of its own: on the web a
+  button inside a button is invalid.
 - `Calendar` hides the pages beside the visible one from assistive
   technology. A test that reads them by `testID` with React Native Testing
   Library needs `{includeHiddenElements: true}`.

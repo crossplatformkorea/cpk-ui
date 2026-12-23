@@ -271,6 +271,15 @@ describe('ThemeProvider theme type', () => {
     expect(current.themeType).toBe('dark');
   });
 
+  it('returns to the system scheme when the initial theme is taken away', () => {
+    setSystemScheme('light');
+    render(tree({initialThemeType: 'light'}));
+    act(() => current.changeThemeType('dark'));
+    screen.rerender(tree());
+
+    expect(current.themeType).toBe('light');
+  });
+
   it('follows a new initial theme', () => {
     render(tree({initialThemeType: 'light'}));
     screen.rerender(tree({initialThemeType: 'dark'}));

@@ -162,6 +162,59 @@ describe.each([
     }
   });
 
+  it('lets a style replace the corner of a Badge and the padding in a Chip', async () => {
+    await show(
+      <>
+        <Badge styles={{badge: {end: 0}}} testID="inside" text={3}>
+          <View />
+        </Badge>
+        <Badge
+          styles={{badge: {end: 'auto', start: -4}}}
+          testID="across"
+          text={3}
+        >
+          <View />
+        </Badge>
+        <Chip
+          onClose={() => {}}
+          styles={{close: {paddingEnd: 3, paddingStart: 9}}}
+          text="expo"
+        />
+      </>,
+    );
+    const at = (name: string, side: Side): string =>
+      styleOf(name)[side === 'Left' ? 'left' : 'right'];
+
+    expect(at('inside', end)).toBe('0px');
+    expect(at('across', start)).toBe('-4px');
+    expect(at('across', end)).toBe('auto');
+    expect(padding(styleOf('chip-close'), start)).toBe('9px');
+    expect(padding(styleOf('chip-close'), end)).toBe('3px');
+  });
+
+  it('keeps the margin a style gives an action and an Accordion toggle', async () => {
+    await show(
+      <>
+        <AlertDialog
+          actions={[
+            <View key="only" style={{marginHorizontal: 6}} testID="only" />,
+          ]}
+          title="Delete the draft?"
+          visible
+        />
+        <Accordion
+          data={[{title: 'Section', items: []}]}
+          styles={{toggleElement: {marginHorizontal: 8}}}
+          toggleElement={<View testID="toggle" />}
+        />
+      </>,
+    );
+    const toggle = document.querySelector('[data-testid="toggle"]');
+
+    expect(margin(styleOf('only'), end)).toBe('6px');
+    expect(margin(getComputedStyle(toggle!.parentElement!), start)).toBe('8px');
+  });
+
   // Arabic and Hebrew write a time from left to right too: 8:30.
   it('puts the hour of a TimePicker to the left of the minute', async () => {
     await show(

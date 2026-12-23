@@ -394,6 +394,45 @@ describe('[LineChart] layout', () => {
     expect(labelsOf(view).map(({x}) => x)).toEqual([20, 160, 300]);
   });
 
+  it.each([
+    ['dates', (index: number) => `12/${String(index + 1).padStart(2, '0')}`],
+    ['times', (index: number) => `${String(index + 8).padStart(2, '0')}:00`],
+  ])('draws every one of twelve %s across a phone', (_, label) => {
+    const view = render(
+      createComponent(
+        <LineChart
+          data={Array.from({length: 12}, (__, index) => ({
+            key: String(index),
+            label: label(index),
+            value: index,
+          }))}
+        />,
+      ),
+    );
+
+    fireEvent(view.getByTestId('line-chart'), 'layout', {
+      nativeEvent: {layout: {width: 343, height: 220}},
+    });
+
+    expect(labelsOf(view)).toHaveLength(12);
+  });
+
+  it('draws the only label among empty ones', () => {
+    const view = render(
+      createComponent(
+        <LineChart
+          data={Array.from({length: 9}, (_, index) => ({
+            key: String(index),
+            label: index === 3 ? 'September 15' : '',
+            value: index,
+          }))}
+        />,
+      ),
+    );
+
+    expect(labelsOf(view).map(({text}) => text)).toEqual(['September 15']);
+  });
+
   it('leaves labels out rather than drawing them over each other', () => {
     const view = render(createComponent(<LineChart data={days} />));
     const labels = labelsOf(view);

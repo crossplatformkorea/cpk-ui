@@ -55,6 +55,15 @@ describe('[Chip]', () => {
       ).toBeGreaterThanOrEqual(0);
     });
 
+    it('keeps the touch target of a chip with a height of its own', () => {
+      setFontScale(2);
+      render(
+        Component({onPress: jest.fn(), styles: {container: {height: 32}}}),
+      );
+
+      expect(screen.getByTestId('chip').props.hitSlop.top).toBe(6);
+    });
+
     it('keeps a height given in `styles`', () => {
       setFontScale(2);
       render(Component({styles: {container: {height: 30}}}));

@@ -79,6 +79,11 @@ describe('[Avatar]', () => {
       screen.rerender(inline('https://example.com/new.png'));
 
       expect(screen.getByTestId('avatar-image')).toBeTruthy();
+
+      // The first image may load by now.
+      screen.rerender(inline('https://example.com/gone.png'));
+
+      expect(screen.getByTestId('avatar-image')).toBeTruthy();
     });
 
     it('shows initials when there is no source', () => {

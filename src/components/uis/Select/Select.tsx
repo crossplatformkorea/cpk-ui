@@ -3,7 +3,7 @@
  *
  * A field that opens a list to choose one value from.
  */
-import React, {useCallback, useState, type ReactElement} from 'react';
+import React, {useCallback, useRef, useState, type ReactElement} from 'react';
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
 import {Platform, Pressable, StyleSheet, View} from 'react-native';
 
@@ -172,12 +172,26 @@ export function Select<T extends string | number = string | number>({
   };
 
   // react-native-web opens the field on Enter only. A combobox also opens on
-  // Space and on the up and down arrows.
+  // Space and on the up and down arrows. Space opens it when it is let go: the
+  // list takes the focus, and a Space still held down would press what it
+  // lands on.
+  const spaceIsDown = useRef(false);
   const onKeyDown = (event: KeyEventLike): void => {
     const key = keyOf(event);
 
     if (key === ' ' || key === 'ArrowDown' || key === 'ArrowUp') {
       event.preventDefault?.();
+
+      if (key === ' ') {
+        spaceIsDown.current = true;
+      } else {
+        openList();
+      }
+    }
+  };
+  const onKeyUp = (event: KeyEventLike): void => {
+    if (keyOf(event) === ' ' && spaceIsDown.current) {
+      spaceIsDown.current = false;
       openList();
     }
   };
@@ -222,7 +236,7 @@ export function Select<T extends string | number = string | number>({
         ]}
         testID={`${testID}-field`}
         {...(Platform.OS === 'web'
-          ? {'aria-invalid': error ? true : undefined, onKeyDown}
+          ? {'aria-invalid': error ? true : undefined, onKeyDown, onKeyUp}
           : null)}
       >
         <Typography.Body2

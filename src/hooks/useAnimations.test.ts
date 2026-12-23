@@ -105,11 +105,16 @@ describe('[hooks] useAnimations', () => {
   it('leaves the native driver out on the web, which has none', () => {
     jest.replaceProperty(Platform, 'OS', 'web');
 
-    renderHook(() => useFadeAnimation(true));
-    expect(lastConfig().useNativeDriver).toBe(false);
-    renderHook(() => useSlideAnimation(true));
-    expect(lastConfig().useNativeDriver).toBe(false);
-    renderHook(() => useRotateAnimation(true));
-    expect(lastConfig().useNativeDriver).toBe(false);
+    for (const useAnimation of [
+      useFadeAnimation,
+      useSlideAnimation,
+      useRotateAnimation,
+    ]) {
+      timing.mockClear();
+      renderHook(() => useAnimation(true));
+
+      expect(timing).toHaveBeenCalled();
+      expect(lastConfig().useNativeDriver).toBe(false);
+    }
   });
 });

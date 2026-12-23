@@ -132,7 +132,7 @@ function AccordionItemContainer<T, K>({
       style={[
         {
           ...mirroredMargins(
-            {left: 0, right: toggleElementPosition === 'left' ? horizontal : 0},
+            {right: toggleElementPosition === 'left' ? horizontal : 0},
             rtl,
           ),
           transform: [{rotate: expanded ? '180deg' : '0deg'}],

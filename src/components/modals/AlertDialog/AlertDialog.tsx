@@ -501,10 +501,7 @@ function AlertDialogImpl(
                   style: [
                     {
                       flex: 1,
-                      ...mirroredMargins(
-                        {left: index !== 0 ? 12 : 0, right: 0},
-                        rtl,
-                      ),
+                      ...mirroredMargins({left: index !== 0 ? 12 : 0}, rtl),
                     },
                     action.props.style,
                   ],

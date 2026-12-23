@@ -85,6 +85,11 @@ describe('[Select] web', () => {
     return kept;
   };
 
+  const release = (element: HTMLElement, key: string): void =>
+    act(() => {
+      element.dispatchEvent(new KeyboardEvent('keyup', {bubbles: true, key}));
+    });
+
   const values = [
     {value: 'seoul', text: 'Seoul'},
     {value: 'busan', text: 'Busan'},
@@ -100,6 +105,9 @@ describe('[Select] web', () => {
 
       const kept = press(field, key);
 
+      // A Space that is still down would press the backdrop of the list.
+      expect(field.getAttribute('aria-expanded')).toBe(String(key !== ' '));
+      release(field, key);
       expect(field.getAttribute('aria-expanded')).toBe('true');
       // These keys scroll the page unless the field takes them.
       expect(kept).toBe(false);
@@ -111,6 +119,7 @@ describe('[Select] web', () => {
     const field = find('select-field');
 
     press(field, ' ');
+    release(field, ' ');
 
     expect(field.getAttribute('aria-expanded')).toBe('false');
   });

@@ -16,7 +16,7 @@ import {
 
 import {useLayoutDirection} from '../../../hooks/useLayoutDirection';
 import {useTheme} from '../../../providers/ThemeProvider';
-import {paddingInline} from '../../../utils/direction';
+import {mirroredSides, paddingInline} from '../../../utils/direction';
 import {
   MIN_TOUCH_TARGET,
   TouchTargetOverhang,
@@ -121,8 +121,10 @@ export function Chip({
   // in a 44 point tall band around them. The buttons fill the pill inside its
   // border, so they are shorter than the pill and reach further to the same
   // band.
-  const buttonHeight = height - 2 * BORDER_WIDTH;
-  const pillSlop = Math.max(0, (MIN_TOUCH_TARGET - height) / 2);
+  const givenHeight = StyleSheet.flatten([style, styles?.container])?.height;
+  const pillHeight = typeof givenHeight === 'number' ? givenHeight : height;
+  const buttonHeight = pillHeight - 2 * BORDER_WIDTH;
+  const pillSlop = Math.max(0, (MIN_TOUCH_TARGET - pillHeight) / 2);
   const buttonSlop = Math.max(0, (MIN_TOUCH_TARGET - buttonHeight) / 2);
   // The remove button also takes 4 points before it and 8 points past the end
   // of the chip. `hitSlop` names physical sides, and the end is on the left
@@ -134,10 +136,6 @@ export function Chip({
       start: metrics.paddingHorizontal,
       end: onClose ? 4 : metrics.paddingHorizontal,
     },
-    rtl,
-  );
-  const closePadding = paddingInline(
-    {start: 2, end: metrics.paddingHorizontal - 2},
     rtl,
   );
 
@@ -254,14 +252,19 @@ export function Chip({
           disabled={disabled}
           hitSlop={{top: buttonSlop, bottom: buttonSlop, ...closeSlop}}
           onPress={onClose}
-          style={({pressed}) => [
-            baseStyles.close,
-            {
-              ...closePadding,
-              opacity: pressed ? 0.6 : 1,
-            },
-            styles?.close,
-          ]}
+          style={({pressed}) =>
+            mirroredSides(
+              [
+                baseStyles.close,
+                {
+                  paddingEnd: metrics.paddingHorizontal - 2,
+                  opacity: pressed ? 0.6 : 1,
+                },
+                styles?.close,
+              ],
+              rtl,
+            )
+          }
           testID={`${testID}-close`}
         >
           {/* The band only: on the web the button takes nothing sideways. */}
@@ -295,6 +298,7 @@ const baseStyles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'stretch',
     justifyContent: 'center',
+    paddingStart: 2,
   },
 });
 

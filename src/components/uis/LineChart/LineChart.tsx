@@ -154,16 +154,34 @@ function estimateTextWidth(text: string): number {
   return width;
 }
 
-// An axis label is 10pt, where a full-width glyph needs 10 points.
-const LABEL_WIDTH_RATIO = 10 / 11;
 const LABEL_GAP = 2;
+
+/**
+ * The width of an axis label at its 10pt size. Dates and times are the most
+ * common labels and stand close together, so digits and the marks between
+ * them are measured apart from letters.
+ */
+function estimateLabelWidth(text: string): number {
+  let width = 0;
+
+  for (const glyph of text) {
+    if (FULL_WIDTH.test(glyph)) width += 10;
+    else if (/[\s.,:;/|'!()ijlI-]/.test(glyph)) width += 3;
+    else if (/[MW%@]/.test(glyph)) width += 9;
+    else if (/[A-Z]/.test(glyph)) width += 7;
+    else if (/[a-z\d]/.test(glyph)) width += 5.6;
+    else width += 7;
+  }
+
+  return width;
+}
 
 type PlacedLabel = {index: number; left: number; right: number; x: number};
 
 /**
  * The points whose label is drawn, with the middle of the label. Labels that
  * would run into each other are left out at an even interval, and the label of
- * the selected point is always kept. A label at either end moves inward until
+ * the selected point is always kept. An empty label takes no room. A label at either end moves inward until
  * it is inside the chart.
  */
 function placeLabels(
@@ -171,26 +189,29 @@ function placeLabels(
   width: number,
   selectedIndex: number | undefined,
 ): Map<number, number> {
-  const all = points.map<PlacedLabel>((point, index) => {
-    const half = (estimateTextWidth(point.label) * LABEL_WIDTH_RATIO) / 2;
-    const x = Math.max(half, Math.min(point.x, width - half));
+  const all = points
+    .filter((point) => point.label.trim() !== '')
+    .map<PlacedLabel>((point) => {
+      const half = estimateLabelWidth(point.label) / 2;
+      const x = Math.max(half, Math.min(point.x, width - half));
 
-    return {index, left: x - half, right: x + half, x};
-  });
+      return {index: point.index, left: x - half, right: x + half, x};
+    });
   const overlaps = (a: PlacedLabel, b: PlacedLabel): boolean =>
     a.left < b.right + LABEL_GAP && b.left < a.right + LABEL_GAP;
+  const collides = (step: number): boolean => {
+    for (let at = step; at < all.length; at += step) {
+      if (overlaps(all[at - step], all[at])) return true;
+    }
+
+    return false;
+  };
   let step = 1;
-  let shown = all;
 
-  while (
-    step < all.length &&
-    shown.some((label, at) => at > 0 && overlaps(shown[at - 1], label))
-  ) {
-    step += 1;
-    shown = all.filter((label) => label.index % step === 0);
-  }
+  while (step < all.length && collides(step)) step += 1;
 
-  const selected = selectedIndex === undefined ? undefined : all[selectedIndex];
+  let shown = all.filter((_, at) => at % step === 0);
+  const selected = all.find((label) => label.index === selectedIndex);
 
   if (selected && !shown.includes(selected)) {
     shown = [...shown.filter((label) => !overlaps(label, selected)), selected];

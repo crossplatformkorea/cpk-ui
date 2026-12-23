@@ -158,7 +158,9 @@ export function ThemeProvider({
 
   useEffect(() => {
     setThemeType(givenThemeType);
-  }, [givenThemeType]);
+    // `initialThemeType` is listed too: adding or removing it starts over,
+    // also when the system asks for the same theme.
+  }, [givenThemeType, initialThemeType]);
 
   const changeThemeType = useCallback(
     (themeTypeProp?: ThemeTypeState): void => {

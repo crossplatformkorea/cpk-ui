@@ -97,8 +97,8 @@ module.exports = {
 ```
 
 Put kstyled before plugins that must run last, and keep `kstyled` and
-`babel-plugin-kstyled` on the same version. `cpk-ui` 1.0 pairs with
-`kstyled@0.4.1`.
+`babel-plugin-kstyled` on the same version. `cpk-ui` 1.1 works with
+`kstyled` 0.4.1 and 0.5.
 
 ## Bundle size
 

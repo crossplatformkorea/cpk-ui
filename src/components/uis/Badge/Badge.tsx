@@ -10,7 +10,7 @@ import {Platform, StyleSheet, useWindowDimensions, View} from 'react-native';
 
 import {useLayoutDirection} from '../../../hooks/useLayoutDirection';
 import {useTheme} from '../../../providers/ThemeProvider';
-import {inlineEnd} from '../../../utils/direction';
+import {inlineEnd, mirroredSides} from '../../../utils/direction';
 import {onSurfaceColor} from '../../../utils/theme';
 import {Typography} from '../Typography/Typography';
 import {formatBadgeText} from './utils';
@@ -123,28 +123,34 @@ export function Badge({
       }
       // A dot without a label carries no information to announce.
       accessible={!!announced}
-      style={[
-        baseStyles.badge,
-        label === undefined
-          ? {
-              width: metrics.dot,
-              height: metrics.dot,
-              borderRadius: metrics.dot / 2,
-            }
-          : {
-              minWidth: height,
-              height,
-              borderRadius: height / 2,
-              paddingHorizontal: metrics.paddingHorizontal,
-            },
-        outlined
-          ? {borderWidth: 1, borderColor: line, backgroundColor: theme.bg.basic}
-          : {backgroundColor: bg},
-        children !== undefined && baseStyles.pinnedBadge,
-        children !== undefined && inlineEnd(-4, rtl),
-        children === undefined && style,
-        styles?.badge,
-      ]}
+      style={mirroredSides(
+        [
+          baseStyles.badge,
+          label === undefined
+            ? {
+                width: metrics.dot,
+                height: metrics.dot,
+                borderRadius: metrics.dot / 2,
+              }
+            : {
+                minWidth: height,
+                height,
+                borderRadius: height / 2,
+                paddingHorizontal: metrics.paddingHorizontal,
+              },
+          outlined
+            ? {
+                borderWidth: 1,
+                borderColor: line,
+                backgroundColor: theme.bg.basic,
+              }
+            : {backgroundColor: bg},
+          children !== undefined && baseStyles.pinnedBadge,
+          children === undefined && style,
+          styles?.badge,
+        ],
+        rtl,
+      )}
       testID={testID}
     >
       {label === undefined ? null : (
@@ -204,6 +210,8 @@ const baseStyles = StyleSheet.create({
     height: 0,
   },
   pinnedBadge: {
+    // `end` follows the reading direction, so the badge mirrors in RTL.
+    end: -4,
     position: 'absolute',
     top: -4,
   },

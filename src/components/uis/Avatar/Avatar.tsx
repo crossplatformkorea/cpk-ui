@@ -87,7 +87,8 @@ export function Avatar({
   styles,
 }: AvatarProps): ReactElement {
   const {theme} = useTheme();
-  // Kept with its source, so a new image gets a fresh attempt.
+  // Kept with its source, so a new image gets a fresh attempt, and so does
+  // this one when it comes back after another.
   const [failedSource, setFailedSource] = useState<ImageSourcePropType>();
   // The web draws the pressed look on the frame under its button.
   const [pressed, setPressed] = useState(false);
@@ -95,7 +96,11 @@ export function Avatar({
   const dimension = typeof size === 'number' ? size : SIZES[size];
   const label = accessibilityLabel ?? name;
   const initials = getInitials(name);
-  const showImage = !!source && !isSameSource(failedSource, source);
+  const failed =
+    failedSource !== undefined && isSameSource(failedSource, source);
+  const showImage = !!source && !failed;
+
+  if (failedSource !== undefined && !failed) setFailedSource(undefined);
 
   const containerStyle: StyleProp<ViewStyle> = [
     baseStyles.container,
