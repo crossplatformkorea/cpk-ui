@@ -482,6 +482,27 @@ describe('[SwitchToggle]', () => {
     });
   });
 
+  it.each([
+    [false, 'rgba(158, 158, 158, 1)'],
+    [true, 'rgba(255, 255, 255, 1)'],
+  ])('draws the thumb in the color it is given with isOn %s', (isOn, color) => {
+    testingLib = render(
+      createComponent(
+        <SwitchToggle
+          isOn={isOn}
+          styles={{circleColorOff: '#9E9E9E', circleColorOn: '#FFFFFF'}}
+        />,
+      ),
+    );
+
+    const thumb = testingLib
+      .UNSAFE_getAllByType(Animated.View)
+      .map((node) => StyleSheet.flatten(node.props.style))
+      .find((style) => 'transform' in style && 'backgroundColor' in style);
+
+    expect(thumb?.backgroundColor.__getValue()).toBe(color);
+  });
+
   describe('pressed', () => {
     it('lowers the opacity of the switch while it is pressed', () => {
       testingLib = render(

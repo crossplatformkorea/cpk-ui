@@ -341,6 +341,13 @@ describe('[Slider]', () => {
       expect(element.props.tabIndex).toBe(0);
     });
 
+    it('reads a value without floating point noise', () => {
+      render(Component({maximumValue: 1, value: 0.1 + 0.2}));
+
+      expect(slider().props.accessibilityValue.text).toBe('0.3');
+      expect(slider().props['aria-valuetext']).toBe('0.3');
+    });
+
     it('reports the disabled state and leaves the tab order', () => {
       render(Component({disabled: true}));
 

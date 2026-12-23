@@ -10,7 +10,7 @@ jest.mock('react-native/Libraries/Utilities/Platform', () => {
 
 import React, {type ReactElement} from 'react';
 import type {RenderAPI} from '@testing-library/react-native';
-import {StyleSheet} from 'react-native';
+import {ActivityIndicator, StyleSheet} from 'react-native';
 import {fireEvent, render} from '@testing-library/react-native';
 
 import {createComponent, renderedContent} from '../../../../test/testUtils';
@@ -64,131 +64,67 @@ describe('[IconButton]', () => {
     expect(container).not.toHaveStyle({shadowOpacity: 0.24});
   });
 
+  const testID = 'icon-button';
+
   describe('loading', () => {
-    it('should render `loading` button', () => {
-      testingLib = render(
-        Component({
-          loading: true,
-        }),
-      );
+    it.each([false, true])(
+      'should render a spinner in place of the icon with disabled %s',
+      (disabled) => {
+        const onPress = jest.fn();
 
-      const json = testingLib.toJSON();
+        testingLib = render(
+          Component({disabled, icon: 'Plus', loading: true, onPress, testID}),
+        );
+        fireEvent.press(testingLib.getByTestId(testID));
 
-      expect(renderedContent(json)).toBeTruthy();
-    });
-
-    it('should render `disabled` button', () => {
-      testingLib = render(
-        Component({
-          loading: true,
-          disabled: true,
-        }),
-      );
-
-      const json = testingLib.toJSON();
-
-      expect(renderedContent(json)).toBeTruthy();
-    });
+        expect(testingLib.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+        expect(testingLib.UNSAFE_queryByType(Icon)).toBeNull();
+        expect(onPress).not.toHaveBeenCalled();
+      },
+    );
   });
 
   describe('size', () => {
-    it('should renders large size', () => {
-      testingLib = render(
-        Component({
-          size: 'large',
-        }),
-      );
+    it.each([
+      ['small', 16],
+      ['medium', 24],
+      ['large', 32],
+      [20, 20],
+    ] as const)('should render the icon of size %s at %i', (size, points) => {
+      testingLib = render(Component({icon: 'Plus', size}));
 
-      const json = testingLib.toJSON();
-
-      expect(renderedContent(json)).toBeTruthy();
-    });
-
-    it('should renders small size', () => {
-      testingLib = render(
-        Component({
-          size: 'small',
-        }),
-      );
-
-      const json = testingLib.toJSON();
-
-      expect(renderedContent(json)).toBeTruthy();
+      expect(testingLib.UNSAFE_getByType(Icon).props.size).toBe(points);
     });
   });
 
   describe('type', () => {
-    it('should render color==="info"', () => {
-      testingLib = render(
-        Component({
-          color: 'info',
-        }),
+    it.each([
+      'info',
+      'primary',
+      'secondary',
+      'danger',
+      'warning',
+      'success',
+    ] as const)('should fill the button with the %s color', (color) => {
+      testingLib = render(Component({color, icon: 'Plus'}));
+
+      expect(testingLib.getByTestId('button-container')).toHaveStyle({
+        backgroundColor: light.button[color].bg,
+      });
+      expect(testingLib.UNSAFE_getByType(Icon).props.color).toBe(
+        light.button[color].text,
       );
-
-      const json = testingLib.toJSON();
-
-      expect(renderedContent(json)).toBeTruthy();
-    });
-
-    it('should renders primary color', () => {
-      testingLib = render(
-        Component({
-          color: 'primary',
-        }),
-      );
-
-      const json = testingLib.toJSON();
-
-      expect(renderedContent(json)).toBeTruthy();
-    });
-
-    it('should renders secondary color', () => {
-      testingLib = render(
-        Component({
-          color: 'secondary',
-        }),
-      );
-
-      const json = testingLib.toJSON();
-
-      expect(renderedContent(json)).toBeTruthy();
-    });
-
-    it('should renders danger color', () => {
-      testingLib = render(
-        Component({
-          color: 'danger',
-        }),
-      );
-
-      const json = testingLib.toJSON();
-
-      expect(renderedContent(json)).toBeTruthy();
-    });
-
-    it('should renders warning color', () => {
-      testingLib = render(
-        Component({
-          color: 'warning',
-        }),
-      );
-
-      const json = testingLib.toJSON();
-
-      expect(renderedContent(json)).toBeTruthy();
     });
   });
 
-  it('should render `disabled` button', () => {
-    testingLib = render(
-      Component({
-        disabled: true,
-      }),
-    );
+  it('should ignore a press while `disabled`', () => {
+    const onPress = jest.fn();
 
-    const json = testingLib.toJSON();
+    testingLib = render(Component({disabled: true, onPress, testID}));
+    fireEvent.press(testingLib.getByTestId(testID));
 
-    expect(renderedContent(json)).toBeTruthy();
+    expect(onPress).not.toHaveBeenCalled();
+    expect(testingLib.getByRole('button')).toBeDisabled();
   });
 
   describe('disabled look', () => {

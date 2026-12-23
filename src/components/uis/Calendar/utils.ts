@@ -133,47 +133,72 @@ export const getWeekNumber = (date: Date, weekStart: WeekStart): number => {
   );
 };
 
-/** CLDR `weekData/firstDay`, reduced to the regions that do not start on Monday. */
+/**
+ * CLDR 49 `weekData/firstDay`, reduced to the regions that do not start on
+ * Monday. The table is used on every runtime, also where `Intl.Locale` has week
+ * information: Hermes may have none, and the CLDR version differs between a
+ * server and a browser, so asking the runtime could draw two different grids.
+ */
 const SUNDAY_FIRST = new Set([
-  'AR',
-  'BO',
+  'AG',
+  'AS',
+  'BD',
   'BR',
+  'BS',
+  'BT',
+  'BW',
+  'BZ',
   'CA',
-  'CL',
-  'CN',
   'CO',
+  'DM',
   'DO',
-  'EC',
+  'ET',
   'GT',
+  'GU',
   'HK',
   'HN',
   'ID',
   'IL',
   'IN',
+  'IS',
   'JM',
   'JP',
   'KE',
+  'KH',
   'KR',
+  'LA',
+  'MH',
+  'MM',
   'MO',
+  'MT',
   'MX',
+  'MZ',
   'NI',
+  'NP',
   'PA',
   'PE',
   'PH',
+  'PK',
   'PR',
+  'PT',
   'PY',
+  'SA',
   'SG',
+  'SV',
   'TH',
+  'TT',
   'TW',
+  'UM',
   'US',
-  'UY',
   'VE',
+  'VI',
+  'WS',
+  'YE',
   'ZA',
   'ZW',
 ]);
 
 const SATURDAY_FIRST = new Set([
-  'AE',
   'AF',
   'BH',
   'DJ',
@@ -186,15 +211,15 @@ const SATURDAY_FIRST = new Set([
   'LY',
   'OM',
   'QA',
-  'SA',
   'SD',
   'SY',
-  'YE',
 ]);
+
+const FRIDAY_FIRST = new Set(['MV']);
 
 /** Fallback for runtimes without `Intl.Locale`, covering the languages cpk-ui ships stories for. */
 const LANGUAGE_REGION: Readonly<Record<string, string>> = {
-  ar: 'SA',
+  ar: 'EG',
   de: 'DE',
   en: 'US',
   es: 'ES',
@@ -240,6 +265,10 @@ export const resolveWeekStart = (locale: string): WeekStart => {
 
   if (SATURDAY_FIRST.has(region)) {
     return 6;
+  }
+
+  if (FRIDAY_FIRST.has(region)) {
+    return 5;
   }
 
   if (SUNDAY_FIRST.has(region)) {

@@ -221,7 +221,9 @@ export function Slider({
     ? theme.bg.disabled
     : onSurfaceColor(theme, color);
   const percent = Math.round(fraction * 100);
-  const valueText = formatValue?.(current) ?? String(current);
+  // Without the floating point noise of a value such as 0.1 + 0.2.
+  const valueText =
+    formatValue?.(current) ?? String(Number(current.toPrecision(12)));
   const travel = Math.max(0, width - THUMB_SIZE);
 
   return (

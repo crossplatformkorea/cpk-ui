@@ -329,6 +329,9 @@ function SwitchToggleContainer({
                 switchStyles.circleColorOff as string,
                 switchStyles.circleColorOn as string,
               ],
+              // Without it the first half of the slide, and a switch that is
+              // off, get a color from beyond the range.
+              extrapolate: 'clamp',
             }),
           },
           {

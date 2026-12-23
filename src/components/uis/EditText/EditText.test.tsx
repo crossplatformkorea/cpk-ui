@@ -15,7 +15,12 @@ jest.mock('@expo/vector-icons/createIconSetFromIcoMoon', () => ({
 
 import '@testing-library/jest-native/extend-expect';
 
-import React, {createRef, type ComponentRef, type ReactElement} from 'react';
+import React, {
+  createRef,
+  useEffect,
+  type ComponentRef,
+  type ReactElement,
+} from 'react';
 import {Text, type TextInput} from 'react-native';
 import type {RenderAPI} from '@testing-library/react-native';
 import {act, fireEvent, render, within} from '@testing-library/react-native';
@@ -538,6 +543,33 @@ describe('[EditText]', () => {
 
       expect(testingLib.getByTestId('INPUT_TEST')).toHaveStyle({color: 'blue'});
       expect(testingLib.getByText('label text')).toHaveStyle({color: 'green'});
+    });
+  });
+
+  describe('label element', () => {
+    it('stays mounted when the field gains and loses the focus', () => {
+      const mounted = jest.fn();
+      const Label = ({status}: {status: string}): ReactElement => {
+        useEffect(() => {
+          mounted();
+        }, []);
+
+        return <Text>{status}</Text>;
+      };
+
+      testingLib = render(
+        Component({
+          label: (status) => <Label status={status} />,
+          testID: 'input',
+        }),
+      );
+
+      fireEvent(testingLib.getByTestId('input'), 'focus');
+      expect(testingLib.getByText('focused')).toBeTruthy();
+      fireEvent(testingLib.getByTestId('input'), 'blur');
+      expect(testingLib.getByText('basic')).toBeTruthy();
+
+      expect(mounted).toHaveBeenCalledTimes(1);
     });
   });
 

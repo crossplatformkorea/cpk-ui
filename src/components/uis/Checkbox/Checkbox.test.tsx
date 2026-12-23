@@ -129,11 +129,16 @@ describe('[Checkbox]', () => {
         ),
       );
 
-      const json = testingLib.toJSON();
-      // $type is a transient prop used for styling only,
-      // so it's not accessible via props in tests
-      // Just verify the component renders correctly with all colors
-      expect(renderedContent(json)).toBeTruthy();
+      const fills = testingLib
+        .getAllByTestId('cpk-ui-checkbox')
+        .map(
+          (box) =>
+            StyleSheet.flatten<ViewStyle>(
+              (box.children[0] as ReactTestInstance).props.style,
+            )?.backgroundColor,
+        );
+
+      expect(fills).toEqual(colors.map((color) => light.button[color].bg));
     });
 
     it('should render with specific color type and verify checked state', () => {

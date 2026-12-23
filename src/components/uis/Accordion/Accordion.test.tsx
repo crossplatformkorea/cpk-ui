@@ -1,5 +1,5 @@
 import React, {act, useState, type ReactElement} from 'react';
-import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {Pressable, StyleSheet, Text, View, type ViewStyle} from 'react-native';
 import {useReducedMotion} from 'react-native-reanimated';
 import type {RenderAPI} from '@testing-library/react-native';
 import {fireEvent, render} from '@testing-library/react-native';
@@ -140,135 +140,70 @@ describe('[Accordion] render test', () => {
     expect(renderedContent(json)).toBeTruthy();
   });
 
+  const bodyStyle = (
+    index: number,
+  ): ViewStyle & {transitionDuration?: number} =>
+    StyleSheet.flatten(
+      testingLib.getByTestId(`body-${index}`, {includeHiddenElements: true})
+        .props.style,
+    );
+
+  /** Which of the three sections are open once the accordion has mounted. */
+  const openAtStart = (start: Partial<AccordionProps>): boolean[] => {
+    testingLib = render(createComponent(<Accordion data={data} {...start} />));
+
+    return data.map((_, index) => bodyStyle(index).height !== 0);
+  };
+
   it('should render collapsed when collapseOnStart props is true (deprecated)', () => {
-    props = createTestProps({
-      collapseOnStart: true,
-      data: data,
-      renderTitle: (title: string) => <Text>{title}</Text>,
-      renderItem: (item: string) => <Text>{item}</Text>,
-    });
-
-    component = createComponent(<Accordion {...props} />);
-    testingLib = render(component);
-
-    const json = testingLib.toJSON();
-
-    expect(renderedContent(json)).toBeTruthy();
+    expect(openAtStart({collapseOnStart: true})).toEqual([false, false, false]);
   });
 
   it('should render all expanded when expandAllOnStart is true', () => {
-    props = createTestProps({
-      expandAllOnStart: true,
-      data: data,
-      renderTitle: (title: string) => <Text>{title}</Text>,
-      renderItem: (item: string) => <Text>{item}</Text>,
-    });
-
-    component = createComponent(<Accordion {...props} />);
-    testingLib = render(component);
-
-    const json = testingLib.toJSON();
-
-    expect(renderedContent(json)).toBeTruthy();
+    expect(openAtStart({expandAllOnStart: true})).toEqual([true, true, true]);
   });
 
   it('should render first item expanded when defaultExpandedIndexes is [0]', () => {
-    props = createTestProps({
-      defaultExpandedIndexes: [0],
-      data: data,
-      renderTitle: (title: string) => <Text>{title}</Text>,
-      renderItem: (item: string) => <Text>{item}</Text>,
-    });
-
-    component = createComponent(<Accordion {...props} />);
-    testingLib = render(component);
-
-    const json = testingLib.toJSON();
-
-    expect(renderedContent(json)).toBeTruthy();
+    expect(openAtStart({defaultExpandedIndexes: [0]})).toEqual([
+      true,
+      false,
+      false,
+    ]);
   });
 
   it('should render multiple items expanded when defaultExpandedIndexes is [0, 2]', () => {
-    props = createTestProps({
-      defaultExpandedIndexes: [0, 2],
-      data: data,
-      renderTitle: (title: string) => <Text>{title}</Text>,
-      renderItem: (item: string) => <Text>{item}</Text>,
-    });
-
-    component = createComponent(<Accordion {...props} />);
-    testingLib = render(component);
-
-    const json = testingLib.toJSON();
-
-    expect(renderedContent(json)).toBeTruthy();
+    expect(openAtStart({defaultExpandedIndexes: [0, 2]})).toEqual([
+      true,
+      false,
+      true,
+    ]);
   });
 
   it('should prioritize defaultExpandedIndexes over expandAllOnStart', () => {
-    props = createTestProps({
-      defaultExpandedIndexes: [0],
-      expandAllOnStart: true,
-      data: data,
-      renderTitle: (title: string) => <Text>{title}</Text>,
-      renderItem: (item: string) => <Text>{item}</Text>,
-    });
-
-    component = createComponent(<Accordion {...props} />);
-    testingLib = render(component);
-
-    const json = testingLib.toJSON();
-
-    expect(renderedContent(json)).toBeTruthy();
+    expect(
+      openAtStart({defaultExpandedIndexes: [0], expandAllOnStart: true}),
+    ).toEqual([true, false, false]);
   });
 
   it('should prioritize expandAllOnStart over collapseOnStart (deprecated)', () => {
-    props = createTestProps({
-      expandAllOnStart: false,
-      collapseOnStart: false,
-      data: data,
-      renderTitle: (title: string) => <Text>{title}</Text>,
-      renderItem: (item: string) => <Text>{item}</Text>,
-    });
-
-    component = createComponent(<Accordion {...props} />);
-    testingLib = render(component);
-
-    const json = testingLib.toJSON();
-
-    expect(renderedContent(json)).toBeTruthy();
+    expect(
+      openAtStart({collapseOnStart: false, expandAllOnStart: false}),
+    ).toEqual([false, false, false]);
+    expect(
+      openAtStart({collapseOnStart: true, expandAllOnStart: true}),
+    ).toEqual([true, true, true]);
   });
 
   it('should operate animation when shouldAnimate props is true', () => {
-    props = createTestProps({
-      shouldAnimate: true,
-      data: data,
-      renderTitle: (title: string) => <Text>{title}</Text>,
-      renderItem: (item: string) => <Text>{item}</Text>,
-    });
+    openAtStart({shouldAnimate: true});
 
-    component = createComponent(<Accordion {...props} />);
-
-    testingLib = render(component);
-
-    const json = testingLib.toJSON();
-
-    expect(renderedContent(json)).toBeTruthy();
+    expect(bodyStyle(0).transitionDuration).toBeGreaterThan(0);
   });
 
   it('should adjust duration of animation depends on animDuration props value', () => {
-    props = createTestProps({
-      animDuration: 500,
-      data: data,
-      renderTitle: (title: string) => <Text>{title}</Text>,
-      renderItem: (item: string) => <Text>{item}</Text>,
-    });
+    openAtStart({animDuration: 500});
 
-    component = createComponent(<Accordion {...props} />);
-    testingLib = render(component);
-
-    const json = testingLib.toJSON();
-
-    expect(renderedContent(json)).toBeTruthy();
+    expect(bodyStyle(0).transitionDuration).toBe(500);
   });
 });
 

@@ -74,6 +74,8 @@ export type CalendarHeaderProps = {
   canGoPrevious: boolean;
   /** Enables the next button. */
   canGoNext: boolean;
+  /** Called for every key pressed in the header, a custom one included. */
+  onKeyDown?: () => void;
   /** Called when the previous button is pressed. */
   onPrevious: () => void;
   /** Called when the next button is pressed. */
@@ -100,6 +102,7 @@ function CalendarHeaderContainer({
   showNavigationButtons,
   canGoPrevious,
   canGoNext,
+  onKeyDown,
   onPrevious,
   onNext,
   renderHeader,
@@ -112,7 +115,9 @@ function CalendarHeaderContainer({
 
   if (renderHeader) {
     return (
-      <View testID={`${testID}-header`}>{renderHeader(headerContext)}</View>
+      <View onKeyDown={onKeyDown} testID={`${testID}-header`}>
+        {renderHeader(headerContext)}
+      </View>
     );
   }
 
@@ -138,6 +143,7 @@ function CalendarHeaderContainer({
 
   return (
     <View
+      onKeyDown={onKeyDown}
       onLayout={onLayout}
       style={[HEADER, {height: metrics.headerHeight}, styles.header]}
       testID={`${testID}-header`}

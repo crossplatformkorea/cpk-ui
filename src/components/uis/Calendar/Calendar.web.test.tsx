@@ -36,6 +36,7 @@ jest.mock('expo-haptics', () => ({
 }));
 
 import {ThemeProvider} from '../../../providers/ThemeProvider';
+import {Tabs} from '../Tabs/Tabs';
 import {Calendar} from './Calendar';
 import type {CalendarProps} from './types';
 
@@ -156,6 +157,51 @@ describe('[Calendar] web', () => {
 
     expect(find('calendar-header-title').textContent).toBe('September 2026');
     expect(document.activeElement).toBe(next);
+  });
+
+  it.each(['prev', 'next'])(
+    'leaves the arrow keys alone on the %s button',
+    async (button) => {
+      await show();
+      find(`calendar-${button}`).focus();
+
+      const event = keyDown(find(`calendar-${button}`), 'ArrowRight');
+
+      expect(event.defaultPrevented).toBe(false);
+      expect(document.activeElement).toBe(find(`calendar-${button}`));
+    },
+  );
+
+  it('leaves the keys of a control in `renderHeader` to that control', async () => {
+    const onChange = jest.fn();
+
+    await show({
+      onChange,
+      renderHeader: () => (
+        <Tabs
+          selectedValue="days"
+          values={[
+            {value: 'days', text: 'Days'},
+            {value: 'notes', text: 'Notes'},
+          ]}
+        />
+      ),
+    });
+
+    const [tab] = container.querySelectorAll<HTMLElement>('[role="tab"]');
+
+    tab.focus();
+    keyDown(tab, ' ');
+    keyDown(tab, 'End');
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(document.activeElement?.getAttribute('role')).toBe('tab');
+
+    // The next key on a day is the calendar's again.
+    day('2026-08-05').focus();
+    keyDown(day('2026-08-05'), 'ArrowRight');
+
+    expect(document.activeElement).toBe(day('2026-08-06'));
   });
 
   it('takes a click on the area that extends an arrow to 44 points', async () => {
