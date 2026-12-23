@@ -33,6 +33,7 @@ const meta = {
         '- On the web the Tab key moves through the hour, the minute and the day period, which is one tab stop on the chosen option. There an arrow key moves to the other option and chooses it, and Space chooses the focused one. The focused field shows the `focusedFieldBorder` color in place of the browser outline.',
         '- The fields and the options are at least 44 points tall. A field is at least 52 points wide and an option at least 48.',
         '- Text follows the system font size up to `maxFontSizeMultiplier`, and the fields widen with it.',
+        '- In a right-to-left layout the hour stays to the left of the minute, as a time is written there too.',
         '- Nothing in the component animates.',
         '- TimePicker has no visible label and no error message. Supply the text that says what the time is for.',
       ].join('\n'),

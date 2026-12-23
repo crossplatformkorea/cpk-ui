@@ -256,6 +256,46 @@ describe('[Fab]', () => {
     );
   });
 
+  it('keeps the colors of the actions while they slide back', () => {
+    let finish: (() => void) | undefined;
+    const parallel = jest.spyOn(Animated, 'parallel').mockImplementation(
+      () =>
+        ({
+          start: (onEnd?: (result: {finished: boolean}) => void) => {
+            finish = () => onEnd?.({finished: true});
+          },
+        }) as Animated.CompositeAnimation,
+    );
+    const onPressItem = jest.fn();
+    const fab = (isActive: boolean): ReactElement =>
+      Component({
+        icons: ACTIONS,
+        isActive,
+        onPressFab: () => {},
+        onPressItem,
+      });
+    const disabled = (): unknown =>
+      screen.getByTestId('AppleLogo', {includeHiddenElements: true}).props
+        .accessibilityState.disabled;
+    const screen = render(fab(true));
+
+    act(() => finish?.());
+    screen.rerender(fab(false));
+
+    // Still on screen: a disabled look would flash gray on the way back.
+    expect(disabled()).toBe(false);
+    // It takes no press on the way, though.
+    fireEvent.press(
+      screen.getByTestId('AppleLogo', {includeHiddenElements: true}),
+    );
+    expect(onPressItem).not.toHaveBeenCalled();
+
+    act(() => finish?.());
+
+    expect(disabled()).toBe(true);
+    parallel.mockRestore();
+  });
+
   it('exposes expanded actions and state', () => {
     const {getByTestId} = render(
       Component({

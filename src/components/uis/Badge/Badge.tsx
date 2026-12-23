@@ -6,9 +6,11 @@
  */
 import React, {type ReactElement, type ReactNode} from 'react';
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
-import {Platform, StyleSheet, View} from 'react-native';
+import {Platform, StyleSheet, useWindowDimensions, View} from 'react-native';
 
+import {useLayoutDirection} from '../../../hooks/useLayoutDirection';
 import {useTheme} from '../../../providers/ThemeProvider';
+import {inlineEnd} from '../../../utils/direction';
 import {onSurfaceColor} from '../../../utils/theme';
 import {Typography} from '../Typography/Typography';
 import {formatBadgeText} from './utils';
@@ -72,6 +74,12 @@ const METRICS = {
   medium: {height: 20, dot: 8, fontSize: 12, paddingHorizontal: 6},
 } as const;
 
+const LINE_HEIGHT = 1.3;
+
+// A badge is pinned to icons that do not grow with the system text, so it
+// stops at twice its size before it covers them.
+const MAX_FONT_SCALE = 2;
+
 export function Badge({
   testID = 'badge',
   text,
@@ -86,10 +94,19 @@ export function Badge({
   styles,
 }: BadgeProps): ReactElement | null {
   const {theme} = useTheme();
+  const [rtl, onLayout] = useLayoutDirection();
 
   const hidden = text === 0 && !showZero;
   const label = formatBadgeText(text, max);
+  const {fontScale} = useWindowDimensions();
+
   const metrics = METRICS[size];
+  const lineHeight = metrics.fontSize * LINE_HEIGHT;
+  // Text that the system enlarges takes the badge with it. In a fixed height
+  // its line would be cut off.
+  const height =
+    metrics.height +
+    lineHeight * (Math.min(Math.max(1, fontScale), MAX_FONT_SCALE) - 1);
   const {bg, text: onBg} = theme.button[color];
   const outlined = type === 'outlined';
   // An outlined badge draws its color on the page, not under its own text.
@@ -115,15 +132,16 @@ export function Badge({
               borderRadius: metrics.dot / 2,
             }
           : {
-              minWidth: metrics.height,
-              height: metrics.height,
-              borderRadius: metrics.height / 2,
+              minWidth: height,
+              height,
+              borderRadius: height / 2,
               paddingHorizontal: metrics.paddingHorizontal,
             },
         outlined
           ? {borderWidth: 1, borderColor: line, backgroundColor: theme.bg.basic}
           : {backgroundColor: bg},
         children !== undefined && baseStyles.pinnedBadge,
+        children !== undefined && inlineEnd(-4, rtl),
         children === undefined && style,
         styles?.badge,
       ]}
@@ -131,12 +149,13 @@ export function Badge({
     >
       {label === undefined ? null : (
         <Typography.Body4
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
           numberOfLines={1}
           style={[
             {
               color: outlined ? line : onBg,
               fontSize: metrics.fontSize,
-              lineHeight: metrics.fontSize * 1.3,
+              lineHeight,
             },
             styles?.text,
           ]}
@@ -152,9 +171,15 @@ export function Badge({
   }
 
   return (
-    <View style={[baseStyles.container, style, styles?.container]}>
+    <View
+      // Native has one direction for the whole app, and needs no layout event.
+      onLayout={Platform.OS === 'web' ? onLayout : undefined}
+      style={[baseStyles.container, style, styles?.container]}
+    >
       {children}
-      {badge ? <View style={baseStyles.corner}>{badge}</View> : null}
+      {badge ? (
+        <View style={[baseStyles.corner, inlineEnd(0, rtl)]}>{badge}</View>
+      ) : null}
     </View>
   );
 }
@@ -175,15 +200,12 @@ const baseStyles = StyleSheet.create({
   corner: {
     position: 'absolute',
     top: 0,
-    // `end` follows the reading direction, so the badge mirrors in RTL.
-    end: 0,
     width: 0,
     height: 0,
   },
   pinnedBadge: {
     position: 'absolute',
     top: -4,
-    end: -4,
   },
 });
 

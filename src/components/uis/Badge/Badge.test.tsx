@@ -1,5 +1,5 @@
 import React, {type ReactElement} from 'react';
-import {Platform, StyleSheet, Text} from 'react-native';
+import {Dimensions, Platform, StyleSheet, Text} from 'react-native';
 import {render, screen} from '@testing-library/react-native';
 
 import {createComponent} from '../../../../test/testUtils';
@@ -10,10 +10,50 @@ import {formatBadgeText} from './utils';
 const Component = (props?: BadgeProps): ReactElement =>
   createComponent(<Badge {...props} />);
 
+// jest-expo reports a font scale of 2.
+const setFontScale = (fontScale: number): void => {
+  jest
+    .spyOn(Dimensions, 'get')
+    .mockReturnValue({width: 390, height: 844, scale: 2, fontScale});
+};
+
 const badgeStyle = (): Record<string, unknown> =>
   StyleSheet.flatten(screen.getByTestId('badge').props.style);
 
 describe('[Badge]', () => {
+  beforeEach(() => {
+    setFontScale(1);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  describe('with larger system text', () => {
+    it.each([
+      [1, 'medium', 20],
+      // 20 and one more line of 15.6 points.
+      [2, 'medium', 35.6],
+      [2, 'small', 29],
+      // The text stops growing at twice its size, and the badge with it.
+      [3, 'medium', 35.6],
+    ] as const)('at %f a %s badge is %f tall', (fontScale, size, height) => {
+      setFontScale(fontScale);
+      render(Component({size, text: 'New'}));
+
+      expect(badgeStyle().height).toBeCloseTo(height);
+      expect(badgeStyle().minWidth).toBeCloseTo(height);
+      expect(screen.getByText('New').props.maxFontSizeMultiplier).toBe(2);
+    });
+
+    it('keeps the size of a dot', () => {
+      setFontScale(2);
+      render(Component({}));
+
+      expect(badgeStyle().height).toBe(8);
+    });
+  });
+
   describe('formatBadgeText', () => {
     it.each([
       [3, 99, '3'],

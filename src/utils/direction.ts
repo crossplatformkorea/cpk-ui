@@ -85,6 +85,18 @@ export function inlineStart(
   return rtl ? {right: value} : {left: value};
 }
 
+/** As `inlineStart`, from the edge where the parent's content ends. */
+export function inlineEnd(
+  value: number,
+  rtl: boolean,
+): {end: number} | {left: number} | {right: number} {
+  if (Platform.OS !== 'web') {
+    return {end: value};
+  }
+
+  return rtl ? {left: value} : {right: value};
+}
+
 /**
  * Padding on the side where content starts and the side where it ends. Native
  * resolves `paddingStart` and `paddingEnd` itself; on the web they are
@@ -108,6 +120,21 @@ export function paddingInline(
   return rtl
     ? {paddingLeft: end, paddingRight: start}
     : {paddingLeft: start, paddingRight: end};
+}
+
+/**
+ * Margins for the left and the right side of a left-to-right layout. Native
+ * swaps them in a right-to-left layout; the web does not, so they are swapped
+ * here for the direction it is told. A physical side a caller sets over them
+ * still replaces them, which it does not with `marginStart` and `marginEnd`.
+ */
+export function mirroredMargins(
+  {left, right}: {left: number; right: number},
+  rtl: boolean,
+): {marginLeft: number; marginRight: number} {
+  return Platform.OS === 'web' && rtl
+    ? {marginLeft: right, marginRight: left}
+    : {marginLeft: left, marginRight: right};
 }
 
 const directionListeners = new Set<() => void>();

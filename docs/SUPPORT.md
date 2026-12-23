@@ -25,9 +25,10 @@ installed.
 
 ## What the matrix does not cover yet
 
-The checks above run in a browser. Rendering on an iOS simulator and an Android
-emulator in CI is planned in the
-[1.0.0 roadmap](https://github.com/crossplatformkorea/cpk-ui/issues/43).
+The checks above run in a browser. On devices, CI covers one SDK, the one this
+repository is on (58): every push to `main` drives the components that open in
+a modal, follow a finger or measure the screen on an Android emulator and an
+iOS simulator, in Expo Go. The older SDKs are not run on a device.
 
 ## Run it yourself
 

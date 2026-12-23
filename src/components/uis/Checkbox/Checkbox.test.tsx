@@ -625,3 +625,19 @@ describe('[Checkbox]', () => {
     });
   });
 });
+
+describe('[Checkbox] testID', () => {
+  it('identifies the pressable', () => {
+    const onPress = jest.fn();
+    const screen = render(
+      createComponent(
+        <Checkbox onPress={onPress} testID="terms" text="Accept terms" />,
+      ),
+    );
+
+    fireEvent.press(screen.getByTestId('terms'));
+
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('checkbox').props.testID).toBe('terms');
+  });
+});

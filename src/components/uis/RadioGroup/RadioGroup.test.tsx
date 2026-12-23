@@ -755,3 +755,22 @@ describe('[RadioGroup] accessibility', () => {
     ).toBe('Kind of companion');
   });
 });
+
+describe('[RadioGroup] testID', () => {
+  it('identifies the outer view, and leaves the ids of the options alone', () => {
+    const screen = render(
+      createComponent(
+        <RadioGroup<string>
+          data={data}
+          labels={data}
+          selectedValue={data[0]}
+          testID="kind"
+          title="Kind"
+        />,
+      ),
+    );
+
+    expect(screen.getAllByTestId('kind')).toHaveLength(1);
+    expect(screen.getByTestId('radio-0')).toBeTruthy();
+  });
+});

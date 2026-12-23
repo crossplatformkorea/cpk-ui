@@ -6,10 +6,17 @@
  */
 import React, {type ReactElement} from 'react';
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
-import {Platform, Pressable, StyleSheet, View} from 'react-native';
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 
+import {useLayoutDirection} from '../../../hooks/useLayoutDirection';
 import {useTheme} from '../../../providers/ThemeProvider';
-import {isRTL} from '../../../utils/direction';
+import {paddingInline} from '../../../utils/direction';
 import {
   MIN_TOUCH_TARGET,
   TouchTargetOverhang,
@@ -72,6 +79,7 @@ export type ChipProps = {
 };
 
 const BORDER_WIDTH = 1;
+const LINE_HEIGHT = 1.4;
 
 const METRICS = {
   small: {height: 24, paddingHorizontal: 8, fontSize: 12, icon: 12},
@@ -95,7 +103,14 @@ export function Chip({
 }: ChipProps): ReactElement {
   const {theme} = useTheme();
 
+  const {fontScale} = useWindowDimensions();
+  const [rtl, onLayout] = useLayoutDirection();
+
   const metrics = METRICS[size];
+  const lineHeight = metrics.fontSize * LINE_HEIGHT;
+  // Text that the system enlarges takes the pill with it. In a fixed height
+  // its line would be cut off.
+  const height = metrics.height + lineHeight * (Math.max(1, fontScale) - 1);
   const fill = theme.button[color];
   const foreground = disabled
     ? theme.text.disabled
@@ -106,14 +121,25 @@ export function Chip({
   // in a 44 point tall band around them. The buttons fill the pill inside its
   // border, so they are shorter than the pill and reach further to the same
   // band.
-  const buttonHeight = metrics.height - 2 * BORDER_WIDTH;
-  const pillSlop = (MIN_TOUCH_TARGET - metrics.height) / 2;
-  const buttonSlop = (MIN_TOUCH_TARGET - buttonHeight) / 2;
+  const buttonHeight = height - 2 * BORDER_WIDTH;
+  const pillSlop = Math.max(0, (MIN_TOUCH_TARGET - height) / 2);
+  const buttonSlop = Math.max(0, (MIN_TOUCH_TARGET - buttonHeight) / 2);
   // The remove button also takes 4 points before it and 8 points past the end
   // of the chip. `hitSlop` names physical sides, and the end is on the left
   // in a right-to-left layout.
-  const closeSlop = isRTL() ? {left: 8, right: 4} : {left: 4, right: 8};
-  const endSlop = isRTL() ? {left: 8} : {right: 8};
+  const closeSlop = rtl ? {left: 8, right: 4} : {left: 4, right: 8};
+  const endSlop = rtl ? {left: 8} : {right: 8};
+  const labelPadding = paddingInline(
+    {
+      start: metrics.paddingHorizontal,
+      end: onClose ? 4 : metrics.paddingHorizontal,
+    },
+    rtl,
+  );
+  const closePadding = paddingInline(
+    {start: 2, end: metrics.paddingHorizontal - 2},
+    rtl,
+  );
 
   const label = (
     <>
@@ -124,7 +150,7 @@ export function Chip({
           {
             color: foreground,
             fontSize: metrics.fontSize,
-            lineHeight: metrics.fontSize * 1.4,
+            lineHeight,
           },
           baseStyles.text,
           styles?.text,
@@ -150,11 +176,13 @@ export function Chip({
             }
           : undefined
       }
+      // Native has one direction for the whole app, and needs no layout event.
+      onLayout={Platform.OS === 'web' ? onLayout : undefined}
       style={[
         baseStyles.container,
         {
-          height: metrics.height,
-          borderRadius: metrics.height / 2,
+          height,
+          borderRadius: height / 2,
           borderColor: selected && !disabled ? fill.bg : theme.role.border,
           backgroundColor: selected && !disabled ? fill.bg : theme.bg.basic,
         },
@@ -182,8 +210,7 @@ export function Chip({
           style={({pressed}) => [
             baseStyles.label,
             {
-              paddingStart: metrics.paddingHorizontal,
-              paddingEnd: onClose ? 4 : metrics.paddingHorizontal,
+              ...labelPadding,
               opacity: pressed ? 0.6 : 1,
             },
           ]}
@@ -212,8 +239,7 @@ export function Chip({
           style={[
             baseStyles.label,
             {
-              paddingStart: metrics.paddingHorizontal,
-              paddingEnd: onClose ? 4 : metrics.paddingHorizontal,
+              ...labelPadding,
             },
           ]}
         >
@@ -231,7 +257,7 @@ export function Chip({
           style={({pressed}) => [
             baseStyles.close,
             {
-              paddingEnd: metrics.paddingHorizontal - 2,
+              ...closePadding,
               opacity: pressed ? 0.6 : 1,
             },
             styles?.close,
@@ -269,7 +295,6 @@ const baseStyles = StyleSheet.create({
     alignItems: 'center',
     alignSelf: 'stretch',
     justifyContent: 'center',
-    paddingStart: 2,
   },
 });
 

@@ -6,19 +6,28 @@ import React, {
   useState,
   useCallback,
   useMemo,
+  useRef,
   isValidElement,
   type ReactElement,
 } from 'react';
-import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
+import type {
+  LayoutChangeEvent,
+  StyleProp,
+  TextStyle,
+  ViewStyle,
+} from 'react-native';
 import {
   KeyboardAvoidingView,
   Modal,
   Platform,
+  ScrollView,
   StyleSheet,
   View,
 } from 'react-native';
 import {styled, css} from 'kstyled';
+import {useLayoutDirection} from '../../../hooks/useLayoutDirection';
 import {useTheme} from '../../../providers/ThemeProvider';
+import {mirroredMargins} from '../../../utils/direction';
 import {Typography} from '../../uis/Typography/Typography';
 import {Button} from '../../uis/Button/Button';
 import {Icon} from '../../uis/Icon/Icon';
@@ -62,6 +71,7 @@ const TitleRow = styled.View`
 const BodyRow = styled.View<{$marginTop: number; $marginBottom: number}>`
   margin-top: ${({$marginTop}) => $marginTop};
   margin-bottom: ${({$marginBottom}) => $marginBottom};
+  flex-shrink: 1;
 `;
 
 const ActionRow = styled.View<{$marginTop: number}>`
@@ -414,23 +424,63 @@ function AlertDialogImpl(
     ],
   );
 
+  // Not every browser lets the keyboard into a scroll view by itself, so on
+  // the web a body that scrolls is a tab stop. One that fits is not.
+  const bodyHeights = useRef({content: 0, view: 0});
+  const [bodyScrolls, setBodyScrolls] = useState(false);
+  const measureBody = useCallback(
+    (heights: Partial<{content: number; view: number}>) => {
+      Object.assign(bodyHeights.current, heights);
+      const {content, view} = bodyHeights.current;
+
+      // A pixel of rounding is not a reason to scroll.
+      setBodyScrolls(view > 0 && content - view > 1);
+    },
+    [],
+  );
   // Memoize body content
   const bodyContent = useMemo(
     () =>
       renderBody ? (
         renderBody(renderContext)
       ) : typeof body === 'string' ? (
-        <Typography.Body3
-          style={[{fontSize: sizeConfig.bodyFontSize}, styles?.body]}
+        // Only text scrolls by itself. An element can be a list, which must
+        // not sit in another scroll view.
+        <ScrollView
+          alwaysBounceVertical={false}
+          {...(Platform.OS === 'web'
+            ? {
+                onContentSizeChange: (_width: number, content: number) =>
+                  measureBody({content}),
+                onLayout: (event: LayoutChangeEvent) =>
+                  measureBody({view: event.nativeEvent.layout.height}),
+                ...(bodyScrolls ? {tabIndex: 0 as const} : null),
+              }
+            : null)}
+          style={bodyScrollStyle}
+          testID="alert-dialog-body-scroll"
         >
-          {body}
-        </Typography.Body3>
+          <Typography.Body3
+            style={[{fontSize: sizeConfig.bodyFontSize}, styles?.body]}
+          >
+            {body}
+          </Typography.Body3>
+        </ScrollView>
       ) : (
         body
       ),
-    [renderBody, renderContext, body, sizeConfig.bodyFontSize, styles?.body],
+    [
+      renderBody,
+      renderContext,
+      body,
+      bodyScrolls,
+      measureBody,
+      sizeConfig.bodyFontSize,
+      styles?.body,
+    ],
   );
 
+  const [rtl, onActionsLayout] = useLayoutDirection();
   // Memoize actions content
   const renderedActions = useMemo(
     () => (renderActions ? renderActions(renderContext) : actions),
@@ -441,6 +491,7 @@ function AlertDialogImpl(
       renderedActions ? (
         <ActionRow
           $marginTop={sizeConfig.actionMarginTop}
+          onLayout={onActionsLayout}
           style={styles?.actionContainer}
         >
           {renderedActions.map((action, index) =>
@@ -450,7 +501,10 @@ function AlertDialogImpl(
                   style: [
                     {
                       flex: 1,
-                      marginLeft: index !== 0 ? 12 : 0,
+                      ...mirroredMargins(
+                        {left: index !== 0 ? 12 : 0, right: 0},
+                        rtl,
+                      ),
                     },
                     action.props.style,
                   ],
@@ -459,7 +513,13 @@ function AlertDialogImpl(
           )}
         </ActionRow>
       ) : null,
-    [renderedActions, sizeConfig.actionMarginTop, styles?.actionContainer],
+    [
+      onActionsLayout,
+      renderedActions,
+      rtl,
+      sizeConfig.actionMarginTop,
+      styles?.actionContainer,
+    ],
   );
 
   // Memoize close button content
@@ -488,6 +548,8 @@ function AlertDialogImpl(
       theme.text.basic,
     ],
   );
+
+  const scrollsBody = !renderBody && typeof body === 'string';
 
   const titleSlotStyle = useMemo(() => ({flex: 1, minWidth: 0}), []);
 
@@ -530,7 +592,7 @@ function AlertDialogImpl(
           // VoiceOver's escape gesture closes the dialog, as the Android back
           // button does.
           onAccessibilityEscape={handleClose}
-          style={containerStyles}
+          style={[scrollsBody && containerInWindowStyle, containerStyles]}
         >
           <TitleRow style={styles?.titleContainer}>
             <View style={titleSlotStyle}>{titleContent}</View>
@@ -556,6 +618,7 @@ function AlertDialogImpl(
       accessibilityLabel,
       size,
       containerStyles,
+      scrollsBody,
       styles?.titleContainer,
       styles?.bodyContainer,
       sizeConfig.bodyMarginTop,
@@ -592,6 +655,9 @@ function AlertDialogImpl(
 }
 
 const keyboardAvoidingStyle = {flex: 1};
+// A long text gives way to the title and the actions.
+const containerInWindowStyle: ViewStyle = {maxHeight: '90%'};
+const bodyScrollStyle: ViewStyle = {flexGrow: 0};
 
 export const AlertDialog = React.memo(
   forwardRef<AlertDialogContext, AlertDialogProps>(AlertDialogImpl),

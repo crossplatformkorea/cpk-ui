@@ -18,7 +18,7 @@ import {useTheme} from '../../../providers/ThemeProvider';
 import {TouchTargetOverhang} from '../../../utils/touchTarget';
 import {Icon} from '../Icon/Icon';
 import {Typography} from '../Typography/Typography';
-import {getInitials} from './utils';
+import {getInitials, isSameSource} from './utils';
 
 export type AvatarSize = 'small' | 'medium' | 'large' | number;
 export type AvatarShape = 'circle' | 'rounded';
@@ -87,7 +87,7 @@ export function Avatar({
   styles,
 }: AvatarProps): ReactElement {
   const {theme} = useTheme();
-  // Keyed by source, so a new image gets a fresh attempt.
+  // Kept with its source, so a new image gets a fresh attempt.
   const [failedSource, setFailedSource] = useState<ImageSourcePropType>();
   // The web draws the pressed look on the frame under its button.
   const [pressed, setPressed] = useState(false);
@@ -95,7 +95,7 @@ export function Avatar({
   const dimension = typeof size === 'number' ? size : SIZES[size];
   const label = accessibilityLabel ?? name;
   const initials = getInitials(name);
-  const showImage = !!source && failedSource !== source;
+  const showImage = !!source && !isSameSource(failedSource, source);
 
   const containerStyle: StyleProp<ViewStyle> = [
     baseStyles.container,
@@ -121,6 +121,9 @@ export function Avatar({
     (fallback ??
     (initials ? (
       <Typography.Body2
+        // The size is a share of the frame, which does not grow with the
+        // system text.
+        allowFontScaling={false}
         // The avatar's label already names the person in full.
         aria-hidden={!!label}
         numberOfLines={1}

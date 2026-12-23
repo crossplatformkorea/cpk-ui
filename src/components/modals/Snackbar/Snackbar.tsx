@@ -119,8 +119,15 @@ export type SnackbarOptions = {
    */
   onActionPress?: () => void;
   /**
+   * Names the X button for assistive technology. Default "Dismiss
+   * notification"; pass it translated in an application that is not in
+   * English. The `actionText` button is named by its own text.
+   */
+  closeAccessibilityLabel?: string;
+  /**
    * Milliseconds until the snackbar closes by itself. Default 2000. Give a
-   * longer message, or one with an action, more time.
+   * longer message, or one with an action, more time. With `Infinity` it
+   * stays until its button is pressed or `close()` is called.
    */
   timer?: SnackbarTimer | number;
   /**
@@ -144,6 +151,9 @@ export type SnackbarContext = {
    */
   close(): void;
 };
+
+/** `setTimeout` runs at once for a longer delay than this, about 25 days. */
+const MAX_TIMER_MS = 2 ** 31 - 1;
 
 function Snackbar(
   {style}: SnackbarProps,
@@ -217,10 +227,11 @@ function Snackbar(
       setOptions(snackbarOptions);
       setVisible(true);
 
-      timer.current = setTimeout(
-        handleClose,
-        snackbarOptions.timer ?? SnackbarTimer.SHORT,
-      );
+      const delay = snackbarOptions.timer ?? SnackbarTimer.SHORT;
+
+      if (delay <= MAX_TIMER_MS) {
+        timer.current = setTimeout(handleClose, delay);
+      }
     },
     [clearTimer, handleClose],
   );
@@ -239,6 +250,7 @@ function Snackbar(
     styles,
     actionText,
     onActionPress,
+    closeAccessibilityLabel = 'Dismiss notification',
     color = 'primary',
     size = 'medium',
   } = options ?? {};
@@ -371,7 +383,7 @@ function Snackbar(
               />
             ) : (
               <Button
-                accessibilityLabel="Dismiss notification"
+                accessibilityLabel={closeAccessibilityLabel}
                 onPress={handleClose}
                 text={
                   <Icon
@@ -396,6 +408,7 @@ function Snackbar(
       styles?.actionContainer,
       actionText,
       actionTextStyles,
+      closeAccessibilityLabel,
       handleActionPress,
       handleClose,
       sizeConfig.iconSize,

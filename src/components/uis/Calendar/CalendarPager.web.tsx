@@ -15,6 +15,7 @@ import {ScrollView, useWindowDimensions, View} from 'react-native';
 import {css} from 'kstyled';
 import Animated, {useAnimatedStyle} from 'react-native-reanimated';
 
+import {useLayoutDirection} from '../../../hooks/useLayoutDirection';
 import type {CalendarPagerProps} from './CalendarPage';
 
 const CONTAINER = css`
@@ -52,7 +53,11 @@ function CalendarPagerWebContainer({
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const centerIndex = slots.findIndex((slot) => slot.offset === 0);
-  const restingOffset = Math.max(centerIndex, 0) * pageWidth;
+  const [rtl, onDirectionLayout] = useLayoutDirection();
+  // A right-to-left scroller starts at 0 on the right, and its offsets count
+  // down from there.
+  const direction = rtl ? -1 : 1;
+  const restingOffset = Math.max(centerIndex, 0) * pageWidth * direction;
 
   const handleLayout = useCallback(
     (event: LayoutChangeEvent) => {
@@ -65,8 +70,9 @@ function CalendarPagerWebContainer({
       );
 
       if (nextWidth > 0) onWidth?.(nextWidth);
+      onDirectionLayout(event);
     },
-    [onWidth],
+    [onDirectionLayout, onWidth],
   );
 
   const recenter = useCallback(() => {
@@ -99,7 +105,7 @@ function CalendarPagerWebContainer({
           return;
         }
 
-        const index = Math.round(offsetX / pageWidth);
+        const index = Math.round((offsetX * direction) / pageWidth);
         const delta = index - Math.max(centerIndex, 0);
 
         recenter();
@@ -109,7 +115,7 @@ function CalendarPagerWebContainer({
         }
       }, SETTLE_DELAY);
     },
-    [centerIndex, onCommit, pageWidth, recenter],
+    [centerIndex, direction, onCommit, pageWidth, recenter],
   );
 
   const containerStyle = useAnimatedStyle(() => ({
@@ -136,7 +142,12 @@ function CalendarPagerWebContainer({
         showsHorizontalScrollIndicator={false}
       >
         {slots.map((slot) => (
-          <View key={slot.key} style={{width: pageWidth, height}}>
+          <View
+            // Mounted ahead of a swipe, and out of sight until then.
+            aria-hidden={slot.offset === 0 ? undefined : true}
+            key={slot.key}
+            style={{width: pageWidth, height}}
+          >
             <Animated.View style={pageStyle}>{slot.node}</Animated.View>
           </View>
         ))}

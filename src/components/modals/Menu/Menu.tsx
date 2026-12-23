@@ -4,6 +4,7 @@
  * A short list of actions that opens next to the element that triggers it.
  */
 import React, {
+  useCallback,
   useEffect,
   useRef,
   useState,
@@ -135,20 +136,27 @@ export function Menu({
   const [menuSize, setMenuSize] = useState<Size>();
   const opacity = useRef(new Animated.Value(0)).current;
 
-  // Find the anchor each time the menu opens; it may have moved.
+  const measureAnchor = useCallback((): void => {
+    anchorRef.current?.measureInWindow((x, y, width, height) => {
+      setAnchor({x, y, width, height});
+    });
+  }, []);
+
   useEffect(() => {
     if (!visible) {
       setAnchor(undefined);
       setMenuSize(undefined);
       opacity.setValue(0);
-
-      return;
     }
-
-    anchorRef.current?.measureInWindow((x, y, width, height) => {
-      setAnchor({x, y, width, height});
-    });
   }, [opacity, visible]);
+
+  // Find the anchor each time the menu opens, as it may have moved, and again
+  // when the window changes size under an open menu.
+  useEffect(() => {
+    if (visible) {
+      measureAnchor();
+    }
+  }, [measureAnchor, visible, windowSize.height, windowSize.width]);
 
   const position =
     anchor && menuSize
@@ -231,6 +239,8 @@ export function Menu({
     <>
       <View
         collapsable={false}
+        // The new layout can arrive after the new window size.
+        onLayout={visible ? measureAnchor : undefined}
         ref={anchorRef}
         style={[baseStyles.anchor, styles?.anchor]}
         testID={`${testID}-anchor`}

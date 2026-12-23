@@ -2,6 +2,88 @@
 
 All notable changes to cpk-ui are documented here.
 
+## Unreleased
+
+### Added
+
+- `Accordion`, `Checkbox` and `RadioGroup` take a `testID`.
+- `snackbar.open()` takes `closeAccessibilityLabel`, which names the X button
+  for a screen reader. The name was fixed English text.
+- `snackbar.open()` with `timer: Infinity` keeps the message until its button
+  is pressed or `close()` is called. It closed at once.
+
+### Fixed
+
+On every platform:
+
+- `CpkProvider` with `initialThemeType` keeps the theme the user chose with
+  `changeThemeType()` when the system switches between light and dark.
+- `BottomSheet` returns to its place when a drag down does not close it
+  because `visible` stays `true`, and when it is opened again while it
+  closes. It stayed partly or fully off the screen.
+- `AlertDialog` scrolls a string `body` that is taller than the window. The
+  actions were pushed off the screen.
+- `Menu` follows its anchor when the window is resized or the anchor moves
+  while the menu is open.
+- `SwitchToggle` no longer slides when it mounts or when `duration` changes,
+  and continues from where the thumb is when it is pressed again mid-slide.
+- `LineChart` leaves out labels that would run into each other, and keeps the
+  labels at the ends inside the chart. The label of the selected point is
+  always drawn.
+- `Fab` keeps the colors of its actions while they slide back, instead of
+  turning them gray first.
+- `Avatar` no longer retries a broken image on every render when `source` is
+  written inline.
+- `PageIndicator` draws the outline of its dots at 3:1 or more against the
+  page. In the dark theme they could hardly be seen.
+- `Chip` and `Badge` grow with the system text size, which cut their text off.
+  The initials of an `Avatar` keep the size of the avatar.
+- `StatusBarBrightness` shows dark icons on the light theme an app gets when
+  the system reports no color scheme.
+- `Accordion` rows with `onPressItem` are buttons for a screen reader.
+- `Calendar` hides the pages beside the visible one from assistive
+  technology. A test that reads them by `testID` with React Native Testing
+  Library needs `{includeHiddenElements: true}`.
+
+With the keyboard, on the web:
+
+- `Select` opens with Space, Up and Down, and with `error` it is reported as
+  invalid.
+- `Tabs` and a `SegmentedControl` with `role="tablist"` select the focused tab
+  with Space. A `Tabs` whose selected tab is disabled or missing can be
+  reached with Tab.
+- A control pressed with Space is pressed once while the key is held down.
+- `Calendar` always has a day in the tab order on the visible page, also with
+  `showOutsideDays={false}`.
+
+In a right-to-left layout:
+
+- `Calendar` on the web shows the month its title names, and a swipe turns
+  the page the way it goes. It showed the month before.
+- `TimePicker` keeps the hour to the left of the minute: 8:30 was drawn as
+  30:8.
+- `LineChart` selects the point that is pressed on iOS and Android, not the
+  one mirrored across the chart.
+- `Rating` fills the half of a star that belongs to the score.
+- On the web, `SegmentedControl` rounds its outer corners, the actions of an
+  `AlertDialog` keep their gap, and the spacing in `Chip`, `EditText` and an
+  `Accordion` with its toggle on the left is mirrored. A pinned `Badge` moves
+  to the left corner, as on iOS and Android.
+
+For developers:
+
+- `Fab` and the animation hooks no longer log a native driver warning on the
+  web.
+- `Card` returns `ReactElement`. Its type named the global `JSX` namespace,
+  which React 19 no longer has.
+
+### Documentation
+
+- The supported versions page says what is run on an Android emulator and an
+  iOS simulator. The accessibility guide lists the keys of `Select` and the
+  components that follow the layout direction. The migration guide reads the
+  theme from `useCPK()`; `useTheme()` is not exported.
+
 ## 1.0.0 - 2026-12-12
 
 The first stable major, published under `latest`. It is the same code as

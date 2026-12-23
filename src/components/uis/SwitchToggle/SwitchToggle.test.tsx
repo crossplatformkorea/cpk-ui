@@ -311,6 +311,34 @@ describe('[SwitchToggle]', () => {
       jest.restoreAllMocks();
     });
 
+    it('rests in its state on mount, without a slide', () => {
+      const timing = jest.spyOn(Animated, 'timing');
+
+      testingLib = render(createComponent(<SwitchToggle isOn={false} />));
+
+      expect(timing).not.toHaveBeenCalled();
+      expect(flat(thumb()).transform).toEqual([{translateX: 0}]);
+
+      // A new `duration` is for the next slide. It does not start one.
+      testingLib.rerender(
+        createComponent(<SwitchToggle duration={120} isOn={false} />),
+      );
+
+      expect(timing).not.toHaveBeenCalled();
+    });
+
+    it('slides on from where the thumb is when it turns back halfway', () => {
+      const timing = jest.spyOn(Animated, 'timing');
+
+      testingLib = render(createComponent(<SwitchToggle isOn={false} />));
+      testingLib.rerender(createComponent(<SwitchToggle isOn={true} />));
+      testingLib.rerender(createComponent(<SwitchToggle isOn={false} />));
+
+      expect(timing).toHaveBeenCalledTimes(2);
+      // A start value would throw the thumb to the far end first.
+      expect(timing.mock.calls[1]?.[1]).not.toHaveProperty('fromValue');
+    });
+
     it('slides the thumb over `duration` by default', () => {
       const timing = jest.spyOn(Animated, 'timing');
 

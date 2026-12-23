@@ -18,6 +18,7 @@ import Svg, {
 } from 'react-native-svg';
 
 import {useTheme} from '../../../providers/ThemeProvider';
+import {physicalLeft} from '../../../utils/direction';
 
 export type LineChartDatum = {
   /**
@@ -153,6 +154,51 @@ function estimateTextWidth(text: string): number {
   return width;
 }
 
+// An axis label is 10pt, where a full-width glyph needs 10 points.
+const LABEL_WIDTH_RATIO = 10 / 11;
+const LABEL_GAP = 2;
+
+type PlacedLabel = {index: number; left: number; right: number; x: number};
+
+/**
+ * The points whose label is drawn, with the middle of the label. Labels that
+ * would run into each other are left out at an even interval, and the label of
+ * the selected point is always kept. A label at either end moves inward until
+ * it is inside the chart.
+ */
+function placeLabels(
+  points: readonly ChartPoint[],
+  width: number,
+  selectedIndex: number | undefined,
+): Map<number, number> {
+  const all = points.map<PlacedLabel>((point, index) => {
+    const half = (estimateTextWidth(point.label) * LABEL_WIDTH_RATIO) / 2;
+    const x = Math.max(half, Math.min(point.x, width - half));
+
+    return {index, left: x - half, right: x + half, x};
+  });
+  const overlaps = (a: PlacedLabel, b: PlacedLabel): boolean =>
+    a.left < b.right + LABEL_GAP && b.left < a.right + LABEL_GAP;
+  let step = 1;
+  let shown = all;
+
+  while (
+    step < all.length &&
+    shown.some((label, at) => at > 0 && overlaps(shown[at - 1], label))
+  ) {
+    step += 1;
+    shown = all.filter((label) => label.index % step === 0);
+  }
+
+  const selected = selectedIndex === undefined ? undefined : all[selectedIndex];
+
+  if (selected && !shown.includes(selected)) {
+    shown = [...shown.filter((label) => !overlaps(label, selected)), selected];
+  }
+
+  return new Map(shown.map((label) => [label.index, label.x]));
+}
+
 // Each target reaches halfway to its neighbours, so a tap selects the
 // nearest point rather than an equal-width column.
 function targetSlot(
@@ -233,6 +279,10 @@ export function LineChart({
     });
   }, [data, frame.height, frame.width]);
   const selectedPoint = points.find((point) => point.key === selectedKey);
+  const labels = useMemo(
+    () => placeLabels(points, frame.width, selectedPoint?.index),
+    [frame.width, points, selectedPoint?.index],
+  );
   const tooltipText = selectedPoint ? formatValue(selectedPoint.value) : '';
   // SVG text cannot be measured before paint. At 11pt semibold a Latin glyph
   // or digit needs about 7pt and a full-width CJK glyph about 11pt; the
@@ -260,6 +310,12 @@ export function LineChart({
       : points
           .map((point) => `${point.label}: ${formatValue(point.value)}`)
           .join(', '));
+  const targets = interactive
+    ? points.map((point, index) => ({
+        point,
+        slot: targetSlot(points, index, frame.width),
+      }))
+    : [];
   // The web reads the name of a group. iOS never reads a view that is not an
   // accessibility element, and the container cannot be one without hiding
   // the point buttons inside it. So on iOS and Android the drawing is an
@@ -332,15 +388,17 @@ export function LineChart({
                   stroke={colors.line}
                   strokeWidth={2}
                 />
-                <SvgText
-                  fill={colors.label}
-                  fontSize={10}
-                  textAnchor="middle"
-                  x={point.x}
-                  y={frame.height - 8}
-                >
-                  {point.label}
-                </SvgText>
+                {labels.has(point.index) ? (
+                  <SvgText
+                    fill={colors.label}
+                    fontSize={10}
+                    textAnchor="middle"
+                    x={labels.get(point.index)}
+                    y={frame.height - 8}
+                  >
+                    {point.label}
+                  </SvgText>
+                ) : null}
               </G>
             );
           })}
@@ -381,7 +439,7 @@ export function LineChart({
           ) : null}
         </Svg>
       </View>
-      {(interactive ? points : []).map((point, index) => (
+      {targets.map(({point, slot}) => (
         <Pressable
           accessibilityLabel={
             point.accessibilityLabel ??
@@ -400,7 +458,7 @@ export function LineChart({
           }}
           style={[
             componentStyles.target,
-            targetSlot(points, index, frame.width),
+            {width: slot.width, ...physicalLeft(slot.left)},
           ]}
           testID={`${testID}-point-${point.index}`}
         />

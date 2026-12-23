@@ -31,6 +31,20 @@ describe('pressOnSpace', () => {
     expect(preventDefault).toHaveBeenCalledTimes(1);
   });
 
+  it('presses once while Space is held down', () => {
+    const onPress = jest.fn();
+    const preventDefault = jest.fn();
+    const {onKeyDown} = pressOnSpace(true, onPress);
+
+    onKeyDown?.({key: ' ', preventDefault});
+    onKeyDown?.({key: ' ', preventDefault, repeat: true});
+    onKeyDown?.({key: ' ', preventDefault, repeat: true});
+
+    expect(onPress).toHaveBeenCalledTimes(1);
+    // Every repeat would still scroll the page.
+    expect(preventDefault).toHaveBeenCalledTimes(3);
+  });
+
   it('leaves every other key to the element', () => {
     const onPress = jest.fn();
     const preventDefault = jest.fn();

@@ -5,14 +5,16 @@ import type {
   TextStyle,
   ViewStyle,
 } from 'react-native';
-import {StyleSheet, TouchableOpacity, View} from 'react-native';
+import {Platform, StyleSheet, TouchableOpacity, View} from 'react-native';
 import {css} from 'kstyled';
 
+import {useLayoutDirection} from '../../../hooks/useLayoutDirection';
+import {inlineEnd, inlineStart} from '../../../utils/direction';
 import {useSizedByContent} from '../../../hooks/useSizedByContent';
 import {useTheme} from '../../../providers/ThemeProvider';
 import {Typography} from '../Typography/Typography';
 import type {CpkTheme} from '../../../utils/theme';
-import {isRTL} from '../../../utils/direction';
+import {pressOnSpace, type KeyEventLike} from '../../../utils/keyboard';
 import {
   MIN_TOUCH_TARGET,
   touchTargetSlop,
@@ -317,6 +319,13 @@ function SegmentedControlContainer<
     [theme, variant, color, colors, size, borderRadius, styles],
   );
 
+  // `hitSlop` names physical sides, and the start is on the right in a
+  // right-to-left layout.
+  const [rtl, onLayout] = useLayoutDirection();
+  // Native swaps the left and right sides of a border there by itself. The web
+  // does not, and would round and divide the segments on the wrong side.
+  const mirrored = rtl && Platform.OS === 'web';
+
   const isCapsule = variant === 'capsule';
   const isTabList = role === 'tablist';
   // A capsule cannot grow with its text, so the text stops growing.
@@ -364,15 +373,14 @@ function SegmentedControlContainer<
   // Memoize segments rendering
   const segments = useMemo(() => {
     const cornerRadius = Math.max((borderRadius ?? 8) - 1, 0);
-    // `hitSlop` names physical sides, and the start is on the right in a
-    // right-to-left layout.
-    const rtl = isRTL();
     const TextOfSegment = isCapsule ? Typography.Body3 : Typography.Body2;
 
     return values.map((item, index) => {
       const isSelected = selectedValue === item.value;
       const isFirst = index === 0;
       const isLast = index === values.length - 1;
+      const isLeftmost = mirrored ? isLast : isFirst;
+      const isRightmost = mirrored ? isFirst : isLast;
       const size = sizes[index];
       // What a segment under 44 points tall takes above and below itself.
       const vertical = touchTargetSlop({height: size?.height})?.top ?? 0;
@@ -440,12 +448,19 @@ function SegmentedControlContainer<
             sizedByContentStyle,
             !isCapsule && isSelected && compositeStyles.selectedSegment,
             !isCapsule && {
-              borderTopLeftRadius: isFirst ? cornerRadius : 0,
-              borderBottomLeftRadius: isFirst ? cornerRadius : 0,
-              borderTopRightRadius: isLast ? cornerRadius : 0,
-              borderBottomRightRadius: isLast ? cornerRadius : 0,
-              borderRightWidth: isLast ? 0 : 1,
-              borderRightColor: theme.bg.disabled,
+              borderTopLeftRadius: isLeftmost ? cornerRadius : 0,
+              borderBottomLeftRadius: isLeftmost ? cornerRadius : 0,
+              borderTopRightRadius: isRightmost ? cornerRadius : 0,
+              borderBottomRightRadius: isRightmost ? cornerRadius : 0,
+              ...(mirrored
+                ? {
+                    borderLeftWidth: isLast ? 0 : 1,
+                    borderLeftColor: theme.bg.disabled,
+                  }
+                : {
+                    borderRightWidth: isLast ? 0 : 1,
+                    borderRightColor: theme.bg.disabled,
+                  }),
             },
           ]}
         >
@@ -454,7 +469,11 @@ function SegmentedControlContainer<
             // above and below the whole of it.
             <View
               aria-hidden
-              style={[baseStyles.edgeTarget, {start: -before, end: -after}]}
+              style={[
+                baseStyles.edgeTarget,
+                inlineStart(-before, rtl),
+                inlineEnd(-after, rtl),
+              ]}
               testID="segment-edge-target"
             >
               {overhang}
@@ -491,6 +510,8 @@ function SegmentedControlContainer<
     fontScaleLimit,
     isCapsule,
     isTabList,
+    mirrored,
+    rtl,
     theme.bg.disabled,
   ]);
 
@@ -500,8 +521,13 @@ function SegmentedControlContainer<
   // the segments and do nothing with them.
   return (
     <View
+      onLayout={onLayout}
       style={[disabled && baseStyles.disabled, style]}
       testID={testID}
+      // react-native-web presses a button with Space, but not a tab.
+      {...(Platform.OS === 'web' && isTabList && !disabled
+        ? {onKeyDown: pressTabOnSpace}
+        : null)}
       // A label needs a role to be valid on the web.
       {...(isTabList
         ? {accessibilityLabel, role: 'tablist' as const}
@@ -515,6 +541,23 @@ function SegmentedControlContainer<
     </View>
   );
 }
+
+type WebElement = {
+  click?: () => void;
+  getAttribute?: (name: string) => string | null;
+};
+
+/**
+ * Presses the focused tab. It runs on the row of tabs, because the touchable of
+ * react-native-web replaces an `onKeyDown` of the tab itself.
+ */
+const pressTabOnSpace = (event: KeyEventLike & {target?: unknown}): void => {
+  const target = event.target as WebElement | undefined;
+
+  if (target?.getAttribute?.('role') === 'tab') {
+    pressOnSpace(true, () => target.click?.()).onKeyDown?.(event);
+  }
+};
 
 const baseStyles = StyleSheet.create({
   disabled: {

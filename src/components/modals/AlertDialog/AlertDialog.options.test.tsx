@@ -1,7 +1,7 @@
 import '@testing-library/jest-native/extend-expect';
 
 import React from 'react';
-import {StyleSheet, Text} from 'react-native';
+import {Platform, ScrollView, StyleSheet, Text} from 'react-native';
 import {act, fireEvent, render} from '@testing-library/react-native';
 
 import {createComponent} from '../../../../test/testUtils';
@@ -217,5 +217,76 @@ describe('[AlertDialog] closing from outside', () => {
     act(() => jest.advanceTimersByTime(400));
 
     expect(view.queryByText('Delete?', hidden)).toBeNull();
+  });
+});
+
+describe('[AlertDialog] long body', () => {
+  it('scrolls a text body, so the title and the actions stay on screen', () => {
+    const view = render(
+      createComponent(
+        <AlertDialog
+          actions={[<Button key="ok" text="OK" />]}
+          body={'Terms and conditions. '.repeat(200)}
+          title="Terms"
+          visible
+        />,
+      ),
+    );
+    const scroll = view.UNSAFE_getByType(ScrollView);
+
+    expect(
+      scroll.findAll(({props}) => /Terms and/.test(String(props.children)))
+        .length,
+    ).toBeGreaterThan(0);
+    expect(view.getByText(/Terms and conditions/)).toBeTruthy();
+    // The card stops short of the window, and the body gives way.
+    expect(
+      StyleSheet.flatten(view.getByLabelText('Terms').props.style).maxHeight,
+    ).toBe('90%');
+  });
+
+  it('leaves an element body as it is, which may be a list of its own', () => {
+    const view = render(
+      createComponent(
+        <AlertDialog body={<Text>Custom</Text>} title="Title" visible />,
+      ),
+    );
+
+    expect(view.UNSAFE_queryByType(ScrollView)).toBeNull();
+    expect(
+      StyleSheet.flatten(view.getByLabelText('Title').props.style).maxHeight,
+    ).toBeUndefined();
+  });
+});
+
+describe('[AlertDialog] keyboard and a long body', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  const measured = (bodyHeight: number): number | undefined => {
+    const view = render(
+      createComponent(<AlertDialog body="Body" title="Title" visible />),
+    );
+    const scroll = view.UNSAFE_getByType(ScrollView);
+
+    fireEvent(scroll, 'layout', {
+      nativeEvent: {layout: {x: 0, y: 0, width: 300, height: 400}},
+    });
+    fireEvent(scroll, 'contentSizeChange', 300, bodyHeight);
+
+    return (view.UNSAFE_getByType(ScrollView).props as {tabIndex?: number})
+      .tabIndex;
+  };
+
+  it('makes a body that scrolls a tab stop on the web', () => {
+    // Not every browser lets the keyboard into a scroll view by itself.
+    jest.replaceProperty(Platform, 'OS', 'web');
+
+    expect(measured(900)).toBe(0);
+  });
+
+  it('leaves a body that fits out of the tab order', () => {
+    jest.replaceProperty(Platform, 'OS', 'web');
+
+    expect(measured(400)).toBeUndefined();
   });
 });

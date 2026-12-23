@@ -191,4 +191,130 @@ describe('[Calendar] web', () => {
     ).toBeNull();
     expect(find('calendar-page-2026-07')).toBeTruthy();
   });
+
+  /** The days of a page that the Tab key reaches. */
+  const tabStops = (page: string): string[] =>
+    [...find(`calendar-page-${page}`).querySelectorAll('[tabindex="0"]')].map(
+      (cell) => cell.getAttribute('data-testid') ?? '',
+    );
+
+  it('keeps the pages beside the visible one out of reach', async () => {
+    // Drawn on the page of August and, as an outside day, on the other two.
+    await show({defaultValue: '2026-08-31', defaultMonth: '2026-09'});
+
+    expect(tabStops('2026-09')).toEqual(['calendar-day-2026-08-31']);
+    expect(tabStops('2026-08')).toEqual([]);
+    expect(tabStops('2026-10')).toEqual([]);
+
+    const hidden = (page: string): boolean =>
+      !!find(`calendar-page-${page}`).closest('[aria-hidden="true"]');
+
+    expect(hidden('2026-08')).toBe(true);
+    expect(hidden('2026-09')).toBe(false);
+    expect(hidden('2026-10')).toBe(true);
+  });
+
+  it('can be reached when the selected day is an outside day that is not drawn', async () => {
+    await show({
+      defaultValue: '2026-08-31',
+      defaultMonth: '2026-09',
+      showOutsideDays: false,
+    });
+
+    expect(tabStops('2026-09')).toEqual(['calendar-day-2026-09-01']);
+  });
+
+  describe('scrolling', () => {
+    // Until it is laid out, a page is as wide as the window.
+    const page = 390;
+    const scrollLeft = Object.getOwnPropertyDescriptor(
+      Element.prototype,
+      'scrollLeft',
+    );
+
+    // jsdom lays nothing out, so nothing in it can scroll.
+    beforeEach(() => {
+      const offsets = new WeakMap<Element, number>();
+
+      Object.defineProperty(document.documentElement, 'clientWidth', {
+        configurable: true,
+        value: page,
+      });
+      window.dispatchEvent(new Event('resize'));
+
+      Object.defineProperty(Element.prototype, 'scrollLeft', {
+        configurable: true,
+        get(this: Element) {
+          return offsets.get(this) ?? 0;
+        },
+        set(this: Element, offset: number) {
+          offsets.set(this, offset);
+        },
+      });
+      Element.prototype.scroll = function scroll(
+        this: Element,
+        options?: ScrollToOptions | number,
+      ): void {
+        if (typeof options === 'object') this.scrollLeft = options.left ?? 0;
+      };
+    });
+
+    afterEach(() => {
+      Reflect.deleteProperty(document.documentElement, 'clientWidth');
+      window.dispatchEvent(new Event('resize'));
+      Reflect.deleteProperty(Element.prototype, 'scroll');
+      if (scrollLeft) {
+        Object.defineProperty(Element.prototype, 'scrollLeft', scrollLeft);
+      }
+    });
+
+    const scroller = (): HTMLElement => {
+      const element = find('calendar-pager').firstElementChild;
+
+      if (!(element instanceof HTMLElement)) throw new Error('no scroller');
+
+      return element;
+    };
+
+    const scrollTo = (offset: number): void => {
+      jest.useFakeTimers();
+
+      try {
+        act(() => {
+          scroller().scrollLeft = offset;
+          scroller().dispatchEvent(new Event('scroll'));
+        });
+        act(() => {
+          jest.advanceTimersByTime(1000);
+        });
+      } finally {
+        jest.useRealTimers();
+      }
+    };
+
+    it.each([
+      ['ltr', 1],
+      // A right-to-left scroller starts at 0 on the right and counts down.
+      ['rtl', -1],
+    ])(
+      'rests on the visible page and turns to the next in %s',
+      async (dir, sign) => {
+        document.documentElement.dir = dir;
+        await show();
+
+        expect(scroller().scrollLeft).toBe(sign * page);
+
+        scrollTo(sign * page * 2);
+
+        expect(find('calendar-header-title').textContent).toBe(
+          'September 2026',
+        );
+        expect(scroller().scrollLeft).toBe(sign * page);
+
+        scrollTo(0);
+
+        expect(find('calendar-header-title').textContent).toBe('August 2026');
+      },
+    );
+  });
 });

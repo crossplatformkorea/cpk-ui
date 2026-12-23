@@ -1,5 +1,5 @@
 import {useRef, useEffect} from 'react';
-import {Animated, Easing} from 'react-native';
+import {Animated, Easing, Platform} from 'react-native';
 
 export interface AnimationConfig {
   duration?: number;
@@ -21,7 +21,7 @@ export function useFadeAnimation(
       toValue: isVisible ? 1 : 0,
       duration: config.duration ?? 200,
       easing: config.easing ?? Easing.ease,
-      useNativeDriver: config.useNativeDriver ?? true,
+      useNativeDriver: config.useNativeDriver ?? Platform.OS !== 'web',
     }).start();
   }, [
     isVisible,
@@ -48,7 +48,7 @@ export function useSlideAnimation(
       toValue: isVisible ? 0 : 1,
       duration: config.duration ?? 200,
       easing: config.easing ?? Easing.ease,
-      useNativeDriver: config.useNativeDriver ?? true,
+      useNativeDriver: config.useNativeDriver ?? Platform.OS !== 'web',
     }).start();
   }, [
     isVisible,
@@ -75,7 +75,7 @@ export function useRotateAnimation(
       toValue: isActive ? 1 : 0,
       duration: config.duration ?? 200,
       easing: config.easing ?? Easing.ease,
-      useNativeDriver: config.useNativeDriver ?? true,
+      useNativeDriver: config.useNativeDriver ?? Platform.OS !== 'web',
     }).start();
   }, [
     isActive,

@@ -1,5 +1,11 @@
 import React, {type ReactElement} from 'react';
-import {AccessibilityInfo, Modal, StyleSheet, Text} from 'react-native';
+import {
+  AccessibilityInfo,
+  Modal,
+  Platform,
+  StyleSheet,
+  Text,
+} from 'react-native';
 import {act, fireEvent, render, screen} from '@testing-library/react-native';
 import {
   SafeAreaInsetsContext,
@@ -201,6 +207,49 @@ describe('[BottomSheet]', () => {
       dragHandle(40);
 
       expect(onDismiss).not.toHaveBeenCalled();
+    });
+
+    /** Values on the native driver never reach the rendered style in Jest. */
+    const driveInJavaScript = (): void => {
+      jest.replaceProperty(Platform, 'OS', 'web');
+    };
+
+    /** How far down the sheet is drawn, once every animation has ended. */
+    const offset = (): unknown => {
+      act(() => {
+        jest.advanceTimersByTime(2000);
+      });
+
+      const {transform} = sheetStyle() as {
+        transform: {translateY: unknown}[];
+      };
+
+      return transform[0].translateY;
+    };
+
+    it('comes back up when a drag asks to close and the app keeps it open', () => {
+      // An app that asks "Discard your changes?" first.
+      const onDismiss = jest.fn();
+
+      driveInJavaScript();
+      render(Component({onDismiss}));
+      act(() => dragHandle(600));
+
+      expect(onDismiss).toHaveBeenCalledTimes(1);
+      expect(offset()).toBe(0);
+    });
+
+    it('opens in place when it is shown again while a dragged sheet closes', () => {
+      driveInJavaScript();
+      render(Component());
+      act(() => dragHandle(600));
+      screen.rerender(Component({visible: false}));
+      act(() => {
+        jest.advanceTimersByTime(50);
+      });
+      screen.rerender(Component({visible: true}));
+
+      expect(offset()).toBe(0);
     });
 
     it('ignores every gesture when it is not dismissible', () => {

@@ -33,6 +33,11 @@ export type RadioButtonType =
 
 export type RadioGroupProps<T> = {
   /**
+   * Identifies the outer view in tests. The options are always `radio-0`,
+   * `radio-1` and so on.
+   */
+  testID?: string;
+  /**
    * Text above the options, drawn in the heading style. It also names the
    * group for assistive technology unless `accessibilityLabel` is set.
    */
@@ -98,6 +103,7 @@ const Content = styled.View`
 `;
 
 function RadioGroupContainer<T>({
+  testID,
   title,
   data,
   selectedValue,
@@ -160,7 +166,7 @@ function RadioGroupContainer<T>({
   );
 
   return (
-    <Container style={style}>
+    <Container style={style} testID={testID}>
       {title ? (
         <Typography.Heading3 style={styles?.title}>{title}</Typography.Heading3>
       ) : null}

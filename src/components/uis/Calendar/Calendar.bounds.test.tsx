@@ -165,6 +165,26 @@ describe('[Calendar] minDate and maxDate stop every page turn', () => {
     expect(tabStop(lib, '2026-09-02')).toBe(0);
   });
 
+  // The pages beside the visible one are hidden from assistive technology.
+  const hidden = {includeHiddenElements: true};
+
+  it('hides the pages beside the visible one from assistive technology', () => {
+    const lib = render(
+      bounded({
+        defaultMonth: '2026-08',
+        maxDate: undefined,
+        minDate: undefined,
+      }),
+    );
+
+    expect(lib.getByTestId('calendar-page-2026-08')).toBeTruthy();
+
+    for (const page of ['2026-07', '2026-09']) {
+      expect(lib.queryByTestId(`calendar-page-${page}`)).toBeNull();
+      expect(lib.getByTestId(`calendar-page-${page}`, hidden)).toBeTruthy();
+    }
+  });
+
   it('does not mount or swipe to a page past the bounds', () => {
     const onMonthChange = jest.fn();
     const lib = render(
@@ -173,8 +193,8 @@ describe('[Calendar] minDate and maxDate stop every page turn', () => {
 
     layOut(lib);
 
-    expect(lib.queryByTestId('calendar-page-2026-10')).toBeNull();
-    expect(lib.getByTestId('calendar-page-2026-08')).toBeTruthy();
+    expect(lib.queryByTestId('calendar-page-2026-10', hidden)).toBeNull();
+    expect(lib.getByTestId('calendar-page-2026-08', hidden)).toBeTruthy();
 
     swipe(-200);
 
@@ -194,7 +214,7 @@ describe('[Calendar] minDate and maxDate stop every page turn', () => {
 
     layOut(lib);
 
-    expect(lib.queryByTestId('calendar-page-2026-06')).toBeNull();
+    expect(lib.queryByTestId('calendar-page-2026-06', hidden)).toBeNull();
 
     swipe(200);
 

@@ -67,6 +67,11 @@ export type AccordionHeaderContext<T> = {
 
 export type AccordionBaseProps<T = string, K = string> = {
   /**
+   * Identifies the outer view in tests. The title rows are always `title-0`,
+   * `title-1` and so on, and the rows below them `body-0`, `body-1`.
+   */
+  testID?: string;
+  /**
    * The sections, in the order they are listed. Each has a `title` and the
    * `items` that show below it while it is open.
    */
@@ -169,6 +174,7 @@ export type AccordionBaseProps<T = string, K = string> = {
 export type AccordionProps<T = string, K = string> = AccordionBaseProps<T, K>;
 
 function AccordionContainer<T, K>({
+  testID,
   style,
   toggleElementPosition = 'right',
   size = 'medium',
@@ -258,7 +264,11 @@ function AccordionContainer<T, K>({
     ],
   );
 
-  return <Container style={style}>{accordionItems}</Container>;
+  return (
+    <Container style={style} testID={testID}>
+      {accordionItems}
+    </Container>
+  );
 }
 
 AccordionContainer.displayName = 'Accordion';

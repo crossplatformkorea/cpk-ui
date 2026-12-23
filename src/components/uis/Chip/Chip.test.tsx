@@ -1,5 +1,11 @@
 import React, {type ReactElement} from 'react';
-import {I18nManager, Platform, StyleSheet, Text} from 'react-native';
+import {
+  Dimensions,
+  I18nManager,
+  Platform,
+  StyleSheet,
+  Text,
+} from 'react-native';
 import {fireEvent, render, screen, within} from '@testing-library/react-native';
 
 import {createComponent} from '../../../../test/testUtils';
@@ -9,10 +15,54 @@ import {Chip, type ChipProps} from './Chip';
 const Component = (props?: Partial<ChipProps>): ReactElement =>
   createComponent(<Chip text="Design" {...props} />);
 
+// jest-expo reports a font scale of 2.
+const setFontScale = (fontScale: number): void => {
+  jest
+    .spyOn(Dimensions, 'get')
+    .mockReturnValue({width: 390, height: 844, scale: 2, fontScale});
+};
+
 const containerStyle = (): Record<string, unknown> =>
   StyleSheet.flatten(screen.getByTestId('chip').props.style);
 
 describe('[Chip]', () => {
+  beforeEach(() => {
+    setFontScale(1);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  describe('with larger system text', () => {
+    it.each([
+      [0.8, 'medium', 32],
+      [1, 'medium', 32],
+      // 32 and one more line of 19.6 points.
+      [2, 'medium', 51.6],
+      [2, 'small', 40.8],
+    ] as const)('at %f a %s chip is %f tall', (fontScale, size, height) => {
+      setFontScale(fontScale);
+      render(Component({size, onPress: jest.fn()}));
+
+      const style = containerStyle();
+
+      expect(style.height).toBeCloseTo(height);
+      expect(style.borderRadius).toBeCloseTo(height / 2);
+      // Past 44 points there is nothing left to extend.
+      expect(
+        screen.getByTestId('chip').props.hitSlop.top,
+      ).toBeGreaterThanOrEqual(0);
+    });
+
+    it('keeps a height given in `styles`', () => {
+      setFontScale(2);
+      render(Component({styles: {container: {height: 30}}}));
+
+      expect(containerStyle().height).toBe(30);
+    });
+  });
+
   describe('content', () => {
     it('shows its text', () => {
       render(Component());

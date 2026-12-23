@@ -41,6 +41,7 @@ const meta = {
         '- The button of the selected point reports the selected state. On the web it reports `aria-pressed` instead.',
         '- On the web the point buttons are in the tab order from left to right, and Enter or Space selects the focused point.',
         '- The pressable area of a point is as tall as the chart and reaches halfway to the neighboring points, so it narrows as points are added. Seven points on a chart 320 points wide get 43 to 47 points each.',
+        '- Labels that would overlap are left out of the drawing, except the label of the selected point. Every point keeps its name for a screen reader.',
         '- An empty chart is named by `emptyLabel`, which is English by default. Pass a translation, and pass `formatValue` so that values are read with their unit.',
         '- The selection shows as a larger filled point and a tooltip, not by color alone. The chart does not animate.',
       ].join('\n'),
@@ -83,6 +84,34 @@ export const Trend: Story = {
         title="Monthly category trend"
       />
       <StorySection label="Twelve-month detail">
+        <LineChart {...args} />
+      </StorySection>
+    </StoryCanvas>
+  ),
+};
+
+/**
+ * A month of days. Labels that would run into each other are left out at an
+ * even interval, and the label of the selected point is always drawn.
+ */
+export const ManyPoints: Story = {
+  args: {
+    accessibilityLabel: 'Visits in October',
+    data: Array.from({length: 31}, (_, index) => ({
+      key: `day-${index + 1}`,
+      label: `Oct ${index + 1}`,
+      value: 240 + ((index * 37) % 11) * 28 + index * 6,
+    })),
+    onSelect: action('onSelect'),
+    selectedKey: 'day-18',
+  },
+  render: (args) => (
+    <StoryCanvas>
+      <StoryHeader
+        description="The labels thin out as the points get closer. A screen reader still reads every day."
+        title="Daily visits"
+      />
+      <StorySection label="One month">
         <LineChart {...args} />
       </StorySection>
     </StoryCanvas>

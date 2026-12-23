@@ -2,12 +2,21 @@ import React, {memo, type ReactElement} from 'react';
 import {Text, useWindowDimensions} from 'react-native';
 import {act, render, screen} from '@testing-library/react-native';
 
+import {useDebouncedColorScheme} from '../hooks/useDebouncedColorScheme';
 import {ThemeProvider, useTheme, type ThemeProps} from './ThemeProvider';
 
 jest.mock('react-native/Libraries/Utilities/useWindowDimensions', () => ({
   __esModule: true,
   default: jest.fn(),
 }));
+
+jest.mock('../hooks/useDebouncedColorScheme', () => ({
+  useDebouncedColorScheme: jest.fn(() => 'light'),
+}));
+
+const setSystemScheme = (scheme: 'light' | 'dark' | null): void => {
+  jest.mocked(useDebouncedColorScheme).mockReturnValue(scheme);
+};
 
 type Media = ReturnType<typeof useTheme>['media'];
 
@@ -219,5 +228,65 @@ describe('ThemeProvider render stability', () => {
     expect(last().theme.bg.basic).toBe(readings[0].theme.bg.basic);
     expect(readings[3].theme.bg.basic).not.toBe(readings[0].theme.bg.basic);
     expect(readings).toHaveLength(5);
+  });
+});
+
+describe('ThemeProvider theme type', () => {
+  let current: ReturnType<typeof useTheme>;
+
+  function Reader(): ReactElement {
+    current = useTheme();
+
+    return <Text>{current.themeType}</Text>;
+  }
+
+  const tree = (props?: ThemeProps): ReactElement => (
+    <ThemeProvider {...props}>
+      <Reader />
+    </ThemeProvider>
+  );
+
+  beforeEach(() => {
+    setWindow(390, 844);
+    setSystemScheme('light');
+  });
+
+  it('follows the system without an initial theme', () => {
+    render(tree());
+    setSystemScheme('dark');
+    screen.rerender(tree());
+
+    expect(current.themeType).toBe('dark');
+  });
+
+  it('keeps the theme the user chose when the system scheme changes under an initial theme', () => {
+    render(tree({initialThemeType: 'light'}));
+    act(() => current.changeThemeType('dark'));
+    // The first theme is fixed, so the system has no say in it.
+    setSystemScheme('dark');
+    screen.rerender(tree({initialThemeType: 'light'}));
+    setSystemScheme('light');
+    screen.rerender(tree({initialThemeType: 'light'}));
+
+    expect(current.themeType).toBe('dark');
+  });
+
+  it('follows a new initial theme', () => {
+    render(tree({initialThemeType: 'light'}));
+    screen.rerender(tree({initialThemeType: 'dark'}));
+
+    expect(current.themeType).toBe('dark');
+  });
+
+  it('toggles to dark on the first press when the system reports no scheme', () => {
+    setSystemScheme(null);
+    render(tree());
+
+    const light = current.theme.bg.basic;
+
+    act(() => current.changeThemeType());
+
+    expect(current.themeType).toBe('dark');
+    expect(current.theme.bg.basic).not.toBe(light);
   });
 });

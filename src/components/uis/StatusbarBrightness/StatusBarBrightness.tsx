@@ -19,13 +19,13 @@ function StatusBarBrightnessContainer({
 }: StatusBarBrightnessProps): ReactElement {
   const {themeType} = useTheme();
 
-  // Memoize status bar color calculation
+  // Without a scheme from the system the theme is the light one.
   const statusColor: StatusBarStyle = useMemo(() => {
     return type
       ? type
-      : themeType === 'light'
-        ? 'dark-content'
-        : 'light-content';
+      : themeType === 'dark'
+        ? 'light-content'
+        : 'dark-content';
   }, [type, themeType]);
 
   return <StatusBar barStyle={statusColor} />;

@@ -111,10 +111,12 @@ export function PageIndicator({
   const inactiveStyle = useMemo(
     () => [
       layout.dot,
-      {backgroundColor: theme.bg.basic, borderColor: theme.role.border},
+      // The outline is all there is to a dot, so it needs more contrast than
+      // the border around a panel.
+      {backgroundColor: theme.bg.basic, borderColor: theme.text.placeholder},
       styles?.inactiveDot,
     ],
-    [theme.bg.basic, theme.role.border, styles?.inactiveDot],
+    [theme.bg.basic, theme.text.placeholder, styles?.inactiveDot],
   );
   // The direction at the indicator itself: on the web a subtree can have its
   // own, and it can change while the indicator is mounted.

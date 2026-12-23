@@ -9,6 +9,7 @@ import {Platform, Pressable, StyleSheet, View} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {growFromContent} from '../../../utils/flex';
+import {keyOf, type KeyEventLike} from '../../../utils/keyboard';
 import {BottomSheet} from '../../modals/BottomSheet/BottomSheet';
 import {Button} from '../Button/Button';
 import {Icon} from '../Icon/Icon';
@@ -160,6 +161,27 @@ export function Select<T extends string | number = string | number>({
     [choose, confirms],
   );
 
+  const openList = (): void => {
+    if (disabled) {
+      return;
+    }
+
+    // Every opening starts from the value there is.
+    setMarked(selectedValue);
+    setOpen(true);
+  };
+
+  // react-native-web opens the field on Enter only. A combobox also opens on
+  // Space and on the up and down arrows.
+  const onKeyDown = (event: KeyEventLike): void => {
+    const key = keyOf(event);
+
+    if (key === ' ' || key === 'ArrowDown' || key === 'ArrowUp') {
+      event.preventDefault?.();
+      openList();
+    }
+  };
+
   return (
     <View style={[style, styles?.container]} testID={testID}>
       {label ? (
@@ -187,11 +209,7 @@ export function Select<T extends string | number = string | number>({
         aria-expanded={open}
         aria-haspopup="dialog"
         disabled={disabled}
-        onPress={() => {
-          // Every opening starts from the value there is.
-          setMarked(selectedValue);
-          setOpen(true);
-        }}
+        onPress={openList}
         style={({pressed}) => [
           baseStyles.field,
           {
@@ -203,6 +221,9 @@ export function Select<T extends string | number = string | number>({
           styles?.field,
         ]}
         testID={`${testID}-field`}
+        {...(Platform.OS === 'web'
+          ? {'aria-invalid': error ? true : undefined, onKeyDown}
+          : null)}
       >
         <Typography.Body2
           numberOfLines={1}
