@@ -217,21 +217,53 @@ const SATURDAY_FIRST = new Set([
 
 const FRIDAY_FIRST = new Set(['MV']);
 
-/** Fallback for runtimes without `Intl.Locale`, covering the languages cpk-ui ships stories for. */
-const LANGUAGE_REGION: Readonly<Record<string, string>> = {
+/**
+ * The most likely region of a language, for runtimes without `Intl.Locale`.
+ * A language that is not here starts on Monday there, so the common ones that
+ * start on another day have to be.
+ */
+export const LANGUAGE_REGION: Readonly<Record<string, string>> = {
+  af: 'ZA',
+  am: 'ET',
   ar: 'EG',
+  bn: 'BD',
   de: 'DE',
+  dv: 'MV',
+  dz: 'BT',
   en: 'US',
   es: 'ES',
+  fa: 'IR',
+  fil: 'PH',
   fr: 'FR',
+  gu: 'IN',
   he: 'IL',
+  hi: 'IN',
   id: 'ID',
+  in: 'ID',
+  is: 'IS',
+  iw: 'IL',
   ja: 'JP',
+  km: 'KH',
+  kn: 'IN',
   ko: 'KR',
+  lo: 'LA',
+  ml: 'IN',
+  mr: 'IN',
+  mt: 'MT',
+  my: 'MM',
+  ne: 'NP',
+  pa: 'IN',
+  ps: 'AF',
   pt: 'BR',
+  sm: 'WS',
+  ta: 'IN',
+  te: 'IN',
   th: 'TH',
+  tl: 'PH',
+  ur: 'PK',
   vi: 'VN',
   zh: 'CN',
+  zu: 'ZA',
 };
 
 export const regionOf = (locale: string): string => {

@@ -348,6 +348,19 @@ describe('[Slider]', () => {
       expect(slider().props['aria-valuetext']).toBe('0.3');
     });
 
+    it('reads a large whole value as it is', () => {
+      render(
+        Component({
+          maximumValue: 1000000000010,
+          minimumValue: 1000000000001,
+          step: 1,
+          value: 1000000000002,
+        }),
+      );
+
+      expect(slider().props.accessibilityValue.text).toBe('1000000000002');
+    });
+
     it('reports the disabled state and leaves the tab order', () => {
       render(Component({disabled: true}));
 

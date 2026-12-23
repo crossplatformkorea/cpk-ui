@@ -223,7 +223,10 @@ export function Slider({
   const percent = Math.round(fraction * 100);
   // Without the floating point noise of a value such as 0.1 + 0.2.
   const valueText =
-    formatValue?.(current) ?? String(Number(current.toPrecision(12)));
+    formatValue?.(current) ??
+    String(
+      Number.isInteger(current) ? current : Number(current.toPrecision(12)),
+    );
   const travel = Math.max(0, width - THUMB_SIZE);
 
   return (

@@ -1,4 +1,4 @@
-import {resolveWeekStart} from './utils';
+import {LANGUAGE_REGION, resolveWeekStart} from './utils';
 
 describe('[Calendar] resolveWeekStart', () => {
   it.each([
@@ -12,6 +12,11 @@ describe('[Calendar] resolveWeekStart', () => {
     ['ur-PK', 0],
     ['bn-BD', 0],
     ['dv-MV', 5],
+    // Only a language: its most likely region decides.
+    ['hi', 0],
+    ['ur', 0],
+    ['fa', 6],
+    ['dv', 5],
     // The rest.
     ['en-US', 0],
     ['ko-KR', 0],
@@ -42,7 +47,7 @@ describe('[Calendar] resolveWeekStart', () => {
       });
     });
 
-    it.each(['ar', 'de', 'en', 'es', 'fr', 'he', 'id', 'ja', 'ko', 'pt', 'zh'])(
+    it.each(Object.keys(LANGUAGE_REGION))(
       'starts the week of %s on the same day without Intl.Locale',
       (language) => {
         const expected = resolveWeekStart(language);
