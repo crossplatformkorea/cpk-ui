@@ -2,6 +2,62 @@
 
 All notable changes to cpk-ui are documented here.
 
+## 1.1.1 - 2026-12-23
+
+Fixes for `Calendar`, the spinner of a loading `Button` and `Select` errors.
+
+The default first column of `Calendar` changes in some regions; see below. A
+`weekStart` of your own is used as before.
+
+### Changed
+
+- The `react-native` peer range starts at 0.78 instead of 0.76. No app loses a
+  version it could use: React Native 0.76 and 0.77 need React 18 and cpk-ui 1.x
+  needs React 19, so the two could not be installed together.
+
+### Fixed
+
+On every platform:
+
+- `Calendar` without `weekStart` starts the week on the day CLDR 49 gives for
+  the region of the locale. The table it used was out of date.
+  - Monday instead of Sunday: Argentina, Bolivia, Chile, mainland China,
+    Ecuador and Uruguay.
+  - Monday instead of Saturday: the United Arab Emirates.
+  - Sunday instead of Saturday: Saudi Arabia and Yemen.
+  - Sunday instead of Monday: American Samoa, Antigua and Barbuda, the Bahamas,
+    Bangladesh, Belize, Bhutan, Botswana, Cambodia, Dominica, El Salvador,
+    Ethiopia, Guam, Iceland, Laos, Malta, the Marshall Islands, Mozambique,
+    Myanmar, Nepal, Pakistan, Portugal, Samoa, Trinidad and Tobago, the US
+    Virgin Islands and the US outlying islands.
+  - Friday instead of Monday: the Maldives.
+
+  The day comes from the same table on Hermes, on a server and in a browser.
+  With a Monday start, week numbers follow ISO 8601.
+
+- The spinner of a solid `Button` can be seen while it loads. It was close to
+  white on the light gray of a loading button, and dark on dark gray in the
+  dark theme.
+- `SwitchToggle` draws its thumb in `circleColorOff` while it is off. A color
+  of your own came out as a different one.
+- `EditText` keeps a `label` function's element mounted when the field gains
+  or loses the focus. It was mounted again each time, which lost its state.
+
+For a screen reader:
+
+- `Select` announces its `error` when it appears, as `EditText` does.
+- `Slider` reads 0.3, not 0.30000000000000004, when it has no `formatValue`.
+
+With the keyboard, on the web:
+
+- `Calendar` leaves the keys pressed in its header to the control that has the
+  focus. A `Select` or `Tabs` in `renderHeader` lost its arrow keys to the
+  days, and Space chose a day.
+
+For developers:
+
+- The package contains its `LICENSE` file.
+
 ## 1.1.0 - 2026-12-23
 
 Fixes for the keyboard, screen readers, large text and right-to-left layouts,

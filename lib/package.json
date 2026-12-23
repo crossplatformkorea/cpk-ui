@@ -1,6 +1,6 @@
 {
   "name": "cpk-ui",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "main": "index",
   "react-native": "index",
   "module": "index",
@@ -241,7 +241,7 @@
     "kstyled": "^0.4.1 || ^0.5.0",
     "babel-plugin-kstyled": "^0.4.1 || ^0.5.0",
     "react": ">=19",
-    "react-native": ">=0.76",
+    "react-native": ">=0.78",
     "react-native-gesture-handler": ">=2.28.0",
     "react-native-reanimated": "^4.1.1",
     "react-native-svg": ">=15",

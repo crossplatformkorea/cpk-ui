@@ -133,47 +133,72 @@ export const getWeekNumber = (date: Date, weekStart: WeekStart): number => {
   );
 };
 
-/** CLDR `weekData/firstDay`, reduced to the regions that do not start on Monday. */
+/**
+ * CLDR 49 `weekData/firstDay`, reduced to the regions that do not start on
+ * Monday. The table is used on every runtime, also where `Intl.Locale` has week
+ * information: Hermes may have none, and the CLDR version differs between a
+ * server and a browser, so asking the runtime could draw two different grids.
+ */
 const SUNDAY_FIRST = new Set([
-  'AR',
-  'BO',
+  'AG',
+  'AS',
+  'BD',
   'BR',
+  'BS',
+  'BT',
+  'BW',
+  'BZ',
   'CA',
-  'CL',
-  'CN',
   'CO',
+  'DM',
   'DO',
-  'EC',
+  'ET',
   'GT',
+  'GU',
   'HK',
   'HN',
   'ID',
   'IL',
   'IN',
+  'IS',
   'JM',
   'JP',
   'KE',
+  'KH',
   'KR',
+  'LA',
+  'MH',
+  'MM',
   'MO',
+  'MT',
   'MX',
+  'MZ',
   'NI',
+  'NP',
   'PA',
   'PE',
   'PH',
+  'PK',
   'PR',
+  'PT',
   'PY',
+  'SA',
   'SG',
+  'SV',
   'TH',
+  'TT',
   'TW',
+  'UM',
   'US',
-  'UY',
   'VE',
+  'VI',
+  'WS',
+  'YE',
   'ZA',
   'ZW',
 ]);
 
 const SATURDAY_FIRST = new Set([
-  'AE',
   'AF',
   'BH',
   'DJ',
@@ -186,27 +211,59 @@ const SATURDAY_FIRST = new Set([
   'LY',
   'OM',
   'QA',
-  'SA',
   'SD',
   'SY',
-  'YE',
 ]);
 
-/** Fallback for runtimes without `Intl.Locale`, covering the languages cpk-ui ships stories for. */
-const LANGUAGE_REGION: Readonly<Record<string, string>> = {
-  ar: 'SA',
+const FRIDAY_FIRST = new Set(['MV']);
+
+/**
+ * The most likely region of a language, for runtimes without `Intl.Locale`.
+ * A language that is not here starts on Monday there, so the common ones that
+ * start on another day have to be.
+ */
+export const LANGUAGE_REGION: Readonly<Record<string, string>> = {
+  af: 'ZA',
+  am: 'ET',
+  ar: 'EG',
+  bn: 'BD',
   de: 'DE',
+  dv: 'MV',
+  dz: 'BT',
   en: 'US',
   es: 'ES',
+  fa: 'IR',
+  fil: 'PH',
   fr: 'FR',
+  gu: 'IN',
   he: 'IL',
+  hi: 'IN',
   id: 'ID',
+  in: 'ID',
+  is: 'IS',
+  iw: 'IL',
   ja: 'JP',
+  km: 'KH',
+  kn: 'IN',
   ko: 'KR',
+  lo: 'LA',
+  ml: 'IN',
+  mr: 'IN',
+  mt: 'MT',
+  my: 'MM',
+  ne: 'NP',
+  pa: 'IN',
+  ps: 'AF',
   pt: 'BR',
+  sm: 'WS',
+  ta: 'IN',
+  te: 'IN',
   th: 'TH',
+  tl: 'PH',
+  ur: 'PK',
   vi: 'VN',
   zh: 'CN',
+  zu: 'ZA',
 };
 
 export const regionOf = (locale: string): string => {
@@ -240,6 +297,10 @@ export const resolveWeekStart = (locale: string): WeekStart => {
 
   if (SATURDAY_FIRST.has(region)) {
     return 6;
+  }
+
+  if (FRIDAY_FIRST.has(region)) {
+    return 5;
   }
 
   if (SUNDAY_FIRST.has(region)) {

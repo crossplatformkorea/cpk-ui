@@ -30,6 +30,7 @@ const meta = {
         '- The field has the `combobox` role. Its name is the `label`, or the `accessibilityLabel` when there is no label; give it one of the two.',
         '- On the web the field is a tab stop, and Enter, Space, Up or Down opens the list. With `error` it is reported as invalid there.',
         '- The field reports the selected text, or the placeholder, as its value, and whether the list is open.',
+        '- The `error` text is announced when it appears.',
         '- The list is a `radiogroup` and each option a `radio`: the chosen option is checked, and a disabled option is reported as disabled and cannot be chosen.',
         '- With `searchable`, the search field is named by `searchPlaceholder`, and `emptyText` takes the place of the list when nothing matches. Both default to English.',
         '- With `confirmText`, pressing an option checks it and leaves the list open; the button reports it. Closing the list any other way keeps the value there was.',

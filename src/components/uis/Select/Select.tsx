@@ -3,9 +3,21 @@
  *
  * A field that opens a list to choose one value from.
  */
-import React, {useCallback, useRef, useState, type ReactElement} from 'react';
+import React, {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactElement,
+} from 'react';
 import type {StyleProp, TextStyle, ViewStyle} from 'react-native';
-import {Platform, Pressable, StyleSheet, View} from 'react-native';
+import {
+  AccessibilityInfo,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 
 import {useTheme} from '../../../providers/ThemeProvider';
 import {growFromContent} from '../../../utils/flex';
@@ -137,6 +149,13 @@ export function Select<T extends string | number = string | number>({
   const name = accessibilityLabel ?? label;
   const confirms = confirmText !== undefined;
 
+  // iOS has no live regions, so the message is announced when it appears.
+  useEffect(() => {
+    if (Platform.OS === 'ios' && error) {
+      AccessibilityInfo.announceForAccessibility(error);
+    }
+  }, [error]);
+
   const choose = useCallback(
     (value: T | undefined): void => {
       setOpen(false);
@@ -261,17 +280,28 @@ export function Select<T extends string | number = string | number>({
           size={16}
         />
       </Pressable>
-      {error ? (
-        <Typography.Body4
-          style={[
-            {color: theme.text.validation},
-            baseStyles.error,
-            styles?.error,
-          ]}
-        >
-          {error}
-        </Typography.Body4>
-      ) : null}
+      {/*
+        The live region is there before the message, because a region that
+        arrives together with its text is not reliably announced. While it is
+        empty it takes no part in the layout.
+      */}
+      <View
+        accessibilityLiveRegion="polite"
+        collapsable={false}
+        style={error ? null : baseStyles.outOfFlow}
+      >
+        {error ? (
+          <Typography.Body4
+            style={[
+              {color: theme.text.validation},
+              baseStyles.error,
+              styles?.error,
+            ]}
+          >
+            {error}
+          </Typography.Body4>
+        ) : null}
+      </View>
       <BottomSheet
         accessibilityLabel={name}
         onDismiss={() => setOpen(false)}
@@ -323,6 +353,9 @@ const baseStyles = StyleSheet.create({
   },
   error: {
     marginTop: 4,
+  },
+  outOfFlow: {
+    position: 'absolute',
   },
   title: {
     marginBottom: 8,

@@ -49,7 +49,7 @@ const config: StorybookConfig = {
         'Media',
         'System',
         'Releases',
-        ['1.1.0', '1.0.0', '0.8.0', '0.7.0', '0.7 engineering notes'],
+        ['1.1.1', '1.1.0', '1.0.0', '0.8.0', '0.7.0', '0.7 engineering notes'],
       ],
     },
   ],

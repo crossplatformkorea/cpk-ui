@@ -173,6 +173,9 @@ async function testBundledEngine() {
   if (!packed.bundled?.includes('react-native-drax')) {
     throw new Error('Published artifact would omit the patched drag engine');
   }
+  if (!packed.files.some((f) => f.path === 'LICENSE')) {
+    throw new Error('Published artifact would omit the license');
+  }
   const expected = [
     'LICENSE.md',
     'src/SortableItem.tsx',

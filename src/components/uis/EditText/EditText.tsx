@@ -569,40 +569,40 @@ const EditTextContainer: ForwardRefExoticComponent<
 
     // Memoize render label function
     const renderLabel = useCallback((): ReactElement | null => {
-      function Wrapper({children}: {children: ReactNode}): ReactElement {
-        return (
-          <View
-            style={[
-              css`
-                margin-bottom: ${
-                  decoration === 'boxed' && direction !== 'row'
-                    ? sizeConfig.labelMargin
-                    : 0
-                }px;
+      // Called, not rendered: a component made in here is a new one on every
+      // change of focus, and would mount the label again.
+      const wrap = (content: ReactNode): ReactElement => (
+        <View
+          style={[
+            css`
+              margin-bottom: ${
+                decoration === 'boxed' && direction !== 'row'
+                  ? sizeConfig.labelMargin
+                  : 0
+              }px;
 
-                flex-direction: row;
-                align-items: center;
-              `,
-              styles?.labelContainer,
-            ]}
-          >
-            {children}
-            {required ? (
-              <Icon
-                name="AsteriskBold"
-                size={sizeConfig.iconSize}
-                style={css`
-                  color: ${theme.role.danger};
-                  opacity: ${focused ? '1' : '0.5'};
-                `}
-              />
-            ) : null}
-          </View>
-        );
-      }
+              flex-direction: row;
+              align-items: center;
+            `,
+            styles?.labelContainer,
+          ]}
+        >
+          {content}
+          {required ? (
+            <Icon
+              name="AsteriskBold"
+              size={sizeConfig.iconSize}
+              style={css`
+                color: ${theme.role.danger};
+                opacity: ${focused ? '1' : '0.5'};
+              `}
+            />
+          ) : null}
+        </View>
+      );
 
-      return typeof label === 'string' ? (
-        <Wrapper>
+      if (typeof label === 'string') {
+        return wrap(
           <Typography.Heading5
             // The label of a disabled field is inactive with it.
             {...(isWeb() && !editable ? {'aria-disabled': true} : null)}
@@ -616,11 +616,11 @@ const EditTextContainer: ForwardRefExoticComponent<
             ]}
           >
             {label}
-          </Typography.Heading5>
-        </Wrapper>
-      ) : label ? (
-        <Wrapper>{label(status)}</Wrapper>
-      ) : null;
+          </Typography.Heading5>,
+        );
+      }
+
+      return label ? wrap(label(status)) : null;
     }, [
       decoration,
       defaultColor,

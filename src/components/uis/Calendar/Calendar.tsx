@@ -970,8 +970,21 @@ function CalendarContainer(
     todayKey,
   ]);
 
+  // The header bubbles its keys here right after it marks them. They belong to
+  // the control that has the focus there, such as a Select in `renderHeader`.
+  const keyInHeader = useRef(false);
+  const handleHeaderKeyDown = useCallback((): void => {
+    keyInHeader.current = true;
+  }, []);
+
   const handleKeyDown = useCallback(
     (event: KeyboardEventLike) => {
+      if (keyInHeader.current) {
+        keyInHeader.current = false;
+
+        return;
+      }
+
       const key = event.key ?? event.nativeEvent?.key;
 
       if (!key) {
@@ -1305,6 +1318,7 @@ function CalendarContainer(
           maxFontSizeMultiplier={maxFontSizeMultiplier}
           metrics={metrics}
           mode={mode}
+          onKeyDown={handleHeaderKeyDown}
           onNext={goNext}
           onPrevious={goPrevious}
           palette={palette}

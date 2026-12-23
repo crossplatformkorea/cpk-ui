@@ -1,6 +1,12 @@
 import React, {type ReactElement} from 'react';
-import {AccessibilityInfo, StyleSheet} from 'react-native';
-import {act, fireEvent, render, screen} from '@testing-library/react-native';
+import {AccessibilityInfo, Platform, StyleSheet} from 'react-native';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react-native';
 
 import {createComponent} from '../../../../test/testUtils';
 import {light} from '../../../utils/colors';
@@ -71,6 +77,49 @@ describe('[Select]', () => {
       expect(StyleSheet.flatten(field().props.style).borderBottomColor).toBe(
         light.text.validation,
       );
+    });
+
+    it('announces an error on iOS when it appears', async () => {
+      const announce = jest
+        .spyOn(AccessibilityInfo, 'announceForAccessibility')
+        .mockImplementation(() => undefined);
+
+      await renderSelect();
+      expect(announce).not.toHaveBeenCalled();
+
+      screen.rerender(Component({error: 'Choose a country to continue'}));
+      screen.rerender(Component({error: 'Choose a country to continue'}));
+
+      expect(announce).toHaveBeenCalledTimes(1);
+      expect(announce).toHaveBeenCalledWith('Choose a country to continue');
+    });
+
+    it('shows an error in a polite live region that was there before it', async () => {
+      jest.replaceProperty(Platform, 'OS', 'android');
+
+      const announce = jest
+        .spyOn(AccessibilityInfo, 'announceForAccessibility')
+        .mockImplementation(() => undefined);
+      const liveRegion = (): ReturnType<typeof screen.getByTestId> =>
+        screen.root.find(
+          (node) =>
+            typeof node.type === 'string' &&
+            node.props.accessibilityLiveRegion === 'polite',
+        );
+
+      await renderSelect();
+      // An empty region takes no part in the layout.
+      expect(StyleSheet.flatten(liveRegion().props.style)).toEqual({
+        position: 'absolute',
+      });
+
+      screen.rerender(Component({error: 'Choose a country to continue'}));
+
+      expect(
+        within(liveRegion()).getByText('Choose a country to continue'),
+      ).toBeTruthy();
+      expect(StyleSheet.flatten(liveRegion().props.style)).toBeUndefined();
+      expect(announce).not.toHaveBeenCalled();
     });
 
     it('is at least 44 points tall', async () => {

@@ -60,7 +60,7 @@ export type ButtonProps = {
   loading?: boolean;
   /**
    * Color of the default spinner. Without it the spinner takes the theme's
-   * contrast text color on a solid button and the basic text color otherwise.
+   * basic text color.
    */
   loadingColor?: string;
   /** Shown instead of the default spinner while `loading` is on. */
@@ -416,17 +416,13 @@ function ButtonComponent({
     () =>
       loadingElement ?? (
         <LoadingIndicator
-          color={
-            loadingColor
-              ? loadingColor
-              : type === 'solid'
-                ? theme.text.contrast
-                : theme.text.basic
-          }
+          // A solid button is drawn in the disabled fill while it loads, which
+          // the contrast text color of its own fill cannot be seen on.
+          color={loadingColor || theme.text.basic}
           size="small"
         />
       ),
-    [loadingElement, loadingColor, type, theme.text.contrast, theme.text.basic],
+    [loadingElement, loadingColor, theme.text.basic],
   );
 
   const viewStyle = useMemo(

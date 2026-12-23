@@ -341,6 +341,26 @@ describe('[Slider]', () => {
       expect(element.props.tabIndex).toBe(0);
     });
 
+    it('reads a value without floating point noise', () => {
+      render(Component({maximumValue: 1, value: 0.1 + 0.2}));
+
+      expect(slider().props.accessibilityValue.text).toBe('0.3');
+      expect(slider().props['aria-valuetext']).toBe('0.3');
+    });
+
+    it('reads a large whole value as it is', () => {
+      render(
+        Component({
+          maximumValue: 1000000000010,
+          minimumValue: 1000000000001,
+          step: 1,
+          value: 1000000000002,
+        }),
+      );
+
+      expect(slider().props.accessibilityValue.text).toBe('1000000000002');
+    });
+
     it('reports the disabled state and leaves the tab order', () => {
       render(Component({disabled: true}));
 

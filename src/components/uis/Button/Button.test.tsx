@@ -27,6 +27,7 @@ import {Button} from './Button';
 import type {Props as ButtonProps} from './Button';
 import {type ThemeType, ThemeProvider} from '../../../providers/ThemeProvider';
 import {dark, light} from '../../../utils/colors';
+import {contrastRatio} from '../../../utils/contrast';
 
 let testingLib: RenderAPI;
 
@@ -204,6 +205,36 @@ describe('[Button]', () => {
       expect(testingLib.getByTestId('loading-view')).toBeTruthy();
       expect(testingLib.getByText('Add entry').props.numberOfLines).toBe(1);
       expect(testingLib.UNSAFE_getByType(ActivityIndicator)).toBeTruthy();
+    });
+
+    it.each([
+      ['light', light],
+      ['dark', dark],
+    ] as const)(
+      'draws a spinner that is seen on a solid button in the %s theme',
+      (themeType, colors) => {
+        testingLib = render(
+          Component({props: {loading: true, type: 'solid'}, themeType}),
+        );
+
+        const fill = StyleSheet.flatten(
+          testingLib.getByTestId('loading-view').props.style,
+        ).backgroundColor;
+        const {color} = testingLib.UNSAFE_getByType(ActivityIndicator).props;
+
+        expect(fill).toBe(colors.button.disabled.bg);
+        expect(contrastRatio(color, fill)).toBeGreaterThanOrEqual(3);
+      },
+    );
+
+    it('draws the spinner in `loadingColor`', () => {
+      testingLib = render(
+        Component({props: {loading: true, loadingColor: 'red'}}),
+      );
+
+      expect(testingLib.UNSAFE_getByType(ActivityIndicator).props.color).toBe(
+        'red',
+      );
     });
 
     it('should render default disabled style when disabled', () => {
