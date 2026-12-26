@@ -36,3 +36,6 @@ native-e2e-output
 
 # Reports of `bun run benchmark`
 benchmark-results
+
+# Notes of the loop-enhance skill
+/tmp/
